@@ -1,7 +1,7 @@
 {
   "schema": "civweave.open-music-catalog.v1",
-  "built_at": "2026-11-23T16:42:36Z",
-  "record_count": 178,
+  "built_at": "2026-11-30T17:28:03Z",
+  "record_count": 179,
   "failure_count": 23,
   "failures": [
     {
@@ -182,7 +182,7 @@
     }
   ],
   "provider_counts": {
-    "ccmixter": 178
+    "ccmixter": 179
   },
   "records": [
     {
@@ -4322,8 +4322,8 @@
       "schema": "civweave.open-music-track.v1",
       "provider": "ccmixter",
       "provider_id": "62208",
-      "playlist_id": "civweave",
-      "matched_query": "vocal-pool:vocals",
+      "playlist_id": "cerbanimo",
+      "matched_query": "labor",
       "title": "Je ne peux pas le retenir",
       "artist": "Bluemillenium",
       "album": "",
@@ -4382,19 +4382,18 @@
       "instrumental_only": false,
       "teeth_score": 1,
       "themes": [
-        "share",
-        "genre:vocal-pool:vocals"
+        "share"
       ],
       "explicit": null,
-      "curation": "vocal-pool-unreviewed",
+      "curation": "metadata-discovered",
       "playlist_matches": [
-        {
-          "playlist_id": "civweave",
-          "matched_query": "vocal-pool:vocals"
-        },
         {
           "playlist_id": "cerbanimo",
           "matched_query": "labor"
+        },
+        {
+          "playlist_id": "civweave",
+          "matched_query": "vocal-pool:vocals"
         },
         {
           "playlist_id": "civweave",
@@ -4606,8 +4605,8 @@
       "schema": "civweave.open-music-track.v1",
       "provider": "ccmixter",
       "provider_id": "65481",
-      "playlist_id": "civweave",
-      "matched_query": "vocal-pool:vocals",
+      "playlist_id": "cerbanimo",
+      "matched_query": "energy",
       "title": "Melange",
       "artist": "musikpirat",
       "album": "",
@@ -4648,19 +4647,18 @@
       "instrumental_only": false,
       "teeth_score": 1,
       "themes": [
-        "share",
-        "genre:vocal-pool:vocals"
+        "share"
       ],
       "explicit": null,
-      "curation": "vocal-pool-unreviewed",
+      "curation": "metadata-discovered",
       "playlist_matches": [
-        {
-          "playlist_id": "civweave",
-          "matched_query": "vocal-pool:vocals"
-        },
         {
           "playlist_id": "cerbanimo",
           "matched_query": "energy"
+        },
+        {
+          "playlist_id": "civweave",
+          "matched_query": "vocal-pool:vocals"
         },
         {
           "playlist_id": "cerbanimo",
@@ -6131,14 +6129,12 @@
         {
           "playlist_id": "civweave",
           "matched_query": "community-playlist:11087"
-        },
-        {
-          "playlist_id": "living-school",
-          "matched_query": "community-playlist:9158"
         }
       ],
       "candidate_id": "openmusic:95f1678a04736c8611a1f838",
-      "quality_score": 70
+      "quality_score": 70,
+      "carried_forward": true,
+      "last_verified_at": "2026-11-23T16:42:36Z"
     },
     {
       "schema": "civweave.open-music-track.v1",
@@ -10772,14 +10768,12 @@
         {
           "playlist_id": "civweave",
           "matched_query": "community-playlist:11087"
-        },
-        {
-          "playlist_id": "living-school",
-          "matched_query": "community-playlist:9158"
         }
       ],
       "candidate_id": "openmusic:525119c37dd2c7014f6d0d35",
-      "quality_score": 70
+      "quality_score": 70,
+      "carried_forward": true,
+      "last_verified_at": "2026-11-23T16:42:36Z"
     },
     {
       "schema": "civweave.open-music-track.v1",
@@ -11392,6 +11386,78 @@
         }
       ],
       "candidate_id": "openmusic:394c0d39e3b7c807486c5abc",
+      "quality_score": 70
+    },
+    {
+      "schema": "civweave.open-music-track.v1",
+      "provider": "ccmixter",
+      "provider_id": "71523",
+      "playlist_id": "civweave",
+      "matched_query": "community-playlist:11087",
+      "title": "Unfed",
+      "artist": "Stefan Kartenberg",
+      "album": "",
+      "duration_seconds": 0,
+      "source_url": "https://ccmixter.org/files/JeffSpeed68/71523",
+      "license": {
+        "spdx": "CC-BY",
+        "label": "Attribution (4.0)",
+        "url": "https://creativecommons.org/licenses/by/4.0/",
+        "evidence": "ccMixter Query API lic=by; license=Attribution (4.0); url=https://creativecommons.org/licenses/by/4.0/",
+        "commercial_use": true,
+        "redistribution": true,
+        "derivatives": true,
+        "share_alike": false
+      },
+      "files": [
+        {
+          "url": "https://ccmixter.org/content/JeffSpeed68/JeffSpeed68_-_Unfed.mp3",
+          "mime": "",
+          "bytes": 2733120,
+          "role": "source-download"
+        },
+        {
+          "url": "https://ccmixter.org/content/JeffSpeed68/JeffSpeed68_-_Unfed.flac",
+          "mime": "",
+          "bytes": 37911424,
+          "role": "source-download"
+        }
+      ],
+      "attribution": {
+        "creator": "Stefan Kartenberg",
+        "source_title": "Unfed",
+        "source_url": "https://ccmixter.org/files/JeffSpeed68/71523",
+        "license": "Attribution (4.0)",
+        "license_url": "https://creativecommons.org/licenses/by/4.0/"
+      },
+      "cache_policy": "MESH_REDISTRIBUTABLE_LAZY",
+      "mesh_redistributable": true,
+      "download_enabled": true,
+      "content_hash": null,
+      "hash_state": "compute-sha256-on-cache",
+      "vocal_verified": true,
+      "vocal_evidence": "ccMixter source metadata contains an affirmative vocal/voice/lyric marker; audio and lyrics have not been manually audited",
+      "instrumental_only": false,
+      "teeth_score": 0,
+      "themes": [
+        "creative commons",
+        "collaborative music",
+        "sharing",
+        "genre:community-playlist:11087"
+      ],
+      "explicit": null,
+      "curation": "community-playlist-unreviewed",
+      "playlist_matches": [
+        {
+          "playlist_id": "civweave",
+          "matched_query": "community-playlist:11087"
+        },
+        {
+          "playlist_id": "living-school",
+          "matched_query": "community-playlist:9158"
+        }
+      ],
+      "candidate_id": "openmusic:224ba80ccbc0ff64b8000910",
       "quality_score": 70
     },
     {

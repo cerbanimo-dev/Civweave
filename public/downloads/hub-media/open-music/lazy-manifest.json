@@ -1,7 +1,7 @@
 {
   "schema": "civweave.open-music-lazy-manifest.v1",
-  "built_at": "2026-11-23T16:42:36Z",
-  "entry_count": 178,
+  "built_at": "2026-11-30T17:28:03Z",
+  "entry_count": 179,
   "entries": [
     {
       "candidate_id": "openmusic:7189acce0e060fd13b8f61d9",
@@ -3720,20 +3720,19 @@
       "instrumental_only": false,
       "teeth_score": 1,
       "themes": [
-        "share",
-        "genre:vocal-pool:vocals"
+        "share"
       ],
       "explicit": null,
-      "curation": "vocal-pool-unreviewed",
-      "playlist_id": "civweave",
+      "curation": "metadata-discovered",
+      "playlist_id": "cerbanimo",
       "playlist_matches": [
-        {
-          "playlist_id": "civweave",
-          "matched_query": "vocal-pool:vocals"
-        },
         {
           "playlist_id": "cerbanimo",
           "matched_query": "labor"
+        },
+        {
+          "playlist_id": "civweave",
+          "matched_query": "vocal-pool:vocals"
         },
         {
           "playlist_id": "civweave",
@@ -3954,20 +3953,19 @@
       "instrumental_only": false,
       "teeth_score": 1,
       "themes": [
-        "share",
-        "genre:vocal-pool:vocals"
+        "share"
       ],
       "explicit": null,
-      "curation": "vocal-pool-unreviewed",
-      "playlist_id": "civweave",
+      "curation": "metadata-discovered",
+      "playlist_id": "cerbanimo",
       "playlist_matches": [
-        {
-          "playlist_id": "civweave",
-          "matched_query": "vocal-pool:vocals"
-        },
         {
           "playlist_id": "cerbanimo",
           "matched_query": "energy"
+        },
+        {
+          "playlist_id": "civweave",
+          "matched_query": "vocal-pool:vocals"
         },
         {
           "playlist_id": "cerbanimo",
@@ -5254,13 +5252,11 @@
         {
           "playlist_id": "civweave",
           "matched_query": "community-playlist:11087"
-        },
-        {
-          "playlist_id": "living-school",
-          "matched_query": "community-playlist:9158"
         }
       ],
-      "provider": "ccmixter"
+      "provider": "ccmixter",
+      "carried_forward": true,
+      "last_verified_at": "2026-11-23T16:42:36Z"
     },
     {
       "candidate_id": "openmusic:46092db4c79a5b43f1010194",
@@ -9343,13 +9339,11 @@
         {
           "playlist_id": "civweave",
           "matched_query": "community-playlist:11087"
-        },
-        {
-          "playlist_id": "living-school",
-          "matched_query": "community-playlist:9158"
         }
       ],
-      "provider": "ccmixter"
+      "provider": "ccmixter",
+      "carried_forward": true,
+      "last_verified_at": "2026-11-23T16:42:36Z"
     },
     {
       "candidate_id": "openmusic:3f4162b2ccd21e5334743dab",
@@ -9888,6 +9882,70 @@
         {
           "playlist_id": "civweave",
           "matched_query": "vocal-pool:rap"
+        }
+      ],
+      "provider": "ccmixter"
+    },
+    {
+      "candidate_id": "openmusic:224ba80ccbc0ff64b8000910",
+      "title": "Unfed",
+      "artist": "Stefan Kartenberg",
+      "source_url": "https://ccmixter.org/files/JeffSpeed68/71523",
+      "license": {
+        "spdx": "CC-BY",
+        "label": "Attribution (4.0)",
+        "url": "https://creativecommons.org/licenses/by/4.0/",
+        "evidence": "ccMixter Query API lic=by; license=Attribution (4.0); url=https://creativecommons.org/licenses/by/4.0/",
+        "commercial_use": true,
+        "redistribution": true,
+        "derivatives": true,
+        "share_alike": false
+      },
+      "attribution": {
+        "creator": "Stefan Kartenberg",
+        "source_title": "Unfed",
+        "source_url": "https://ccmixter.org/files/JeffSpeed68/71523",
+        "license": "Attribution (4.0)",
+        "license_url": "https://creativecommons.org/licenses/by/4.0/"
+      },
+      "files": [
+        {
+          "url": "https://ccmixter.org/content/JeffSpeed68/JeffSpeed68_-_Unfed.mp3",
+          "mime": "",
+          "bytes": 2733120,
+          "role": "source-download"
+        },
+        {
+          "url": "https://ccmixter.org/content/JeffSpeed68/JeffSpeed68_-_Unfed.flac",
+          "mime": "",
+          "bytes": 37911424,
+          "role": "source-download"
+        }
+      ],
+      "content_hash": null,
+      "hash_state": "compute-sha256-on-cache",
+      "cache_policy": "MESH_REDISTRIBUTABLE_LAZY",
+      "vocal_verified": true,
+      "vocal_evidence": "ccMixter source metadata contains an affirmative vocal/voice/lyric marker; audio and lyrics have not been manually audited",
+      "instrumental_only": false,
+      "teeth_score": 0,
+      "themes": [
+        "creative commons",
+        "collaborative music",
+        "sharing",
+        "genre:community-playlist:11087"
+      ],
+      "explicit": null,
+      "curation": "community-playlist-unreviewed",
+      "playlist_id": "civweave",
+      "playlist_matches": [
+        {
+          "playlist_id": "civweave",
+          "matched_query": "community-playlist:11087"
+        },
+        {
+          "playlist_id": "living-school",
+          "matched_query": "community-playlist:9158"
         }
       ],
       "provider": "ccmixter"
