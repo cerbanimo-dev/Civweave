@@ -16,7 +16,7 @@ const checks = [
   [installerBridge.includes('host-node-installer-lobby-v1.js'), 'current repair-only installer bridge retains the Guild lobby loader'],
   [installerBridge.includes('Find a Guild or recover a Passport') && installerBridge.includes("addEventListener('click',loadHubTools)"), 'Guild discovery starts only after explicit user intent'],
   [installerBridge.includes("hubToolsPolicy:'explicit-user-load-only'") && installerBridge.includes('firstPaintHubWork:false'), 'installer first paint does not boot Guild discovery'],
-  [installerBridge.includes("browserRuntimePolicy:'installer-only-until-installed-display'"), 'Guild discovery remains available without reopening browser runtime'],
+  [installerBridge.includes("browserRuntimePolicy:'browser-first-optional-offline-shell'"), 'Guild discovery remains opt-in while browser use and installation stay independent'],
   [installerBridge.includes('cacheDistinctPath:true'), 'current Guild tools gate escapes stale installer service-worker caches'],
   [legacyAlias.includes('retired:true') && legacyAlias.includes('browserRuntime:false'), 'legacy online fallback remains retired without restoring browser runtime'],
   [lobby.includes("/api/federation/health"), 'lobby can detect a same-origin federated local Guild'],

@@ -1,6 +1,6 @@
 {
   "version": "1.0.106",
-  "revision": "canonical-ledger-contract-v1-fulfillment-v1-background-campus-v241-systems-mesh-v251-standard-only-moss-metaphor-lab-v1",
+  "revision": "canonical-ledger-contract-v1-fulfillment-v1-background-campus-v241-systems-mesh-v251-standard-only-moss-metaphor-lab-v1-mascot-arcade-v1",
   "payloadPolicy": "core-first-lazy-packs-v302-core-labor-v1",
   "description": "Compact Civweave offline core with canonical realm surfaces, deterministic local work, and lazy core O*NET/ESCO labor intelligence. Large media, full federation discovery, decorative visuals, and device-AI model payloads remain optional.",
   "seeds": [
@@ -38,6 +38,8 @@
     "/app/survival/index.html"
   ],
   "assets": [
+    "/app/arcade-v1.js",
+    "/app/arcade-v1.css",
     "/app/browser-receiver-v1.html",
     "/app/browser-connection-v1.js",
     "/app/shared/browser-connection-core-v1.mjs",
@@ -110,6 +112,8 @@
     "/downloads/learning-packs/catalog.json",
     "/downloads/learning-packs/onet-labor-atlas-30-3.json.gz",
     "/downloads/learning-packs/esco-skill-crosswalk-v1.json.gz",
+    "/app/pwa-install-prompt-v250.js",
+    "/app/pwa-install-prompt-v250.js?v=v14-observer-quiescence",
     "/app/federation-finder-data/atlas-v274/manifest.json",
     "/app/federation-finder-data/atlas-v274/contacts-00.json",
     "/app/federation-finder-data/atlas-v274/contacts-01.json",
@@ -208,9 +212,7 @@
     "/app/federation-finder-data/atlas-v274/edges-30.json",
     "/app/federation-finder-data/atlas-v274/edges-31.json",
     "/app/federation-finder-data/atlas-v274/search-index.json",
-    "/app/federation-finder-data/atlas-v274/relationships.csv",
-    "/app/pwa-install-prompt-v250.js",
-    "/app/pwa-install-prompt-v250.js?v=v14-observer-quiescence"
+    "/app/federation-finder-data/atlas-v274/relationships.csv"
   ],
   "lazyPacks": [
     {
@@ -311,11 +313,12 @@
   "maxDepth": 8,
   "preflight": {
     "revision": "campus-storage-budget-v281",
-    "estimatedBytes": 14057198,
+    "estimatedBytes": 14288971,
     "safetyBytes": 67108864,
-    "requiredFreeBytes": 81166062,
-    "candidateAssetCount": 909,
-    "estimatedAssetCount": 909,
-    "conservativeUpperBound": true
+    "requiredFreeBytes": 82404135,
+    "candidateAssetCount": 995,
+    "estimatedAssetCount": 995,
+    "conservativeUpperBound": true,
+    "explicitCoreLaborBytes": 1006300
   }
 }

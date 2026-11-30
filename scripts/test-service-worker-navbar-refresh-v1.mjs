@@ -12,8 +12,8 @@ const [rootWorker,wrapper,navbarWorker]=await Promise.all([
 
 const ROOT_REV=rootWorker.match(/const CIVWEAVE_ROOT_WORKER_BRIDGE='([^']+)'/)?.[1];
 assert.ok(ROOT_REV,'root worker must declare its bridge revision');
-const NAV_REV='canonical-navbar-cache-first-v11-current-rail';
-const NAV_CACHE='cw-nav-canonical-v11-current-rail';
+const NAV_REV='canonical-navbar-cache-first-v12-mascot-arcade';
+const NAV_CACHE='cw-nav-canonical-v12-mascot-arcade';
 
 assert.ok(rootWorker.includes(`const CIVWEAVE_ROOT_WORKER_BRIDGE='${ROOT_REV}';`),'Root service worker bridge revision must advance so installed clients detect a new worker generation.');
 assert.ok(rootWorker.includes(`importScripts('/service-worker-v203.js?v=${ROOT_REV}');`),'Root bridge must request the current v203 wrapper with the same generation token.');

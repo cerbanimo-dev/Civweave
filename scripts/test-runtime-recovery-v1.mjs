@@ -162,7 +162,7 @@ test('persistent shell accepts Pages clean URLs but rejects stale or foreign fra
 });
 
 test('every system exposes Settings through its existing shortcuts menu',()=>{
-  const quick=boundary('themed-system-nav-v178.js','function quickFor(', 'function clearEmbedded(',{QUICK:{cerbanimo:[{id:'chat'}],civweave:[{id:'settings'}]}});
+  const quick=boundary('themed-system-nav-v178.js','function quickFor(', 'function clearEmbedded(',{QUICK:{cerbanimo:[{id:'chat'}],civweave:[{id:'settings'}]},itemFor:system=>({character:system})});
   assert.equal(quick('cerbanimo').filter(x=>x.id==='settings').length,1);
   assert.equal(quick('civweave').filter(x=>x.id==='settings').length,1);
   assert.match(read('themed-system-nav-v178.js'),/tools.textContent='Tools & shortcuts'/);

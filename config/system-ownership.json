@@ -3,6 +3,35 @@
   "policy": "extend-existing-owner-never-add-parallel-owner",
   "requiredForAgentWork": true,
   "systems": {
+    "arcade": {
+      "capability": "Explicitly paid, device-local memory play with five guide themes and resumable rounds",
+      "owner": "public/app/arcade-v1.js",
+      "styles": "public/app/arcade-v1.css",
+      "canonicalApi": "globalThis.CivweaveArcadeV1",
+      "canonicalEvents": [
+        "civweave:arcade-opened",
+        "civweave:arcade-closed"
+      ],
+      "allowedCallers": [
+        "public/app/themed-system-nav-v178.js"
+      ],
+      "ledgerOwner": "public/app/cw-reward-ledger-v2.js",
+      "roundStoragePrefix": "civweave.arcade.session.v1:",
+      "contract": "docs/contracts/arcade-v1.md",
+      "executableVerifiers": [
+        "scripts/test-arcade-v1.mjs",
+        "scripts/test-arcade-ledger-v1.mjs"
+      ],
+      "rules": [
+        "Navigation owns the mascot gesture, explicit shortcut and lazy capability loading; the arcade owns one semantic dialog and game lifecycle.",
+        "Opening, closing and inspecting an arcade is free. A new round starts only through the visible 1 Acorn plus 1 Button entry control.",
+        "The canonical reward ledger atomically signs and persists both burns under one cross-document lock; arcade has no wallet or reward minting authority.",
+        "A pending round is durably saved before spending. Matching canonical receipts recover the same paid round without charging again.",
+        "Round storage and ledger projections are scoped to the current Passport account and selected guide. Account changes require reopening.",
+        "The five guide appearances configure one game; no new navigation, chat, inference, posting, timer loop or network service is introduced.",
+        "Saved rounds remain device-local and gameplay awards no currency, credentials or proof. No multiplayer or cross-device balance authority is claimed."
+      ]
+    },
     "browser-connection": {
       "capability": "Shared in-PWA browser, installed PWA web-share receiver, and read-only MCP-compatible AI browsing tools",
       "owner": "public/app/browser-connection-v1.js",
@@ -235,7 +264,7 @@
       "rule": "Settings may manage downloaded models but must never start inference on open."
     },
     "guild-quest-publication": {
-      "capability": "Explicit member submission and shared Guild viewing of saved Weaveling Quests",
+      "capability": "Explicit member Quest publication and participant-scoped task requests with reported progress",
       "owner": "cloudflare/mobile-guild-edge/src/guild-quest-publications-v1.mjs",
       "browserOwner": "public/app/guild-quest-client-v1.js",
       "canonicalApi": "globalThis.CivweaveGuildQuestsV1",
@@ -257,7 +286,9 @@
         "Shared Quest records contain an allowlisted snapshot, never original conversation, private wish, evidence, profile, session token, or credential fields.",
         "Local drafts remain device-owned and never become published merely because a Guild is selected.",
         "The browser transport reuses host-node sessions and owns no parallel membership or publication store.",
-        "Both existing Guild deployment adapters execute the same portable publication domain contract."
+        "Both existing Guild deployment adapters execute the same portable publication domain contract.",
+        "Task requests reference an exact published step and verify recipients through the existing membership authority; only sender and recipient may read them.",
+        "Only the recipient reports task progress and only the sender cancels. Task reports do not mutate Quest proof, local actions, rewards, or device permissions."
       ]
     },
     "host-node-access": {

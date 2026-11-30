@@ -1,12 +1,13 @@
 (()=>{
 'use strict';
 
-const VERSION='1.0.166-five-system-navigation-maggieverse-reader';
+const VERSION='1.1.0-mascot-arcade';
 const NAV_ID='cw-themed-system-nav';
 const MENU_ID='cw-themed-system-nav-menu';
 const STYLE_ID='cw-themed-system-nav-style';
 const HOLD_MS=460;
 const MOVE_TOLERANCE=12;
+const ARCADE_SWIPE=48;
 const INITIAL_QUERY=new URLSearchParams(location.search);
 const EMBEDDED=window.self!==window.top||(INITIAL_QUERY.get('civweave')==='1'&&INITIAL_QUERY.get('cabinet')==='1');
 const PREVIOUS=globalThis.CivweaveFamilyNavigationV178;
@@ -62,8 +63,8 @@ const QUICK=Object.freeze({
     Object.freeze({id:'chat',label:'Talk to Moss',hint:'Open the Living School guide thread'})
   ]),
   cerbanimo:Object.freeze([
-    Object.freeze({id:'quest',label:'Workboard',hint:'Open active Quest work'}),
-    Object.freeze({id:'mission-room',label:'New Quest',hint:'Start a new Quest'}),
+    Object.freeze({id:'quest',label:'Workboard',hint:'Open active Endeavor work'}),
+    Object.freeze({id:'mission-room',label:'New Endeavor',hint:'Start a new Endeavor'}),
     Object.freeze({id:'project-workbench',label:'Project Workbench',hint:'Open project structure and notes'}),
     Object.freeze({id:'observatory',label:'Proof Observatory',hint:'Review proof and validation'}),
     Object.freeze({id:'chat',label:'Talk to Kamiya',hint:'Open the Cerbanimo guide thread'})
@@ -95,9 +96,18 @@ let hold=null;
 let suppressClickUntil=0;
 let onboardingSystem='';
 let consumedFeature='';
+let arcadePromise=null;
+let arcadeRequest=0;
 
 function itemFor(system){return SYSTEMS.find(item=>item.id===system)||null}
-function quickFor(system){const actions=QUICK[system]||[];return actions.some(action=>action.id==='settings')?actions:[...actions,{id:'settings',label:'Settings',hint:'AI pipeline, local models, and preferences'}]}
+function quickFor(system){const actions=QUICK[system]||[];return [
+  {id:'arcade',label:`${itemFor(system)?.character||'Guide'} arcade`,hint:'Slide up to play with Acorns and Buttons'},
+  ...actions.filter(action=>action.id!=='settings'),
+  {id:'guild-tasks',label:'Guild tasks',hint:'Send tasks and check progress'},
+  {id:'settings',label:'Settings',hint:'Appearance, downloads, and preferences'},
+  {id:'survival',label:'Survival tools',hint:'Open offline practical resources'},
+  {id:'collective',label:'Starling Collective',hint:'Open the optional creative tools'}
+]}
 function href(item){return ROUTES?.urlFor?.(item.id,{version:'1.0.163',source:currentSystem()||'navigation'}).href||item.fallback}
 function clearEmbedded(){
   document.getElementById(NAV_ID)?.remove();
@@ -110,7 +120,7 @@ function clearEmbedded(){
 // Destination activation belongs to shared navigation even when its chrome is
 // hosted by the persistent parent. Async capabilities announce their own readiness.
 installRequestedFeatureLifecycle();
-globalThis.CivweaveFamilyNavigationV178=Object.freeze({version:VERSION,owner:true,domOwner:NAV_ID,menuOwner:MENU_ID,geometryOwner:'responsive-dock-v2',systems:SYSTEMS.map(item=>item.id),routeContract:'system-routes-v227',interaction:'tap-system-hold-shortcuts',holdMilliseconds:HOLD_MS,currentSystem,mount,ensureMounted,syncCurrentSelection,setExpression,quickActions:system=>quickFor(system).map(action=>({...action})),openQuickMenu,closeQuickMenu,activateFeature:launchFeature,applyRequestedFeature});
+globalThis.CivweaveFamilyNavigationV178=Object.freeze({version:VERSION,owner:true,domOwner:NAV_ID,menuOwner:MENU_ID,geometryOwner:'responsive-dock-v2',systems:SYSTEMS.map(item=>item.id),routeContract:'system-routes-v227',interaction:'tap-system-slide-arcade-hold-shortcuts',holdMilliseconds:HOLD_MS,currentSystem,mount,ensureMounted,syncCurrentSelection,setExpression,quickActions:system=>quickFor(system).map(action=>({...action})),openQuickMenu,closeQuickMenu,openArcade,shouldSuppressClick:()=>Date.now()<suppressClickUntil,activateFeature:launchFeature,applyRequestedFeature});
 if(EMBEDDED){document.readyState==='loading'?document.addEventListener('DOMContentLoaded',clearEmbedded,{once:true}):clearEmbedded();return}
 function currentSystem(){
   const path=location.pathname,query=new URLSearchParams(location.search),found=ROUTES?.identify?.(path);
@@ -146,6 +156,12 @@ html.cw-themed-system-nav-active[data-cw-themed-current="living-school"] .ls-com
 #${NAV_ID} .cw-nav-tools{grid-column:4;min-width:0;min-height:36px;padding:4px 6px;box-sizing:border-box;border:1px solid #d6ab4f66;border-radius:8px;background:#ffffff0a;color:#fff4d6;font:700 12px/1.1 system-ui;cursor:pointer;touch-action:manipulation;white-space:normal}
 #${NAV_ID} .cw-themed-system-link{all:unset;box-sizing:border-box;position:relative!important;min-width:0!important;width:100%!important;height:100%!important;display:grid!important;place-items:center!important;border-right:1px solid #d6ab4f38!important;background:var(--system-panel)!important;box-shadow:inset 0 1px 0 #f6dda044,inset 0 -1px 0 #765018!important;text-decoration:none!important;cursor:pointer!important;touch-action:manipulation!important;-webkit-tap-highlight-color:transparent!important;overflow:hidden!important;opacity:1!important;filter:none!important;transition:opacity .16s ease,filter .16s ease,transform .16s ease,box-shadow .16s ease!important}
 #${NAV_ID} .cw-themed-system-link{grid-row:1;border:1px solid #d6ab4f38!important;border-radius:9px!important}
+#${NAV_ID} .cw-themed-system-link{touch-action:pan-x pinch-zoom!important;user-select:none;-webkit-user-drag:none}
+#${NAV_ID} .cw-themed-system-link.is-arcade-dragging{transform:translateY(var(--cw-mascot-lift,0px))!important;transition:none!important;z-index:5}
+#${NAV_ID} .cw-themed-system-link.is-arcade-open{transform:translateY(-22px)!important;z-index:5}
+#${NAV_ID} .cw-arcade-cue{position:absolute;top:2px;right:5px;z-index:2;color:#fff4ce;font:800 13px/1 system-ui;text-shadow:0 1px 4px #000;pointer-events:none}
+#${NAV_ID} .cw-nav-feedback{position:absolute;left:8px;right:8px;bottom:calc(100% + 8px);padding:10px 12px;border:1px solid #f1cf7a88;border-radius:12px;background:#17121ff5;color:#fff4ce;font:13px/1.4 system-ui;box-shadow:0 6px 22px #0008}
+#${NAV_ID} .cw-nav-feedback[hidden]{display:none}
 #${NAV_ID} .cw-themed-system-link::before{content:"";position:absolute;z-index:0;inset:0;border-radius:inherit;opacity:.72;pointer-events:none;background-image:linear-gradient(180deg,color-mix(in srgb,var(--system-shade) 26%,transparent),color-mix(in srgb,#08070d 46%,transparent)),var(--system-art);background-size:cover;background-position:center;background-repeat:no-repeat;filter:saturate(1.16);transition:opacity .18s ease}
 #${NAV_ID} .cw-themed-system-link::after{content:"";position:absolute;z-index:0;inset:6px 5px;border-radius:11px;opacity:0;pointer-events:none;background:radial-gradient(ellipse at 28% 68%,color-mix(in srgb,var(--system-glow) 42%,transparent) 0 8%,transparent 48%),radial-gradient(ellipse at 72% 35%,color-mix(in srgb,var(--system-glow) 30%,transparent) 0 7%,transparent 45%),linear-gradient(180deg,color-mix(in srgb,var(--system-shade) 34%,transparent),transparent 76%);filter:blur(10px) saturate(1.16);transform:scale(.94);transition:opacity .28s ease,transform .34s ease}
 #${NAV_ID} .cw-themed-system-link[data-sprite-ready="true"]::after{opacity:.74;transform:scale(1.03)}
@@ -177,7 +193,7 @@ html.cw-themed-system-nav-active[data-cw-themed-current="living-school"] .ls-com
 @keyframes cw-nav-guide-pulse{from{transform:translateY(-2px) scale(1)}to{transform:translateY(-5px) scale(1.03)}}
 @media(max-width:680px){:root{--cw-themed-nav-height:146px}#${NAV_ID}{grid-template-rows:minmax(0,1fr) 44px!important;width:100vw!important;border-left:0!important;border-right:0!important;gap:4px!important;padding-left:max(4px,env(safe-area-inset-left))!important;padding-right:max(4px,env(safe-area-inset-right))!important}#${NAV_ID} .cw-themed-system-button{flex-direction:column;gap:3px;padding:3px 2px}#${NAV_ID} .cw-themed-system-avatar-wrap{width:52px;height:52px;border-radius:11px}#${NAV_ID} .cw-themed-system-copy{text-align:center;font-size:11px;line-height:1.05}#${NAV_ID} .cw-themed-system-copy b{display:none}#${NAV_ID} .cw-nav-tools{font-size:11px;min-height:44px}}
 @media(max-width:430px){#${NAV_ID} .cw-themed-system-copy{font-size:10px}#${MENU_ID}{width:calc(100vw - 16px)!important;max-height:56dvh!important}}
-@media(prefers-reduced-motion:reduce){#${NAV_ID} .cw-themed-system-link,#${NAV_ID} .cw-themed-system-link::after,#${NAV_ID} .cw-themed-system-avatar,#${NAV_ID} .cw-themed-system-avatar-wrap,#${NAV_ID} .cw-themed-system-avatar-wrap::after{transition:none}#${NAV_ID} .cw-themed-system-link.is-onboarding-highlight{animation:none}}
+@media(prefers-reduced-motion:reduce){#${NAV_ID} .cw-themed-system-link,#${NAV_ID} .cw-themed-system-link::after,#${NAV_ID} .cw-themed-system-avatar,#${NAV_ID} .cw-themed-system-avatar-wrap,#${NAV_ID} .cw-themed-system-avatar-wrap::after{transition:none!important}#${NAV_ID} .cw-themed-system-link.is-onboarding-highlight{animation:none}}
 `;
   document.head.append(style);
 }
@@ -202,14 +218,14 @@ function listFor(system){return globalThis.CivweaveAvatarExpressionDirectorV343?
 function setExpression(system,expression='neutral',source='default',reason=''){
   const link=linkFor(system);if(!link)return false;const list=listFor(system),name=list.includes(String(expression))?String(expression):'neutral',index=Math.max(0,list.indexOf(name));
   link.dataset.expression=name;link.dataset.expressionSource=source;link.style.setProperty('--sprite-col',String(index%5));link.style.setProperty('--sprite-row',String(Math.floor(index/5)));
-  const item=itemFor(system),status=reason?`${name}: ${reason}`:name;link.title=`${item?.character||system} · ${item?.label||system} — ${status}. Tap to open; hold for shortcuts.`;link.setAttribute('aria-description',`${item?.label||system} status: ${status}. Tap to open. Press and hold for shortcuts.`);return true;
+  const item=itemFor(system),status=reason?`${name}: ${reason}`:name;link.title=`${item?.character||system} · ${item?.label||system} — ${status}. Tap to open; slide up for arcade; hold for shortcuts.`;link.setAttribute('aria-description',`${item?.label||system} status: ${status}. Tap to open. Slide up for arcade. Press and hold for shortcuts.`);return true;
 }
 function subsystemActive(system){const row=explicitState.get(system);if(!row)return false;if(row.expiresAt&&Number(row.expiresAt)<=Date.now()){explicitState.delete(system);return false}return row.state!=='neutral'&&!row.cleared}
 function applySubsystem(detail={}){const system=String(detail.system||'');if(!SYSTEMS.some(x=>x.id===system))return false;if(detail.cleared||detail.state==='neutral'){explicitState.delete(system);return setExpression(system,'neutral',String(detail.source||'subsystem-clear'),String(detail.reason||''))}explicitState.set(system,{...detail});return setExpression(system,String(detail.expression||'neutral'),String(detail.source||'subsystem'),String(detail.reason||''))}
 function applyChat(detail={}){const system=String(detail.system||'');if(!system||subsystemActive(system))return false;return setExpression(system,String(detail.expression||'neutral'),String(detail.source||'chat'))}
 function hydrate(){const rows=globalThis.CivweaveSubsystemAvatarStateV347?.all?.()||{};for(const row of Object.values(rows))applySubsystem(row)}
 function syncCurrentSelection(current=currentSystem()){if(!SYSTEMS.some(item=>item.id===current))return false;document.documentElement.dataset.cwThemedCurrent=current;for(const item of SYSTEMS){const link=linkFor(item.id);if(!link)continue;const selected=item.id===current;link.classList.toggle('is-current',selected);if(selected)link.setAttribute('aria-current','page');else link.removeAttribute('aria-current')}return true}
-function syncUnread(){const chat=globalThis.CivweaveGuideChatSurfaceV350||globalThis.CivweavePersistentGuideChatV215;for(const item of SYSTEMS){const link=linkFor(item.id);if(!link)continue;let unread=false;try{unread=Boolean(chat?.hasUnread?.(item.id))}catch{}if(unread)link.dataset.hasUpdate='true';else delete link.dataset.hasUpdate;link.setAttribute('aria-label',`${item.character} · ${item.label}.${unread?' Updates available.':''} Tap to open ${item.label}. Press and hold for shortcuts.`)}}
+function syncUnread(){const chat=globalThis.CivweaveGuideChatSurfaceV350||globalThis.CivweavePersistentGuideChatV215;for(const item of SYSTEMS){const link=linkFor(item.id);if(!link)continue;let unread=false;try{unread=Boolean(chat?.hasUnread?.(item.id))}catch{}if(unread)link.dataset.hasUpdate='true';else delete link.dataset.hasUpdate;link.setAttribute('aria-label',`${item.character} · ${item.label}.${unread?' Updates available.':''} Tap to open ${item.label}. Slide up for arcade. Press and hold for shortcuts.`)}}
 function syncOnboarding(){for(const item of SYSTEMS)linkFor(item.id)?.classList.toggle('is-onboarding-highlight',item.id===onboardingSystem)}
 function ensureMenu(){
   if(menu?.isConnected)return menu;menu=document.getElementById(MENU_ID)||document.createElement('div');menu.id=MENU_ID;menu.hidden=true;menu.setAttribute('role','menu');menu.setAttribute('aria-label','Guide shortcuts');
@@ -226,10 +242,65 @@ function openQuickMenu(system,{focus=true}={}){
   menu.hidden=false;positionMenu(link);link.classList.add('is-menu-open');link.setAttribute('aria-expanded','true');if(focus)requestAnimationFrame(()=>menu.querySelector('[role="menuitem"]')?.focus({preventScroll:true}));try{dispatchEvent(new CustomEvent('civweave:navigation-quick-menu-opened',{detail:{system,version:VERSION}}))}catch{}return true;
 }
 function closeQuickMenu({restoreFocus=false}={}){if(!menu||menu.hidden)return false;const system=menuSystem,link=linkFor(system);menu.hidden=true;menuSystem='';link?.classList.remove('is-menu-open');link?.setAttribute('aria-expanded','false');if(restoreFocus)link?.focus({preventScroll:true});return true}
-function cancelHold(){if(!hold)return;clearTimeout(hold.timer);hold=null}
-function startHold(event,link){if(event.button!=null&&event.button!==0)return;cancelHold();const system=String(link.dataset.system||''),startX=Number(event.clientX)||0,startY=Number(event.clientY)||0,pointerId=event.pointerId;hold={system,link,startX,startY,pointerId,opened:false,timer:setTimeout(()=>{if(!hold||hold.system!==system)return;hold.opened=true;suppressClickUntil=Date.now()+700;openQuickMenu(system,{focus:false});try{navigator.vibrate?.(10)}catch{}},HOLD_MS)}}
-function moveHold(event){if(!hold||event.pointerId!==hold.pointerId)return;if(Math.hypot((Number(event.clientX)||0)-hold.startX,(Number(event.clientY)||0)-hold.startY)>MOVE_TOLERANCE)cancelHold()}
-function finishHold(event){if(!hold||event.pointerId!==hold.pointerId)return;const opened=hold.opened;cancelHold();if(opened){event.preventDefault();event.stopPropagation()}}
+function cancelHold(){if(!hold)return;const previous=hold;hold=null;clearTimeout(previous.timer);previous.link.classList.remove('is-arcade-dragging');previous.link.style.removeProperty('--cw-mascot-lift');try{previous.link.releasePointerCapture?.(previous.pointerId)}catch{}}
+function startHold(event,link){
+  if(event.button!=null&&event.button!==0||event.isPrimary===false)return;
+  cancelHold();const system=String(link.dataset.system||''),startX=Number(event.clientX)||0,startY=Number(event.clientY)||0,pointerId=event.pointerId;
+  hold={system,link,startX,startY,pointerId,opened:false,moved:false,dx:0,dy:0,timer:setTimeout(()=>{if(!hold||hold.system!==system||hold.moved)return;hold.opened=true;suppressClickUntil=Date.now()+700;openQuickMenu(system,{focus:false});try{navigator.vibrate?.(10)}catch{}},HOLD_MS)};
+  try{link.setPointerCapture?.(pointerId)}catch{}
+}
+function moveHold(event){
+  if(!hold||event.pointerId!==hold.pointerId)return;
+  hold.dx=(Number(event.clientX)||0)-hold.startX;hold.dy=(Number(event.clientY)||0)-hold.startY;
+  if(Math.hypot(hold.dx,hold.dy)<=MOVE_TOLERANCE)return;
+  hold.moved=true;clearTimeout(hold.timer);suppressClickUntil=Date.now()+700;
+  const upward=hold.dy<0&&Math.abs(hold.dy)>Math.abs(hold.dx)*1.2;
+  if(upward){closeQuickMenu({restoreFocus:false});hold.link.classList.add('is-arcade-dragging');hold.link.style.setProperty('--cw-mascot-lift',`${Math.max(-72,hold.dy)}px`);if(event.cancelable)event.preventDefault()}
+  else{hold.link.classList.remove('is-arcade-dragging');hold.link.style.removeProperty('--cw-mascot-lift')}
+}
+function finishHold(event){
+  if(!hold||event.pointerId!==hold.pointerId)return;
+  const {system,opened,moved,dx,dy}=hold,swipe=moved&&dy<=-ARCADE_SWIPE&&Math.abs(dy)>Math.abs(dx)*1.2;
+  cancelHold();if(opened||moved){suppressClickUntil=Date.now()+700;event.preventDefault();event.stopPropagation()}
+  if(swipe)void openArcade(system);
+}
+function navFeedback(message=''){
+  const nav=document.getElementById(NAV_ID);if(!nav)return;
+  let status=nav.querySelector('.cw-nav-feedback');
+  if(!status){status=document.createElement('div');status.className='cw-nav-feedback';status.setAttribute('role','status');status.setAttribute('aria-live','polite');nav.append(status)}
+  status.textContent=message;status.hidden=!message;
+}
+function loadArcadeScript(path,ready){
+  if(ready())return Promise.resolve();
+  return new Promise((resolve,reject)=>{
+    const existing=[...document.scripts].find(node=>{try{return new URL(node.src,location.href).pathname===path.split('?')[0]}catch{return false}}),script=existing||document.createElement('script');
+    let settled=false;
+    const finish=error=>{if(settled)return;settled=true;clearTimeout(timer);script.removeEventListener('load',loaded);script.removeEventListener('error',failed);if(error){if(!existing)script.remove();reject(error)}else resolve()};
+    const loaded=()=>finish(ready()?null:new Error('Arcade is unavailable. Try opening it again.'));
+    const failed=()=>finish(new Error('Arcade could not load. Connect once to download it, then try again.'));
+    const timer=setTimeout(failed,10000);
+    script.addEventListener('load',loaded,{once:true});script.addEventListener('error',failed,{once:true});
+    if(!existing){script.src=path;script.async=false;document.head.append(script)}
+    else if(ready())finish();
+  });
+}
+function ensureArcade(){
+  if(globalThis.CivweaveArcadeV1?.open)return Promise.resolve(globalThis.CivweaveArcadeV1);
+  if(arcadePromise)return arcadePromise;
+  if(!document.querySelector('link[data-cw-arcade-style]')){const style=document.createElement('link');style.rel='stylesheet';style.href='/app/arcade-v1.css?v=1.0.0';style.dataset.cwArcadeStyle='true';document.head.append(style)}
+  arcadePromise=loadArcadeScript('/app/civweave-ledger-contract-v1.js?v=1.0.1',()=>Boolean(globalThis.CivweaveLedgerContractV1))
+    .then(()=>loadArcadeScript('/app/cw-reward-ledger-v2.js?v=2.2.0-atomic-burns',()=>Boolean(globalThis.CivweaveCanonicalRewardsV2?.burnBundle)))
+    .then(()=>loadArcadeScript('/app/arcade-v1.js?v=1.0.0',()=>Boolean(globalThis.CivweaveArcadeV1?.open)))
+    .then(()=>globalThis.CivweaveArcadeV1).finally(()=>{arcadePromise=null});
+  return arcadePromise;
+}
+async function openArcade(system=currentSystem()){
+  if(!itemFor(system))return false;
+  closeQuickMenu({restoreFocus:false});const request=++arcadeRequest,link=linkFor(system);link?.setAttribute('aria-busy','true');navFeedback('Opening arcade…');
+  try{const arcade=await ensureArcade();if(request!==arcadeRequest)return false;const opened=arcade.open(system,{returnFocus:link});navFeedback(opened?'':'Arcade could not open. Try again.');return Boolean(opened)}
+  catch(error){if(request===arcadeRequest)navFeedback(String(error?.message||'Arcade could not open. Try again.'));return false}
+  finally{link?.removeAttribute('aria-busy')}
+}
 function routeSystem(system,feature=''){const item=itemFor(system);if(!item)return false;ROUTES?.authorize?.();let url;try{url=ROUTES?.urlFor?.(system,{version:'1.0.163',source:currentSystem()||'navigation'})||new URL(item.fallback,location.origin)}catch{url=new URL(item.fallback,location.origin)}if(feature)url.searchParams.set('feature',feature);location.assign(url.href);return true}
 function reveal(target){if(!target)return false;let node=target;if(node.matches?.('details'))node.open=true;for(let parent=node.parentElement;parent;parent=parent.parentElement)if(parent.matches?.('details'))parent.open=true;requestAnimationFrame(()=>{target.scrollIntoView?.({behavior:'smooth',block:'start'});const focusable=target.matches?.('button,a,input,select,textarea,summary,[tabindex]')?target:target.querySelector?.('button,a,input,select,textarea,summary,[tabindex]');focusable?.focus?.({preventScroll:true})});return true}
 function openChat(system){const chat=globalThis.CivweaveGuideChatSurfaceV350||globalThis.CivweavePersistentGuideChatV215;try{return Boolean(chat?.open?.({guide:system,focus:true}))}catch{return false}}
@@ -244,7 +315,15 @@ function activateLocalFeature(system,feature){
   if(system==='anarchadia'){if(feature==='passport'){document.querySelector('[data-screen-target="home"]')?.click();return reveal(document.querySelector('.ac-passport'))}if(feature==='governance'){const control=document.querySelector('[data-ag145-open]');if(control){control.click();return true}return false}const control=document.querySelector(`[data-screen-target="${feature}"]`);if(control){control.click();return true}return false}
   return false;
 }
-function launchFeature(system,feature){closeQuickMenu({restoreFocus:false});if(system==='civweave'&&feature==='reader'){location.assign('/app/persistent-system-shell-v1.html?system=civweave&nativePage=reader&installed=1');return true;}if(feature==='settings'&&openSettings())return true;if(system===currentSystem()&&activateLocalFeature(system,feature))return true;return routeSystem(system,feature)}
+function launchFeature(system,feature){
+  closeQuickMenu({restoreFocus:false});
+  if(feature==='arcade'){void openArcade(system);return true}
+  if(feature==='guild-tasks'){const shell=globalThis.CivweavePersistentSystemShellV1;if(shell?.navigate)return shell.navigate('civweave',{nativePage:'guild-quests',source:'guild-tasks-shortcut'});location.assign('/app/persistent-system-shell-v1.html?system=civweave&nativePage=guild-quests&installed=1');return true}
+  if(feature==='survival'){const actions=globalThis.CivweavePersistentShellActionsV1;if(actions?.openSurvival)return actions.openSurvival();location.assign('/app/survival/index.html');return true}
+  if(feature==='collective'){const actions=globalThis.CivweavePersistentShellActionsV1;if(actions?.openStarling){void actions.openStarling().then(opened=>{if(!opened)navFeedback('Collective could not open. Try again from Tools.');else navFeedback()});return true}navFeedback('Collective is available from the shared app. Open a lane and try again.');return false}
+  if(system==='civweave'&&feature==='reader'){location.assign('/app/persistent-system-shell-v1.html?system=civweave&nativePage=reader&installed=1');return true;}
+  if(feature==='settings'&&openSettings())return true;if(system===currentSystem()&&activateLocalFeature(system,feature))return true;return routeSystem(system,feature)
+}
 function clearRequestedFeature(){const url=new URL(location.href);if(!url.searchParams.has('feature'))return;url.searchParams.delete('feature');history.replaceState(history.state,'',`${url.pathname}${url.search}${url.hash}`)}
 function applyRequestedFeature(){const feature=String(new URLSearchParams(location.search).get('feature')||'').trim();if(!feature)return true;const system=currentSystem();if(!system)return false;const request=`${system}:${feature}`;if(EMBEDDED&&consumedFeature===request)return true;if(activateLocalFeature(system,feature)){if(EMBEDDED)consumedFeature=request;else clearRequestedFeature();return true}return false}
 function installRequestedFeatureLifecycle(){
@@ -259,10 +338,10 @@ function mount(){
   let nav=document.getElementById(NAV_ID);
   if(!nav){
     ROUTES?.authorize?.();nav=document.createElement('nav');nav.id=NAV_ID;nav.dataset.navigationRevision=VERSION;nav.dataset.shellRevision='v306-current-quest';nav.dataset.geometryRevision='responsive-dock-v2';nav.dataset.spriteFogRevision='load-aware-v1';nav.dataset.artRevision='full-tile-portraits-all-breakpoints-v1';nav.dataset.updateSignalRevision='sprite-backlight-v1';nav.setAttribute('aria-label','Civweave five-guide rail');
-    nav.innerHTML=SYSTEMS.map(item=>{const selected=item.id===current;return `<a class="cw-themed-system-link${selected?' is-current':''}" data-system="${item.id}" href="${href(item)}" target="_top" aria-label="${item.character} · ${item.label}. Tap to open ${item.label}. Press and hold for shortcuts." aria-haspopup="menu" aria-expanded="false"${selected?' aria-current="page"':''} style="--system-glow:${item.glow};--system-update:${item.update};--system-shade:${item.shade};--system-label:${item.labelColor};--system-shell:${item.shell};--system-ring:${item.ring};--system-panel:${item.panel};--system-art:url('${ART[item.id]}');--system-sheet:url('${SHEETS[item.id]}');--sprite-col:0;--sprite-row:0"><span class="cw-themed-system-button"><span class="cw-themed-system-avatar-wrap"><img class="cw-themed-system-fallback" src="${FALLBACK[item.id]}" alt=""><span class="cw-themed-system-avatar" role="img" aria-label="${item.character}"></span></span><span class="cw-themed-system-monogram" aria-hidden="true">${item.monogram}</span><span class="cw-themed-system-copy"><b>${item.character}</b><small>${item.label}</small></span></span></a>`}).join('');
-    nav.addEventListener('pointerdown',event=>{const link=event.target.closest?.('a[data-system]');if(link)startHold(event,link)});nav.addEventListener('pointermove',moveHold);nav.addEventListener('pointerup',finishHold);nav.addEventListener('pointercancel',cancelHold);
+    nav.innerHTML=SYSTEMS.map(item=>{const selected=item.id===current;return `<a class="cw-themed-system-link${selected?' is-current':''}" data-system="${item.id}" href="${href(item)}" target="_top" aria-label="${item.character} · ${item.label}. Tap to open ${item.label}. Slide up for arcade. Press and hold for shortcuts." aria-haspopup="menu" aria-keyshortcuts="ArrowUp ContextMenu Shift+Enter" aria-expanded="false"${selected?' aria-current="page"':''} style="--system-glow:${item.glow};--system-update:${item.update};--system-shade:${item.shade};--system-label:${item.labelColor};--system-shell:${item.shell};--system-ring:${item.ring};--system-panel:${item.panel};--system-art:url('${ART[item.id]}');--system-sheet:url('${SHEETS[item.id]}');--sprite-col:0;--sprite-row:0"><span class="cw-arcade-cue" aria-hidden="true">⌃</span><span class="cw-themed-system-button"><span class="cw-themed-system-avatar-wrap"><img class="cw-themed-system-fallback" src="${FALLBACK[item.id]}" alt=""><span class="cw-themed-system-avatar" role="img" aria-label="${item.character}"></span></span><span class="cw-themed-system-monogram" aria-hidden="true">${item.monogram}</span><span class="cw-themed-system-copy"><b>${item.character}</b><small>${item.label}</small></span></span></a>`}).join('');
+    nav.addEventListener('pointerdown',event=>{const link=event.target.closest?.('a[data-system]');if(link)startHold(event,link)});nav.addEventListener('pointermove',moveHold);nav.addEventListener('pointerup',finishHold);nav.addEventListener('pointercancel',cancelHold);nav.addEventListener('lostpointercapture',cancelHold);nav.addEventListener('dragstart',event=>event.preventDefault());
     nav.addEventListener('contextmenu',event=>{const link=event.target.closest?.('a[data-system]');if(!link)return;event.preventDefault();cancelHold();suppressClickUntil=Date.now()+500;openQuickMenu(link.dataset.system,{focus:true})});
-    nav.addEventListener('keydown',event=>{const link=event.target.closest?.('a[data-system]');if(!link)return;if(event.key==='ContextMenu'||event.key==='ArrowUp'||(event.key==='Enter'&&event.shiftKey)){event.preventDefault();openQuickMenu(link.dataset.system,{focus:true})}});
+    nav.addEventListener('keydown',event=>{const link=event.target.closest?.('a[data-system]');if(!link)return;if(event.key==='ArrowUp'){event.preventDefault();void openArcade(link.dataset.system)}else if(event.key==='ContextMenu'||(event.key==='Enter'&&event.shiftKey)){event.preventDefault();openQuickMenu(link.dataset.system,{focus:true})}});
     nav.addEventListener('click',event=>{const link=event.target.closest?.('a[data-system]');if(!link)return;event.preventDefault();if(Date.now()<suppressClickUntil)return;closeQuickMenu({restoreFocus:false});const target=String(link.dataset.system||'');syncCurrentSelection(target);routeSystem(target)});document.body.append(nav);
   }else{nav.dataset.navigationRevision=VERSION;nav.dataset.geometryRevision='responsive-dock-v2';nav.dataset.spriteFogRevision='load-aware-v1';nav.dataset.artRevision='full-tile-portraits-all-breakpoints-v1';nav.dataset.updateSignalRevision='sprite-backlight-v1'}
   let utilities=nav.querySelector('.cw-nav-utilities');
@@ -278,7 +357,10 @@ function ensureMounted(){if(EMBEDDED){clearEmbedded();return false}return mount(
 addEventListener('civweave:subsystem-avatar-state',event=>applySubsystem(event.detail||{}));
 addEventListener('civweave:subsystem-avatar-state-ready',hydrate);
 addEventListener('civweave:avatar-expression',event=>applyChat(event.detail||{}));
-addEventListener('civweave:system-route-changed',()=>{cancelHold();closeQuickMenu({restoreFocus:false});syncCurrentSelection()});
+addEventListener('civweave:system-route-changed',()=>{arcadeRequest++;cancelHold();closeQuickMenu({restoreFocus:false});navFeedback();globalThis.CivweaveArcadeV1?.close?.();syncCurrentSelection()});
+addEventListener('civweave:arcade-opened',event=>{for(const item of SYSTEMS)linkFor(item.id)?.classList.toggle('is-arcade-open',item.id===event.detail?.system)});
+addEventListener('civweave:arcade-closed',()=>{for(const item of SYSTEMS)linkFor(item.id)?.classList.remove('is-arcade-open')});
+addEventListener('pagehide',()=>{arcadeRequest++;cancelHold();globalThis.CivweaveArcadeV1?.close?.()});
 addEventListener('civweave:guide-chat-state',syncUnread);
 addEventListener('civweave:realm-guide-thread-changed',syncUnread);
 addEventListener('civweave:guide-chat-ready',syncUnread);

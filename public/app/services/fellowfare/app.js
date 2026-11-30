@@ -3,7 +3,7 @@
 // always move it onto the live marketplace and the current economy boundary.
 
 import './live-data-preflight-v3.js';
-import '../../cw-reward-ledger-v2.js?v=2.1.1-persisted-grants';
+import '../../cw-reward-ledger-v2.js?v=2.2.0-atomic-burns';
 import '../../civweave-live-data.js';
 import './marketplace-v2.js?v=2.1.0-visual-workflow';
 import './marketplace-v2-capabilities.js?v=1.0.2-stable-order-target-visual-workflow';

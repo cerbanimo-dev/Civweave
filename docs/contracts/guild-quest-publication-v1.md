@@ -1,4 +1,4 @@
-# Guild Quest publication
+# Guild Quest publication and member task requests
 
 Any current authenticated Guild member may explicitly submit a saved Weaveling Quest to their own Guild. A Quest is an existing `kind: weave-plan` record with a `civweave.intention-weave.v1` plan. Cerbanimo's internal `quest` records are Endeavors and are not accepted here. Publication does not activate, move, or modify the original device-owned Quest.
 
@@ -16,6 +16,10 @@ All routes use the existing member bearer token and `nodeId` query/header. The s
 | `GET /api/node/quests/{id}` | Publication ID | `{ok, publication}`; withdrawn records are visible only to their publishing member |
 | `POST /api/node/quests/publish` | `{quest, expectedRevision}` | `{ok, publication, idempotent, created}`; 201 for a new publication, 200 for an update or identical replay |
 | `POST /api/node/quests/{id}/withdraw` | `{expectedRevision}` | Same publication response with `status: withdrawn`; removes it from shared listing |
+| `GET /api/node/quests/tasks` | Optional `limit` (1–100), opaque `cursor` | `{ok, schema, nodeId, guildId, tasks, nextCursor}` containing only tasks sent by or addressed to the authenticated member, with active requests first |
+| `POST /api/node/quests/tasks` | `{requestId, publicationId, expectedPublicationRevision, pathIndex, stepIndex, recipientUserId, recipientLabel?}` | `{ok, nodeId, guildId, task, idempotent, created}`; creates a private request for one step of the sender's published Quest |
+| `GET /api/node/quests/tasks/{id}` | Task ID | `{ok, nodeId, guildId, task}` for either participant; 404 for others |
+| `POST /api/node/quests/tasks/{id}/progress` | `{status, expectedRevision}` | Confirmed task and revision; only the recipient reports progress, only the sender cancels |
 
 A publication contains `schema: civweave.guild-quest-publication.v1`, a server-derived stable `id`, `guildId`, original publishing `nodeId`, `authorUserId`, `revision`, `status`, `publishedAt`, `updatedAt`, and the projected `quest`. `authorUserId` identifies the submitting member; it does not make an authorship claim about the content. The same member and source Quest have one publication per Guild. A mobile member may read records published by a member on another starter node; the list envelope's `guildId` is the common destination.
 
@@ -29,4 +33,30 @@ Request bodies are bounded to 96 KiB, plans to 12 paths, each path to 64 steps, 
 
 Existing Durable Object transactional storage makes revision comparison, record changes, and the published index atomic. The node-cloud internal route requires a separate domain-derived authority token and accepts only the server-resolved member; exposing the same path through normal node routing does not bypass authorization.
 
-`scripts/test-guild-quest-publications-v1.mjs` verifies two independent members, session and Guild isolation, current membership, private-field stripping, revision conflicts, withdrawal, pagination, and standalone mobile residents across starter nodes. `scripts/test-guild-quest-publication-ui-v1.mjs` exercises the existing carousel and explicit submission with independent browser storage.
+## Member task requests
+
+The existing publication owner also owns the coordination receipt for a task request. This is not a second Quest, Action Board, proof engine, family database, or member authority. The sender selects a step from their already published Quest, enters the recipient's existing Guild member ID, reviews the named step and Guild, and explicitly sends it. The optional 60-character recipient label is an unverified convenience label, shared with the recipient. A member can copy their own ID from the task panel; there is no public roster enumeration or contact lookup.
+
+Both deployments resolve recipient membership through the existing membership owner. Node-cloud queries its capacity authority for that node; the standalone mobile edge uses its existing resident registry across the Guild's starter nodes and rejects banned recipients. Missing recipient verification fails closed. Every external request still authenticates current membership, so a revoked member cannot read or update old tasks.
+
+A task contains `schema: civweave.guild-quest-task.v1`, a stable server-generated ID, Guild/node scope, sender and recipient IDs, the optional label, publication ID/revision and exact path/step indexes, a bounded snapshot of the Quest/path/step title and step description, status, revision, and server timestamps. The source publication must still be published at the reviewed revision when the task is created. Later source edits and withdrawal do not silently rewrite or cancel an existing request; the sender can explicitly cancel active requests.
+
+Task identities and reports are absent from the shared publication and Guild-wide list. Task read/list/update endpoints return records only to their two participants, without a Guildkeeper override. These are authenticated server-stored records, not encrypted private-message envelopes. Task creation does not transfer the sender's private Quest, evidence, conversations, or credentials. The title and description were already part of the reviewed Guild publication.
+
+| Actor | From | To | Meaning |
+| --- | --- | --- | --- |
+| Recipient | `pending` | `in-progress` | Explicitly starts the requested task |
+| Recipient | `in-progress` | `done` | Reports done to the sender |
+| Recipient | `done` | `in-progress` | Corrects or reopens their own report |
+| Recipient | `pending`, `in-progress` | `declined` | Declines further work on the request |
+| Sender | `pending`, `in-progress` | `cancelled` | Cancels their request |
+
+“Reported done” is a member statement, not validated evidence. No task status activates or completes the original Quest, changes an Action Board action, creates a proof/review receipt, mints a reward, or grants control of a device. Family use works through ordinary willing Guild participants; membership and recipient labels are not a verified parent/child relationship. Guardian controls remain a separate, unimplemented authority boundary.
+
+Creation retries use a client-generated `requestId` scoped to the sender and Guild. Identical retries return the existing task, including any newer progress; changed details with the same request ID fail with 409. Status writes compare the latest revision transactionally, and repeated identical current/immediately-prior status requests are idempotent. Record and participant index updates are atomic. Pages contain at most 100 records, active requests precede finished ones, the Guild retains at most 2,000 requests, and each sender may retain at most 500. Terminal tasks still count toward retention; no silent deletion is performed.
+
+The existing tracker shows Tasks for me / Sent tasks, server-confirmed statuses, an explicit refresh, a copy-member-ID control, and Send task inside the selected published map step. `CivweaveGuildQuestTrackerV1.openTasks()` and the bounded `?tasks=1` entry select the task panel. Requests are fetched when the board opens, on an existing online event, and on explicit refresh; there is no polling, push notification, read receipt, background device surveillance, or claim that the recipient has received a notification. Network failures preserve the form or last loaded list and never mark an unsuccessful send/update as delivered. Local Quests and Action Board work remain available without signing in.
+
+The worker changes must be deployed along with the client to enable hosted task operations. They use the existing API mount and Durable Object storage, without a new binding, migration, or separate database. An older or unavailable worker yields a visible error in the task panel.
+
+`scripts/test-guild-quest-publications-v1.mjs` verifies two independent members, session and Guild isolation, revoked and invalid recipients, participant-only task visibility, private-field stripping, revision conflicts, idempotent retry, invalid transitions, withdrawal, bounded active-first pagination, and standalone mobile residents across starter nodes. `scripts/test-guild-quest-publication-ui-v1.mjs` exercises the existing carousel and explicit submission, two-device task assignment/start/report/refresh, an unrelated third member, and unsuccessful/offline updates with independent browser storage.

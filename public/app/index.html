@@ -8,10 +8,10 @@
   <title>Civweave · Optional offline setup</title>
   <script>
   // Legacy installer links, including ?install=required, lead straight to the browser campus.
-  // The installer is available only by deliberate choice (?install=1 or ?manage=1).
+  // The installer is available only by deliberate choice (?install=1 or ?manage=downloads).
   (()=>{'use strict';
     const params=new URLSearchParams(location.search);
-    if(params.get('install')==='1'||params.get('manage')==='1'||params.get('offline')==='1')return;
+    if(params.get('install')==='1'||['1','downloads'].includes(params.get('manage'))||params.get('offline')==='1')return;
     const target=new URL('/app/working-campus-v440.html',location.origin);
     for(const key of ['lang','locale','guild','host','system'])if(params.has(key))target.searchParams.set(key,params.get(key));
     target.searchParams.set('source','browser-first-threshold-v1');

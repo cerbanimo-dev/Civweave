@@ -17,7 +17,7 @@ const [wrapper,assets,generator,release,installer,completion,recovery,rootBridge
   read('package.json'),read('VERSION')
 ]);
 
-const shellRevision='shell-assets-v1-repair-v450-desktop-startup-bounded';
+const shellRevision='shell-assets-v1-repair-v450-desktop-startup-bounded-clear-signal-v2-arcade-v1';
 const releaseRevision='release-generation-boundary-v10-bounded-release-storage';
 const installerRevision='v14-observer-quiescence';
 const output=generator.match(/const output=(`[^]*?`);\s*if\(process\.argv/);
@@ -72,6 +72,10 @@ assert.deepEqual(Array.from(context.self.CivweaveShellAssetsV1.requiredNavigatio
 for(const pathname of media)assert.ok(context.REQUIRED_SHELL_ASSETS.includes(pathname));
 for(const file of ['civweave-branded-heart-192-v449.png','civweave-branded-heart-512-v449.png','civweave-branded-heart-maskable-512-v449.png'])assert.ok(context.OPTIONAL_SHELL_ASSETS.includes('/app/logos/'+file),'Keep the current launch branding.');
 assert.ok(context.OPTIONAL_SHELL_ASSETS.includes(`/app/pwa-install-prompt-v250.js?v=${installerRevision}`));
+for(const pathname of ['/app/arcade-v1.js','/app/arcade-v1.css']){
+  assert.ok(context.OPTIONAL_SHELL_ASSETS.includes(pathname),'Arcade is available offline without gating startup.');
+  assert.equal(context.REQUIRED_SHELL_ASSETS.includes(pathname),false);
+}
 const pkg=JSON.parse(packageText),suites=['test-installer-observer-quiescence-v1.mjs','test-pwa-start-bounded-launch-v1.mjs','test-release-storage-boundary-v1.mjs'];
 for(const suite of suites){assert.ok(pkg.scripts['test:desktop-pwa']?.includes('scripts/'+suite));assert.equal(workflow.split("'scripts/"+suite+"'").length-1,2,'Desktop CI must select both PR and push changes to '+suite)}
 assert.ok(pkg.scripts['check:runtime'].includes('npm run test:desktop-pwa'));

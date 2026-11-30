@@ -1,7 +1,7 @@
 (()=>{
 'use strict';
 if(globalThis.CivweaveQuestPathwayMapV1)return;
-const VERSION='1.2.0-four-lane-game-board';
+const VERSION='1.2.1-native-controls';
 const LANES=Object.freeze([
   {id:'living-school',label:'Living School',verb:'Learn',color:'#9acb70',glyph:'✧'},
   {id:'cerbanimo',label:'Cerbanimo',verb:'Build',color:'#bb79ff',glyph:'⚒'},
@@ -130,7 +130,7 @@ function bind(host,callback){
   const click=event=>{
     const motion=event.target.closest?.('[data-quest-map-motion]');
     if(motion&&host.contains(motion)){const map=motion.closest('[data-quest-pathway-map]');if(!map)return;cancel();map.dataset.motion=map.dataset.motion==='paused'?'running':'paused';motion.setAttribute('aria-pressed',String(map.dataset.motion==='paused'));motion.textContent=map.dataset.motion==='paused'?'Resume effects':'Pause effects';return}
-    const button=buttonFor(event.target);cancel();if(suppressed===button){suppressed=null;if(event.detail>0){event.preventDefault();return}}dispatch(button,event);
+    const button=buttonFor(event.target);cancel();if(button&&suppressed===button){suppressed=null;if(event.detail>0){event.preventDefault();return}}dispatch(button,event);
   };
   const down=event=>{
     cancel();suppressed=null;const button=buttonFor(event.target);if(event.button!==0||event.isPrimary===false||!button?.matches('[data-quest-map-graph-node][data-quest-map-action="inspect"]')||button.disabled||!host.contains(button))return;

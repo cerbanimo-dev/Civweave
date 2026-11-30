@@ -20,7 +20,9 @@ assert.doesNotMatch(sources.gateway,/data-load-local-model-management/,'Canonica
 assert.doesNotMatch(sources.gateway,/bootstrap-v266|runtime-v266|runtime-bridge-v266|test-pulse-v269|navigator\.gpu|new Worker\(/);
 const openBlock=sources.gateway.slice(sources.gateway.indexOf('function open(launcher)'),sources.gateway.indexOf('function ensure()'));
 for(const forbidden of ['await ','fetch(','.generate(','new Worker(','navigator.gpu','showModal(','ensureManagement('])assert.ok(!openBlock.includes(forbidden),`Canonical Settings open path regained ${forbidden}.`);
-assert.match(openBlock,/afterPaint\(\(\)=>void ensureSettingsUI\(layer\)\)/,'Only lightweight shared Settings composition may attach after the first paint.');
+assert.doesNotMatch(openBlock,/ensureSettingsUI\(/,'Opening everyday preferences must not load optional membership or provider composition.');
+assert.match(sources.gateway,/if\(name==='membership'\)afterPaint\(\(\)=>void ensureSettingsUI\(layer\)\)/,'Membership composition remains available through an explicit tab action.');
+assert.match(sources.gateway,/data-settings-advanced[^\n]+event\.target\.open[^\n]+ensureSettingsUI\(layer\)/,'Advanced AI composition remains available through its explicit disclosure.');
 const localTabBlock=sources.gateway.slice(sources.gateway.indexOf("if(name==='local-models')"),sources.gateway.indexOf("if(name==='membership')"));
 assert.match(localTabBlock,/afterPaint\(\(\)=>void ensureManagement\(layer\)\)/);
 assert.doesNotMatch(localTabBlock,/local-inference-cancel-requested|requestInferenceQuiescence|new Worker|\.generate\(|navigator\.gpu/);
