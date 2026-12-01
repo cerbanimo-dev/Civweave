@@ -28,26 +28,51 @@ button:disabled{opacity:.55;cursor:wait}.primary{border-color:#86e4d177;backgrou
 #experience-form,.stack{display:grid;gap:10px}#experience-form label{font-weight:750}textarea{width:100%;min-height:138px;resize:vertical;border:1px solid #86e4d155;border-radius:12px;background:#07131f;color:var(--text);padding:12px;font:16px/1.5 Inter,system-ui,sans-serif}textarea:focus-visible{outline:2px solid var(--mint);outline-offset:2px}.actions{display:flex;flex-wrap:wrap;gap:8px}.actions>*{flex:1}.status p{margin:0}.status [role=status]{font-size:13px;overflow-wrap:anywhere;min-height:1.5em}[data-state=error]{color:#ffceab}#ai-options{padding:12px;border:1px solid #f2d48344;border-radius:12px;background:#f2d48308}
 .experience{min-width:0}.experience h2{margin:0 0 8px;font:700 clamp(23px,3vw,30px)/1.2 Georgia,serif}.experience>p{margin:0 0 18px;color:var(--muted);overflow-wrap:anywhere}.room-detail{margin-top:14px;padding:16px;border:1px solid #86e4d144;border-radius:15px;background:linear-gradient(125deg,#86e4d10d,#b99cff09);overflow-wrap:anywhere}.room-detail h3{margin:0;font-size:20px}.room-detail h4{margin:0 0 5px}.room-detail p{color:#c7d8d6;margin:5px 0}.room-guide{display:flex;align-items:center;gap:12px;margin-bottom:12px}.room-guide img{width:64px;height:64px;object-fit:contain;flex:none;filter:drop-shadow(0 0 12px #86e4d133)}.station{padding-top:12px;margin-top:12px;border-top:1px solid #ffffff16}.station .meta{margin-bottom:6px}.portal ul{padding-left:20px;margin-bottom:0}.portal li+li{margin-top:8px}.portal li{overflow-wrap:anywhere}.full-width{grid-column:1/-1;min-width:0}.map-inspection{margin-top:12px;padding:12px;border-left:3px solid var(--mint);background:#86e4d10b;white-space:pre-wrap;overflow-wrap:anywhere}summary{cursor:pointer;min-height:44px;padding:10px 0}.page-footer{padding:0 18px 24px;max-width:1280px;margin:0 auto;color:#8ea3a6;font-size:12px}
 @media(max-width:760px){main{grid-template-columns:1fr;padding:12px}.rooms{grid-template-columns:1fr}.page-header{padding-left:12px;padding-right:12px}.page-header p{font-size:13px}.card{padding:14px}.room p{min-height:0}}
+
+/* Room doors, not repeated paragraphs: one highlighted room exposes its details. */
+body{background:radial-gradient(circle at 60% 2%,#3d2458 0,transparent 35rem),linear-gradient(148deg,#10152b,#08121f 70%);}
+.page-header{position:static;background:#171932c4;border-color:#bb9cf36b}
+.page-header>div{display:grid;grid-template-columns:clamp(50px,10vw,68px) minmax(0,1fr);gap:12px;align-items:center;max-width:1244px;margin:auto}
+.page-header img{display:block;width:100%;height:auto;filter:drop-shadow(0 3px 9px #ffdc8861)}
+.page-header h1{color:#fff2d5}
+.page-header small{color:#cbefff}
+.card{border-color:#bca1e453;background:linear-gradient(158deg,#232043,#0e1b2c);box-shadow:0 14px 38px #06071b61}
+.status #create-experience{flex-direction:column;gap:5px;min-height:106px;background:radial-gradient(ellipse at 50% 25%,#5a3b56,#1d1a34 76%);border-color:#ffda87b3;color:#fff0c9;font-size:17px;box-shadow:inset 0 0 15px #f6bd6640}
+.status #create-experience img{display:block;width:54px;height:54px;object-fit:contain;filter:drop-shadow(0 0 8px #ffdc9080)}
+.status #generate-experience{background:#ffdc93;color:#25152d;border-color:#ffe4a5}
+.cw-commons-map{gap:8px}.cw-commons-map img{display:block;width:27px;height:27px;object-fit:contain}
+.rooms{grid-template-columns:repeat(auto-fit,minmax(min(142px,100%),1fr));gap:8px}
+.room{position:relative;padding:0;min-width:0;background:#101835}
+.room .cw-room-door{position:relative;display:flex;flex-direction:column;gap:5px;justify-content:center;min-height:110px;width:100%;min-width:0;padding:10px 7px;text-align:center;border-radius:36% 36% 14px 14px;border:1px solid #c9a3ff72;background:radial-gradient(ellipse at 50% 32%,#603b7a,transparent 72%),#181c3b;color:#fff3dc;overflow-wrap:anywhere}
+.room .cw-room-door img{display:block;width:43px;height:43px;object-fit:contain;filter:drop-shadow(0 0 7px #bcb4f67b)}
+.room.active{border:0;background:transparent;box-shadow:none}
+.room.active .cw-room-door{border:2px solid #91f4da;background:radial-gradient(ellipse at 50% 32%,#377971,transparent 76%),#132a37;box-shadow:0 0 16px #7af1d136}
+.cw-room-here{min-height:20px;color:#b9fff0;font-size:11px;font-weight:850}
+.room:not(.active) .cw-room-here{color:#ffe9bc;font-size:15px;line-height:20px}
+.room-detail{background:linear-gradient(134deg,#24515051,#3b2b5a61);border-color:#89e5d36b}
+button:focus-visible,a.btn:focus-visible{outline:3px solid #fff5d9;outline-offset:3px}
+#story-section{margin-top:14px}#portal-count{min-height:44px;font-weight:850;color:#ece0ff}
+@media(max-width:760px){.page-header>div{gap:9px}.status{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.status>.pill,.status>strong,.status>.meta,.status>form,.status>.stack{grid-column:1/-1}.status #create-experience{min-height:82px;font-size:14px}.status #create-experience img{width:39px;height:39px}.status .cw-commons-map{min-height:82px;flex-direction:column;gap:5px}.status .cw-commons-map img{width:39px;height:39px}.rooms{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}}
+@media(forced-colors:active){.room.active .cw-room-door{outline:2px solid Highlight}.status #create-experience,.room .cw-room-door{border:2px solid ButtonText}}
 </style>
 </head>
 <body>
-<header class="page-header">
-<small>Civweave · Shared worlds</small>
-<h1>The Commons Between</h1>
-<p>Turn an idea into a world to explore and a Quest to build together.</p>
-</header>
+<header class="page-header"><div>
+<img src="/app/assets/generated/civweave-navigation-icons/civweave-route.png" alt="" width="68" height="68">
+<div><small>Shared worlds</small><h1>The Commons Between</h1></div>
+</div></header>
 <main>
 <section class="card status" aria-labelledby="entry-status-title">
   <span class="pill" id="content-kind">Opening experience…</span>
   <strong id="entry-status-title">Your Guild experience</strong>
   <div id="guild-meta" class="meta"></div>
-  <button type="button" class="primary" id="create-experience" aria-expanded="false" aria-controls="experience-form">Create Guild experience</button>
+  <button type="button" class="primary" id="create-experience" aria-label="Make a world with your Guild" aria-expanded="false" aria-controls="experience-form"><img src="/app/assets/ai/weaveling.png" alt="" width="54" height="54"><span>Make a world</span></button>
   <form id="experience-form" hidden>
-    <label for="experience-brief">What would you like to bring to life?</label>
-    <textarea id="experience-brief" name="brief" required minlength="12" maxlength="4000" placeholder="Who is this for? What will you explore or make together? Include the mood, time available, and anything to avoid." aria-describedby="brief-help"></textarea>
+    <label for="experience-brief">Your idea</label>
+    <textarea id="experience-brief" name="brief" required minlength="12" maxlength="4000" placeholder="I want to make a world where…" aria-describedby="brief-help"></textarea>
     <p class="meta" id="brief-help">Describe it once. Your AI creates a Quest, rooms, activity stations, and story prompts. Review it before sharing.</p>
     <div class="actions">
-      <button type="submit" class="primary" id="generate-experience">Generate experience</button>
+      <button type="submit" class="primary" id="generate-experience" aria-label="Make a world from this idea">Make it</button>
       <button type="button" id="stop-generation" hidden>Stop</button>
     </div>
     <div id="generation-status" role="status" aria-live="polite"></div>
@@ -64,7 +89,7 @@ button:disabled{opacity:.55;cursor:wait}.primary{border-color:#86e4d177;backgrou
     <button type="button" id="export-experience" hidden>Download portable HTML</button>
     <p class="meta" id="save-note"></p>
   </div>
-  <a class="btn" href="/app/hub-map-v1.html">← Back to Guild Map</a>
+  <a class="btn cw-commons-map" href="/app/hub-map-v1.html" aria-label="Map: back to the Guild Map"><img src="/app/assets/map-symbol-v1.png" alt="" width="27" height="27"><span>Map</span></a>
 </section>
 <section class="card experience" aria-labelledby="experience-title">
   <h2 id="experience-title">Your world is opening…</h2>
@@ -93,6 +118,6 @@ button:disabled{opacity:.55;cursor:wait}.primary{border-color:#86e4d177;backgrou
 <script src="/app/host-node-session-v1.js?v=1.0.138-first-guild-continuation" defer></script>
 <script src="/app/guild-quest-client-v1.js?v=1.2.0-portable-guild-experience" defer></script>
 <script src="/app/shared/quest-pathway-map-v1.js?v=1.2.1-native-controls" defer></script>
-<script type="module" src="/app/commons-between-entry-v1.mjs?v=1.1.0-generated-guild-experience"></script>
+<script type="module" src="/app/commons-between-entry-v1.mjs?v=picture-room-doors-v1"></script>
 </body>
 </html>

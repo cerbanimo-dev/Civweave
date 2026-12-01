@@ -14,7 +14,10 @@ body{padding:0!important}
 /* iframe is a replaced element: height:auto uses its intrinsic ~150px height instead of stretching between top/bottom. Give the persistent content stage an explicit viewport height so the parent shell background can never appear as a dark card beneath realm content. */
 #cw-persistent-system-stage{position:fixed;left:0;right:0;top:0;bottom:auto;width:100%;height:calc(100vh - var(--cw-persistent-nav-space));height:calc(100dvh - var(--cw-persistent-nav-space));min-height:0;border:0;background:#07131e;display:block}
 #cw-persistent-system-loading{position:fixed;z-index:20;left:0;right:0;top:0;bottom:auto;height:calc(100vh - var(--cw-persistent-nav-space));height:calc(100dvh - var(--cw-persistent-nav-space));display:grid;place-items:center;pointer-events:none;background:#07131e;color:#9edcff;font:800 17px/1.2 system-ui,sans-serif;letter-spacing:.08em;transition:opacity .16s ease}
+#cw-persistent-system-loading>span{display:grid;justify-items:center;gap:12px;text-transform:none;letter-spacing:normal;color:#fff2ca}
+#cw-persistent-system-loading img{display:block;filter:drop-shadow(0 0 22px #c681fb77)}
 #cw-persistent-system-loading[hidden]{display:none}
+@media(prefers-reduced-motion:reduce){#cw-persistent-system-loading{transition:none}}
 #cw-persistent-system-error{position:fixed;z-index:30;left:16px;right:16px;bottom:calc(var(--cw-persistent-nav-space) + 14px);display:none;padding:12px 14px;border:1px solid #ffb86677;border-radius:12px;background:#17111df2;color:#fff;font:14px/1.4 system-ui,sans-serif}
 #cw-persistent-system-error[data-open="1"]{display:block}
 </style>
@@ -25,7 +28,7 @@ body{padding:0!important}
 <!-- Shell-critical code comes first so Settings/AI/chat can never gate navigation or the canonical rail. -->
 <script src="/app/system-routes-v227.js?v=1.0.168-five-system-route-contract-v230-shared-navbar-owner" defer></script>
 <script src="/app/persistent-system-shell-v1.js?v=1.2.1-guild-experience-handoff" defer></script>
-<script src="/app/themed-system-nav-v178.js?v=1.2.0-picture-navigation" defer></script>
+<script src="/app/themed-system-nav-v178.js?v=1.2.1-picture-dock" defer></script>
 <script src="/app/persistent-shell-actions-v1.js?v=1.3.0-picture-guild-action" defer></script>
 <script src="/app/platform-experience-v160.js?v=1.0.7-review-queue" defer></script>
 <script src="/app/generation-lifecycle-v2.js?v=1.3.3-preserve-stream-text" defer></script>
@@ -67,7 +70,7 @@ body{padding:0!important}
 </head>
 <body>
 <iframe id="cw-persistent-system-stage" title="Civweave system" src="about:blank" allow="clipboard-read; clipboard-write; geolocation; microphone"></iframe>
-<div id="cw-persistent-system-loading">OPENING SYSTEM…</div>
+<div id="cw-persistent-system-loading" role="status"><span><img src="/app/logos/civweave-branded-heart-192-v449.png" alt="" width="88" height="88">Opening…</span></div>
 <div id="cw-persistent-system-error" role="alert"></div>
 <script id="cw-persistent-first-frame-rescue-v1">
 /* Independent first-frame boot: works even if the shared navigation JS or optional AI/settings assets fail to load. */

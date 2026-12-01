@@ -85,9 +85,11 @@ export function mountCommonsBetween(win=globalThis){
   function renderRooms(){
     const host=$('rooms');host.replaceChildren();
     for(const room of world?.rooms||[]){
-      const article=make('article',undefined,'room'+(room.id===activeRoom?' active':'')),button=make('button',room.id===activeRoom?'You are here':'Enter room');
-      button.type='button';button.dataset.roomId=room.id;button.setAttribute('aria-pressed',String(room.id===activeRoom));
-      article.append(make('h3',room.title),make('p',room.description),make('div',`${guideNames[room.guide]||room.guide} · ${room.stations.length} ${room.stations.length===1?'station':'stations'}`,'meta'),button);host.append(article);
+      const selected=room.id===activeRoom, article=make('article',undefined,'room'+(selected?' active':'')),button=make('button',undefined,'cw-room-door');
+      const face=make('img');face.src=guideNames[room.guide]?`/app/assets/ai/chat/${room.guide}-face-v255.webp`:'/app/assets/generated/civweave-navigation-icons/civweave-route.png';face.alt='';face.width=43;face.height=43;
+      const status=make('span',selected?'✓ Here':'→','cw-room-here');status.setAttribute('aria-hidden','true');
+      button.type='button';button.dataset.roomId=room.id;button.setAttribute('aria-label',room.title);button.setAttribute('aria-pressed',String(selected));
+      button.append(face,make('span',room.title),status);article.append(button);host.append(article);
     }
     displayRoom();
   }
