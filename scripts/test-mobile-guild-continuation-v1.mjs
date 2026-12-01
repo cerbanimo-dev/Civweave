@@ -49,7 +49,7 @@ function fixture({state=foundingState}={}){
 
 test('the explicit Guild creation anchor stays on its installer while ordinary browser entry remains direct',()=>{
   const source=installer.match(/<script>\s*([\s\S]*?)\s*<\/script>/)[1];
-  function redirect(hash){let target=null;vm.runInNewContext(source,{URL,URLSearchParams,location:{origin:'https://civweave.example',search:'',hash,replace:value=>{target=value}}});return target}
+  function redirect(hash){let target=null;vm.runInNewContext(source,{URL,URLSearchParams,document:{documentElement:{dataset:{}}},location:{origin:'https://civweave.example',search:'',hash,replace:value=>{target=value}}});return target}
   assert.equal(redirect('#mobile-guild-create'),null);
   assert.equal(new URL(redirect('')).pathname,'/app/working-campus-v440.html');
 });
@@ -148,28 +148,75 @@ test('resident admission never re-enrolls a founded Pocket Guild under its logic
   assert.equal(h.localStorage.getItem('civweave.guild-host-onboarding.v1'),JSON.stringify(original));
 });
 
-test('installer displays local, connected, and member-ready states without admission on load; failed continuation stays retryable',async t=>{
-  const dom=new JSDOM(installer,{url:'https://civweave.example/app/index.html#mobile-guild-create',runScripts:'outside-only'});t.after(()=>dom.window.close());
-  const {document,localStorage}=dom.window;localStorage.setItem(stateKey,JSON.stringify(foundingState));
-  let attempts=0,navigated=null;
-  const api={prepareCloudflareEdge:()=>({...foundingState,deployUrl:'https://deploy.example'}),continueMobileGuild:async()=>{attempts++;if(attempts===1)throw new Error('Member service unavailable');return{memberReady:true,guildId,displayName:foundingState.displayName}}};
-  const controller=[...installer.matchAll(/<script>\s*([\s\S]*?)\s*<\/script>/g)].map(match=>match[1]).find(source=>source.includes("const form=document.querySelector('#mobile-guild-create')"));
-  vm.runInNewContext(controller,{document,localStorage,navigator:{},CivweaveMobileGuildCreateV1:api,location:{assign:value=>{navigated=value}}});
-  const settle=()=>new Promise(resolve=>setImmediate(resolve));await settle();
-  const button=document.getElementById('continue-mobile-guild');
-  assert.ok(button,'Paired Guild setup must provide a usable next action.');
-  assert.equal(button.hidden,false);assert.equal(button.disabled,false);assert.equal(attempts,0);
-  assert.match(document.getElementById('mobile-guild-status').textContent,/local|device/i);
-  assert.match(document.getElementById('mobile-guild-cloud-status').textContent,/connected|paired/i);
-  assert.match(document.getElementById('mobile-guild-member-status').textContent,/sign in|not signed in/i);
-  button.click();await settle();
-  assert.equal(navigated,null);assert.equal(button.disabled,false);
-  assert.match(document.getElementById('mobile-guild-member-status').textContent,/Member service unavailable/);
-  button.click();await settle();
+const controller=[...installer.matchAll(/<script>\s*([\s\S]*?)\s*<\/script>/g)].map(match=>match[1]).find(source=>source.includes("const card=q('guild-setup-card')"));
+const settle=()=>new Promise(resolve=>setImmediate(resolve));
+function setupDOM(t,{saved=foundingState,api={},path='/app/index.html?manage=1'}={}){
+  const dom=new JSDOM(installer,{url:'https://civweave.example'+path,runScripts:'outside-only'});t.after(()=>dom.window.close());
+  const {document,localStorage,location}=dom.window;
+  if(saved)localStorage.setItem(stateKey,JSON.stringify(saved));
+  let navigated=null;
+  const context={document,localStorage,URL,URLSearchParams,navigator:{clipboard:{writeText:async()=>{}}},addEventListener:dom.window.addEventListener.bind(dom.window),
+    CivweaveMobileGuildCreateV1:{prepareCloudflareEdge:()=>saved,...api},location:{origin:location.origin,search:location.search,hash:location.hash,assign:value=>{navigated=value},replace:value=>{navigated=value}}};
+  const gate=[...installer.matchAll(/<script>\s*([\s\S]*?)\s*<\/script>/g)].map(match=>match[1]).find(source=>source.includes("browser-first-threshold-v1"));
+  vm.runInNewContext(gate,context);vm.runInNewContext(controller,context);
+  return {document,localStorage,q:id=>document.getElementById(id),navigated:()=>navigated};
+}
+
+test('paired phone opens the saved Guild card first, without exposing earlier steps or signing in automatically',async t=>{
+  let attempts=0;
+  const h=setupDOM(t,{api:{continueMobileGuild:async()=>{attempts++;if(attempts===1)throw Error('Unavailable');return {memberReady:true}}}});
+  await settle();const {q,document}=h;
+  const card=q('guild-setup-card'),enter=q('continue-mobile-guild');
+  assert.equal(document.documentElement.dataset.guildFocus,'true');
+  assert.equal(card.parentNode.firstElementChild,card);
+  assert.equal(card.dataset.guildState,'paired');
+  assert.equal(q('guild-host-title').textContent,foundingState.displayName);
+  assert.equal(q('mobile-guild-create').hidden,true);
+  assert.equal(q('mobile-guild-cloud-step').hidden,true);
+  assert.equal(q('mobile-guild-member-step').hidden,false);
+  assert.equal(card.querySelector('details.guild-tools').open,false);
+  assert.match(enter.textContent,/Enter Guild/);
+  assert.equal(attempts,0);
+  enter.click();await settle();
+  assert.equal(h.navigated(),null);assert.equal(enter.disabled,false);
+  assert.match(q('mobile-guild-member-status').textContent,/still saved/);
+  assert.equal(h.localStorage.getItem(stateKey),JSON.stringify(foundingState));
+  enter.click();await settle();
   assert.equal(attempts,2);
-  assert.match(document.getElementById('mobile-guild-member-status').textContent,/Signed in|member ready/i);
-  const destination=new URL(navigated,'https://civweave.example');
+  const destination=new URL(h.navigated(),'https://civweave.example');
   assert.equal(destination.pathname,'/app/persistent-system-shell-v1.html');
   assert.equal(destination.searchParams.get('nativePage'),'guild-quests');
-  assert.ok(!navigated.includes(foundingState.ownerKey));
+});
+
+test('fresh and local states show only the next action; pairing returns to Enter Guild',async t=>{
+  const local={...foundingState,cloudAttached:false,cloudPairingCode:'synthetic-code',deployUrl:'https://deploy.example'};
+  const h=setupDOM(t,{saved:null,path:'/app/index.html#mobile-guild-create',api:{
+    createMobileGuild:async input=>{assert.equal(input.displayName,'Test Guild');return local},
+    attachCloudflareEdge:async ({primaryOrigin})=>{assert.equal(primaryOrigin,origin);return foundingState}
+  }});
+  const {q,document}=h;await settle();
+  const card=q('guild-setup-card');
+  assert.equal(card.dataset.guildState,'new');assert.equal(q('mobile-guild-create').hidden,false);
+  assert.equal(q('mobile-guild-member-step').hidden,true);assert.equal(q('open-mobile-guild-cloud').hidden,true);
+  q('mobile-guild-name').value='Test Guild';
+  q('mobile-guild-create').dispatchEvent(new document.defaultView.Event('submit',{cancelable:true}));await settle();
+  assert.equal(card.dataset.guildState,'local');assert.equal(q('mobile-guild-create').hidden,true);
+  assert.equal(q('mobile-guild-cloud-step').hidden,true);
+  q('open-mobile-guild-cloud').click();
+  assert.equal(q('mobile-guild-cloud-step').hidden,false);
+  assert.equal(q('mobile-guild-pairing-code').textContent,'');
+  q('back-mobile-guild-cloud').click();
+  assert.equal(q('mobile-guild-cloud-step').hidden,true);
+  q('open-mobile-guild-cloud').click();q('mobile-guild-edge-origin').value=origin;
+  q('attach-mobile-guild-edge').click();await settle();
+  assert.equal(card.dataset.guildState,'paired');assert.equal(q('mobile-guild-cloud-step').hidden,true);
+  assert.equal(q('mobile-guild-member-step').hidden,false);
+});
+
+test('an unreadable saved Guild never falls back to a fresh creation form',async t=>{
+  const h=setupDOM(t,{api:{prepareCloudflareEdge:()=>{throw Error('Temporary error')}}});await settle();
+  assert.equal(h.q('guild-setup-card').dataset.guildState,'unavailable');
+  assert.equal(h.q('mobile-guild-create').hidden,true);
+  assert.equal(h.q('retry-mobile-guild').hidden,false);
+  assert.equal(h.localStorage.getItem(stateKey),JSON.stringify(foundingState));
 });
