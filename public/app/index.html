@@ -86,6 +86,8 @@
     html[data-guild-focus="true"] .gateway > [data-cw-pd-id="installer-guild-hosting"] > summary{display:none}
     html[data-guild-focus="true"] #guild-setup-card{width:min(100%,440px);box-sizing:border-box}
     html[data-guild-focus="true"] #guild-setup-card .guild-back{display:inline-flex;align-items:center;min-height:38px;color:#bce7e6}
+    /* Keep the crest and back link above the hash-targeted form on cold entry. */
+    html[data-guild-focus="true"] #mobile-guild-create{scroll-margin-top:20rem}
   </style>
 </head>
 <body class="cw-frontdoor cw-installer">
@@ -311,7 +313,7 @@
     if(move)focus(connected?enter:existing?openCloud:name);
   }
   async function restore({move=false}={}){
-    card.dataset.guildState='loading';retry.hidden=true;
+    card.dataset.guildState='loading';chip.textContent='';retry.hidden=true;
     say(status,'working','Opening…');
     try{
       if(!localStorage.getItem(KEY)){render(null,{move});return}
