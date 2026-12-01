@@ -209,7 +209,9 @@ function buildLobby() {
   `;
   const knowledge = document.querySelector('.knowledge-card');
   const installCard = document.querySelector('.install-card');
+  const focusedMount=document.documentElement.dataset.guildFocus==='true'?document.querySelector('[data-civweave-guild-tools-mount]'):null;
   if (lobbyMount?.isConnected) lobbyMount.append(section);
+  else if (focusedMount) focusedMount.append(section);
   else if (knowledge?.parentNode) knowledge.parentNode.insertBefore(section, knowledge);
   else if (installCard?.parentNode) installCard.insertAdjacentElement('afterend', section);
   else (document.querySelector('main') || document.body)?.append(section);
