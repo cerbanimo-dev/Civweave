@@ -144,6 +144,25 @@ function installStyles() {
     .cw-host-node-results{display:grid;gap:8px;margin-top:12px}.cw-host-node-result{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:9px;align-items:center;padding:11px;border:1px solid #ffffff18;border-radius:13px;background:#0b1521;color:#fff;text-align:left}
     .cw-host-node-result strong,.cw-host-node-result span{display:block}.cw-host-node-result span{margin-top:3px;color:#afc2cf;font-size:.72rem}.cw-host-node-result em{font-style:normal;color:#8df0c6;font-size:.72rem;font-weight:900}
     .cw-host-node-search-status{margin:10px 0 0!important;color:#c8d7df!important}
+    .cw-host-node-lobby{background:radial-gradient(ellipse at 50% 0,#432e5e,#1c1a34 42%,#0b222b 85%)}
+    .cw-host-node-head{display:grid;text-align:center;justify-items:center;gap:5px}.cw-host-node-head .cw-host-node-live{justify-self:center;white-space:normal}
+    .cw-host-node-head .cw-host-lobby-icon{width:52px;height:52px;color:#f2cf88;filter:drop-shadow(0 0 12px #f2cf8859)}
+    .cw-host-lobby-icon{width:1.4em;height:1.4em;vertical-align:-.25em;flex:none}
+    .cw-host-node-actions{justify-content:center;margin:12px 0}
+    .cw-host-node-actions :is(button,a),.cw-host-node-search :is(button,select,summary),.cw-host-node-details summary{min-height:46px}
+    #cw-host-node-join{flex:1 1 100%;min-height:52px;gap:.55rem;background:#f2cf88;color:#25192b}
+    #cw-host-node-join[data-selected="true"]{background:#a5ffdc;color:#0a2724}
+    .cw-host-node-slots{margin:12px 0}
+    .cw-host-node-lobby[data-has-host="false"] .cw-host-node-slots{display:none}
+    #cw-host-node-join::before,#cw-host-node-search-run::before{content:"";display:inline-block;width:1.4em;height:1.4em;vertical-align:-.24em;background:currentColor;mask:url('data:image/svg+xml,%3Csvg%20viewBox%3D%220%200%2024%2024%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M4%2022h16M7%2022V3h10v19m-7-9h.01M14%2013h7m-3-3%203%203-3%203%22%2F%3E%3C%2Fsvg%3E') center/contain no-repeat}
+    #cw-host-node-join[data-mode="search"]::before,#cw-host-node-search-run::before{mask-image:url('data:image/svg+xml,%3Csvg%20viewBox%3D%220%200%2024%2024%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M12%2022a10%2010%200%201%200%200-20%2010%2010%200%200%200%200%2020zm3-13-2%204-4%202%202-4z%22%2F%3E%3C%2Fsvg%3E')}
+    #cw-host-node-join[data-selected="true"]::before{mask-image:url('data:image/svg+xml,%3Csvg%20viewBox%3D%220%200%2024%2024%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M4%2012l5%205L20%206%22%2F%3E%3C%2Fsvg%3E')}
+    .cw-host-node-live[data-state="checking"]:before{border-radius:2px;transform:rotate(45deg)}
+    .cw-host-node-live[data-state="error"]:before{content:"!";width:1em;height:1.15em;border-radius:0;background:none;color:#ffd08a;box-shadow:none}
+    .cw-host-node-live[data-state="online"]:before{content:"✓";width:1.2em;height:1.15em;border-radius:0;background:none;color:#a5ffdc;box-shadow:none}
+    .cw-host-node-details summary,.cw-host-node-search summary{display:flex;align-items:center;gap:.5rem;color:#a9f5ec;cursor:pointer}
+    .cw-host-node-lobby :is(button,a,select,summary):focus-visible{outline:3px solid #a9f5ec;outline-offset:3px}
+    @media(prefers-reduced-motion:reduce){.cw-host-node-lobby *{animation:none!important;transition:none!important}}
     @media(max-width:640px){.cw-host-node-lobby{padding:18px;border-radius:20px}.cw-host-node-head{display:grid}.cw-host-node-live{justify-self:start}.cw-host-node-slots{grid-template-columns:1fr 1fr}.cw-host-node-actions button,.cw-host-node-actions a{flex:1 1 140px}}
   `;
   document.head.append(style);
@@ -160,28 +179,31 @@ function buildLobby() {
   section.id = 'cw-host-node-lobby';
   section.className = 'cw-host-node-lobby';
   section.dataset.localFederated = String(localFederated);
+  section.dataset.hasHost = String(Boolean(host));
   section.setAttribute('aria-labelledby', 'cw-host-node-title');
   section.innerHTML = `
     <div class="cw-host-node-head">
-      <div><small class="cw-host-node-kicker">${localFederated ? 'LOCAL GUILD' : 'GUILD'}</small><h2 class="cw-host-node-title" id="cw-host-node-title">${host ? 'Checking this Guild…' : 'Join a Civweave Guild'}</h2><p class="cw-host-node-meta" id="cw-host-node-meta">${host || 'Guild login unlocks capacity-backed Cloudflare AI.'}</p></div>
+      <svg class="cw-host-lobby-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 2l8 4v5c0 5-3 9-8 11-5-2-8-6-8-11V6z M9 12l2 2 4-5"/></svg><h2 class="cw-host-node-title" id="cw-host-node-title">${host ? 'Checking this Guild…' : 'Find a Guild'}</h2>
       <span class="cw-host-node-live" id="cw-host-node-live" data-state="checking">${host ? 'Checking status' : 'Choose a Guild'}</span>
     </div>
-    <div class="cw-host-node-slots" aria-label="Guild membership capacity">
-      <article class="cw-host-slot"><small>Citizen slots</small><strong id="cw-host-free-slots">—</strong><span>Citizen residency available in this Guild.</span></article>
-      <article class="cw-host-slot"><small>Patron slots</small><strong id="cw-host-paid-slots">—</strong><span>Additional Patron residency available in this Guild.</span></article>
-    </div>
-    <p class="cw-host-node-note" id="cw-host-node-note">${host ? 'Reading the Guild’s live capacity before you join.' : 'Find the nearest Guild with Citizen or Patron capacity. Your exact location is never sent; Civweave rounds it before searching.'}</p>
     <div class="cw-host-node-actions">
       <button class="cw-host-node-join" id="cw-host-node-join" type="button" ${host ? 'disabled' : ''} data-mode="${host ? 'join' : 'search'}">${host ? (localFederated ? 'Use this Guild' : 'Join & log in') : 'Find an open Guild'}</button>
       ${localFederated && stewardBrowser() ? '<a class="cw-host-node-steward" id="cw-host-node-steward" href="/app/node-ai-operator-v1.html">Guildkeeper tools</a>' : ''}
       <button class="cw-host-node-refresh" id="cw-host-node-refresh" type="button" ${host ? '' : 'hidden'}>Refresh status</button>
     </div>
-    <p class="cw-host-node-help" id="cw-host-node-help" role="status">${localFederated ? 'This installer is being served by a local Civweave Guild. Guildkeeper controls stay local to this Guild.' : 'A Guild login is device-bound and stored locally. Joining never silently starts a Patron membership.'}</p>
+    <p class="cw-host-node-help" id="cw-host-node-help" role="status">${localFederated ? 'Connected to a local Guild.' : 'Joining never silently starts a Patron membership.'}</p>
+    <details class="cw-host-node-details"><summary><svg class="cw-host-lobby-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M14 7l3 3 4-4a6 6 0 0 1-7 8l-7 7a3 3 0 1 1-4-4l7-7a6 6 0 0 1 8-7z"/></svg> Guild details</summary><p class="cw-host-node-meta" id="cw-host-node-meta">${esc(host||'No Guild selected.')}</p>
+    <div class="cw-host-node-slots" aria-label="Guild membership capacity">
+      <article class="cw-host-slot"><small>Citizen slots</small><strong id="cw-host-free-slots">—</strong></article>
+      <article class="cw-host-slot"><small>Patron slots</small><strong id="cw-host-paid-slots">—</strong></article>
+    </div>
+    <p class="cw-host-node-note" id="cw-host-node-note">${host ? 'Reading the Guild’s live capacity before you join.' : 'Find the nearest Guild with Citizen or Patron capacity. Your exact location is never sent; Civweave rounds it before searching.'}</p>
+</details>
     <section class="cw-host-node-search" id="cw-host-node-search" ${host ? 'hidden' : ''} aria-labelledby="cw-host-node-search-title">
-      <h3 id="cw-host-node-search-title">Nearest Guilds with open slots</h3>
-      <p>Choose which capacity counts as open. Patron capacity still requires an active Civweave membership.</p>
-      <div class="cw-host-node-search-controls"><label>Show slots<select id="cw-host-node-search-mode"><option value="both">Citizen or Patron</option><option value="free">Citizen only</option><option value="paid">Patron only</option></select></label><button type="button" id="cw-host-node-search-run">Use my approximate location</button></div>
-      <p class="cw-host-node-search-status" id="cw-host-node-search-status" role="status">Location is requested only when you start a nearest-Guild search.</p>
+      <h3 id="cw-host-node-search-title" title="Nearest Guilds with open slots"><svg class="cw-host-lobby-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20zm3-13-2 4-4 2 2-4z"/></svg> Nearby Guilds</h3>
+      <p>Location is rounded before searching.</p>
+      <div class="cw-host-node-search-controls"><button type="button" id="cw-host-node-search-run" aria-label="Find near me. Use my approximate location">Find near me</button><details><summary><svg class="cw-host-lobby-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M14 7l3 3 4-4a6 6 0 0 1-7 8l-7 7a3 3 0 1 1-4-4l7-7a6 6 0 0 1 8-7z"/></svg> Seats</summary><label>Show slots<select id="cw-host-node-search-mode"><option value="both">Citizen or Patron</option><option value="free">Citizen only</option><option value="paid">Patron only</option></select></label><p>Patron seats need a membership.</p></details></div>
+      <p class="cw-host-node-search-status" id="cw-host-node-search-status" role="status">Location is requested only on tap.</p>
       <div class="cw-host-node-results" id="cw-host-node-results"></div>
     </section>
   `;
@@ -214,7 +236,7 @@ function buildLobby() {
 function revealSearch(visible = true) {
   const panel = el('cw-host-node-search');
   if (panel) panel.hidden = !visible;
-  if (visible) panel?.scrollIntoView?.({ behavior: 'smooth', block: 'nearest' });
+  if (visible) panel?.scrollIntoView?.({ behavior: globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'nearest' });
   return visible;
 }
 
@@ -241,7 +263,7 @@ function renderSearchResults(packet) {
   if (!results) return;
   results.innerHTML = rows.map(node => {
     const distance = Number.isFinite(Number(node.distanceKm)) ? `${Number(node.distanceKm).toFixed(Number(node.distanceKm) < 10 ? 1 : 0)} km away` : 'distance unavailable';
-    return `<button type="button" class="cw-host-node-result" data-guild-origin="${esc(node.hostOrigin)}" data-guild-node-id="${esc(node.nodeId || '')}"><span><strong>${esc(node.displayName || node.nodeId || 'Civweave Guild')}</strong><span>${esc(distance)} · ${esc(node.nodeId || '')}</span></span><em>${numberText(node?.slots?.free)} Citizen · ${numberText(node?.slots?.paid)} Patron</em></button>`;
+    return `<button type="button" class="cw-host-node-result" data-guild-origin="${esc(node.hostOrigin)}" data-guild-node-id="${esc(node.nodeId || '')}"><span><strong><svg class="cw-host-lobby-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 2l8 4v5c0 5-3 9-8 11-5-2-8-6-8-11V6z M9 12l2 2 4-5"/></svg> ${esc(node.displayName || node.nodeId || 'Civweave Guild')}</strong><span>${esc(distance)}</span></span><em>${numberText(node?.slots?.free)} Citizen · ${numberText(node?.slots?.paid)} Patron</em></button>`;
   }).join('');
 }
 
@@ -273,7 +295,7 @@ async function searchNearest() {
     return null;
   } finally {
     searching = false;
-    if (button) { button.disabled = false; button.textContent = 'Use my approximate location'; }
+    if (button) { button.disabled = false; button.textContent = 'Find near me'; }
   }
 }
 
@@ -286,7 +308,7 @@ function renderSelectedState() {
   const loggedIn = Boolean(access()?.sessionFor?.(nodeId || host));
   const selected = selectedOrigin() === host;
   button.dataset.selected = String(loggedIn || selected);
-  if (loggedIn) { button.dataset.mode = 'join'; button.textContent = 'Logged in to this Guild'; return; }
+  if (loggedIn) { button.dataset.mode = 'join'; button.textContent = 'Signed in'; return; }
   if (latestStatus?.capacityAvailable && slotCount('free') < 1 && !access()?.hasCredential?.(host,nodeId)) {
     button.dataset.mode = 'search'; button.textContent = 'Find nearest open Guild'; return;
   }
@@ -296,6 +318,7 @@ function renderSelectedState() {
 
 function renderStatus(packet) {
   latestStatus = packet;
+  const lobby = el('cw-host-node-lobby'); if(lobby) lobby.dataset.hasHost = String(Boolean(normalizedHost()));
   if (packet?.nodeId) activeNodeId = String(packet.nodeId);
   const live = el('cw-host-node-live');
   const join = el('cw-host-node-join');
