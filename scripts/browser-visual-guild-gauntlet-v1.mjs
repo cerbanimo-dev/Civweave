@@ -105,6 +105,19 @@ try{
       await page.reload({waitUntil:'domcontentloaded'});
       await state(page,'paired');
       assert.equal((await page.evaluate(k=>JSON.parse(localStorage.getItem(k)).guildId,guildKey)),'fixture-guild','paired Guild identity changed on reload');
+      if(width===390){
+        assert.equal(await page.locator('#cw-host-node-lobby').count(),0,'lobby must stay asleep on first paint');
+        await page.locator('.guild-tools > summary').click();
+        await touch(page,'[data-civweave-guild-tools-mount] [data-civweave-load-hub-tools]',44);
+        await page.locator('[data-civweave-guild-tools-mount] [data-civweave-load-hub-tools]').click();
+        await page.locator('[data-civweave-guild-tools-mount] #cw-host-node-lobby').waitFor({state:'visible'});
+        assert.equal(await page.locator('#cw-host-node-lobby').count(),1,'Guild tools created a second lobby');
+        const passport=page.locator('#cw-hub-recovery-panel');
+        await passport.locator('summary').first().click();
+        await touch(page,'#cw-hub-passkey-login',42);
+        assert.equal(await page.locator('#cw-hub-recovery-email').isVisible(),false,'recovery email should be opt-in');
+      }
+
       console.log('PASS setup, recovery on pairing/entry error, persisted Guild, reduced motion: '+width+'px');
     }finally{await context.close();}
   }
@@ -154,7 +167,14 @@ try{
     await map.locator('#panelClose').click();
     assert.equal(await map.locator('#mobileToggle').getAttribute('aria-expanded'),'false','Map panel did not close');
     await snap(p,'guild-map-390');
-    console.log('PASS home dock and Commons navigation; Guildkeeper, Anchor and Guild Map phone layouts');
+    await waitReady(p,'/app/node-ai-operator-v1.html');
+    const payoutPanel=p.locator('details[data-operator-panel=liveCommerce]');
+    assert.equal(await payoutPanel.evaluate(n=>n.open),false,'payment controls must be closed by default');
+    await touch(p,'details[data-operator-panel=liveCommerce] summary',44);
+    await p.goto(origin+'/app/node-ai-operator-v1.html#liveCommerce');
+    await p.waitForFunction(()=>document.querySelector('details[data-operator-panel=liveCommerce]')?.open);
+    await noOverflow(p,'Guildkeeper controls');
+    console.log('PASS home dock and Commons; Guildkeeper, Anchor, Map and operator phone layouts');
   }finally{await walkthrough.close();}
 
   const desktop=await setup(1280,{saved:'paired'});

@@ -21,10 +21,10 @@
   })();
   </script>
   <script src="/app/pwa-install-prompt-v250.js?v=v14-observer-quiescence"></script>
-  <link rel="manifest" href="/app/manifest.webmanifest?v=1.0.166-brand-v449">
+  <link rel="manifest" href="/app/manifest.webmanifest?v=1.0.167-brand-v449">
   <link rel="icon" href="/app/logos/civweave-branded-heart-192-v449.png" type="image/png">
   <link rel="apple-touch-icon" href="/app/logos/civweave-branded-heart-192-v449.png">
-  <link rel="stylesheet" href="/install-v130.css?v=1.0.166-lightweight-shell-v208">
+  <link rel="stylesheet" href="/install-v130.css?v=1.0.167-lightweight-shell-v208">
   <link rel="stylesheet" href="/app/knowledge-school-installer-v1.css?v=knowledge-schools-v2">
   <link rel="stylesheet" href="/app/front-door-prismatic-v301.css?v=1.0.108-prismatic-front-door-v301">
   <link rel="stylesheet" href="/app/installer-quest-threshold-v1.css?v=quest-first-v2">
@@ -55,6 +55,11 @@
     #guild-setup-card .guild-tools summary{width:max-content;max-width:100%;margin:auto;padding:7px;cursor:pointer;color:#bce7e6}
     #guild-setup-card .guild-tools[open]{text-align:start;overflow-wrap:anywhere}
     #guild-setup-card .guild-tools a{display:inline-block;padding:7px;color:#bce7e6}
+    .cw-hub-gate-icon{width:32px;height:32px;color:#a9fff0;vertical-align:-.22em;filter:drop-shadow(0 0 7px #8abbed7a)}
+    [data-civweave-hub-tools-gate] h3{display:flex;align-items:center;gap:.5em;margin:.2rem 0 .5rem}
+    [data-civweave-hub-tools-status]:empty{display:none}
+    #guild-setup-card [data-civweave-guild-tools-mount] .cw-host-node-lobby{padding:12px;margin:.75rem 0}
+    #guild-setup-card [data-civweave-guild-tools-mount] .cw-host-node-search{padding:10px}
     #guild-setup-card .mobile-guild-form{margin:8px 0 0}
     #guild-setup-card .mobile-guild-form textarea{min-height:56px}
     #guild-setup-card :is(input,textarea){box-sizing:border-box;font-size:16px}
@@ -112,7 +117,7 @@
   <header class="gateway-header">
     <img src="/app/logos/civweave-branded-heart-512-v449.png" alt="Civweave">
     <div><small>THE THRESHOLD</small><h1>Civweave</h1></div>
-    <span class="version">v1.0.166</span>
+    <span class="version">v1.0.167</span>
     <button class="cw-language-control" type="button" data-cw-en-language-control aria-label="日本語 / Japanese">JP</button>
   </header>
 
@@ -210,6 +215,7 @@
       <p id="guild-advanced-details" hidden></p>
       <p id="guild-tools-member-note" hidden>Signing in uses an available Citizen seat or restores your membership.</p>
       <a class="gauntlet-link" href="/host-local-anchor.html?source=downloads"><svg class="gauntlet-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 3h18v13H3zM8 21h8m-4-5v5"/></svg> Desktop / Pi</a>
+      <div data-civweave-guild-tools-mount></div>
     </details>
   </section>
 
@@ -241,7 +247,7 @@
   <p class="quest-footer-note">The installer stays deliberately small. Civweave grows on your device as your Quest asks for more of it.</p>
 </main>
 <script src="/app/civweave-brand.js?v=1.0.163"></script>
-<script src="/install-v130.js?v=1.0.166-lightweight-shell-v208"></script>
+<script src="/install-v130.js?v=1.0.167-lightweight-shell-v208"></script>
 <script src="/app/installer-repair-only-v2.js?v=cache-distinct-freeze-recovery"></script>
 <script src="/app/offline-campus-status-v211.js?v=first-input-safe"></script>
 <script>
@@ -280,6 +286,8 @@
     // route uses the same controls but has no disclosures to open or scroll past.
     const gateway=card.closest('.gateway');
     card.classList.remove('guild-host-card');
+    const mount=card.querySelector?.('[data-civweave-guild-tools-mount]');
+    if(mount){for(const selector of ['[data-civweave-hub-tools-gate]','#cw-host-node-lobby']){const element=document.querySelector(selector);if(element&&element.parentElement!==mount)mount.append(element)}}
     if(gateway){if(card.parentNode!==gateway||gateway.firstElementChild!==card)gateway.prepend(card)}
   }
   if(document.documentElement.dataset.guildFocus==='true')focusInstaller();

@@ -95,7 +95,7 @@ function syncInstaller(){
   const technical=q('.quest-technical'),release=q('#check-update');
   if(technical&&release&&release.parentNode!==technical){technical.append(release);release.classList.add('cw-pd-release-check')}
   const offline=q('#campus-install-progress');if(offline)wrap(offline,{id:'installer-offline-campus',kicker:'Optional road pack',label:'Add the offline campus',open:false,className:'cw-pd-installer-disclosure'});
-  const guildGate=q('[data-civweave-hub-tools-gate]');if(guildGate)wrap(guildGate,{id:'installer-find-guild',kicker:'Optional community path',label:'Find a Guild or recover a Passport',open:false,className:'cw-pd-installer-disclosure'});
+  const guildGate=q('[data-civweave-hub-tools-gate]');if(guildGate&&!guildGate.closest('[data-civweave-guild-tools-mount]'))wrap(guildGate,{id:'installer-find-guild',kicker:'Optional community path',label:'Find a Guild or recover a Passport',open:false,className:'cw-pd-installer-disclosure'});
   const guild=q('.guild-host-card');if(guild)wrap(guild,{id:'installer-guild-hosting',kicker:'After you enter Civweave',label:'Create or host a Guild',open:false,className:'cw-pd-installer-disclosure'});
   const knowledge=q('.quest-sidepath');if(knowledge)wrap(knowledge,{id:'installer-knowledge',kicker:'Optional offline knowledge',label:'Knowledge Schools and field libraries',open:false,className:'cw-pd-installer-disclosure'});
   const road=q('.quest-road-grid');if(road)wrap(road,{id:'installer-road-ahead',kicker:'Orientation & recovery',label:'What waits beyond the threshold',open:false,className:'cw-pd-installer-disclosure'});
