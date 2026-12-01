@@ -42,8 +42,9 @@ assert.match(shellAssets, /'\/app\/clear-signal-v1\.html'/);
 assert.ok(JSON.parse(offlineManifest).seeds.includes('/app/clear-signal-v1.html'));
 assert.match(releaseWorker, /'civweave-offline-'/);
 assert.match(releaseWorker, /async function legacyFallback\(/);
-assert.match(worker, /shell-assets-v1-repair-v450-desktop-startup-bounded-clear-signal-v2/);
-assert.match(workerSource, /shell-assets-v1-repair-v450-desktop-startup-bounded-clear-signal-v2/);
+const shellAssetsRevision=shellAssets.match(/const REVISION='([^']+)'/)?.[1];
+assert.ok(shellAssetsRevision,'The shell asset owner must declare its current revision.');
+for(const source of [worker,workerSource])assert.ok(source.includes(`importScripts('/service-worker-shell-assets-v1.js?v=${shellAssetsRevision}');`),'The generated worker and its builder must load the current shell asset owner that includes Clear Signal.');
 
 for (const source of [campus, installed]) {
   assert.match(source, /href="\/app\/clear-signal-v1\.html"/);
