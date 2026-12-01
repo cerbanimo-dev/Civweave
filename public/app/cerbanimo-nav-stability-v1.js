@@ -2,7 +2,7 @@
 'use strict';
 const VERSION='1.0.6-embedded-persistent-shell-guard';
 const NAV_ID='cw-themed-system-nav';
-const NAV_SRC='/app/themed-system-nav-v178.js?v=1.2.0-picture-navigation';
+const NAV_SRC='/app/themed-system-nav-v178.js?v=1.2.1-picture-dock';
 const ACTIONS_SRC='/app/persistent-shell-actions-v1.js?v=1.3.0-picture-guild-action';
 const params=new URLSearchParams(location.search);
 const embedded=window.self!==window.top;

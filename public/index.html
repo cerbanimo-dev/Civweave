@@ -3,17 +3,27 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <meta name="theme-color" content="#061019">
+  <meta name="theme-color" content="#0a1022">
   <meta http-equiv="Cache-Control" content="no-store, no-cache, must-revalidate">
   <title>Civweave</title>
   <style>
-    html,body{width:100%;height:100%;margin:0;background:#061019;color:#eaf8ff;font-family:system-ui,sans-serif}
-    body{display:grid;place-items:center;padding:24px}
-    #cw-root-status{max-width:34rem;padding:18px 20px;border:1px solid #8de5ef44;border-radius:16px;background:#0a1a25;color:#cfeef5;text-align:center;line-height:1.5}
+    :root{color-scheme:dark;background:#0a1022;color:#fff6de;font:16px/1.45 system-ui,sans-serif}
+    *,*::before,*::after{box-sizing:border-box}
+    body{min-height:100vh;min-height:100dvh;margin:0;display:grid;place-items:center;padding:24px;background:radial-gradient(ellipse at 50% 28%,#56295c 0%,#21183d 34%,#0a1022 72%)}
+    main{width:min(100%,22rem);display:grid;justify-items:center;gap:16px;text-align:center}
+    .cw-root-door{display:grid;place-items:center;width:clamp(112px,44vw,172px);aspect-ratio:1;border:1px solid #ffda8f95;border-radius:50% 50% 32% 32%;background:#1e193a;box-shadow:0 0 36px #e7995e6b,inset 0 0 18px #d3a8ff4d}
+    .cw-root-door img{display:block;width:78%;height:auto;object-fit:contain;filter:drop-shadow(0 7px 13px #040615bf)}
+    #cw-root-status{max-width:34rem;margin:0;color:#fff2ca;overflow-wrap:anywhere;font-weight:760}
+    .cw-root-open{display:inline-flex;min-height:48px;align-items:center;padding:9px 20px;border:1px solid #ffda8f;border-radius:12px;color:#181124;background:#ffdc93;font-weight:800}
+    .cw-root-open:focus-visible{outline:3px solid #fff;outline-offset:4px}
   </style>
 </head>
 <body>
-<main id="cw-root-status">Opening Civweave…</main>
+<main>
+  <div class="cw-root-door"><img src="/app/logos/civweave-branded-heart-192-v449.png" alt="" width="138" height="138" fetchpriority="high"></div>
+  <p id="cw-root-status" role="status">Opening Civweave…</p>
+  <noscript><a class="cw-root-open" href="/app/working-campus-v440.html">Open Civweave</a></noscript>
+</main>
 <script>
 (()=>{
 'use strict';
