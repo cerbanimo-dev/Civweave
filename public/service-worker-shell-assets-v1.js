@@ -1,6 +1,6 @@
 ;(()=>{
 'use strict';
-const REVISION='shell-assets-v1-repair-v450-desktop-startup-bounded-clear-signal-v2-arcade-v1';
+const REVISION='shell-assets-v1-repair-v450-desktop-startup-bounded-clear-signal-v2-arcade-v1-guild-experience-v1';
 const OPTIONAL=['/app/arcade-v1.js','/app/arcade-v1.css','/app/clear-signal-v1.html','/app/logos/civweave-branded-heart-192-v449.png','/app/logos/civweave-branded-heart-512-v449.png','/app/logos/civweave-branded-heart-maskable-512-v449.png','/app/action-board-v1.css','/app/action-board-v1.mjs','/app/shared/action-board-core-v1.mjs','/app/shared/quest-pathway-map-v1.js','/app/shared/quest-pathway-map-v1.css','/app/assets/ai/weaveling-review-sprites-v1.png','/app/assets/ai/moss-review-sprites-v1.png','/app/assets/ai/rook-review-sprites-v1.png','/app/assets/ai/merlin-review-sprites-v1.png','/app/installer-repair-only-v2.js','/app/starling-collective-v1.js','/app/starling-collective-v1.css','/app/starling-integration-v1.js','/app/starling-lounge-v1.mjs','/app/shared/starling-collective-turns-v1.mjs','/app/shared/starling-collective-worker-v1.mjs','/app/shared/starling-daily-report-v1.mjs','/app/shared/starling-report-producers-v1.mjs','/app/shared/starling-cloud-report-bridge-v1.mjs','/app/guild-starling-client-v1.js','/app/assets/ai/lari-review-sprites-v1.png','/app/assets/ai/kamiya-review-sprites-v1.png','/app/shared/guide-outcome-scene-v1.js','/app/shared/guide-outcome-scene-v1.css'];
 const REQUIRED_FAMILY_NAV=[
   '/app/persistent-system-shell-v1.html',
@@ -53,7 +53,21 @@ const OPTIONAL_GUILD_QUEST=[
   '/app/civweave-guild-quest-embed-v1.html',
   '/app/cerbanimo-intention-landscape-v1.css',
   '/app/cerbanimo-intention-landscape-v1.js',
-  '/app/guild-quest-client-v1.js'
+  '/app/guild-quest-client-v1.js',
+  '/app/commons-between.html',
+  '/app/commons-between-entry-v1.mjs',
+  '/app/shared/worldweaver-portable-client-v1.mjs',
+  '/app/shared/worldweaver-universe-v1.mjs',
+  '/app/shared/worldweaver-core-v1.mjs',
+  '/app/shared/worldweaver-avatar-v1.mjs',
+  '/app/shared/worldweaver-screen-v1.mjs',
+  '/app/shared/worldweaver-visual-scene-v1.mjs',
+  '/app/shared/worldweaver-story-seeds-v1.mjs',
+  '/app/shared/worldweaver-convergence-cast-v1.mjs',
+  '/app/shared/worldweaver-performance-studio-v1.mjs',
+  '/app/shared/worldweaver-opensim-geometry-v1.mjs',
+  '/app/shared/worldweaver-map-2d-v1.mjs',
+  '/app/shared/starling-collective-v1.mjs'
 ];
 const OPTIONAL_HUMAN_CHAT=[
   '/app/guild-membership-mesh-v1.js',

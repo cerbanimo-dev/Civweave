@@ -1,6 +1,6 @@
 {
   "schema": "civweave.asset-lockboard.catalog.v239",
-  "generatedAt": "2026-11-30T22:32:28.541Z",
+  "generatedAt": "2026-12-01T02:36:59.499Z",
   "publicRoot": "/",
   "assetCount": 443,
   "slotCount": 736,
@@ -4232,9 +4232,9 @@
       "exists": true
     },
     {
-      "id": "slot-6f4e8d3087ba45",
+      "id": "slot-11fc91175f1628",
       "sourcePath": "/app/index.html",
-      "line": 39,
+      "line": 40,
       "column": 37,
       "kind": "markup",
       "raw": "/app/logos/civweave-prismatic-wordmark-v1.png",
@@ -4243,9 +4243,9 @@
       "exists": true
     },
     {
-      "id": "slot-f15267168b9d33",
+      "id": "slot-0b558282784d71",
       "sourcePath": "/app/index.html",
-      "line": 39,
+      "line": 40,
       "column": 41,
       "kind": "string",
       "raw": "/app/logos/civweave-prismatic-wordmark-v1.png",
@@ -4254,9 +4254,9 @@
       "exists": true
     },
     {
-      "id": "slot-eb50f5008922fd",
+      "id": "slot-63869e665da13d",
       "sourcePath": "/app/index.html",
-      "line": 47,
+      "line": 48,
       "column": 36,
       "kind": "markup",
       "raw": "/app/logos/cerbanimo-steward-mark-v1.png",
@@ -4265,9 +4265,9 @@
       "exists": true
     },
     {
-      "id": "slot-0efc781854d0ad",
+      "id": "slot-d067c5e2e6424e",
       "sourcePath": "/app/index.html",
-      "line": 47,
+      "line": 48,
       "column": 40,
       "kind": "string",
       "raw": "/app/logos/cerbanimo-steward-mark-v1.png",
@@ -4276,9 +4276,9 @@
       "exists": true
     },
     {
-      "id": "slot-1ba9450e21d2ba",
+      "id": "slot-ac87a4c448dd90",
       "sourcePath": "/app/index.html",
-      "line": 53,
+      "line": 54,
       "column": 10,
       "kind": "markup",
       "raw": "/app/logos/civweave-branded-heart-512-v449.png",
@@ -4287,9 +4287,9 @@
       "exists": true
     },
     {
-      "id": "slot-eb1f8381d49953",
+      "id": "slot-73f673ab987793",
       "sourcePath": "/app/index.html",
-      "line": 53,
+      "line": 54,
       "column": 14,
       "kind": "string",
       "raw": "/app/logos/civweave-branded-heart-512-v449.png",

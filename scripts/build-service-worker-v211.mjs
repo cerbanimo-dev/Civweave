@@ -43,7 +43,7 @@ const output=`// GENERATED: one persistent five-system shell + shared canonical 
 // persistent-stage-viewport-r1: the iframe stage has explicit dynamic viewport height so intrinsic iframe sizing cannot expose the parent shell as a dark card.
 // canonical-home-v1: top-level home navigation enters the persistent shell; embedded home remains the validated v440 campus.
 // five-system-pages-v1: top-level realm navigation enters the persistent shell; embedded realm content remains bounded and validated.
-// release-generation-boundary-v10: release storage settles within a deadline while signed Guild releases remain exclusive.
+// release-generation-boundary-v11: compatible first-Guild content packages stay exclusive; older selected packages fail visibly.
 // desktop-startup-bounded-v450: bounded release storage and quiescent installer controls retain the current branded local Fleet shell.
 // navigation-runtime-recovery-v3: stale navigation code/pages are purged once on every installed Civweave origin without touching user data.
 // direct-shell-retirement-v1: only retired legacy shells are purged; the current persistent-system-shell-v1 is not retired.
@@ -60,9 +60,9 @@ importScripts('/service-worker-settings-v337-entrypoint.js?v=settings-v339-saved
 importScripts('/service-worker-settings-v325-override.js?v=settings-v325-direct-local-models-v1');
 // Staging takeover for the current Gemma phone stack. It runs before historical local-AI coherence so retired Q4 presentation scripts cannot reclaim Settings after a successful LiteRT import.
 importScripts('/service-worker-gemma4-current-phone-v1.js?v=gemma4-current-phone-worker-v5-qwen-internal');
-importScripts('/service-worker-release-generation-v1.js?v=release-generation-boundary-v10-bounded-release-storage');
+importScripts('/service-worker-release-generation-v1.js?v=release-generation-boundary-v11-first-guild-content');
 importScripts('/app/system-routes-v227.js?v=1.0.168-five-system-route-contract-v230-shared-navbar-owner');
-importScripts('/service-worker-canonical-navbar-v1.js?v=canonical-navbar-cache-first-v12-mascot-arcade');
+importScripts('/service-worker-canonical-navbar-v1.js?v=canonical-navbar-cache-first-v13-guild-experience');
 importScripts('/service-worker-legacy-home-redirect-v1.js?v=legacy-home-redirect-v1-v156-to-v440');
 importScripts('/service-worker-canonical-home-v1.js?v=canonical-home-v1-persistent-shell-r2');
 importScripts('/service-worker-five-system-pages-v1.js?v=five-system-pages-v1-current-realm-validation-r6');
@@ -72,7 +72,7 @@ importScripts('/service-worker-living-school-cleanroom-v218.js?v=living-school-c
 importScripts('/service-worker-local-ai-coherence-v307.js?v=1.0.167-local-ai-code-v322-ai-quest-source-authority');
 importScripts('/service-worker-code-coherence-v288.js?v=1.0.92-code-coherence-v289-lifecycle-deferred');
 importScripts('/service-worker-core-v208.js?v=1.0.165-single-screen-local-fleet-v3');
-importScripts('/service-worker-shell-assets-v1.js?v=shell-assets-v1-repair-v450-desktop-startup-bounded-clear-signal-v2-arcade-v1');
+importScripts('/service-worker-shell-assets-v1.js?v=shell-assets-v1-repair-v450-desktop-startup-bounded-clear-signal-v2-arcade-v1-guild-experience-v1');
 importScripts('/service-worker-installed-launch-v282.js?v=installed-pwa-launch-v295-entry-integrity');
 importScripts('/service-worker-installer-state-v280.js?v=installer-state-machines-v280');
 importScripts('/service-worker-shell-integrity-v281.js?v=shell-integrity-v281');

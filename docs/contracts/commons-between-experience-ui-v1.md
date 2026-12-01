@@ -1,8 +1,22 @@
 # Commons Between — Experience / UI integration contract
 
-Status: Thread 6 integration contract; **not** an implemented entry route.
+Status: The bounded generated-experience entry below is implemented. The broader shared-world, portal, 3D/VR, and live-presence interfaces later in this document remain integration targets unless their owning implementations explicitly provide them.
 Integration branch: `staging`.
 Owner: Experience / UI presentation lane. Architectural authority remains with `docs/contracts/mobile-interface-contract.md`, `docs/architecture/systems-of-practice.md`, `config/system-ownership.json`, and the owning implementations.
+
+## Implemented first-Guild experience
+
+`public/app/commons-between.html` and `commons-between-entry-v1.mjs` present the existing owners. A Guild board's **Create an experience** link carries a bounded Guild ID into this entry. One explicit brief submission calls the existing Family loader, Unified Chat's Weaveling orchestrator, and shared model runtime with `portableExperience: true`. It requests one structured Quest plus a small portable world; no separate chat, model client, publication store, membership owner, or world database is introduced.
+
+The generated attachment is validated before the canonical planner saves anything. Actual provider/model provenance is required. The entry then reopens the exact saved Quest and renders its room list, station instructions, prompts, and read-only canonical Quest pathway map. The existing portable HTML exporter exports that saved content. The sample shown without a source is explicitly labeled as an authored sample; it is never substituted for a failed generation, missing saved Quest, or inaccessible Guild publication.
+
+AI selection is a separate explicit action. **Use this Guild's AI** delegates to canonical Settings, storing only the selected Guild ID/origin and consent. The shared router revalidates the current member session and selected Guild before and after the request, sends only to that Guild's origin, and does not fall through to another Guild. Other configured local/provider routes remain available through Settings. A fresh downloaded-local entry lazily loads the existing local chat runtime only when Generate is pressed; opening the page or choosing AI performs no inference.
+
+**Stop** cancels the request; late results cannot save or replace the view after cancellation, disposal, sign-out, Guild change, or route change. The brief remains available after setup or provider errors. **Review for Guild** carries the exact saved Quest and intended Guild through the existing persistent shell to the existing publication review. The user must explicitly publish after seeing the complete shared snapshot. Publication neither activates the Quest nor completes its tasks.
+
+Exact routes are `?quest=<saved-id>` and `?guild=<node-id>&publication=<publication-id>`. The first reads only the canonical device ledger. The second reads only the named publication through the existing authenticated Guild client. Room selection is local presentation, not a claim of authoritative travel or multiplayer presence. Portable story prompts and stations are authored instructions, not autonomous NPCs or inferred evidence.
+
+Executable contracts: `scripts/test-commons-between-generation-v1.mjs`, `scripts/test-weaveling-portable-experience-v1.mjs`, `scripts/test-intention-planner-read-v1.mjs`, `scripts/test-guild-generation-selection-v1.mjs`, and `scripts/test-guild-quest-experiences-v1.mjs`. First-Guild identity continuation is covered separately by `scripts/test-mobile-guild-continuation-v1.mjs`. See `docs/history/2026-11-30-first-guild-content.md` for rollout boundaries.
 
 ## Product rule
 

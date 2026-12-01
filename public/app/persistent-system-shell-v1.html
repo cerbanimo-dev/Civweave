@@ -24,7 +24,7 @@ body{padding:0!important}
 <!-- External runtimes are deliberately deferred. The iframe, loading surface, and error surface below must be parsed before any network-loaded script can delay startup. -->
 <!-- Shell-critical code comes first so Settings/AI/chat can never gate navigation or the canonical rail. -->
 <script src="/app/system-routes-v227.js?v=1.0.168-five-system-route-contract-v230-shared-navbar-owner" defer></script>
-<script src="/app/persistent-system-shell-v1.js?v=1.2.0-mascot-arcade" defer></script>
+<script src="/app/persistent-system-shell-v1.js?v=1.2.1-guild-experience-handoff" defer></script>
 <script src="/app/themed-system-nav-v178.js?v=1.1.0-mascot-arcade" defer></script>
 <script src="/app/persistent-shell-actions-v1.js?v=1.2.0-essential-guild-map-actions" defer></script>
 <script src="/app/platform-experience-v160.js?v=1.0.7-review-queue" defer></script>
@@ -37,14 +37,14 @@ body{padding:0!important}
 <script src="/app/settings-local-route-v331.js?cwAction=1&amp;v=1.2.3-qwen-import-owner" defer></script>
 <script src="/app/settings-local-loader-v337.js?v=1.2.3-qwen-import-owner" defer></script>
 <!-- Guide, local-AI, diagnostics, and human chat are secondary shell capabilities and may not delay first navigation. -->
-<script src="/app/family-ai-loader-v105.js?v=1.0.157-explicit-value-review" defer></script>
+<script src="/app/family-ai-loader-v105.js?v=1.0.158-guild-content-generation" defer></script>
 <script src="/app/shared/quest-pathway-map-v1.js?v=1.2.1-native-controls" defer></script>
 <script src="/app/guide-chat-surface-v350.js?v=1.0.201-gguf-stall-recovery" defer></script>
 <script src="/app/browser-connection-v1.js?v=1.0.0" defer></script>
 <script src="/app/shared-review-surface-v234.js?v=1.0.7-map-focus-review" defer></script>
 <script src="/app/shared-guide-surface-v236.js?v=1.0.198-ai-lifecycle" defer></script>
 <script src="/app/local-ai/local-generation-model-policy-v1.js?v=1.0.3-selected-qwen-model" defer></script>
-<script src="/app/local-chat-runtime-v295.js?v=1.0.132-moss-readiness-core" defer></script>
+<script src="/app/local-chat-runtime-v295.js?v=1.0.134-cancellable-structured-generation" defer></script>
 <script src="/app/local-ai/gemma4-current-registry-authority-v1.js?v=1.0.17-idempotent-tracker" defer></script>
 <script src="/app/local-ai/gemma4-structured-quest-completion-v1.js?v=1.0.2-local-json-canonicalization" defer></script>
 <script src="/app/local-ai/gemma4-litert-request-authority-v1.js?v=1.2.34-idempotent-tracker" defer></script>
@@ -91,6 +91,7 @@ for(const [key,value] of Object.entries(params))target.searchParams.set(key,valu
 target.searchParams.set('installed','1');target.searchParams.set('embed','1');target.searchParams.set('persistentShell','1');
 if(query.get('feature'))target.searchParams.set('feature',query.get('feature'));
 if(guildPage&&/^[A-Za-z0-9:_-]{1,180}$/.test(query.get('submitQuest')||''))target.searchParams.set('submitQuest',query.get('submitQuest'));
+if(guildPage&&/^[A-Za-z0-9:_-]{1,180}$/.test(query.get('guild')||''))target.searchParams.set('guild',query.get('guild'));
 if(nativePage==='governance'){
   if(query.get('proposal'))target.searchParams.set('proposal',query.get('proposal').slice(0,240));
   const governanceRoutes=new Set(['overview','identity','changes','ballots','federation','execution']);

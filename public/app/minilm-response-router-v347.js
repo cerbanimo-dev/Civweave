@@ -3,7 +3,7 @@
 const VERSION='1.3.2-minilm-primary-response-router-v347-bounded-classification';
 const ADAPTER='/app/models/all-minilm-l6-v2/adapter.js';
 const ROUTER='/app/minilm-context-router-v344.js?v=1.0.0';
-const SERVER_ROUTER='/app/server-ai-router-v301.js?v=1.0.116-server-ai-router-v301';
+const SERVER_ROUTER='/app/server-ai-router-v301.js?v=1.0.125-guild-scope-cancellation';
 const MODEL_IDS=Object.freeze({
   short:Object.freeze(['gemma3-1b-it-q4f16','qwen3-0.6b-q4f16','smollm2-360m-instruct-q4f16','smollm2-135m-instruct-q8-wasm']),
   medium:Object.freeze(['qwen3-1.7b-q4f16','smollm3-3b-q4f16']),

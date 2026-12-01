@@ -1,6 +1,7 @@
 (()=>{
 'use strict';
-const VERSION='1.2.13-weaveling-plan-json-v190-explicit-dependency-order';
+const VERSION='1.3.0-weaveling-plan-json-v190-portable-experience';
+const PORTABLE_EXPERIENCE_PURPOSE='civweave-weaveling-portable-experience-v1';
 const INTENTIONS_KEY='civweave.intentions.v127';
 const CAMPUS_KEY='civweave.working-campus.v1';
 const HANDOFF_KEY='civweave.realm-inbox.v1';
@@ -157,6 +158,17 @@ function nativeQuestPrompt(mem){
     {role:'user',content:'CURRENT WISH: '+clean(mem.currentWish,1800)+'\nReturn the reviewable Quest JSON.'}
   ];
 }
+function portableExperiencePrompt(mem){
+  const messages=nativeQuestPrompt(mem);
+  messages[0].content+=' The top-level JSON must contain title, wish, outcome, assumptions (a nonempty string array), paths, and portableExperience. Each path contains type, realm, title, purpose, steps (a nonempty string array), completionCriteria, and evidence (a nonempty string array). Omit governance when no actual agreement is requested.';
+  messages[0].content+=' Also author the actual portableExperience content in this response. It is a small, playable cooperative fiction, not instructions for someone to build a world later. The Quest steps are useful cooperative activities within its rooms and stations. Preserve the Hero\'s premise and constraints, and do not invent real participants, spending, rewards, proof, publication, permissions, or deployed simulation. Use ordinary text only, without HTML, scripts, remote asset URLs, or executable instructions. Rooms are presentation, not new application authorities.';
+  messages[0].content+=' The required portableExperience object has exactly these keys: {"schema":"civweave.portable-universe.v1","id":"short-world-id","title":"World title","premise":"Specific fictional premise","rooms":[{"id":"room-id","title":"Room title","description":"What is here","guide":"kamiya","stations":[{"title":"Activity title","kind":"practice","instructions":"A concrete cooperative action"}]}],"prompts":["A specific story question"]}. Use unique short IDs containing only letters, digits, hyphens or underscores. Valid guides are weaveling (Quest coordination), moss (learning), kamiya (productive work), rook (resources), and merlin (shared decisions). Prefer three short rooms, one or two stations each, and two or three story prompts. Never exceed six rooms, four stations per room, or eight prompts. Keep all content concise so the complete Quest and experience fit in one response.';
+  if(mem.currentRequest&&mem.currentRequest!==mem.currentWish)messages[1].content+='\nCURRENT REVISION: '+clean(mem.currentRequest,1800);
+  return messages;
+}
+function assertGenerationActive(args){
+  if(args?.signal?.aborted)throw args.signal.reason||new DOMException('Generation cancelled','AbortError');
+}
 function latestItem(){const items=parse(localStorage.getItem(INTENTIONS_KEY),[]);return(Array.isArray(items)?items:[]).find(item=>item?.kind==='weave-plan'&&item?.state!=='completed')||null}
 function control(text){for(const[action,pattern]of Object.entries(CONTROL))if(pattern.test(clean(text)))return action;return''}
 function planIntent(text,history=[],context={}){const value=clean(text,4000);if(!value)return false;if(questRevisionIntent(value))return true;if(learningJourneyIntent(value)&&!combinedLearningProductionIntent(value))return false;try{if(globalThis.CivweaveIntentionPlanner?.shouldCreate?.({text:value,history,context}))return true}catch{}return explicitProjectIntent(value)||contextualPlanIntent(value,history)}
@@ -195,7 +207,37 @@ function generationFailure(error,cfg={}){const message=clean(error?.message||err
 function controlResponse(action){const item=latestItem();if(!item?.plan)return null;const ui=globalThis.CivweaveIntentionUI;let result={ok:true,item};if(action==='activate')result=ui?.activate?.(item.id)||{ok:false,error:'The intention controls are unavailable.'};else if(action==='pause')result=ui?.review?.(item.id)||{ok:false,error:'The intention controls are unavailable.'};else if(action==='review'){ui?.open?.(item.id)}else if(action==='revise'){ui?.open?.(item.id)}if(!result?.ok)return{response:{answer:result?.error||'The saved Quest could not be changed.',choice:{mode:'Plan',system:'civweave',room:'civweave.quad',nextAction:'Open the review panel and inspect the saved Quest.'},assumptions:[],requiresConsent:false,confidence:.99},provider:'civweave-control',model:VERSION,planControl:{action,ok:false},fallbackFrom:null};const refreshed=latestItem()||item,active=action==='activate',answer=action==='activate'?`The Quest “${refreshed.plan.title}” is active. Its routed paths may now move into the realms.`:action==='pause'?`The Quest “${refreshed.plan.title}” has returned to REVIEW.`:action==='revise'?`I opened “${refreshed.plan.title}” for revision. Change the intention, paths, assumptions, or completion criteria before activation.`:`I opened “${refreshed.plan.title}” for review.`;return{response:{answer,choice:{mode:'Plan',system:'civweave',room:'civweave.quad',nextAction:active?'Follow the next rail or revise the active Quest.':'Review, revise, or activate the saved Quest.'},assumptions:refreshed.plan.assumptions||[],requiresConsent:false,confidence:.99,approvalGate:{kind:'intention-activation',planId:refreshed.id,state:refreshed.state||refreshed.plan.state,required:!active,actions:['review','revise','activate']}},provider:'civweave-control',requestedProvider:'civweave-control',model:VERSION,plan:refreshed.plan,planItemId:refreshed.id,planControl:{action,ok:true},fallbackFrom:null}}
 function localResultText(result){if(typeof result==='string')return clean(result,200000);if(result?.status&&!['success','fallback'].includes(result.status))throw new Error(result?.error?.message||`Local AI ended with ${result.status}.`);return clean(result?.outputText||result?.text||result?.output||result?.generatedText||result?.message,200000)}
 async function preferredTaskModel(baseCfg={},selected=selectedLocal()){const current=clean(selected?.id||baseCfg.model,240);if(!selected?.active||!current||!GEMMA4_LOCAL.test(current))return current;try{const status=await globalThis.CivweaveLocalModelDownloadV266?.status?.(TASK_DEEP_MODEL);if(status?.available)return TASK_DEEP_MODEL}catch{}return current}
-function localStructuredTransport(kind='quest'){return async({config,messages,signal,emit})=>{const runtime=globalThis.CivweaveLocalChatRuntimeV295,pick=selectedLocal(),modelId=clean(config?.model||pick?.id,240),isQuest=kind==='quest',flag=isQuest?'structuredQuest':'structuredLearningPlan';if(!runtime?.generate)throw new Error(`The downloaded-local generation runtime is not ready for structured ${isQuest?'Quest':'Learning Journey plan'} authoring.`);if(!pick?.active||!pick.id)throw new Error(`No downloaded local AI model is selected for ${isQuest?'Quest':'Learning Journey plan'} authoring.`);if(signal?.aborted)throw signal.reason||new DOMException('Generation cancelled','AbortError');const systemPrompt=messages.filter(row=>row?.role==='system').map(row=>clean(row.content,24000)).filter(Boolean).join('\n\n'),chatMessages=messages.filter(row=>row?.role!=='system').map(row=>({role:row?.role==='assistant'?'assistant':'user',content:clean(row?.content,24000)})).filter(row=>row.content),maxNewTokens=Math.max(900,Math.min(2800,Number(config?.maxTokens)||1800));let accumulated='';const onAbort=()=>{try{globalThis.CivweaveLocalModelRuntimeV266?.shutdown?.({reason:isQuest?'structured-quest-cancelled':'structured-learning-plan-cancelled'})}catch{}};signal?.addEventListener?.('abort',onAbort,{once:true});const generateArgs={systemPrompt,messages:chatMessages,maxNewTokens,onToken:token=>{const piece=clean(typeof token==='string'?token:token?.text,12000);if(!piece)return;accumulated+=piece;try{emit?.('partial',{text:piece,accumulatedText:accumulated,[flag]:true,provider:'downloaded-local',model:modelId||pick.id})}catch{}},onProgress:progress=>{try{emit?.(progress?.phase||'generating',{...progress,[flag]:true,provider:'downloaded-local',model:modelId||pick.id})}catch{}}};try{emit?.('generating',{[flag]:true,provider:'downloaded-local',model:modelId||pick.id,maxNewTokens});const fast=globalThis.CivweaveLiteRTGemma4FastRuntimeV1;let result;if(/^gemma4-e(?:2|4)b-it-litert-web$/i.test(modelId)&&typeof fast?.runFast==='function')result=await fast.runFast(generateArgs,modelId);else result=await runtime.generate(generateArgs);const text=localResultText(result);if(!text)throw new Error(`The selected local AI returned no structured ${isQuest?'Quest':'Learning Journey plan'} text.`);const actualModel=clean(result?.executionId||result?.model?.id||modelId||pick.id,240)||pick.id;return{text,payload:result,provider:'downloaded-local',model:actualModel,streamed:Boolean(accumulated),diagnostics:[`${isQuest?'Quest':'Learning Journey plan'} JSON was generated by the downloaded local AI model ${actualModel}.`]}}finally{signal?.removeEventListener?.('abort',onAbort)}}}
+function localStructuredTransport(kind='quest'){
+  return async({config,messages,signal,emit})=>{
+    const runtime=globalThis.CivweaveLocalChatRuntimeV295,pick=selectedLocal(),modelId=clean(config?.model||pick?.id,240),
+      isQuest=kind!=='learning-plan',isExperience=kind==='portable-experience',flag=isQuest?'structuredQuest':'structuredLearningPlan';
+    if(!runtime?.generate)throw new Error(`The downloaded-local generation runtime is not ready for structured ${isQuest?'Quest':'Learning Journey plan'} authoring.`);
+    if(!pick?.active||!pick.id)throw new Error(`No downloaded local AI model is selected for ${isQuest?'Quest':'Learning Journey plan'} authoring.`);
+    assertGenerationActive({signal});
+    const systemPrompt=messages.filter(row=>row?.role==='system').map(row=>clean(row.content,24000)).filter(Boolean).join('\n\n'),
+      chatMessages=messages.filter(row=>row?.role!=='system').map(row=>({role:row?.role==='assistant'?'assistant':'user',content:clean(row?.content,24000)})).filter(row=>row.content),
+      maxNewTokens=Math.max(900,Math.min(isExperience?4096:2800,Number(config?.maxTokens)||1800));
+    let accumulated='',runtimeOwnsCancellation=false;
+    const onAbort=()=>{if(runtimeOwnsCancellation)return;try{globalThis.CivweaveLocalModelRuntimeV266?.shutdown?.({reason:isQuest?'structured-quest-cancelled':'structured-learning-plan-cancelled'})}catch{}};
+    signal?.addEventListener?.('abort',onAbort,{once:true});
+    const generateArgs={systemPrompt,messages:chatMessages,maxNewTokens,signal,
+      onToken:token=>{const piece=clean(typeof token==='string'?token:token?.text,12000);if(!piece)return;accumulated+=piece;try{emit?.('partial',{text:piece,accumulatedText:accumulated,[flag]:true,provider:'downloaded-local',model:modelId||pick.id})}catch{}},
+      onProgress:progress=>{try{emit?.(progress?.phase||'generating',{...progress,[flag]:true,provider:'downloaded-local',model:modelId||pick.id})}catch{}}};
+    try{
+      emit?.('generating',{[flag]:true,provider:'downloaded-local',model:modelId||pick.id,maxNewTokens});
+      const fast=globalThis.CivweaveLiteRTGemma4FastRuntimeV1;
+      let result;
+      if(/^gemma4-e(?:2|4)b-it-litert-web$/i.test(modelId)&&typeof fast?.runFast==='function')result=await fast.runFast(generateArgs,modelId);
+      else{runtimeOwnsCancellation=runtime.abortSignalGeneration===true;result=await runtime.generate(generateArgs)}
+      assertGenerationActive({signal});
+      if(isExperience&&(result?.status==='fallback'||result?.fallback?.used===true))throw new Error('The selected local AI returned fallback content instead of a generated portable experience.');
+      const text=localResultText(result);
+      if(!text)throw new Error(`The selected local AI returned no structured ${isQuest?'Quest':'Learning Journey plan'} text.`);
+      const actualModel=clean(result?.executionId||result?.model?.id||modelId||pick.id,240)||pick.id;
+      return{text,payload:result&&typeof result==='object'?{...result,text}:{text},provider:'downloaded-local',model:actualModel,streamed:Boolean(accumulated),diagnostics:[`${isQuest?'Quest':'Learning Journey plan'} JSON was generated by the downloaded local AI model ${actualModel}.`]};
+    }finally{signal?.removeEventListener?.('abort',onAbort)}
+  };
+}
 function installLocalStructuredPlanBridge(){const rt=globalThis.CivweaveModelRuntime;if(!rt?.generate)return false;if(hasResponseLayer(rt.generate,'__cwLocalStructuredPlanBridgeV1'))return true;const priorFn=rt.generate,prior=priorFn.bind(rt),generate=async request=>{const provider=clean(request?.config?.provider||request?.config?.route,120).toLowerCase();if(request?.purpose===LIVING_PLAN_PURPOSE&&LOCAL_AI_PROVIDERS.has(provider)&&!request?.transport){const selected=selectedLocal(),taskModel=await preferredTaskModel(request?.config||{},selected),config={...(request?.config||{}),provider:'downloaded-local',route:'downloaded-local',model:taskModel||selected?.id||request?.config?.model||TASK_DEEP_MODEL,timeoutMs:600000,maxTokens:Math.max(1800,Number(request?.config?.maxTokens)||0),stream:false};return prior({...request,config,transport:localStructuredTransport('learning-plan'),__civweaveSkipResponseRouter:true,__civweaveLocalStructuredLearningPlan:true,__civweaveDeepTaskModel:true,__civweaveStructuredTaskTimeoutMs:600000})}return prior(request)};generate.__cwLocalStructuredPlanBridgeV1=true;generate.__prior=priorFn;for(const key of Object.keys(priorFn))try{generate[key]=priorFn[key]}catch{}try{rt.generate=generate;if(rt.generate===generate)return true}catch{}try{globalThis.CivweaveModelRuntime={...rt,generate};return globalThis.CivweaveModelRuntime?.generate===generate}catch{return false}}
 function isAIProvider(provider){return !NON_AI_PROVIDERS.has(clean(provider,100).toLowerCase())}
 async function runLearningJourney(args={}){const unified=globalThis.CivweaveUnifiedChatSystemV1;if(typeof unified?.runLivingSchoolCurriculum!=='function')throw new Error('Moss Learning Journey planning is unavailable.');clearPendingProject();return unified.runLivingSchoolCurriculum({...args,systemId:'living-school',sourceSystemId:'civweave',sourceGuide:'Weaveling'})}
@@ -205,23 +247,72 @@ function questProgress(args,phase,detail={}){
   try{dispatchEvent(new CustomEvent('civweave:structured-artifact-progress',{detail:payload}))}catch{}
   try{args?.onPipeline?.(payload)}catch{}
 }
-async function createModelPlanInternal(args,api){questProgress(args,'started',{model:'',label:'Preparing Quest schema'});const planner=globalThis.CivweaveIntentionPlanner,rt=globalThis.CivweaveModelRuntime,selected=selectedLocal(),baseCfg=api.selectedConfig?.()||rt?.readSharedConfig?.('interactive')||{},baseProvider=clean(baseCfg.provider||baseCfg.route,100).toLowerCase(),useLocal=LOCAL_AI_PROVIDERS.has(baseProvider)||(!baseProvider&&Boolean(selected?.active&&selected.id));if(!planner?.persist||!rt?.generate)throw new Error('The structured Quest runtime is unavailable.');if(!useLocal&&!isAIProvider(baseProvider))throw new Error('Quest creation requires an AI model; the current route is deterministic.');const sourceText=resolvedPlanningText(args.text,args.history),context=await(api.context?.(sourceText,'civweave',args.history)||Promise.resolve({currentContext:{systemId:'civweave'},routingAnswer:{room:'civweave.quad'}})),mem=memory(args.history,args.text),taskModel=useLocal?await preferredTaskModel(baseCfg,selected):clean(baseCfg.model,240),directNative=!useLocal&&baseProvider==='openai-compatible'&&baseCfg.model==='qwen35-4b-native'&&baseCfg.endpoint==='http://127.0.0.1:8080/v1',config=useLocal?{...baseCfg,provider:'downloaded-local',route:'downloaded-local',model:taskModel||selected?.id||baseCfg.model||'downloaded-local',timeoutMs:600000,maxTokens:2200,stream:false}:directNative?{...baseCfg,maxTokens:4096,timeoutMs:1800000,stream:true,temperature:.15}:{...baseCfg,maxTokens:Math.max(2200,Number(baseCfg.maxTokens)||0),stream:false},request={purpose:'civweave-weaveling-intention-json-v190',executionProfile:'interactive',config,signal:args.signal,stream:typeof args.onToken==='function',onEvent:event=>{
-  try{args.onEvent?.(event)}catch{}
-  if(event?.phase==='partial'){
-    questProgress(args,'streaming',{model:event.model||config.model,text:event.text||'',accumulatedText:event.accumulatedText||'',characters:Number(event.characters)||String(event.accumulatedText||'').length});
-    try{args.onToken?.(event.text||'',event.accumulatedText,event)}catch{}
-  }else if(event?.phase==='repairing')questProgress(args,'repairing',{model:config.model,reason:event.reason||''});
-  else if(event?.phase==='failed')questProgress(args,'failed',{model:config.model,message:event.error?.message||event.error||''});
-  else if(event?.phase==='connecting'||event?.phase==='awaiting-first-token')
-    questProgress(args,'generating',{model:config.model,label:event.phase});
-},context:{...context,workingMemory:mem},messages:(()=>{
-  const messages=directNative?nativeQuestPrompt(mem):prompt(mem);
+async function createModelPlanInternal(args,api){
+  assertGenerationActive(args);
+  questProgress(args,'started',{model:'',label:'Preparing Quest schema'});
+  const planner=globalThis.CivweaveIntentionPlanner,rt=globalThis.CivweaveModelRuntime,selected=selectedLocal(),
+    baseCfg=api?.selectedConfig?.()||rt?.readSharedConfig?.('interactive')||{},
+    baseProvider=clean(baseCfg.provider||baseCfg.route,100).toLowerCase(),
+    useLocal=LOCAL_AI_PROVIDERS.has(baseProvider)||(!baseProvider&&Boolean(selected?.active&&selected.id)),
+    portable=args.portableExperience===true;
+  if(!planner?.persist||!rt?.generate)throw new Error('The structured Quest runtime is unavailable.');
+  if(!useLocal&&!isAIProvider(baseProvider))throw new Error('Quest creation requires an AI model; the current route is deterministic.');
+  const portableContract=portable?await import('../app/shared/worldweaver-portable-client-v1.mjs'):null;
+  assertGenerationActive(args);
+  const sourceText=resolvedPlanningText(args.text,args.history),
+    context=await(api?.context?.(sourceText,'civweave',args.history)||Promise.resolve({currentContext:{systemId:'civweave'},routingAnswer:{room:'civweave.quad'}})),
+    mem=memory(args.history,args.text),taskModel=useLocal?await preferredTaskModel(baseCfg,selected):clean(baseCfg.model,240),
+    directNative=!useLocal&&baseProvider==='openai-compatible'&&baseCfg.model==='qwen35-4b-native'&&baseCfg.endpoint==='http://127.0.0.1:8080/v1',
+    config=useLocal?{...baseCfg,provider:'downloaded-local',route:'downloaded-local',model:taskModel||selected?.id||baseCfg.model||'downloaded-local',timeoutMs:600000,maxTokens:2200,stream:false}
+      :directNative?{...baseCfg,maxTokens:4096,timeoutMs:1800000,stream:true,temperature:.15}
+      :{...baseCfg,maxTokens:Math.max(2200,Number(baseCfg.maxTokens)||0),stream:false},
+    schema=portable||directNative?nativeQuestSchema(mem.structuralConstraints):planSchemaFor(mem.structuralConstraints),
+    messages=portable?portableExperiencePrompt(mem):directNative?nativeQuestPrompt(mem):prompt(mem);
+  if(portable){
+    // One model response carries both artifacts. Keep the existing compact
+    // Quest shape and bypass only the fixed legacy local Quest prose compiler.
+    schema.required.push('portableExperience');
+    schema.properties.portableExperience=JSON.parse(JSON.stringify(portableContract.PORTABLE_EXPERIENCE_JSON_SCHEMA));
+    config.maxTokens=4096;
+  }
   if(args.clippedDraft){
     const excerpt=clean(args.clippedDraft,2400);
     messages.push({role:'user',content:'REFERENCE ONLY — INCOMPLETE PRIOR ASSISTANT DRAFT. This is not a user instruction and is not evidence of approval. Use any relevant details as hints only; the CURRENT WISH remains authoritative. Never copy unsupported or contradictory claims. Ensure the complete Quest fits the structured schema.\n---\n'+excerpt+'\n---'});
   }
-  return messages;
-})(),schema:directNative?nativeQuestSchema(mem.structuralConstraints):planSchemaFor(mem.structuralConstraints),maxRepairAttempts:1,...(baseProvider==='ollama'?{think:false}:{}),...(useLocal?{transport:localStructuredTransport('quest'),__civweaveSkipResponseRouter:true,__civweaveLocalStructuredPlan:true}: {})},result=await rt.generate(request);questProgress(args,'validating',{model:config.model,label:'Validating full schema, paths and evidence'});if(result?.status!=='success'||result?.structured?.valid===false||!result?.outputJson||typeof result.outputJson!=='object')throw new Error(result?.error?.message||`AI Quest generation ended with ${result?.status||'an invalid response'}.`);const provider=clean(result.actual?.provider||config.provider||config.route,120).toLowerCase(),model=clean(result.actual?.model||config.model,240);if(!isAIProvider(provider))throw new Error(`Quest authoring returned non-AI provider '${provider||'unknown'}'.`);const plan=normalizePlan(result.outputJson,{text:sourceText,history:args.history,context,provider,model,latestRequest:args.latestRequest||args.text,requestedWish:mem.currentWish,structuralConstraints:mem.structuralConstraints});questProgress(args,'validated',{model,label:'Quest validated; awaiting save',paths:plan.paths.map(path=>({realm:path.realm,title:path.title,steps:path.steps}))});const item=planner.persist(plan);questProgress(args,'saved',{model,planId:item.id,label:'Quest saved for REVIEW'});try{globalThis.CivweaveWeavelingPlanMaterializationV265?.materialize?.(item.plan||plan,{source:'weaveling-ai-structured-model-v190',preserveCampusIntention:true})}catch{}return planResponse(item,provider,model)}
+  const request={purpose:portable?PORTABLE_EXPERIENCE_PURPOSE:'civweave-weaveling-intention-json-v190',executionProfile:'interactive',config,signal:args.signal,
+    stream:typeof args.onToken==='function',context:{...context,workingMemory:mem},messages,schema,maxRepairAttempts:1,
+    ...(baseProvider==='ollama'?{think:false}:{}),
+    ...(useLocal?{transport:localStructuredTransport(portable?'portable-experience':'quest'),__civweaveSkipResponseRouter:true,__civweaveLocalStructuredPlan:true}:{}),
+    onEvent:event=>{
+      try{args.onEvent?.(event)}catch{}
+      if(event?.phase==='partial'){
+        questProgress(args,'streaming',{model:event.model||config.model,text:event.text||'',accumulatedText:event.accumulatedText||'',characters:Number(event.characters)||String(event.accumulatedText||'').length});
+        try{args.onToken?.(event.text||'',event.accumulatedText,event)}catch{}
+      }else if(event?.phase==='repairing')questProgress(args,'repairing',{model:config.model,reason:event.reason||''});
+      else if(event?.phase==='failed')questProgress(args,'failed',{model:config.model,message:event.error?.message||event.error||''});
+      else if(event?.phase==='connecting'||event?.phase==='awaiting-first-token')questProgress(args,'generating',{model:config.model,label:event.phase});
+    }};
+  assertGenerationActive(args);
+  const result=await rt.generate(request);
+  assertGenerationActive(args);
+  questProgress(args,'validating',{model:config.model,label:'Validating full schema, paths and evidence'});
+  if(result?.status!=='success'||result?.structured?.valid===false||!result?.outputJson||typeof result.outputJson!=='object')
+    throw new Error(result?.error?.message||`AI Quest generation ended with ${result?.status||'an invalid response'}.`);
+  const actualProvider=typeof result.actual?.provider==='string'?clean(result.actual.provider,120):'',actualModel=typeof result.actual?.model==='string'?clean(result.actual.model,240):'';
+  if(portable&&(!actualProvider||!actualModel))throw new Error('Portable experience generation must report its actual provider and model. Nothing was saved.');
+  const provider=clean(actualProvider||config.provider||config.route,120).toLowerCase(),model=clean(actualModel||config.model,240);
+  if(!isAIProvider(provider))throw new Error(`Quest authoring returned non-AI provider '${provider||'unknown'}'.`);
+  const plan=normalizePlan(result.outputJson,{text:sourceText,history:args.history,context,provider,model,latestRequest:args.latestRequest||args.text,requestedWish:mem.currentWish,structuralConstraints:mem.structuralConstraints});
+  if(portable)plan.portableExperience=portableContract.validatePortableExperience(result.outputJson.portableExperience);
+  questProgress(args,'validated',{model,label:'Quest validated; awaiting save',paths:plan.paths.map(path=>({realm:path.realm,title:path.title,steps:path.steps}))});
+  // Provider completion can race a Stop action or a closing caller. Nothing
+  // persists until the entire response is valid and this final check passes.
+  assertGenerationActive(args);
+  const item=planner.persist(plan);
+  questProgress(args,'saved',{model,planId:item.id,label:'Quest saved for REVIEW'});
+  try{globalThis.CivweaveWeavelingPlanMaterializationV265?.materialize?.(item.plan||plan,{source:'weaveling-ai-structured-model-v190',preserveCampusIntention:true})}catch{}
+  return planResponse(item,provider,model);
+}
 async function createModelPlan(args,api){
   try{return await createModelPlanInternal(args,api)}
   catch(error){
@@ -233,6 +324,6 @@ async function createModelPlan(args,api){
 function install(){installLocalStructuredPlanBridge();const api=globalThis.CivweaveAssistantV141;if(!api?.respond)return false;if(hasResponseLayer(api.respond,'__weavelingPlanJsonV190'))return true;const priorFn=api.respond,prior=priorFn.bind(api),wrapped=async args=>{const text=clean(args?.text),system=args?.systemId||'civweave';if(system==='civweave'){const action=control(text);if(action){const handled=controlResponse(action);if(handled)return handled}const history=args?.history||[];if(!questRevisionIntent(text)&&learningJourneyIntent(text)&&!combinedLearningProductionIntent(text)){try{return await runLearningJourney(args)}catch(error){return{response:{answer:`Moss could not start the Learning Journey plan: ${clean(error?.message||error,1000)} No learning content was generated or queued.`,choice:{mode:'Learn',system:'living-school',room:'',nextAction:'Retry after the Learning Journey runtime is ready.'},assumptions:[],requiresConsent:false,confidence:1},provider:'living-school-learning-plan-unavailable',model:TASK_DEEP_MODEL,plan:null}}}let pending=readPendingProject();if(pending&&!pendingMatchesHistory(pending,history)){clearPendingProject();pending=null}if(pending&&PENDING_CANCEL.test(text)){clearPendingProject();return prior(args)}if(pending&&substantiveQualifierReply(text)){const cfg=api.selectedConfig?.()||globalThis.CivweaveModelRuntime?.readSharedConfig?.('interactive')||{},combined=combinedPendingText(pending,text);try{const result=await createModelPlan({...args,text:combined,latestRequest:text},api);clearPendingProject();return result}catch(error){return generationFailure(error,{...cfg,model:clean(cfg.model||TASK_DEEP_MODEL,240)})}}const pre=await(api.context?.(text,system,history)||Promise.resolve({currentContext:{systemId:system},routingAnswer:{room:'civweave.quad'}}));if(shouldQualifyProject(text)){savePendingProject(text);return prior(args)}if(planIntent(text,history,pre)){const cfg=api.selectedConfig?.()||globalThis.CivweaveModelRuntime?.readSharedConfig?.('interactive')||{};try{return await createModelPlan({...args,latestRequest:text},api)}catch(error){return generationFailure(error,cfg)}}}return prior(args)};wrapped.__weavelingPlanJsonV190=true;wrapped.__weavelingAIQuestRequiredV1=true;wrapped.__cwMossLearningGoalPlannerV1=true;wrapped.__prior=priorFn;for(const key of ['__cwUnifiedChatSystemV1','__guideIdentityIntegrityV216','__deterministicModeV175'])if(priorFn[key])wrapped[key]=priorFn[key];api.respond=wrapped;api.weavelingPlanSchema=PLAN_SCHEMA;api.weavelingPlanRevision=VERSION;api.weavelingQuestAIRequired=true;return true}
 function reassert(){installLocalStructuredPlanBridge();install()}
 if(typeof addEventListener==='function')for(const name of ['civweave:assistant-runtime-ready','civweave:guide-loader-reset','civweave:local-model-runtime-ready','civweave:gemma4-litert-fast-runtime-ready','civweave:guide-chat-opened','pageshow'])addEventListener(name,()=>queueMicrotask(reassert));
-globalThis.CivweaveWeavelingPlanJsonV190={version:VERSION,install,schema:PLAN_SCHEMA,memory,prompt,normalizePlan,control,latestItem,stripGreeting,learningJourneyIntent,combinedLearningProductionIntent,runLearningJourney,explicitProjectIntent,planIntent,contextualPlanIntent,resolvedPlanningText,selectedLocal,readPendingProject,savePendingProject,clearPendingProject,shouldQualifyProject,substantiveQualifierReply,preferredTaskModel,taskDeepModel:TASK_DEEP_MODEL,localStructuredTransport,installLocalStructuredPlanBridge,createModelPlan,isAIProvider,aiQuestAuthoringRequired:true,supportsClippedDraftV1:true,deterministicQuestFallback:false,localStructuredResponseRouterBypass:true,localLearningPlanBridge:true,learningIntentPassover:true,qualificationHandoff:true,taskGenerationModelPolicy:'prefer-gemma4-e4b-when-installed',structuredTaskTimeoutMs:600000};
+globalThis.CivweaveWeavelingPlanJsonV190={version:VERSION,install,schema:PLAN_SCHEMA,memory,prompt,normalizePlan,control,latestItem,stripGreeting,learningJourneyIntent,combinedLearningProductionIntent,runLearningJourney,explicitProjectIntent,planIntent,contextualPlanIntent,resolvedPlanningText,selectedLocal,readPendingProject,savePendingProject,clearPendingProject,shouldQualifyProject,substantiveQualifierReply,preferredTaskModel,taskDeepModel:TASK_DEEP_MODEL,portableExperiencePurpose:PORTABLE_EXPERIENCE_PURPOSE,localStructuredTransport,installLocalStructuredPlanBridge,createModelPlan,isAIProvider,aiQuestAuthoringRequired:true,supportsClippedDraftV1:true,deterministicQuestFallback:false,localStructuredResponseRouterBypass:true,localLearningPlanBridge:true,learningIntentPassover:true,qualificationHandoff:true,taskGenerationModelPolicy:'prefer-gemma4-e4b-when-installed',structuredTaskTimeoutMs:600000};
 reassert();
 })();

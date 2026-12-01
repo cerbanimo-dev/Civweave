@@ -1,7 +1,9 @@
 import assert from 'node:assert/strict';
-import {readFileSync} from 'node:fs';
-import {join,resolve} from 'node:path';
+import {readFileSync,writeFileSync,mkdirSync,mkdtempSync,rmSync} from 'node:fs';
+import {join,resolve,dirname} from 'node:path';
+import {tmpdir} from 'node:os';
 import {fileURLToPath} from 'node:url';
+import vm from 'node:vm';
 
 const repoRoot=resolve(fileURLToPath(new URL('..',import.meta.url)));
 const templateRoot=join(repoRoot,'cloudflare/mobile-guild-edge');
@@ -75,6 +77,100 @@ for(const path of [
   assert.ok(builder.includes(`'${path}'`),`signed package builder missing required shell path ${path}`);
 }
 
+// Inspect the existing package/worker owners without generating signing keys or
+// a release artifact. Their identical boundary must contain the actual first-
+// Guild routes and the canonical owners those routes load.
+function declaredPaths(source,name){
+  const declaration=source.match(new RegExp(`const ${name}=Object\\.freeze\\((\\[[\\s\\S]*?\\])\\);`));
+  assert.ok(declaration,`Missing ${name} declaration`);
+  return Array.from(vm.runInNewContext(declaration[1]));
+}
+const packagePaths=declaredPaths(builder,'REQUIRED_PATHS'),workerPaths=declaredPaths(sw,'WARM_PATHS');
+assert.equal(new Set(packagePaths).size,packagePaths.length,'The signed package must not repeat assets');
+assert.deepEqual([...packagePaths].sort(),[...workerPaths].sort(),'Package and atomic worker compatibility boundaries must agree');
+const packaged=new Set(packagePaths);
+const featureRoots=[
+  '/app/index.html','/app/mobile-guild-create-v1.mjs','/app/host-node-session-v1.js',
+  '/app/host-node-paid-join-v1.js','/app/host-node-status-selection-v1.js',
+  '/app/local-object-mesh-v146.js','/app/civweave-guild-quest-embed-v1.html',
+  '/app/commons-between.html','/app/commons-between-entry-v1.mjs',
+  '/app/intention-planner-v141.js','/app/guild-quest-client-v1.js',
+  '/app/shared/worldweaver-portable-client-v1.mjs','/app/family-ai-loader-v105.js','/app/unified-chat-system-v1.js',
+  '/app/local-chat-runtime-v295.js','/app/local-ai/worker-v266.js',
+  '/app/local-ai/llama32-chunked-model-storage-v1.js','/app/local-ai/llama32-structured-constraints-v1.js',
+  '/extensions/civweave-weaveling-plan-json-v190.js'
+];
+for(const path of featureRoots)assert.ok(packaged.has(path),`Signed first-Guild runtime is missing ${path}`);
+const localFile=path=>join(repoRoot,'public',path==='/app/'?'app/index.html':path.replace(/^\//,''));
+const queue=[...featureRoots],visited=new Set();
+while(queue.length){
+  const path=queue.shift();if(visited.has(path))continue;visited.add(path);
+  const source=readFileSync(localFile(path),'utf8'),dependencies=[];
+  // Static module imports and entry document scripts/styles are mandatory;
+  // optional model/download URLs remain with their existing package owners.
+  for(const match of source.matchAll(/(?:import|export)\s+[^;\n]*?\bfrom\s*['"]([^'"]+)['"]/g))dependencies.push(match[1]);
+  if(path.endsWith('.html'))for(const match of source.matchAll(/<(?:script|link)\b[^>]*\b(?:src|href)=["']([^"']+)["']/g))dependencies.push(match[1]);
+  for(const value of dependencies){
+    const url=new URL(value,`https://civweave.test${path}`);
+    if(url.origin!=='https://civweave.test'||!/^\/(app|extensions)\//.test(url.pathname)||! /\.(?:m?js|css)$/.test(url.pathname))continue;
+    assert.ok(packaged.has(url.pathname),`${path} requires signed runtime dependency ${url.pathname}`);
+    queue.push(url.pathname);
+  }
+}
+const family=readFileSync(join(repoRoot,'public/app/family-ai-loader-v105.js'),'utf8');
+for(const name of ['CSS','PREREQUISITES','VALUE_CORE','VALUE_MODEL','FAST_RUNTIME','SERVER_AI_ROUTER','RESPONSE_ROUTER','ASSISTANT','PATCHES','OPTIONAL','LOCAL_CHAT_RUNTIME']){
+  const declaration=family.match(new RegExp(`const ${name}=(\\[[\\s\\S]*?\\]);`));assert.ok(declaration,`Canonical family loader is missing ${name}`);
+  for(const match of declaration[1].matchAll(/['"](\/app\/[^'"?]+)(?:\?[^'"]*)?['"]/g))assert.ok(packaged.has(match[1]),`Family loader ${name} requires signed runtime dependency ${match[1]}`);
+}
+for(const owner of ['/app/local-chat-runtime-v295.js','/app/local-ai/bootstrap-v266.js']){
+  const source=readFileSync(localFile(owner),'utf8');
+  for(const match of source.matchAll(/['"](\/app\/[^'"?]+\.m?js)(?:\?[^'"]*)?['"]/g))assert.ok(packaged.has(match[1]),`${owner} requires signed runtime dependency ${match[1]}`);
+}
+assert.ok(packagePaths.length<=600,'Package must fit the existing Guild relay asset-count bound');
+let totalBytes=0;
+for(const path of packagePaths){
+  assert.ok(['/index.html','/app/'].includes(path)||/^\/(?:app|extensions|finder)\/.*\.(?:html?|css|m?js|json|webmanifest|txt|md)$/.test(path),`Asset is outside the existing signed text-runtime boundary: ${path}`);
+  const bytes=readFileSync(localFile(path)).byteLength;assert.ok(bytes<=8*1024*1024,`Asset exceeds relay limit: ${path}`);totalBytes+=bytes;
+}
+assert.ok(totalBytes<=96*1024*1024,'Package must fit the existing Guild relay byte bound');
+const pathBoundary=sw.slice(sw.indexOf('function ownedRuntimePath(pathname){'),sw.indexOf('async function verifyManifest(manifest,bundle){'));
+const pathContext={URL,Error,self:{location:{origin:'https://civweave.test'}},OWNED_PREFIXES:['/app/','/extensions/','/finder/'],TEXT_ASSET:/\.(?:html?|css|m?js|json|webmanifest|txt|md)$/i};
+vm.runInNewContext(pathBoundary,pathContext);
+for(const path of packagePaths)assert.equal(pathContext.releaseAssetPath(path),path,`Every packaged asset must pass the worker's runtime boundary: ${path}`);
+
+// The local-engine option reads the existing staging manifests. These are tiny
+// fictional files: no model download, engine execution, key or signed release.
+const {collectGuildReleasePaths}=await import('./build-guild-release-package-v1.mjs');
+assert.equal(typeof collectGuildReleasePaths,'function');
+assert.deepEqual(collectGuildReleasePaths(),packagePaths);
+const fixture=mkdtempSync(join(tmpdir(),'civweave-release-preflight-'));
+const put=(path,body)=>{const file=join(fixture,path.replace(/^\//,''));mkdirSync(dirname(file),{recursive:true});writeFileSync(file,typeof body==='string'?body:JSON.stringify(body));};
+try{
+  for(const path of packagePaths)put(path==='/app/'?'/app/index.html':path,'fixture source');
+  assert.throws(()=>collectGuildReleasePaths({includeLocalRuntime:true,publicRoot:fixture}),/stage-transformers-assets/);
+  const manifests=[
+    ['/app/vendor/transformers/stage-manifest.json',{schema:'civweave.transformers-stage.v3',entry:'/app/vendor/transformers/transformers.min.js',stagedFiles:['transformers.min.js','wasm/runtime.mjs','wasm/runtime.wasm']}],
+    ['/app/vendor/transformers-v4/stage-manifest.json',{schema:'civweave.transformers-stage.v7',entry:'/app/vendor/transformers-v4/transformers.min.js',stagedFiles:['transformers.min.js','wasm/runtime.mjs','wasm/runtime.wasm']}],
+    ['/app/vendor/transformers-v4/stage-manifest-asyncify-v8.json',{schema:'civweave.transformers-stage.v8',entry:'/app/vendor/transformers-v4/transformers.min.js',stagedFiles:['transformers.min.js','wasm/runtime.mjs','wasm/runtime.wasm']}],
+    ['/app/vendor/transformers-structured-output-v4/stage-manifest.json',{schema:'civweave.structured-decoding-companion.v1',entry:'/app/vendor/transformers-structured-output-v4/index.js'}],
+    ['/app/vendor/litert-lm/stage-manifest.json',{schema:'civweave.litert-lm-web-stage.v1',entry:'/app/vendor/litert-lm/dist/index.js',files:['dist/index.js','wasm-utils/dist/index.js','wasm/runtime.mjs','wasm/runtime.wasm']}]
+  ];
+  for(const [path,manifest]of manifests){put(path,manifest);for(const file of manifest.stagedFiles||manifest.files||['index.js'])put(`${dirname(path)}/${file}`,'fixture engine');}
+  const paths=collectGuildReleasePaths({includeLocalRuntime:true,publicRoot:fixture});
+  for(const [path,manifest]of manifests){assert.ok(paths.includes(path));assert.ok(paths.includes(manifest.entry));}
+  assert.ok(paths.includes('/app/vendor/litert-lm/wasm-utils/dist/index.js'));
+  assert.ok(paths.includes('/app/vendor/transformers-v4/wasm/runtime.mjs'));
+  assert.ok(!paths.some(path=>/\.(?:wasm|onnx|litertlm)$/.test(path)),'Model/engine binaries keep their existing delivery owners');
+  rmSync(join(fixture,'app/vendor/litert-lm/wasm-utils/dist/index.js'));
+  assert.throws(()=>collectGuildReleasePaths({includeLocalRuntime:true,publicRoot:fixture}),/stage-litert-lm-web-assets/);
+  put('/app/vendor/litert-lm/wasm-utils/dist/index.js','fixture engine');
+  put(manifests[0][0],{...manifests[0][1],stagedFiles:['../../escape.js']});
+  assert.throws(()=>collectGuildReleasePaths({includeLocalRuntime:true,publicRoot:fixture}),/Unsafe staged runtime path/);
+  put(manifests[0][0],manifests[0][1]);
+  put(manifests[1][0],{...manifests[1][1],schema:'civweave.transformers-stage.v6'});
+  assert.throws(()=>collectGuildReleasePaths({includeLocalRuntime:true,publicRoot:fixture}),/stage-transformers-v4-assets/);
+}finally{rmSync(fixture,{recursive:true,force:true});}
+
 console.log(JSON.stringify({
   ok:true,
   schema:'civweave.decentralized-guild-release.test.v1',
@@ -85,5 +181,8 @@ console.log(JSON.stringify({
   delegatedPartnerKeys:true,
   signedRevocations:true,
   guildOnlyTransportAfterCompatibleSignedRelease:true,
-  legacyGuildSafeCutover:true
+  legacyGuildSafeCutover:true,
+  firstGuildContentAssets:true,
+  assetCount:packagePaths.length,
+  rawAssetBytes:totalBytes
 }));

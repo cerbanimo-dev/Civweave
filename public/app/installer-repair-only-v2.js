@@ -70,7 +70,7 @@ function installHostNodeLobby(){
   const existing=document.querySelector('script[data-civweave-host-node-session]');
   if(existing){existing.addEventListener('load',appendLobby,{once:true});return true}
   const script=document.createElement('script');
-  script.src=`/app/host-node-session-v1.js?v=${releaseVersion()}-guild-login-v3-citizen-patron`;
+  script.src=`/app/host-node-session-v1.js?v=1.0.138-first-guild-continuation`;
   script.async=true;
   script.dataset.civweaveHostNodeSession='v3';
   script.addEventListener('load',appendLobby,{once:true});

@@ -68,6 +68,29 @@ test('private local Quests never appear as published Guild board records',async(
   }finally{b.close()}
 });
 
+test('a generated experience is fully reviewable before publication and opens the exact shared source afterward',async()=>{
+  const raw=structuredClone(draft);raw.plan.portableExperience={schema:'civweave.portable-universe.v1',id:'fixture-garden',title:'The shared garden',premise:'A fictional welcome space.',rooms:[{id:'welcome',title:'Welcome room',description:'Meet and choose an activity.',guide:'weaveling',stations:[{title:'Cooperate',kind:'planning',instructions:'Ask each member what they would enjoy.'}]}],prompts:['What can we make together?']};
+  const b=await browser({drafts:[raw],startupQuery:'?guild=fictional-guild&submitQuest=weave-fixture'});
+  try{
+    const preview=b.win.document.querySelector('[data-experience-preview]');assert.ok(preview);
+    assert.match(preview.textContent,/Welcome room/);assert.match(preview.textContent,/Ask each member what they would enjoy/);assert.match(preview.textContent,/What can we make together/);
+    assert.equal(b.requests.filter(row=>row.options.method==='POST').length,0);
+    await b.click('[data-quest-action="publish"]');
+    const link=b.win.document.querySelector('[data-explore-experience]');assert.ok(link);
+    const url=new URL(link.href);assert.equal(url.pathname,'/app/commons-between.html');assert.equal(url.searchParams.get('guild'),'fictional-guild');assert.match(url.searchParams.get('publication'),/^guild-quest:[a-f0-9]{64}$/);
+    assert.equal(url.searchParams.has('quest'),false,'Published experiences reopen the server record, not a private draft');
+  }finally{b.close()}
+});
+
+test('a named Guild handoff cannot silently prepare the Quest for a different Guild',async()=>{
+  const b=await browser({startupQuery:'?guild=unavailable-guild&submitQuest=weave-fixture'});
+  try{
+    assert.equal(b.win.document.querySelector('[data-quest-action="publish"]'),null);
+    assert.match(b.win.document.body.textContent,/requested Guild|chosen Guild|unavailable-guild/i);
+    assert.equal(b.requests.filter(row=>row.options.method==='POST').length,0);
+  }finally{b.close()}
+});
+
 test('submission requires a named Guild preview and explicit final action, then another member reads the hosted record',async()=>{
   const service=fixtureService(),a=await browser({service});let b;
   try{

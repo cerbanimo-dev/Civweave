@@ -20,6 +20,32 @@ export const GUILD_QUEST_CORS = Object.freeze({ 'cache-control': 'no-store', 'ac
 export const guildQuestJson = (value, status = 200) => Response.json(value, { status, headers: GUILD_QUEST_CORS });
 export const guildQuestError = error => guildQuestJson({ ok: false, error: String(error?.message || error) }, Number.isSafeInteger(error?.status) ? error.status : 500);
 
+// A public content projection, not a simulation or a second world authority.
+// This boundary mirrors the portable client contract so the standalone edge
+// remains deployable without importing the browser's runtime tree.
+export function projectPortableExperience(value) {
+  const object = (row, fields, label) => {
+    if (!row || typeof row !== 'object' || Array.isArray(row) || Object.keys(row).some(key => !fields.includes(key)) || fields.some(key => !Object.hasOwn(row, key))) fail(`Portable experience ${label} has invalid fields.`);
+  };
+  const text = (value, max, label) => { if (typeof value !== 'string' || !value.trim() || value.length > max) fail(`Portable experience ${label} is invalid or too long.`); return value.trim(); };
+  const id = value => { if (typeof value !== 'string' || !/^[A-Za-z0-9_-]{1,96}$/.test(value)) fail('Portable experience room or world ID is invalid.'); return value; };
+  object(value, ['schema', 'id', 'title', 'premise', 'rooms', 'prompts'], 'world');
+  if (value.schema !== 'civweave.portable-universe.v1') fail('Portable experience schema is invalid.');
+  if (!Array.isArray(value.rooms) || value.rooms.length < 1 || value.rooms.length > 6) fail('Portable experience requires 1–6 rooms.');
+  if (!Array.isArray(value.prompts) || value.prompts.length < 1 || value.prompts.length > 8) fail('Portable experience requires 1–8 story prompts.');
+  const seen = new Set(), rooms = Array.from(value.rooms).map(room => {
+    object(room, ['id', 'title', 'description', 'guide', 'stations'], 'room');
+    const roomId = id(room.id); if (seen.has(roomId)) fail('Portable experience room IDs must be unique.'); seen.add(roomId);
+    if (!['weaveling', 'moss', 'kamiya', 'rook', 'merlin'].includes(room.guide)) fail('Portable experience guide is invalid.');
+    if (!Array.isArray(room.stations) || room.stations.length < 1 || room.stations.length > 4) fail('Portable experience rooms require 1–4 stations.');
+    return { id: roomId, title: text(room.title, 120, 'room title'), description: text(room.description, 900, 'room description'), guide: room.guide, stations: Array.from(room.stations).map(station => {
+      object(station, ['title', 'kind', 'instructions'], 'station');
+      return { title: text(station.title, 120, 'station title'), kind: text(station.kind, 50, 'station kind'), instructions: text(station.instructions, 600, 'station instructions') };
+    }) };
+  });
+  return { schema: value.schema, id: id(value.id), title: text(value.title, 160, 'title'), premise: text(value.premise, 1000, 'premise'), rooms, prompts: Array.from(value.prompts).map(prompt => text(prompt, 600, 'story prompt')) };
+}
+
 export function projectGuildQuest(raw) {
   if (raw?.kind !== 'weave-plan' || raw?.plan?.schema !== 'civweave.intention-weave.v1') fail('Only a saved Weaveling Quest can be submitted to a Guild.');
   const source = raw.plan, id = identifier(raw.id || source.id), title = clean(source.title || raw.text, 240);
@@ -42,7 +68,7 @@ export function projectGuildQuest(raw) {
   if (needs.length > 32) fail('A shared Quest may contain at most 32 open needs.');
   return {
     id, kind: 'weave-plan', text: title, state,
-    plan: { schema: 'civweave.intention-weave.v1', id, title, outcome: clean(source.outcome, 4000), state, paths: projectedPaths },
+    plan: { schema: 'civweave.intention-weave.v1', id, title, outcome: clean(source.outcome, 4000), state, paths: projectedPaths, ...(Object.hasOwn(source, 'portableExperience') ? { portableExperience: projectPortableExperience(source.portableExperience) } : {}) },
     needs: needs.map(need => typeof need === 'string' ? clean(need, 2000) : { title: clean(need?.title || need?.name || need?.description, 2000), realm: clean(need?.realm || need?.system, 80), status: clean(need?.status, 40) }).filter(need => typeof need === 'string' ? Boolean(need) : Boolean(need.title)),
   };
 }

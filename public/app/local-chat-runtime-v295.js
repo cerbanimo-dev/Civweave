@@ -5,7 +5,7 @@ const VERSION='1.0.120-local-chat-runtime-v305-moss-core-readiness';
 const REVISION='v312-runtime-first-bootstrap';
 const SEL='civweave.local-ai.selection.v266';
 const HEALTH='civweave.local-ai.health.v286';
-const BOOT='/app/local-ai/bootstrap-v266.js?v=1.0.131-idempotent-pulse';
+const BOOT='/app/local-ai/bootstrap-v266.js?v=1.0.132-structured-transport-readiness';
 const BOOT_REVISION='1.0.115-local-ai-bootstrap-v302-session-handoff';
 const CORE_LOAD_TIMEOUT_MS=18000;
 const BOOT_READY_TIMEOUT_MS=45000;
@@ -30,7 +30,8 @@ const CORE=Object.freeze([
 
 if(globalThis.CivweaveLocalChatRuntimeV295?.version===VERSION&&
    globalThis.CivweaveLocalChatRuntimeV295?.revision===REVISION&&
-   globalThis.CivweaveLocalChatRuntimeV295?.inferenceCoreFirst===true)return;
+   globalThis.CivweaveLocalChatRuntimeV295?.inferenceCoreFirst===true&&
+   globalThis.CivweaveLocalChatRuntimeV295?.abortSignalGeneration===true)return;
 
 let coreFlight=null;
 let auxiliaryBootstrapFlight=null;
@@ -177,9 +178,12 @@ async function ready(onProgress){
   }catch(error){const component=String(error?.component||'local inference core'),message=String(error?.message||error);throw Object.assign(new Error(`The local inference core could not start at ${component}: ${message}`),{code:error?.code||'LOCAL_INFERENCE_CORE_UNAVAILABLE',phase:error?.phase||'loading-runtime',component,cause:error})}
 }
 function idleLimit(phase){const p=String(phase||'');if(p==='loading-model')return 240000;if(p==='loading-tokenizer'||p==='warming-model'||p==='benchmarking-model')return 150000;if(p.includes('download')||p==='backend-fallback'||p==='backend-quarantined')return 360000;if(p==='generating'||p==='preparing-prompt')return 120000;return 150000}
-async function generate({systemPrompt,messages,onToken,onProgress,maxNewTokens=0}){
+function assertGenerationSignal(signal){if(signal?.aborted)throw signal.reason||new DOMException('Local generation cancelled.','AbortError')}
+async function generate({systemPrompt,messages,onToken,onProgress,maxNewTokens=0,signal}){
+  assertGenerationSignal(signal);
   const pick=selected();if(!pick)throw Object.assign(new Error('No downloaded local model is selected.'),{code:'LOCAL_MODEL_NOT_SELECTED'});
   await ready(onProgress);
+  assertGenerationSignal(signal);
   const runtime=globalThis.CivweaveLocalModelRuntimeV266,spec=globalThis.CivweaveLocalModelRegistryV266?.byId?.(pick.id)||runtime.activeSpec?.()||{},requestedOutput=outputBudget(systemPrompt,messages,maxNewTokens),b=budget(pick.id,requestedOutput),effectiveSystemPrompt=`${String(systemPrompt||'').trim()}\n\nCivweave downloaded-local execution contract v2. ${LOCAL_EXECUTION_CONTRACT}`.trim();
   const absoluteMs=Math.round(clamp(Math.max(900000,b.timeoutMs,Number(spec.healthTimeoutMs||0)),300000,900000));
   let idleTimer=0,hardTimer=0,watchReject=null,lastPhase='starting',stalled=false;
@@ -187,10 +191,17 @@ async function generate({systemPrompt,messages,onToken,onProgress,maxNewTokens=0
   const watchdog=new Promise((_,reject)=>{watchReject=reject;arm('starting')});
   const progress=p=>{arm(p?.phase||lastPhase);try{onProgress?.({...p,watchdogMs:idleLimit(p?.phase||lastPhase),absoluteTimeoutMs:absoluteMs,runtimeFallbackOwned:Boolean(runtime?.stalledWebGPUFallback),outputBudgetTokens:b.maxNewTokens})}catch{}};
   const token=t=>{arm('generating');try{onToken?.(t)}catch{}};
-  const request=runtime.generate({messages:[{role:'system',content:effectiveSystemPrompt},...messages],maxNewTokens:b.maxNewTokens,promptTokenBudget:Math.min(1024,Math.max(640,Number(spec.workingContextTokens||1024))),temperature:spec.generation?.nonThinkingTemperature??.7,thinking:false,timeoutMs:absoluteMs,stream:true,executionProfile:'interactive',onToken:token,onProgress:progress});
-  const hardTimeout=new Promise((_,reject)=>{hardTimer=setTimeout(()=>{stalled=true;try{runtime.shutdown?.({reason:'chat-absolute-timeout'})}catch{}reject(Object.assign(new Error(`Local interactive generation exceeded its ${Math.round(absoluteMs/1000)} second overall recovery budget.`),{code:'LOCAL_CHAT_ABSOLUTE_TIMEOUT',phase:lastPhase}))},absoluteMs+2000)});
-  try{return await Promise.race([request,watchdog,hardTimeout])}catch(error){if(stalled||error?.code==='LOCAL_MODEL_TIMEOUT'||error?.code==='LOCAL_CHAT_STAGE_STALLED'||error?.code==='LOCAL_CHAT_ABSOLUTE_TIMEOUT'){try{runtime.shutdown?.({reason:error?.code||'chat-recovery'})}catch{}}throw error}finally{clearTimeout(idleTimer);clearTimeout(hardTimer);watchReject=null}
+  let rejectCancelled=null;
+  const cancelled=new Promise((_,reject)=>{rejectCancelled=reject});
+  const onAbort=()=>{try{runtime.shutdown?.({reason:'chat-generation-cancelled'})}catch{}rejectCancelled?.(signal.reason||new DOMException('Local generation cancelled.','AbortError'))};
+  signal?.addEventListener?.('abort',onAbort,{once:true});
+  try{
+    assertGenerationSignal(signal);
+    const request=runtime.generate({messages:[{role:'system',content:effectiveSystemPrompt},...messages],maxNewTokens:b.maxNewTokens,promptTokenBudget:Math.min(1024,Math.max(640,Number(spec.workingContextTokens||1024))),temperature:spec.generation?.nonThinkingTemperature??.7,thinking:false,timeoutMs:absoluteMs,stream:true,executionProfile:'interactive',onToken:token,onProgress:progress});
+    const hardTimeout=new Promise((_,reject)=>{hardTimer=setTimeout(()=>{stalled=true;try{runtime.shutdown?.({reason:'chat-absolute-timeout'})}catch{}reject(Object.assign(new Error(`Local interactive generation exceeded its ${Math.round(absoluteMs/1000)} second overall recovery budget.`),{code:'LOCAL_CHAT_ABSOLUTE_TIMEOUT',phase:lastPhase}))},absoluteMs+2000)});
+    const result=await Promise.race([request,watchdog,hardTimeout,cancelled]);assertGenerationSignal(signal);return result;
+  }catch(error){if(stalled||error?.code==='LOCAL_MODEL_TIMEOUT'||error?.code==='LOCAL_CHAT_STAGE_STALLED'||error?.code==='LOCAL_CHAT_ABSOLUTE_TIMEOUT'){try{runtime.shutdown?.({reason:error?.code||'chat-recovery'})}catch{}}throw error}finally{clearTimeout(idleTimer);clearTimeout(hardTimer);watchReject=null;rejectCancelled=null;signal?.removeEventListener?.('abort',onAbort)}
 }
 
-globalThis.CivweaveLocalChatRuntimeV295=Object.freeze({version:VERSION,revision:REVISION,downloadedLocalDirect:true,thinkingDisabled:true,streaming:true,longOutputBudget:true,taskAwareOutputBudget:true,defaultOutputTokens:1024,planningOutputTokens:1800,weavelingPlanningOutputTokens:2400,maxOutputTokens:4096,localExecutionContractV2:true,boundedRecovery:true,boundedStartup:true,startupProgress:true,inferenceCoreFirst:true,inferenceCoreComponents:Object.freeze(CORE.map(row=>row.name)),fullBootstrapBlocking:false,bootstrapAuxiliaryFailureNonFatal:true,runtimeFirstBootstrap:true,stageAwareWatchdog:true,runtimeOwnedWebGPUFallback:true,progressExtendsColdStart:true,coldStartBenchmarkOptOut:true,windowsWebGPUGrace:true,freshWorkerFallback:true,phaseAwareErrors:true,promptBudgetEnforced:true,terminalCancellation:true,settingsTeardown:true,smoothFitRuntime:true,adaptiveResidency:true,adaptiveWasmThreads:true,intentPrewarm:true,selected,budget,outputBudget,runtimeReady,ensureInferenceCore,ready,generate});
+globalThis.CivweaveLocalChatRuntimeV295=Object.freeze({version:VERSION,revision:REVISION,downloadedLocalDirect:true,thinkingDisabled:true,streaming:true,longOutputBudget:true,taskAwareOutputBudget:true,defaultOutputTokens:1024,planningOutputTokens:1800,weavelingPlanningOutputTokens:2400,maxOutputTokens:4096,localExecutionContractV2:true,boundedRecovery:true,boundedStartup:true,startupProgress:true,inferenceCoreFirst:true,inferenceCoreComponents:Object.freeze(CORE.map(row=>row.name)),fullBootstrapBlocking:false,bootstrapAuxiliaryFailureNonFatal:true,runtimeFirstBootstrap:true,stageAwareWatchdog:true,runtimeOwnedWebGPUFallback:true,progressExtendsColdStart:true,coldStartBenchmarkOptOut:true,windowsWebGPUGrace:true,freshWorkerFallback:true,phaseAwareErrors:true,promptBudgetEnforced:true,terminalCancellation:true,abortSignalGeneration:true,settingsTeardown:true,smoothFitRuntime:true,adaptiveResidency:true,adaptiveWasmThreads:true,intentPrewarm:true,selected,budget,outputBudget,runtimeReady,ensureInferenceCore,ready,generate});
 })();

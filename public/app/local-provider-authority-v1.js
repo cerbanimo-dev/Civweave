@@ -5,7 +5,7 @@ const VERSION='1.0.4-local-provider-authority-v1-configured-route';
 const PROFILE_KEY='civweave-model-profiles-v1';
 const LEGACY_KEY='civweave.universal-ai.v127';
 const LOCAL_SELECTION_KEY='civweave.local-ai.selection.v266';
-const LOCAL_RUNTIME_SRC='/app/local-chat-runtime-v295.js?v=1.0.130-v325-inference-core-first';
+const LOCAL_RUNTIME_SRC='/app/local-chat-runtime-v295.js?v=1.0.134-cancellable-structured-generation';
 const LOCAL_RUNTIME_REVISION='v312-runtime-first-bootstrap';
 const SYSTEMS=new Set(['civweave','living-school','cerbanimo','fellowfare','anarchadia']);
 const LOCAL_PROVIDERS=new Set(['downloaded-local','generative-local','smollm2','smollm3','qwen','browser']);

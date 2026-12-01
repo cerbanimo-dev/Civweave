@@ -1,7 +1,7 @@
 (()=>{
 'use strict';
 
-const VERSION='1.6.0-member-task-progress';
+const VERSION='1.7.0-portable-guild-experience';
 const ROOT_ID='cerbanimo-intention-landscape';
 const INTENTIONS_KEY='civweave.intentions.v127';
 const DISCOVERY_KEY='civweave.hub-discovery.v1';
@@ -231,7 +231,13 @@ function openSubmission(id){
   state.requestedSubmission=id;state.screen=2;state.publicationNotice='';resumeRequestedSubmission();return true;
 }
 function resumeRequestedSubmission(){
-  const id=state.requestedSubmission,guild=activeGuild();if(!id)return;
+  const id=state.requestedSubmission;let guild=activeGuild();if(!id)return;
+  const requestedGuild=query().get('guild');
+  if(requestedGuild&&guild?.id!==requestedGuild){
+    const index=state.guilds.findIndex(row=>row.id===requestedGuild);
+    if(index<0){state.publicationNotice='The requested Guild is unavailable on this device. Open that Guild before submitting this Quest.';renderSurface();return}
+    state.guildIndex=index;state.questIndex=0;state.composer=null;guild=activeGuild();
+  }
   const draft=availableDrafts().find(row=>row.id===id);if(!draft){state.requestedSubmission='';return}
   if(!guild){state.screen=1;renderSurface();return}
   if(!membership(guild)){renderSurface();return}
@@ -246,7 +252,7 @@ async function publishQuest(){
     const publication=packet.publication;if(!publication||publication.status!=='published')throw new Error('The Guild did not confirm publication.');
     const board=boardFor(guild)||{userId:membership(guild)?.userId,quests:[],nextCursor:null};board.quests=[publication,...board.quests.filter(row=>row.id!==publication.id)];board.status='live';board.error='';state.boards.set(guild.id,board);
     state.composer=null;state.publicationNotice=`Quest submitted to ${guild.name}. Guild members can now view it.`;state.questIndex=0;
-  }catch(error){state.publicationNotice=clean(error?.message||error,1200)}finally{state.publicationBusy=false;renderSurface()}
+  }catch(error){state.publicationNotice=clean(error?.message||error,1200);if(state.composer===composer)composer.expectedRevision=null}finally{state.publicationBusy=false;renderSurface()}
 }
 async function withdrawQuest(){
   const guild=activeGuild(),publication=boardFor(guild)?.quests.find(row=>row.id===state.withdrawReview);if(state.publicationBusy||!publication)return;
@@ -356,14 +362,25 @@ function guildFacts(guild,house,quests){
 }
 function guildCard(guild){
   const house=houseFor(guild),quests=questsFor(guild);
-  return`<article class="cil-dropcard cil-guild-card" style="${houseVars(house)}"><div class="cil-card-handle"></div><div class="cil-card-heading"><div><small>GUILD · ${esc(guildMeta(guild))}</small><h2>${esc(guild.name)}</h2></div>${house?`<span class="cil-house-orb" title="${esc(house.name)}"></span>`:''}</div>${guild.description?`<p>${esc(guild.description)}</p>`:''}<div class="cil-guild-facts">${guildFacts(guild,house,quests)}</div><div class="cil-card-actions"><button type="button" class="cil-primary" data-advance="guild">Browse Guild Quests <span>↓</span></button><button type="button" class="cil-quiet" data-house-vote="${esc(guild.id)}">Guild House vote</button><button type="button" class="cil-quiet" data-starling-lounge="1">Starling Commune ✦</button></div></article>`;
+  return`<article class="cil-dropcard cil-guild-card" style="${houseVars(house)}"><div class="cil-card-handle"></div><div class="cil-card-heading"><div><small>GUILD · ${esc(guildMeta(guild))}</small><h2>${esc(guild.name)}</h2></div>${house?`<span class="cil-house-orb" title="${esc(house.name)}"></span>`:''}</div>${guild.description?`<p>${esc(guild.description)}</p>`:''}<div class="cil-guild-facts">${guildFacts(guild,house,quests)}</div><div class="cil-card-actions"><button type="button" class="cil-primary" data-advance="guild">Browse Guild Quests <span>↓</span></button><a class="cil-quiet" data-create-experience href="/app/commons-between.html?guild=${encodeURIComponent(guild.id)}&amp;name=${encodeURIComponent(guild.name)}&amp;create=1" target="_top">Create an experience</a><button type="button" class="cil-quiet" data-house-vote="${esc(guild.id)}">Guild House vote</button><button type="button" class="cil-quiet" data-starling-lounge="1">Starling Commune ✦</button></div></article>`;
 }
 function submissionPreview(snapshot){
   const plan=snapshot.plan;
   return`<section class="cil-submit-preview" aria-label="Quest submission preview"><h3>${esc(plan.title)}</h3><p>Reported state: ${esc(snapshot.state)}</p>${plan.outcome?`<p>${esc(plan.outcome)}</p>`:''}
     ${arr(plan.paths).map(path=>`<section><h4>${esc(pathSpec(path).label)}${pathLabel(path)?` · ${esc(pathLabel(path))}`:''}</h4>${path.purpose?`<p>${esc(path.purpose)}</p>`:''}<p>Reported path state: ${esc(path.status||'unspecified')} · ${arr(path.progress).length} of ${arr(path.steps).length} steps reported complete.</p><ol>${arr(path.steps).map((step,index)=>`<li>${esc(typeof step==='string'?step:step.title)}${typeof step==='object'&&step.description?`<p>${esc(step.description)}</p>`:''}<small>Reported: ${esc(typeof step==='object'&&step.status?step.status:arr(path.progress).includes(index)?'complete':'unspecified')}</small></li>`).join('')}</ol>${path.completionCriteria?`<p>Completion: ${esc(path.completionCriteria)}</p>`:''}</section>`).join('')}
     ${arr(snapshot.needs).length?`<h4>Open needs</h4><ul>${snapshot.needs.map(need=>`<li>${esc(typeof need==='string'?need:need.title)}${typeof need==='object'?`<small>${esc(need.realm)} · ${esc(need.status||'unspecified')}</small>`:''}</li>`).join('')}</ul>`:''}
+    ${experiencePreview(plan.portableExperience)}
   </section>`;
+}
+function experiencePreview(world){
+  if(!world)return'';
+  return`<details class="cil-submit-preview" data-experience-preview open><summary>Experience included · ${world.rooms.length} room${world.rooms.length===1?'':'s'}</summary><h4>${esc(world.title)}</h4><p>${esc(world.premise)}</p>${world.rooms.map(room=>`<section><h4>${esc(room.title)} · ${esc(room.guide)}</h4><p>${esc(room.description)}</p><ul>${room.stations.map(station=>`<li><strong>${esc(station.title)}</strong> · ${esc(station.kind)}<p>${esc(station.instructions)}</p></li>`).join('')}</ul></section>`).join('')}<h4>Story prompts</h4><ol>${world.prompts.map(prompt=>`<li>${esc(prompt)}</li>`).join('')}</ol><p>These rooms and activities will be shared with the Quest.</p></details>`;
+}
+function experienceLink(quest){
+  if(!quest?.plan?.portableExperience)return'';
+  const params=new URLSearchParams();
+  if(quest.publication){params.set('guild',activeGuild().id);params.set('publication',quest.publication.id)}else params.set('quest',quest.plan.id);
+  return`<a class="cil-primary" data-explore-experience href="/app/commons-between.html?${esc(params.toString())}" target="_top">Explore experience</a>`;
 }
 function composerPanel(guild,composer){
   const drafts=availableDrafts(),disabled=state.publicationBusy?'disabled':'',submitDisabled=state.publicationBusy||composer.preparing||composer.expectedRevision==null;
@@ -371,7 +388,7 @@ function composerPanel(guild,composer){
   return`<div class="cil-submit-form">
     <label for="cil-quest-draft">Your local Quest</label>
     ${drafts.length?`<select id="cil-quest-draft" data-quest-draft ${disabled}>${drafts.map(draft=>`<option value="${esc(draft.id)}" ${composer.draftId===draft.id?'selected':''}>${esc(draft.snapshot.plan.title)}</option>`).join('')}</select>`:'<p>Create a Quest with Weaveling on the Campus first, then return here to submit it.</p>'}
-    <p>Review the title, outcome, map steps, and open needs below. Submitting shares this snapshot with ${esc(guild.name)} members.</p>
+    <p>Review the title, outcome, map steps, open needs${composer.snapshot?.plan?.portableExperience?', and experience rooms and activities':''} below. Submitting shares this snapshot with ${esc(guild.name)} members.</p>
     ${composer.snapshot?submissionPreview(composer.snapshot):''}
     <div class="cil-card-actions">
       ${composer.snapshot?`<button type="button" class="cil-primary" data-quest-action="publish" ${submitDisabled?'disabled':''}>${esc(label)}</button>`:''}
@@ -400,7 +417,7 @@ function publicationPanel(guild){
 function withdrawalControls(quest){const row=quest?.publication,guild=activeGuild();if(!row||row.authorUserId!==membership(guild)?.userId)return'';const reviewing=state.withdrawReview===row.id;return`<div class="cil-card-actions">${reviewing?`<p>Withdraw this Quest from ${esc(guild.name)}? Your local Quest stays on this device.</p><button type="button" class="cil-quiet" data-quest-action="withdraw" ${state.publicationBusy?'disabled':''}>Withdraw from ${esc(guild.name)}</button><button type="button" class="cil-quiet" data-quest-action="cancel-withdraw">Keep shared</button>`:`<button type="button" class="cil-quiet" data-quest-action="review-withdraw" data-publication-id="${esc(row.id)}">Withdraw Quest</button>`}</div>`}
 function emptyQuestMessage(){if(!questClient())return'Connected Guild Quest viewing is unavailable in this package.';if(!membership(activeGuild()))return'Log in to this Guild to load its member Quest board.';const board=boardFor(activeGuild());if(board?.error)return'The Guild board could not be loaded. Refresh Guild Quests to retry.';if(board?.status==='loading')return'Loading this Guild’s shared Quests…';return'No shared Quests eligible for this operating mode are available on this Guild board.'}
 function emptyGuildCard(){const source=state.directoryState==='unavailable'?'The live Guild directory is unavailable and this device has no saved Guild data.':'No Guild records are available from the live directory or this device yet.';return`<article class="cil-dropcard cil-empty"><div class="cil-card-handle"></div><small>GUILD DIRECTORY</small><h2>No Guild data available</h2><p>${esc(source)}</p></article>`}
-function questCard(quest){if(!quest)return`<article class="cil-dropcard cil-empty"><div class="cil-card-handle"></div><small>QUEST BOARD</small><h2>Guild Quest board</h2><p>${esc(emptyQuestMessage())}</p></article>`;const needs=quest.needs,progress=questProgress(quest);return`<article class="cil-dropcard cil-needs-card"><div class="cil-card-handle"></div><small>QUEST · ${quest.publication?'SHARED BY A MEMBER':esc(quest.state||'shared')}</small><div class="cil-card-heading"><div><h2>${esc(quest.title)}</h2>${quest.description?`<p>${esc(quest.description)}</p>`:''}</div><div class="cil-progress-orb" style="--quest-progress:${progress.percent}"><b>${progress.percent}%</b><small>${quest.publication?'reported':'mapped'}</small></div></div><div class="cil-section-kicker">Open needs</div><div class="cil-needs">${needs.length?needs.map(n=>`<div class="cil-need"><span>${esc(PATHS[n.realm]?.label||'Guild need')}</span><b>${esc(n.title)}</b></div>`).join(''):'<p class="cil-muted">No open needs are published right now. You can still inspect the Quest Map.</p>'}</div><button type="button" class="cil-primary" data-advance="quest">View Quest Map <span>↓</span></button>${withdrawalControls(quest)}</article>`}
+function questCard(quest){if(!quest)return`<article class="cil-dropcard cil-empty"><div class="cil-card-handle"></div><small>QUEST BOARD</small><h2>Guild Quest board</h2><p>${esc(emptyQuestMessage())}</p></article>`;const needs=quest.needs,progress=questProgress(quest);return`<article class="cil-dropcard cil-needs-card"><div class="cil-card-handle"></div><small>QUEST · ${quest.publication?'SHARED BY A MEMBER':esc(quest.state||'shared')}</small><div class="cil-card-heading"><div><h2>${esc(quest.title)}</h2>${quest.description?`<p>${esc(quest.description)}</p>`:''}</div><div class="cil-progress-orb" style="--quest-progress:${progress.percent}"><b>${progress.percent}%</b><small>${quest.publication?'reported':'mapped'}</small></div></div><div class="cil-section-kicker">Open needs</div><div class="cil-needs">${needs.length?needs.map(n=>`<div class="cil-need"><span>${esc(PATHS[n.realm]?.label||'Guild need')}</span><b>${esc(n.title)}</b></div>`).join(''):'<p class="cil-muted">No open needs are published right now. You can still inspect the Quest Map.</p>'}</div><button type="button" class="cil-primary" data-advance="quest">View Quest Map <span>↓</span></button>${experienceLink(quest)}${withdrawalControls(quest)}</article>`}
 function voteBadges(task){const votes=votesForTask(task);if(!votes.length)return'';return`<span class="cil-votes" aria-label="${votes.length} related Anarchadia vote${votes.length===1?'':'s'}">${votes.slice(0,4).map(v=>`<span class="cil-vote" style="--vote:${voteColor(v)}" title="${esc(v.label)}">${voteNumber(v)}</span>`).join('')}</span>`}
 function selectedMapDetails(quest){
   const selected=state.mapSelection;if(selected?.questId!==quest?.plan?.id)return'';
@@ -412,7 +429,7 @@ function selectedMapDetails(quest){
 function mapPanel(quest){
   if(!quest)return'';
   const local=localIntentions().some(row=>row?.kind==='weave-plan'&&(row.id===quest.plan.id||row.plan?.id===quest.plan.id)),actions=['inspect',...(local?['edit','submit-guild']:[])],reported=Boolean(quest.publication);
-  return`<section class="cil-map"><header class="cil-map-head"><div><small>GUILD QUEST MAP</small><h2>${esc(quest.title)}</h2><p>Learning, building, resources, and agreements can advance together.</p></div><button type="button" class="cil-up" data-screen="2" aria-label="Back to Quest level">↑ Quests</button></header>${globalThis.CivweaveQuestPathwayMapV1?.render?.({...quest.plan,state:quest.state},{actions,reported,scope:reported?'Shared Guild Quest snapshot':'Saved Guild Quest'})||'<p>The map is unavailable in this package. Reopen the app to load it.</p>'}${selectedMapDetails(quest)}<footer><span>${reported?'This map is a member-reported snapshot. Proof is not included in this publication.':"Progress reflects this saved Quest."}</span></footer></section>`;
+  return`<section class="cil-map"><header class="cil-map-head"><div><small>GUILD QUEST MAP</small><h2>${esc(quest.title)}</h2><p>Learning, building, resources, and agreements can advance together.</p></div><button type="button" class="cil-up" data-screen="2" aria-label="Back to Quest level">↑ Quests</button></header>${globalThis.CivweaveQuestPathwayMapV1?.render?.({...quest.plan,state:quest.state},{actions,reported,scope:reported?'Shared Guild Quest snapshot':'Saved Guild Quest'})||'<p>The map is unavailable in this package. Reopen the app to load it.</p>'}${experienceLink(quest)}${selectedMapDetails(quest)}<footer><span>${reported?'This map is a member-reported snapshot. Proof is not included in this publication.':"Progress reflects this saved Quest."}</span></footer></section>`;
 }
 function mapAction(detail,event){
   const quest=activeQuests()[state.questIndex]||activeQuests()[0];if(!quest||quest.plan?.id!==detail.questId)return;

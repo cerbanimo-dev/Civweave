@@ -17,8 +17,8 @@ const [wrapper,assets,generator,release,installer,completion,recovery,rootBridge
   read('package.json'),read('VERSION')
 ]);
 
-const shellRevision='shell-assets-v1-repair-v450-desktop-startup-bounded-clear-signal-v2-arcade-v1';
-const releaseRevision='release-generation-boundary-v10-bounded-release-storage';
+const shellRevision='shell-assets-v1-repair-v450-desktop-startup-bounded-clear-signal-v2-arcade-v1-guild-experience-v1';
+const releaseRevision='release-generation-boundary-v11-first-guild-content';
 const installerRevision='v14-observer-quiescence';
 const output=generator.match(/const output=(`[^]*?`);\s*if\(process\.argv/);
 assert.ok(output,'Registered worker must retain one explicit generator template.');

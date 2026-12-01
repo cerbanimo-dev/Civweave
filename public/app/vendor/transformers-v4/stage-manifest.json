@@ -1,16 +1,21 @@
 {
-  "schema": "civweave.transformers-stage.v6",
+  "schema": "civweave.transformers-stage.v7",
   "package": "@huggingface/transformers",
   "version": "4.2.0",
   "backendPackage": "onnxruntime-web",
   "backendVersion": "1.26.0-dev.20260416-b7804b056c",
   "purpose": "gemma4-mobile-browser-runtime-only",
+  "gemma4NumLogitsBackport": "huggingface-transformers-js-pr-1681",
+  "gemma4NumLogitsToKeep": 1,
   "entry": "/app/vendor/transformers-v4/transformers.min.js",
   "backendRoot": "/app/vendor/transformers-v4/wasm/",
   "backendFiles": [
     "ort-wasm-simd-threaded.jsep.mjs",
     "ort-wasm-simd-threaded.jsep.wasm.part0",
-    "ort-wasm-simd-threaded.jsep.wasm.part1"
+    "ort-wasm-simd-threaded.jsep.wasm.part1",
+    "ort-wasm-simd-threaded.asyncify.mjs",
+    "ort-wasm-simd-threaded.asyncify.wasm.part0",
+    "ort-wasm-simd-threaded.asyncify.wasm.part1"
   ],
   "wasmSource": "ort-wasm-simd-threaded.jsep.wasm",
   "wasmBytes": 26101073,
@@ -18,13 +23,23 @@
     "ort-wasm-simd-threaded.jsep.wasm.part0",
     "ort-wasm-simd-threaded.jsep.wasm.part1"
   ],
+  "asyncifyModule": "ort-wasm-simd-threaded.asyncify.mjs",
+  "asyncifyWasmSource": "ort-wasm-simd-threaded.asyncify.wasm",
+  "asyncifyWasmBytes": 23567050,
+  "asyncifyWasmChunks": [
+    "ort-wasm-simd-threaded.asyncify.wasm.part0",
+    "ort-wasm-simd-threaded.asyncify.wasm.part1"
+  ],
   "wasmChunkBytes": 16777216,
   "stagedFiles": [
     "transformers.min.js",
     "wasm/ort-wasm-simd-threaded.jsep.mjs",
     "wasm/ort-wasm-simd-threaded.jsep.wasm.part0",
-    "wasm/ort-wasm-simd-threaded.jsep.wasm.part1"
+    "wasm/ort-wasm-simd-threaded.jsep.wasm.part1",
+    "wasm/ort-wasm-simd-threaded.asyncify.mjs",
+    "wasm/ort-wasm-simd-threaded.asyncify.wasm.part0",
+    "wasm/ort-wasm-simd-threaded.asyncify.wasm.part1"
   ],
-  "copied": 4,
-  "stagedAt": "2026-08-11T04:40:26.957Z"
+  "copied": 7,
+  "stagedAt": "2026-12-01T02:33:29.598Z"
 }

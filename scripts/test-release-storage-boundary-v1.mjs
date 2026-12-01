@@ -35,3 +35,50 @@ test('a readable empty selection retains origin transport while a complete signe
 test('unreadable storage can activate the fail-closed recovery worker without warming, purging or replacing authority',async()=>{
  for(const mode of ['pending','blocked','error','constructor']){const h=workerHarness(mode);let error;const activation=h.activate().catch(e=>error=e);if(mode==='pending')await h.advance(1200);await activation;assert.equal(error,undefined);assert.equal(h.claims,1);assert.equal(h.network.length,0);assert.equal(h.writes.length,0);const responsePromise=h.request();if(mode==='pending')await h.advance(1200);assert.equal((await responsePromise).status,503);assert.equal(h.network.length,0)}
 });
+
+function releaseBoundaryHarness({active=true,missing=false}={}){
+ const state={activeRelease:active?{cacheName:'trusted-cache',releaseId:'previous-signed-release',guildOrigin:'https://guild.test'}:null},deleted=[],notices=[];let originRequests=0;
+ const block=(start,end)=>source.slice(source.indexOf(start),source.indexOf(end,source.indexOf(start)+start.length));
+ const env={Map,Response,Headers,Request,URL,REVISION:'fixture-first-guild-content',WARM_PATHS:['/index.html','/app/commons-between-entry-v1.mjs'],
+  dbGet:async key=>state[key],dbDelete:async key=>{deleted.push(key);delete state[key]},notifyClients:async message=>notices.push(message),
+  cacheKey:path=>path,valid:response=>Boolean(response?.ok),head:response=>new Response(null,{status:response.status,headers:response.headers}),
+  caches:{open:async()=>({match:async path=>missing&&path==='/app/commons-between-entry-v1.mjs'?null:new Response('SIGNED')})},
+  guildConfig:async()=>({origin:'https://guild.test'}),self:{},
+  network:async()=>{originRequests++;return new Response('ORIGIN')},freshCached:async()=>null,legacyFallback:async()=>null
+ };
+ vm.runInNewContext(block('const guildCompatibility=new Map();','async function remoteTrustBundle(guild){')+block('async function activeGuildResponse(pathname,method,active){','async function network(request,pathname){')+block('async function responseFor(request,pathname){','async function warmOne(cache,pathname){'),env);
+ return {env,state,deleted,notices,get originRequests(){return originRequests},request:path=>env.responseFor({method:'GET',mode:'navigate'},path)};
+}
+test('an installed signed release missing a new capability stays selected and fails visibly without origin mixing',async()=>{
+ const h=releaseBoundaryHarness({missing:true});
+ for(const path of ['/app/commons-between.html','/app/commons-between-entry-v1.mjs']){
+  const response=await h.request(path);assert.equal(response.status,503);
+  assert.equal(response.headers.get('x-civweave-recovery'),'guild-release-incompatible');
+  assert.match(await response.text(),/complete.*signed.*package|signed.*release.*incomplete/i);
+ }
+ assert.equal(h.originRequests,0);assert.deepEqual(h.deleted,[]);
+ assert.equal(h.state.activeRelease.releaseId,'previous-signed-release');
+ assert.equal(h.notices.length,1,'An incompatible generation announces once, not on every asset request');
+ assert.equal(h.notices[0].type,'CIVWEAVE_GUILD_RELEASE_INCOMPATIBLE');
+});
+test('first selection without any installed signed package still uses the existing origin runtime',async()=>{
+ const h=releaseBoundaryHarness({active:false,missing:true}),response=await h.request('/app/commons-between.html');
+ assert.equal(response.status,200);assert.equal(await response.text(),'ORIGIN');assert.equal(h.originRequests,1);assert.deepEqual(h.deleted,[]);
+});
+test('a complete current signed package remains the exclusive runtime',async()=>{
+ const h=releaseBoundaryHarness(),response=await h.request('/app/commons-between.html');
+ assert.equal(response.status,200);assert.equal(await response.text(),'SIGNED');assert.equal(h.originRequests,0);assert.deepEqual(h.deleted,[]);
+});
+test('an incomplete installed cache can retry the same complete signed package without declaring it current',async()=>{
+ const manifest={releaseId:'same-signed-release'},calls=[];
+ const active={releaseId:manifest.releaseId,guildOrigin:'https://guild.test',cacheName:'trusted-cache'};
+ const start=source.indexOf('async function checkGuildRelease({force=false}={}){'),end=source.indexOf('async function notifyClients(message){',start);
+ const env={Date,Number,Request,Error,GUILD_CHECK_INTERVAL_MS:600000,NETWORK_TIMEOUT_MS:3200,
+  guildConfig:async()=>({origin:'https://guild.test'}),dbGet:async key=>key==='activeRelease'?active:null,dbPut:async()=>{},
+  remoteTrustBundle:async()=>({}),boundedFetch:async()=>({ok:true,status:200,json:async()=>manifest}),verifyManifest:async()=>{},
+  activeGuildRelease:async()=>({...active,compatible:false}),
+  installGuildRelease:async()=>{calls.push('install');return {releaseId:manifest.releaseId,cacheName:active.cacheName}},notifyClients:async()=>{}
+ };
+ vm.runInNewContext(source.slice(start,end),env);
+ const result=await env.checkGuildRelease({force:true});assert.equal(result.reason,'installed');assert.deepEqual(calls,['install']);
+});

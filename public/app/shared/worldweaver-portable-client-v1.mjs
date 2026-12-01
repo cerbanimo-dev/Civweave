@@ -1,8 +1,65 @@
 /** Shared portable universe export. Offline drafts do not alter canonical Civweave or Guild records. */
 export const PORTABLE_CLIENT_SCHEMA='civweave.portable-universe.v1';
+export const PORTABLE_EXPERIENCE_LIMITS=Object.freeze({
+  maxRooms:6,maxStationsPerRoom:4,maxPrompts:8,maxIdLength:96,maxTitleLength:160,
+  maxPremiseLength:1000,maxRoomTitleLength:120,maxRoomDescriptionLength:900,
+  maxStationTitleLength:120,maxStationKindLength:50,maxStationInstructionsLength:600,maxPromptLength:600
+});
+const guides=Object.freeze(['weaveling','moss','kamiya','rook','merlin']);
+const freeze=value=>{if(value&&typeof value==='object'){Object.values(value).forEach(freeze);Object.freeze(value)}return value};
+const textSchema=maxLength=>({type:'string',minLength:1,maxLength});
+const idSchema={...textSchema(PORTABLE_EXPERIENCE_LIMITS.maxIdLength),pattern:'^[A-Za-z0-9_-]{1,96}$'};
+export const PORTABLE_EXPERIENCE_JSON_SCHEMA=freeze({
+  type:'object',additionalProperties:false,required:['schema','id','title','premise','rooms','prompts'],properties:{
+    schema:{type:'string',enum:[PORTABLE_CLIENT_SCHEMA]},id:idSchema,
+    title:textSchema(PORTABLE_EXPERIENCE_LIMITS.maxTitleLength),premise:textSchema(PORTABLE_EXPERIENCE_LIMITS.maxPremiseLength),
+    rooms:{type:'array',minItems:1,maxItems:PORTABLE_EXPERIENCE_LIMITS.maxRooms,items:{
+      type:'object',additionalProperties:false,required:['id','title','description','guide','stations'],properties:{
+        id:idSchema,title:textSchema(PORTABLE_EXPERIENCE_LIMITS.maxRoomTitleLength),description:textSchema(PORTABLE_EXPERIENCE_LIMITS.maxRoomDescriptionLength),
+        guide:{type:'string',enum:guides},stations:{type:'array',minItems:1,maxItems:PORTABLE_EXPERIENCE_LIMITS.maxStationsPerRoom,items:{
+          type:'object',additionalProperties:false,required:['title','kind','instructions'],properties:{
+            title:textSchema(PORTABLE_EXPERIENCE_LIMITS.maxStationTitleLength),kind:textSchema(PORTABLE_EXPERIENCE_LIMITS.maxStationKindLength),instructions:textSchema(PORTABLE_EXPERIENCE_LIMITS.maxStationInstructionsLength)
+          }
+        }}
+      }
+    }},
+    prompts:{type:'array',minItems:1,maxItems:PORTABLE_EXPERIENCE_LIMITS.maxPrompts,items:textSchema(PORTABLE_EXPERIENCE_LIMITS.maxPromptLength)}
+  }
+});
 const cut=(x,n=180)=>String(x??'').slice(0,n);
 const validId=x=>typeof x==='string'&&/^[a-zA-Z0-9_-]{1,96}$/.test(x);
 const esc=x=>String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+/** Strict generated/public content boundary. No defaults, truncation or authority fields. */
+export function validatePortableExperience(value){
+  const fields=(row,keys,label)=>{
+    if(!row||typeof row!=='object'||Array.isArray(row)||keys.some(key=>!Object.hasOwn(row,key))||Object.keys(row).some(key=>!keys.includes(key)))
+      throw new TypeError(label+' must contain only its required portable fields.');
+  };
+  const text=(value,max,label)=>{
+    if(typeof value!=='string'||!value.trim()||value.length>max)throw new TypeError(label+' must be nonempty bounded text.');
+    return value.trim();
+  };
+  const array=(value,max,label)=>{
+    if(!Array.isArray(value)||value.length<1||value.length>max)throw new TypeError(label+' is outside the portable content limits.');
+    return Array.from(value);
+  };
+  fields(value,['schema','id','title','premise','rooms','prompts'],'Portable experience');
+  if(value.schema!==PORTABLE_CLIENT_SCHEMA||!validId(value.id))throw new TypeError('Portable experience schema or ID invalid.');
+  const ids=new Set(),limits=PORTABLE_EXPERIENCE_LIMITS;
+  const rooms=array(value.rooms,limits.maxRooms,'Portable rooms').map(room=>{
+    fields(room,['id','title','description','guide','stations'],'Portable room');
+    if(!validId(room.id)||ids.has(room.id))throw new TypeError('Portable room ID invalid or duplicate.');
+    if(!guides.includes(room.guide))throw new TypeError('Portable room guide is invalid.');
+    ids.add(room.id);
+    return{id:room.id,title:text(room.title,limits.maxRoomTitleLength,'Room title'),description:text(room.description,limits.maxRoomDescriptionLength,'Room description'),guide:room.guide,
+      stations:array(room.stations,limits.maxStationsPerRoom,'Portable stations').map(station=>{
+        fields(station,['title','kind','instructions'],'Portable station');
+        return{title:text(station.title,limits.maxStationTitleLength,'Station title'),kind:text(station.kind,limits.maxStationKindLength,'Station kind'),instructions:text(station.instructions,limits.maxStationInstructionsLength,'Station instructions')};
+      })};
+  });
+  return{schema:PORTABLE_CLIENT_SCHEMA,id:value.id,title:text(value.title,limits.maxTitleLength,'Experience title'),premise:text(value.premise,limits.maxPremiseLength,'Experience premise'),rooms,
+    prompts:array(value.prompts,limits.maxPrompts,'Portable prompts').map(prompt=>text(prompt,limits.maxPromptLength,'Story prompt'))};
+}
 export function normalizePortableUniverse(value){
   if(!value||typeof value!=='object')throw new TypeError('Universe blueprint required');
   if(!validId(value.id))throw new TypeError('Universe ID invalid');
@@ -15,10 +72,11 @@ export function normalizePortableUniverse(value){
     const specs=Array.isArray(r.stations)?r.stations:r.stationTitle?[{title:r.stationTitle,stationType:r.stationType,instructions:r.instructions}]:[];
     return {id:r.id,title:cut(r.title||'Room '+i,120),description:cut(r.description,900),
       guide:cut(r.guide||'weaveling',50),stations:specs.slice(0,20).map(s=>({
-        title:cut(s.title,120),kind:cut(s.stationType,50),instructions:cut(s.instructions,600)
+        title:cut(s.title,120),kind:cut(s.kind??s.stationType,50),instructions:cut(s.instructions,600)
       }))};
   });
-  const prompts=Array.isArray(value.storyPressure)?value.storyPressure.slice(0,24).map(x=>cut(x,600)):
+  const prompts=Array.isArray(value.prompts)?value.prompts.slice(0,24).map(x=>cut(x,600)):
+    Array.isArray(value.storyPressure)?value.storyPressure.slice(0,24).map(x=>cut(x,600)):
     value.pve?.goal?[cut(value.pve.goal,600)]:[];
   return {schema:PORTABLE_CLIENT_SCHEMA,id:value.id,title:cut(value.title||value.id,160),
     premise:cut(value.premise||value.tagline,1000),rooms,prompts};
