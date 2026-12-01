@@ -101,6 +101,11 @@ test('persistent shell capture delegates every More Map picture to the shared ma
     assert.equal(menu.hidden,true,'the shared menu closes after activation');
   }
   assert.equal(mapCalls,systems.length,'capture must reach the existing map action exactly once per click');
+  const directMap=window.document.querySelector('[data-cw-nav-direct="map"]');
+  assert.ok(directMap?.querySelector('img[src*="map-symbol"]'),'Guild Map needs an explicit global compass control');
+  assert.match(directMap.getAttribute('aria-label'),/map/i);
+  directMap.click();
+  assert.equal(mapCalls,systems.length+1,'the direct tile delegates to the same map owner exactly once');
   assert.equal(frame.src,initialFrame,'Map must not navigate a realm to an unsupported map feature');
   assert.equal(window.location.href,initialUrl,'Map delegation must not create a bogus realm history entry');
   assert.ok(window.CivweavePersistentSystemShellV1.sharedQuickFeatures.includes('map'));
