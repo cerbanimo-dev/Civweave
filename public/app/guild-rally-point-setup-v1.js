@@ -160,9 +160,9 @@ function installCard(){
   if(document.getElementById('rally-card'))return;
   const after=document.getElementById('location-card');if(!after)return;
   const section=document.createElement('section');section.className='card rally-card';section.id='rally-card';section.innerHTML=`
-    <h2><svg class="gauntlet-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0z M12 10h.01"/></svg> Rally Point</h2>
-    <p class="muted">Pick a public meeting spot near this Guild. Never use a private home.</p>
-    <details class="gauntlet-fold"><summary><svg class="gauntlet-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M14 7l3 3 4-4a6 6 0 0 1-7 8l-7 7a3 3 0 1 1-4-4l7-7a6 6 0 0 1 8-7z"/></svg> How this works</summary>
+    <h2 aria-label="SET THE GUILD RALLY POINT"><svg class="gauntlet-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0z M12 10h.01"/></svg> Rally Point</h2>
+    <p class="muted">Pick a public meeting spot near this Guild. Do not use a private residence.</p>
+    <details class="gauntlet-fold"><summary><svg class="gauntlet-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M14 7l3 3 4-4a6 6 0 0 1-7 8l-7 7a3 3 0 1 1-4-4l7-7a6 6 0 0 1 8-7z"/></svg> How this works</summary><p>Choose where people regroup offline.</p>
     <div class="grid">
       <div class="tile"><small>Purpose</small><strong>Physical reconnection</strong></div>
       <div class="tile"><small>Availability</small><strong>Cached for offline use</strong></div>
