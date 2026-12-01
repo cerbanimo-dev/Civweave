@@ -1,6 +1,7 @@
 // One portable publication contract, used by the standalone Guild edge and node fabric.
 export const GUILD_QUEST_ROUTE = '/api/node/quests';
 export const GUILD_QUEST_SCHEMA = 'civweave.guild-quest-publication.v1';
+export const GUILD_QUEST_TASK_SCHEMA = 'civweave.guild-quest-task.v1';
 export const MAX_GUILD_QUEST_BYTES = 96 * 1024;
 const enc = new TextEncoder();
 const clean = (value, max = 180) => typeof value === 'string' ? value.trim().slice(0, max) : '';
@@ -18,6 +19,32 @@ function uniqueNodes(paths) { const ids = new Set(); for (const path of paths) f
 export const GUILD_QUEST_CORS = Object.freeze({ 'cache-control': 'no-store', 'access-control-allow-origin': '*', 'access-control-allow-methods': 'GET, POST, OPTIONS', 'access-control-allow-headers': 'authorization, content-type, x-civweave-node-id', 'access-control-max-age': '86400' });
 export const guildQuestJson = (value, status = 200) => Response.json(value, { status, headers: GUILD_QUEST_CORS });
 export const guildQuestError = error => guildQuestJson({ ok: false, error: String(error?.message || error) }, Number.isSafeInteger(error?.status) ? error.status : 500);
+
+// A public content projection, not a simulation or a second world authority.
+// This boundary mirrors the portable client contract so the standalone edge
+// remains deployable without importing the browser's runtime tree.
+export function projectPortableExperience(value) {
+  const object = (row, fields, label) => {
+    if (!row || typeof row !== 'object' || Array.isArray(row) || Object.keys(row).some(key => !fields.includes(key)) || fields.some(key => !Object.hasOwn(row, key))) fail(`Portable experience ${label} has invalid fields.`);
+  };
+  const text = (value, max, label) => { if (typeof value !== 'string' || !value.trim() || value.length > max) fail(`Portable experience ${label} is invalid or too long.`); return value.trim(); };
+  const id = value => { if (typeof value !== 'string' || !/^[A-Za-z0-9_-]{1,96}$/.test(value)) fail('Portable experience room or world ID is invalid.'); return value; };
+  object(value, ['schema', 'id', 'title', 'premise', 'rooms', 'prompts'], 'world');
+  if (value.schema !== 'civweave.portable-universe.v1') fail('Portable experience schema is invalid.');
+  if (!Array.isArray(value.rooms) || value.rooms.length < 1 || value.rooms.length > 6) fail('Portable experience requires 1–6 rooms.');
+  if (!Array.isArray(value.prompts) || value.prompts.length < 1 || value.prompts.length > 8) fail('Portable experience requires 1–8 story prompts.');
+  const seen = new Set(), rooms = Array.from(value.rooms).map(room => {
+    object(room, ['id', 'title', 'description', 'guide', 'stations'], 'room');
+    const roomId = id(room.id); if (seen.has(roomId)) fail('Portable experience room IDs must be unique.'); seen.add(roomId);
+    if (!['weaveling', 'moss', 'kamiya', 'rook', 'merlin'].includes(room.guide)) fail('Portable experience guide is invalid.');
+    if (!Array.isArray(room.stations) || room.stations.length < 1 || room.stations.length > 4) fail('Portable experience rooms require 1–4 stations.');
+    return { id: roomId, title: text(room.title, 120, 'room title'), description: text(room.description, 900, 'room description'), guide: room.guide, stations: Array.from(room.stations).map(station => {
+      object(station, ['title', 'kind', 'instructions'], 'station');
+      return { title: text(station.title, 120, 'station title'), kind: text(station.kind, 50, 'station kind'), instructions: text(station.instructions, 600, 'station instructions') };
+    }) };
+  });
+  return { schema: value.schema, id: id(value.id), title: text(value.title, 160, 'title'), premise: text(value.premise, 1000, 'premise'), rooms, prompts: Array.from(value.prompts).map(prompt => text(prompt, 600, 'story prompt')) };
+}
 
 export function projectGuildQuest(raw) {
   if (raw?.kind !== 'weave-plan' || raw?.plan?.schema !== 'civweave.intention-weave.v1') fail('Only a saved Weaveling Quest can be submitted to a Guild.');
@@ -41,7 +68,7 @@ export function projectGuildQuest(raw) {
   if (needs.length > 32) fail('A shared Quest may contain at most 32 open needs.');
   return {
     id, kind: 'weave-plan', text: title, state,
-    plan: { schema: 'civweave.intention-weave.v1', id, title, outcome: clean(source.outcome, 4000), state, paths: projectedPaths },
+    plan: { schema: 'civweave.intention-weave.v1', id, title, outcome: clean(source.outcome, 4000), state, paths: projectedPaths, ...(Object.hasOwn(source, 'portableExperience') ? { portableExperience: projectPortableExperience(source.portableExperience) } : {}) },
     needs: needs.map(need => typeof need === 'string' ? clean(need, 2000) : { title: clean(need?.title || need?.name || need?.description, 2000), realm: clean(need?.realm || need?.system, 80), status: clean(need?.status, 40) }).filter(need => typeof need === 'string' ? Boolean(need) : Boolean(need.title)),
   };
 }
@@ -78,6 +105,14 @@ async function authorizedInternal(request, env) {
 }
 export function guildQuestAction(request) {
   const url = new URL(request.url), tail = url.pathname.slice(GUILD_QUEST_ROUTE.length);
+  if (tail === '/tasks' && request.method === 'GET') return { action: 'tasks', input: { cursor: url.searchParams.get('cursor') || '', limit: url.searchParams.get('limit') || 40 } };
+  if (tail === '/tasks' && request.method === 'POST') return { action: 'assign' };
+  const taskRoute = tail.match(/^\/tasks\/([^/]+)(\/progress)?$/);
+  if (taskRoute && ((!taskRoute[2] && request.method === 'GET') || (taskRoute[2] && request.method === 'POST'))) {
+    let id; try { id = decodeURIComponent(taskRoute[1]); } catch { fail('Invalid task identifier.'); }
+    if (!/^guild-task:[a-f0-9]{64}$/.test(id)) fail('Invalid task identifier.');
+    return { action: taskRoute[2] ? 'task-progress' : 'read-task', input: { id } };
+  }
   if (!tail && request.method === 'GET') return { action: 'list', input: { cursor: url.searchParams.get('cursor') || '', limit: url.searchParams.get('limit') || 40 } };
   if (tail === '/publish' && request.method === 'POST') return { action: 'publish' };
   const match = tail.match(/^\/([^/]+)(\/withdraw)?$/);
@@ -88,8 +123,9 @@ export function guildQuestAction(request) {
   fail('Quest route or method is not supported.', 405);
 }
 
-export async function executeGuildQuestAction(storage, member, action, input = {}) {
+export async function executeGuildQuestAction(storage, member, action, input = {}, authority = {}) {
   const nodeId = identifier(member?.nodeId), guildId = identifier(member?.guildId || nodeId), userId = identifier(member?.userId);
+  if (['tasks', 'assign', 'read-task', 'task-progress'].includes(action)) return executeTaskAction(storage, { nodeId, guildId, userId }, action, input, authority);
   const prefix = `guild-quest:record:${guildId}:`, activePrefix = `guild-quest:active:${guildId}:`;
   if (action === 'list') {
     const limit = Math.max(1, Math.min(100, Math.floor(Number(input.limit) || 40))), cursor = clean(input.cursor, 260);
@@ -129,13 +165,96 @@ export async function executeGuildQuestAction(storage, member, action, input = {
   });
 }
 
+// Task requests are private coordination receipts for published steps. They never
+// mutate the Quest, its proof, the recipient's local work, or a reward ledger.
+async function executeTaskAction(storage, member, action, input, authority) {
+  const { nodeId, guildId, userId } = member;
+  const prefix = `guild-quest:task:${guildId}:`;
+  const memberPrefix = async id => `guild-quest:task-member:${await digest(`${guildId}\n${id}`)}:`;
+  const packet = task => ({ ok: true, nodeId, guildId, task });
+  const participant = task => task && task.guildId === guildId && [task.senderUserId, task.recipientUserId].includes(userId);
+  const group = status => ['pending', 'in-progress'].includes(status) ? '0:' : '1:';
+  if (action === 'tasks') {
+    const cursor = clean(input.cursor), limit = Math.max(1, Math.min(100, Math.floor(Number(input.limit) || 40))), index = await memberPrefix(userId);
+    if (cursor && !/^[01]:guild-task:[a-f0-9]{64}$/.test(cursor)) fail('Invalid task page cursor.');
+    const entries = [...await storage.list({ prefix: index, ...(cursor ? { startAfter: index + cursor } : {}), limit: limit + 1 })], rows = entries.map(([, row]) => row);
+    const tasks = rows.slice(0, limit).filter(participant);
+    return { ok: true, schema: 'civweave.guild-quest-task-list.v1', nodeId, guildId, tasks, nextCursor: rows.length > limit ? entries[limit - 1][0].slice(index.length) : null };
+  }
+  if (action === 'read-task') {
+    const task = await storage.get(prefix + identifier(input.id));
+    if (!participant(task)) fail('Task was not found.', 404);
+    return packet(task);
+  }
+  async function save(tx, task, priorStatus = task.status) {
+    await tx.put(prefix + task.id, task);
+    for (const id of [task.senderUserId, task.recipientUserId]) {
+      const index = await memberPrefix(id);
+      if (group(priorStatus) !== group(task.status)) await tx.delete(index + group(priorStatus) + task.id);
+      await tx.put(index + group(task.status) + task.id, task);
+    }
+  }
+  if (action === 'assign') {
+    const requestId = identifier(input.requestId), recipientUserId = identifier(input.recipientUserId), publicationId = identifier(input.publicationId);
+    const sourceRevision = input.expectedPublicationRevision, pathIndex = input.pathIndex, stepIndex = input.stepIndex, recipientLabel = clean(input.recipientLabel, 60);
+    if (recipientUserId === userId) fail('Choose another Guild member for this task.');
+    if (!Number.isSafeInteger(sourceRevision) || sourceRevision < 1 || !Number.isSafeInteger(pathIndex) || pathIndex < 0 || pathIndex >= 12 || !Number.isSafeInteger(stepIndex) || stepIndex < 0 || stepIndex >= 64) fail('Choose a current published Quest step.');
+    const sourceKey = `guild-quest:record:${guildId}:${publicationId}`, source = await storage.get(sourceKey);
+    if (!source || source.authorUserId !== userId) fail('Only the publishing member may send tasks from this Quest.', 403);
+    if (typeof authority.isCurrentMember !== 'function') fail('Guild recipient verification is unavailable.', 503);
+    if (!await authority.isCurrentMember(recipientUserId)) fail('Choose a current member of this Guild.', 404);
+    const id = `guild-task:${await digest(`${guildId}\n${userId}\n${requestId}`)}`;
+    return storage.transaction(async tx => {
+      const prior = await tx.get(prefix + id);
+      if (prior) {
+        if (prior.senderUserId !== userId || prior.recipientUserId !== recipientUserId || prior.publicationId !== publicationId || prior.sourceRevision !== sourceRevision || prior.pathIndex !== pathIndex || prior.stepIndex !== stepIndex || prior.recipientLabel !== recipientLabel) fail('This task request already has different details. Start a new request.', 409);
+        return { ...packet(prior), idempotent: true, created: false };
+      }
+      const publication = await tx.get(sourceKey);
+      if (!publication || publication.authorUserId !== userId || publication.status !== 'published' || publication.revision !== sourceRevision) fail('The shared Quest changed. Refresh before sending this step.', 409);
+      const path = publication.quest.plan.paths[pathIndex], step = path?.steps?.[stepIndex];
+      if (!step) fail('Choose an existing Quest step.');
+      const countKey = `guild-quest:task-count:${guildId}`, senderKey = `guild-quest:task-sent-count:${await digest(`${guildId}\n${userId}`)}`;
+      const total = Number(await tx.get(countKey) || 0), sent = Number(await tx.get(senderKey) || 0);
+      if (total >= 2000 || sent >= 500) fail('This Guild task allowance is full.', 409);
+      const at = new Date().toISOString();
+      const task = { schema: GUILD_QUEST_TASK_SCHEMA, id, guildId, nodeId, senderUserId: userId, recipientUserId, recipientLabel, publicationId, sourceRevision, pathIndex, stepIndex, questTitle: publication.quest.plan.title, pathTitle: path.title, title: typeof step === 'string' ? step : step.title, description: typeof step === 'string' ? '' : step.description, status: 'pending', revision: 1, createdAt: at, updatedAt: at, updatedBy: userId };
+      await save(tx, task); await tx.put(countKey, total + 1); await tx.put(senderKey, sent + 1);
+      return { ...packet(task), idempotent: false, created: true };
+    });
+  }
+  return storage.transaction(async tx => {
+    const task = await tx.get(prefix + identifier(input.id));
+    if (!participant(task)) fail('Task was not found.', 404);
+    const expected = input.expectedRevision, status = input.status;
+    if (!Number.isSafeInteger(expected) || expected < 1) fail('expectedRevision must be a positive integer.');
+    if (!['in-progress', 'done', 'declined', 'cancelled'].includes(status)) fail('Choose a supported task status.');
+    if (status === 'cancelled' ? task.senderUserId !== userId : task.recipientUserId !== userId) fail('Only the recipient may report progress; only the sender may cancel.', 403);
+    if (task.status === status && task.updatedBy === userId && [task.revision, task.revision - 1].includes(expected)) return { ...packet(task), idempotent: true };
+    if (task.revision !== expected) fail('This task changed. Refresh before updating it.', 409);
+    const allowed = status === 'cancelled' ? ['pending', 'in-progress'] : status === 'in-progress' ? ['pending', 'done'] : status === 'done' ? ['in-progress'] : ['pending', 'in-progress'];
+    if (!allowed.includes(task.status)) fail('This task cannot move to that status. Refresh to see its current progress.', 409);
+    const next = { ...task, status, revision: task.revision + 1, updatedAt: new Date().toISOString(), updatedBy: userId };
+    await save(tx, next, task.status); return { ...packet(next), idempotent: false };
+  });
+}
+
+async function currentNodeMember(env, nodeId, userId) {
+  if (!env.CAPACITY) fail('Guild recipient verification is unavailable.', 503);
+  const stub = env.CAPACITY.get(env.CAPACITY.idFromName('civweave-account'));
+  const response = await stub.fetch('https://capacity.internal/members/status', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ nodeId, userId }) });
+  if (response.status === 404) return false;
+  if (!response.ok) fail('Guild recipient verification is unavailable.', 503);
+  const result = await response.json(); return result.member?.nodeId === nodeId && result.member?.userId === userId;
+}
+
 export async function handleGuildQuestInternal(request, node) {
   try {
     if (!await authorizedInternal(request, node.env)) fail('Guild publication authorization is required.', 403);
     if (request.method !== 'POST') fail('Method not allowed.', 405);
     const body = await readGuildQuestInput(request), nodeId = clean(request.headers.get('x-civweave-node-id'));
     if (!nodeId || body.member?.nodeId !== nodeId) fail('Guild publication scope does not match.', 403);
-    const result = await executeGuildQuestAction(node.state.storage, body.member, body.action, body.input);
+    const result = await executeGuildQuestAction(node.state.storage, body.member, body.action, body.input, { isCurrentMember: userId => currentNodeMember(node.env, nodeId, userId) });
     return guildQuestJson(result, result.created ? 201 : 200);
   } catch (error) { return guildQuestError(error); }
 }

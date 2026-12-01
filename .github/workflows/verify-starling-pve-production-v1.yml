@@ -40,7 +40,6 @@ jobs:
           node --check public/app/shared/starling-collective-turns-v1.mjs
           node --check public/app/shared/starling-collective-worker-v1.mjs
           node --check public/app/shared/starling-story-pve-v1.mjs
-          node --check public/app/shared/starling-report-ui-v1.mjs
           node --check public/app/shared/starling-daily-report-v1.mjs
           node --check public/app/shared/starling-report-producers-v1.mjs
           node --check public/app/shared/starling-cloud-report-bridge-v1.mjs

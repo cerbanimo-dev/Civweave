@@ -48,7 +48,7 @@ async function browserGGUFProbe({timeoutMs=480000,onStatus=()=>{}}={}){
   const started=Date.now(),controller=new AbortController();
   let timer=null,firstTokenAt=null,phase='preparing',text='';
   try {
-    const gguf=await import('/app/local-ai/browser-gguf-v1.js?v=embedded-gguf-v6-moss-timeout-probe');
+    const gguf=await import('/app/local-ai/browser-gguf-v1.js?v=embedded-gguf-v10-stall-recovery');
     if(gguf.current()?.model!==selected.model)
       return{ok:false,model:selected.model,code:'GGUF_PROBE_PREFERENCE_MISMATCH',message:'The browser GGUF preference changed before the probe. Open Settings and select the cached import.'};
     timer=setTimeout(()=>controller.abort(new DOMException('GGUF inference test exceeded its eight-minute device budget.','TimeoutError')),timeoutMs);
@@ -59,7 +59,9 @@ async function browserGGUFProbe({timeoutMs=480000,onStatus=()=>{}}={}){
       onToken:(delta,full)=>{if(firstTokenAt==null)firstTokenAt=Date.now();text=full;onStatus('GGUF first visible text: '+clean(full,100))},
       onPhase:(name,details)=>{phase=name;onStatus('GGUF '+name+(details?.backend?' · '+details.backend:'')+(details?.reason?' · '+clean(details.reason,180):''))}
     });
-    return{ok:Boolean(result?.text?.trim()),model:selected.model,phase,code:result?.text?.trim()?'OK':'GGUF_PROBE_EMPTY',output:clean(result?.text,160),firstTokenMs:firstTokenAt==null?null:firstTokenAt-started,elapsedMs:Date.now()-started};
+    const answer=String(result?.text||'').trim().replace(/[.!]+$/,'').toUpperCase();
+    const valid=answer==='READY';
+    return{ok:valid,model:selected.model,phase,code:valid?'OK':answer?'GGUF_PROBE_BAD_OUTPUT':'GGUF_PROBE_EMPTY',output:clean(result?.text,160),firstTokenMs:firstTokenAt==null?null:firstTokenAt-started,elapsedMs:Date.now()-started};
   }catch(error){
     return{ok:false,model:selected.model,phase,code:error?.code||'GGUF_PROBE_FAILED',
       message:clean(error?.message||error,500),elapsedMs:Date.now()-started,
@@ -509,8 +511,14 @@ function bind(){if(bound)return;bound=true;installStyle();bus()?.install?.();add
   }
   if(detail.phase!=='gguf-browser-phase')return;
   const stage=clean(detail.stage||'working',80),backend=clean(detail.backend||'',50);
-  state.runtimePhase='GGUF · '+stage+(backend?' · '+backend:'');
-  if(stage==='failed'&&detail.reason)state.errorDetail='GGUF '+clean(detail.reason,400);
+  if(stage==='prefill'||stage==='prefill-progress'){
+    const processed=Math.max(0,Number(detail.processed)||0),total=Math.max(0,Number(detail.total)||0);
+    const percent=total?Math.min(100,Math.round(processed/total*100)):null;
+    state.runtimePhase='GGUF · preparing prompt '+(total?`${processed}/${total} tokens (${percent}%)`:processed+' tokens')+
+      (Number.isFinite(Number(detail.elapsedMs))?' · '+Math.floor(Number(detail.elapsedMs)/1000)+'s':'');
+  }else state.runtimePhase='GGUF · '+stage+(backend?' · '+backend:'');
+  if((stage==='failed'||stage==='watchdog-timeout')&&(detail.reason||detail.code))
+    state.errorDetail='GGUF '+clean(detail.reason||detail.code,400);
   ensurePanel();
 });addEventListener('civweave:moss-learning-plan-progress',event=>applyLearningPlanProgress(event?.detail||{}));if(!bus()){addEventListener('civweave:weaveling-intake-progress',event=>applyIntake(event?.detail||{}));addEventListener('civweave:weave-pipeline',event=>applyPipeline(event?.detail||{}))}addEventListener('civweave:structured-artifact-progress',event=>applyStructuredArtifactProgress(event?.detail||{}));addEventListener('civweave:guide-generation-progress',event=>applyGuideTextProgress(event?.detail||{}));addEventListener('civweave:realm-guide-thread-changed',onThreadChanged);addEventListener('civweave:guide-chat-opened',()=>queueMicrotask(()=>{ensurePanel();replayLifecycle()}));document.addEventListener('click',event=>{const button=event.target?.closest?.(`#${ROOT_ID} [data-weave-expand]`);if(!button)return;const panel=button.closest('.cw-weave-tracker'),details=panel?.querySelector('[data-weave-details]');if(!details)return;details.hidden=!details.hidden;state.expanded=!details.hidden;button.setAttribute('aria-expanded',details.hidden?'false':'true');button.textContent=details.hidden?'Show live process':'Hide live process';if(!details.hidden)for(const pre of details.querySelectorAll('pre'))try{pre.scrollTop=pre.scrollHeight}catch{}});document.addEventListener('click',event=>{
   if(event.target?.closest?.(`#${ROOT_ID} [data-weave-probe]`)){void probeClick();return}

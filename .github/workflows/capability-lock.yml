@@ -18,7 +18,9 @@ concurrency:
 jobs:
   capability-lock:
     name: capability-lock
-    runs-on: ubuntu-latest
+    # Keep the accepted Playwright/browser pair on a supported runner image.
+    # ubuntu-latest now resolves to 26.04, unsupported by Playwright 1.55.
+    runs-on: ubuntu-24.04
     timeout-minutes: 35
     steps:
       - name: Checkout candidate with history

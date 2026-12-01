@@ -2,11 +2,11 @@
 // Does not start Wllama, LiteRT, ONNX, Cloudflare or the general assistant loader.
 export const NATIVE_MODEL='qwen35-4b-native';
 export const NATIVE_ENDPOINT='http://127.0.0.1:8080/v1';
-const MODEL_RUNTIME='/app/shared/civweave-model-runtime.js?v=1.0.18-native-quest-extended-budget';
-const MOSS_PLANNER='/app/unified-chat-system-v1.js?v=1.2.20-moss-multi-plan-library';
-const INTENTION_PLANNER='/app/intention-planner-v141.js?v=1.1.1-collective-line-identity';
+const MODEL_RUNTIME='/app/shared/civweave-model-runtime.js?v=1.0.21-guild-experience-scope';
+const MOSS_PLANNER='/app/unified-chat-system-v1.js?v=1.2.21-guild-content-generation';
+const INTENTION_PLANNER='/app/intention-planner-v141.js?v=1.1.3-portable-identity';
 const QUEST_MATERIALIZER='/app/weaveling-plan-materialization-v265.js?v=1.1.3-current-selection';
-const QUEST_PLANNER='/extensions/civweave-weaveling-plan-json-v190.js?v=1.2.13-explicit-dependency-order';
+const QUEST_PLANNER='/extensions/civweave-weaveling-plan-json-v190.js?v=1.3.0-portable-experience';
 let modelsPromise=null,plannerPromise=null,questPromise=null;
 const clean=(text,max=1000)=>String(text??'').trim().slice(0,max);
 const GUIDE=Object.freeze({
@@ -58,7 +58,7 @@ async function ensurePlanner(){
     .catch(error=>{modelsPromise=null;throw error});
   await modelsPromise;
   if(!plannerPromise)plannerPromise=loadScript(MOSS_PLANNER,
-    ()=>globalThis.CivweaveUnifiedChatSystemV1?.version==='1.2.20-moss-multi-plan-library','Moss planner')
+    ()=>globalThis.CivweaveUnifiedChatSystemV1?.version==='1.2.21-guild-content-generation','Moss planner')
     .catch(error=>{plannerPromise=null;throw error});
   await plannerPromise;
   return globalThis.CivweaveUnifiedChatSystemV1;
@@ -89,7 +89,7 @@ async function ensureQuestPlanner(){
     await loadScript(QUEST_MATERIALIZER,()=>typeof globalThis.CivweaveWeavelingPlanMaterializationV265?.materialize==='function','Canonical Quest review materialization');
     await loadScript(QUEST_PLANNER,()=>typeof globalThis.CivweaveWeavelingPlanJsonV190?.createModelPlan==='function'&&
       typeof globalThis.CivweaveWeavelingPlanJsonV190?.planIntent==='function'&&
-      globalThis.CivweaveWeavelingPlanJsonV190?.version==='1.2.13-weaveling-plan-json-v190-explicit-dependency-order','Canonical Weaveling Quest planner');
+      globalThis.CivweaveWeavelingPlanJsonV190?.version==='1.3.0-weaveling-plan-json-v190-portable-experience','Canonical Weaveling Quest planner');
     return globalThis.CivweaveWeavelingPlanJsonV190;
   })().catch(error=>{questPromise=null;throw error});
   return questPromise;

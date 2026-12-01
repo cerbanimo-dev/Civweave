@@ -4,8 +4,10 @@ services:
     runtime: node
     plan: free
     buildCommand: |
-      npm install --omit=dev --no-audit --no-fund
+      set -e
+      npm ci --include=dev --no-audit --no-fund
       npm run build:release
+      npm prune --omit=dev --no-audit --no-fund
     startCommand: npm start
     healthCheckPath: /api/health
     autoDeploy: true

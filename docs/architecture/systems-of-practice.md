@@ -10,7 +10,7 @@ A visible control is not an invitation to attach a new event. A custom realm pag
 
 For every cross-cutting change, an agent must perform this sequence before editing:
 
-1. Trace the active route from `public/app/fullscreen-family-v104.html`.
+1. Trace the active route from `public/app/system-routes-v227.js` and `public/app/persistent-system-shell-v1.js`.
 2. Read `config/system-ownership.json` and identify the capability owner.
 3. Search every active entry and shared runtime for the canonical control, event, global API, storage key, and loader.
 4. Classify each match as **owner**, **subscriber**, **caller**, **compatibility shim**, or **retired code**.
@@ -77,10 +77,24 @@ Living School is not a special case. It uses the same family-shell Settings cont
 
 ## Family navigation
 
+The existing five mascot rectangles retain their artwork and route behavior. Shared navigation owns tap-to-enter, upward drag or ArrowUp-to-arcade, and hold/context-menu shortcuts. Arcade, Guild tasks and secondary Survival/Collective tools use that same menu. The always-visible utility row contains Guilds, Map and Tools; it does not duplicate the home menu.
+
+The optional game owner is `public/app/arcade-v1.js`, with `arcade-v1.css`. Navigation lazily loads it on explicit demand and delegates all spending to `CivweaveCanonicalRewardsV2.burnBundle` in `public/app/cw-reward-ledger-v2.js`. One local memory-match round costs one Acorn plus one Button, with explicit entry, atomic receipts and paid-round recovery. It neither awards currency nor completes work. See `docs/contracts/arcade-v1.md` and `npm run test:arcade`.
+
 - Shared chrome owner: `public/app/family-shell-v104.js`
 - Route authority: `public/app/system-routes-v227.js`
 
 Realm pages can expose realm-native navigation inside their content, but cross-system travel and shared family chrome belong to the family shell. Do not attach a second cross-system switcher to an embedded service.
+
+## Shared browser connection
+
+- Browser workspace owner: `public/app/browser-connection-v1.js`
+- Browser URL and MCP-style tool policy: `public/app/shared/browser-connection-core-v1.mjs`
+- Existing offline/Browser Run transport: `public/app/browser-tool-v1.js`
+- PWA inbound share route: `public/app/browser-receiver-v1.html`
+- Contract and validation: `docs/contracts/shared-browser-connection-v1.md`, `scripts/test-browser-connection-v1.mjs`
+
+The connected browser is a cross-system **capability**, not a chat owner or a replacement shell. It may prefill the canonical guide chat only after an explicit user action. Archived retrieval stays local. Live tool requests require explicit session permission and the existing authenticated node capacity session. The maintainer MCP bridge remains a separate private developer tool.
 
 ## Guide chat
 
@@ -136,9 +150,22 @@ The v1 P-256 ECDH + HKDF + AES-GCM envelope is a baseline transport-privacy laye
 
 The API and privacy boundaries are defined in `docs/contracts/guild-quest-publication-v1.md` and exercised by `scripts/test-guild-quest-publications-v1.mjs` and `scripts/test-guild-quest-publication-ui-v1.mjs`.
 
+The same owner and `/api/node/quests/tasks` routes handle private member task requests for an exact published step. Existing capacity/resident authorities verify recipients; only sender and recipient read the request. The recipient starts, declines, or reports done; only the sender cancels. These coordination statuses never mutate canonical Quest proof, local actions, or rewards. The tracker presents Tasks for me / Sent tasks and explicit refresh without a new store, polling loop, push-notification claim, or guardian authority. Local basic work remains independent of Guild login.
+
+## Maggieverse Soundtrack Reader
+
+- One device-local reader/cue core: \`public/app/shared/maggieverse-reader-core.mjs\`.
+- Device library owner: \`public/app/shared/maggieverse-reader-library.mjs\` (bounded IndexedDB; no upload).
+- Presentation: \`public/app/maggieverse-reader.html\`, opened as the Civweave \`nativePage=reader\` inside \`public/app/persistent-system-shell-v1.js\` and its matching first-frame bootstrap.
+- Weaveling's \`Soundtrack Reader\` shortcut belongs to the existing \`public/app/themed-system-nav-v178.js\`; no sixth realm or competing navigation owner.
+- Reader soundtrack cues are editorial prompts; Spotify frames are opened only after reader action, never automatically advanced when a page changes. This extension does not own, interrupt or replace the canonical radio.
+- Offline package seeds the static reader and the playlist planning CSV; actual Spotify media always requires its service.
+- Contract: \`scripts/test-maggieverse-reader.mjs\`, enforced in \`.github/workflows/maggieverse-reader.yml\`.
+
 ## Radio and review
 
 - Radio owner: `public/app/system-radio-agent-v233.js`
+- Guild broadcast clock: `public/app/shared/guild-radio-schedule-v1.mjs` (pure deterministic bundle scheduling). Paired Guild edge `cloudflare/mobile-guild-edge/src/index.mjs` publishes one read-only timestamp schedule via `GET /api/guild/radio/schedule`; the persistent player fetches the schedule periodically and resolves clock offsets locally. DJ brief and discussion text are attached to the bundle in `public/downloads/hub-media/open-music/guild-bundles-v1.json`. Guild FM and Deep Dive are two presentation modes of the **same** ordered broadcast; they must never create a second music player, shuffle songs individually, or restart audio during route changes. Offline unpaired listening is an explicitly labeled local preview; no claim of network synchronization is made.
 - Track suggestions: `public/app/radio-track-suggestions-v240.js`
 - Review owner: `public/app/shared-review-surface-v234.js`
 

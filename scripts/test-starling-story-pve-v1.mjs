@@ -97,3 +97,22 @@ test('cloud PvE refuses unspecified consent path, planning modes and non-Cloudfl
   assert.equal(h.items.length,0);
   assert.equal(calls.length,1);
 });
+
+test('cloud scene budget covers every Quest while fictional continuity stays within its own Quest',async()=>{
+  const h=harness(),calls=[];
+  h.model.cloudGenerate=async request=>{
+    calls.push(request);
+    return {status:'success',outputText:'SCENE: Cloud marker '+calls.length+'\nNEXT HOOK: Follow this story only.',actual:{provider:'cloudflare-workers-ai'}};
+  };
+  await h.service.runOneTurn({guildId:'garden',personaId:'kami',questId:'quest-a',inference:'cloud',storyMode:'pve'});
+  await h.service.runOneTurn({guildId:'garden',personaId:'rosa',questId:'quest-b',inference:'cloud',storyMode:'pve'});
+  assert.doesNotMatch(calls[1].messages.map(x=>x.content).join('\n'),/Cloud marker 1/);
+  await h.service.runOneTurn({guildId:'garden',personaId:'farah',questId:'quest-a',inference:'cloud',storyMode:'pve'});
+  const continuation=calls[2].messages.map(x=>x.content).join('\n');
+  assert.match(continuation,/Cloud marker 1/);
+  assert.doesNotMatch(continuation,/Cloud marker 2/);
+  assert.match(continuation,/Continue the previous unresolved encounter/);
+  await h.service.runOneTurn({guildId:'garden',personaId:'sana',questId:'quest-c',inference:'cloud',storyMode:'pve'});
+  await assert.rejects(()=>h.service.runOneTurn({guildId:'garden',personaId:'kit',questId:'quest-d',inference:'cloud',storyMode:'pve'}),/four Starling cloud/);
+  assert.equal(calls.length,4);
+});

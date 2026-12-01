@@ -1,10 +1,17 @@
 {
   "version": "1.0.106",
-  "revision": "canonical-ledger-contract-v1-fulfillment-v1-background-campus-v241-systems-mesh-v251-standard-only-moss-metaphor-lab-v1",
+  "revision": "canonical-ledger-contract-v1-fulfillment-v1-background-campus-v241-systems-mesh-v251-standard-only-moss-metaphor-lab-v1-mascot-arcade-v1",
   "payloadPolicy": "core-first-lazy-packs-v302-core-labor-v1",
   "description": "Compact Civweave offline core with canonical realm surfaces, deterministic local work, and lazy core O*NET/ESCO labor intelligence. Large media, full federation discovery, decorative visuals, and device-AI model payloads remain optional.",
   "seeds": [
     "/app/installed-entry-v146.html",
+    "/HARMLESS.md",
+    "/app/shared/harmless-notebook-v1.mjs",
+    "/app/shared/harmless-participation-v1.mjs",
+    "/app/shared/harmless-markdown-v1.mjs",
+    "/app/shared/harmless-continuity-v1.mjs",
+    "/app/shared/harmless-community-v1.mjs",
+    "/app/shared/harmless-identities-v1.mjs",
     "/app/civweave-ledger-contract-v1.js",
     "/app/cw-reward-ledger-v2.js",
     "/app/civweave-fulfillment-ledger-v1.js",
@@ -18,6 +25,11 @@
     "/app/cerbanimo-commerce-distribution-v1.js",
     "/app/civweave-systems-mesh-v251.js",
     "/app/working-campus-v156.html",
+    "/app/clear-signal-v1.html",
+    "/app/maggieverse-reader.html",
+    "/app/shared/maggieverse-reader-core.mjs",
+    "/app/shared/maggieverse-reader-library.mjs",
+    "/app/maggieverse-playlist-cues.csv",
     "/app/knowledge-library-browser-v1.html",
     "/app/cabinets/living-school/index.html",
     "/app/realm-console-v140.html",
@@ -26,6 +38,11 @@
     "/app/survival/index.html"
   ],
   "assets": [
+    "/app/arcade-v1.js",
+    "/app/arcade-v1.css",
+    "/app/browser-receiver-v1.html",
+    "/app/browser-connection-v1.js",
+    "/app/shared/browser-connection-core-v1.mjs",
     "/finder",
     "/node-ai/operator",
     "/app/federation-finder-map-v275.html",
@@ -95,6 +112,8 @@
     "/downloads/learning-packs/catalog.json",
     "/downloads/learning-packs/onet-labor-atlas-30-3.json.gz",
     "/downloads/learning-packs/esco-skill-crosswalk-v1.json.gz",
+    "/app/pwa-install-prompt-v250.js",
+    "/app/pwa-install-prompt-v250.js?v=v14-observer-quiescence",
     "/app/federation-finder-data/atlas-v274/manifest.json",
     "/app/federation-finder-data/atlas-v274/contacts-00.json",
     "/app/federation-finder-data/atlas-v274/contacts-01.json",
@@ -294,11 +313,11 @@
   "maxDepth": 8,
   "preflight": {
     "revision": "campus-storage-budget-v281",
-    "estimatedBytes": 12679727,
+    "estimatedBytes": 14351431,
     "safetyBytes": 67108864,
-    "requiredFreeBytes": 79788591,
-    "candidateAssetCount": 875,
-    "estimatedAssetCount": 875,
+    "requiredFreeBytes": 81460295,
+    "candidateAssetCount": 995,
+    "estimatedAssetCount": 995,
     "conservativeUpperBound": true
   }
 }

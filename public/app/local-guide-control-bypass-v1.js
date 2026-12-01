@@ -1,8 +1,8 @@
 (()=>{
 'use strict';
 const VERSION='1.4.11-local-guide-control-bypass-v1-saved-quest-revision';
-const ORCHESTRATOR_VERSION='1.2.13-weaveling-plan-json-v190-explicit-dependency-order';
-const ORCHESTRATOR_SRC='/extensions/civweave-weaveling-plan-json-v190.js?v=1.2.13-explicit-dependency-order';
+const ORCHESTRATOR_VERSION='1.3.0-weaveling-plan-json-v190-portable-experience';
+const ORCHESTRATOR_SRC='/extensions/civweave-weaveling-plan-json-v190.js?v=1.3.0-portable-experience';
 if(globalThis.CivweaveLocalGuideControlBypassV1?.version===VERSION)return;
 let patched=null,timer=0,orchestratorPromise=null;
 const clean=value=>String(value??'').trim();

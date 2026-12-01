@@ -1,7 +1,7 @@
 (()=>{
 'use strict';
 
-const VERSION='1.1.6-guide-voice-runtime-v1-parakeet-no-proxy-worker';
+const VERSION='1.1.7-guide-voice-runtime-v1-explicit-read-aloud';
 if(globalThis.CivweaveGuideVoiceV1?.version===VERSION)return;
 const SETTINGS_KEY='civweave.guide-voice.v1';
 const GUIDE=Object.freeze({weaveling:'civweave',moss:'living-school',kamiya:'cerbanimo',rook:'fellowfare',merlin:'anarchadia'});
@@ -17,6 +17,7 @@ const SPEECH_EXECUTOR_VERSION='1.0.5-parakeet-speech-executor-v1-no-proxy-worker
 const SPEECH_EXECUTOR_PATH='/app/local-ai/parakeet-speech-executor-v1.js?v=1.0.5';
 const clean=(value,max=12000)=>String(value??'').trim().slice(0,max);
 const parse=(value,fallback)=>{try{return JSON.parse(value)??fallback}catch{return fallback}};
+let routeTranscriptsToChat=true;
 let listening=false,recognition=null,sessionSource='',lastInterim='',speaking=false,executorLoad=null,packRuntimeLoad=null,lastSpecializedError=null;
 
 function settings(){let value={};try{value=parse(localStorage.getItem(SETTINGS_KEY),{})}catch{}return{language:clean(value.language||navigator.language||'en-US',40)||'en-US',autoSpeak:value.autoSpeak!==false,continuous:value.continuous!==false}}
@@ -37,7 +38,7 @@ async function routeTranscript(text,{final=true,allowBare=true,submit=final}={})
   return true;
 }
 function emitState(extra={}){const detail={version:VERSION,listening,source:sessionSource,language:settings().language,autoSpeak:settings().autoSpeak,...extra};try{dispatchEvent(new CustomEvent('civweave:guide-voice-state',{detail}))}catch{}return detail}
-function onTranscript(detail={}){const text=clean(detail.text||detail.transcript);if(!text)return;const final=detail.final!==false;lastInterim=final?'':text;try{dispatchEvent(new CustomEvent('civweave:guide-voice-transcript',{detail:{text,final,source:detail.source||sessionSource||'local-specialized'}}))}catch{}if(final)void routeTranscript(text,{final:true,allowBare:true,submit:true})}
+function onTranscript(detail={}){const text=clean(detail.text||detail.transcript);if(!text)return;const final=detail.final!==false;lastInterim=final?'':text;try{dispatchEvent(new CustomEvent('civweave:guide-voice-transcript',{detail:{text,final,source:detail.source||sessionSource||'local-specialized'}}))}catch{}if(final&&routeTranscriptsToChat)void routeTranscript(text,{final:true,allowBare:true,submit:true})}
 
 function specialized(){return globalThis.CivweaveLocalSpecializedAI||null}
 async function ensureModelPackRuntime(){
@@ -112,7 +113,9 @@ async function startWebSpeech(options={}){
   recognition=instance;sessionSource='web-speech-on-device';instance.start();listening=true;emitState({availability:localState});return true;
 }
 async function start(options={}){
-  if(listening)return true;const language=options.language||settings().language;sessionSource='';lastSpecializedError=null;
+  if(listening)return true;
+  routeTranscriptsToChat=options.routeToChat!==false;
+  const language=options.language||settings().language;sessionSource='';lastSpecializedError=null;
   if(await startSpecialized({language}).catch(error=>{lastSpecializedError=error;emitState({error:clean(error?.message||error,800),code:error?.code||'LOCAL_SPECIALIZED_SPEECH_FAILED',artifact:error?.artifact||''});return false}))return true;
   if(await startWebSpeech({language}).catch(error=>{emitState({error:clean(error?.message||error,600),code:error?.code||''});return false}))return true;
   const installed=await installedSpeechModelStatus();
@@ -125,23 +128,69 @@ async function start(options={}){
   }
   throw Object.assign(new Error('No offline speech-recognition model or browser language pack is installed. Install a Civweave voice pack or an on-device browser language pack.'),{code:'OFFLINE_VOICE_RUNTIME_UNAVAILABLE'});
 }
-function stop(){const current=recognition;recognition=null;listening=false;lastInterim='';try{current?.stop?.()}catch{}try{current?.abort?.()}catch{}sessionSource='';emitState({stopped:true});return true}
+let meterSession=null;
+async function startMeter(){
+  if(listening||meterSession)return false;
+  if(!navigator.mediaDevices?.getUserMedia)throw new Error('Microphone capture is unavailable in this browser.');
+  const stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true},video:false});
+  const AudioCtx=globalThis.AudioContext||globalThis.webkitAudioContext;
+  if(!AudioCtx){stream.getTracks().forEach(track=>track.stop());throw new Error('Web Audio microphone monitoring is unavailable.')}
+  let context,source,analyser,frame=0,disposed=false;
+  const cleanup=()=>{
+    if(disposed)return;
+    disposed=true;
+    if(frame)cancelAnimationFrame(frame);
+    try{source?.disconnect()}catch{}
+    try{analyser?.disconnect()}catch{}
+    for(const track of stream.getTracks())try{track.stop()}catch{}
+    try{context?.close?.()}catch{}
+  };
+  try{
+    context=new AudioCtx();
+    if(context.state==='suspended')await context.resume();
+    source=context.createMediaStreamSource(stream);
+    analyser=context.createAnalyser();
+    analyser.fftSize=512;
+    source.connect(analyser);
+    // The analyser is never connected to speakers and no recording is stored.
+    const buffer=new Uint8Array(analyser.fftSize);
+    const sample=()=>{
+      if(disposed)return;
+      analyser.getByteTimeDomainData(buffer);
+      let sum=0;
+      for(let i=0;i<buffer.length;i++){const v=(buffer[i]-128)/128;sum+=v*v;}
+      const rms=Math.sqrt(sum/buffer.length);
+      emitState({phase:'speech-detected',rms,mode:'meter-only'});
+      frame=requestAnimationFrame(sample);
+    };
+    const session={stop:cleanup,abort:cleanup};
+    meterSession=session;
+    recognition=session;
+    listening=true;
+    sessionSource='local-microphone-meter';
+    routeTranscriptsToChat=false;
+    emitState({mode:'meter-only',captionsAvailable:false});
+    frame=requestAnimationFrame(sample);
+    return true;
+  }catch(error){cleanup();throw error}
+}
+function stop(){const current=recognition;recognition=null;meterSession=null;listening=false;lastInterim='';routeTranscriptsToChat=true;try{current?.stop?.()}catch{}try{current?.abort?.()}catch{}sessionSource='';emitState({stopped:true});return true}
 async function toggle(options={}){if(listening){stop();return false}await start(options);return true}
 
 async function speak(text,options={}){
-  const value=clean(text,20000);if(!value||settings().autoSpeak===false)return false;
+  const value=clean(text,20000);if(!value||options.explicit!==true&&settings().autoSpeak===false)return false;
   try{const runtime=specialized();if(runtime?.execute){await runtime.execute('speech-synthesis',{text:value,language:options.language||settings().language,guide:options.guide||''},{language:options.language||settings().language});return true}}catch(error){if(error?.code!=='LOCAL_SPECIALIZED_EXECUTOR_UNAVAILABLE')emitState({ttsError:clean(error?.message||error,500)})}
   if(!globalThis.speechSynthesis||typeof SpeechSynthesisUtterance!=='function')return false;
   try{speechSynthesis.cancel();const utterance=new SpeechSynthesisUtterance(value);utterance.lang=options.language||settings().language;speaking=true;utterance.onend=()=>{speaking=false;emitState({speaking:false})};utterance.onerror=()=>{speaking=false;emitState({speaking:false})};speechSynthesis.speak(utterance);emitState({speaking:true,source:'device-speech-synthesis'});return true}catch{return false}
 }
 function stopSpeaking(){try{speechSynthesis?.cancel?.()}catch{}speaking=false;emitState({speaking:false});return true}
-function state(){return Object.freeze({version:VERSION,listening,speaking,source:sessionSource,language:settings().language,autoSpeak:settings().autoSpeak,lastInterim,lastExecutorError:lastSpecializedError?{code:clean(lastSpecializedError.code||'',120),message:clean(lastSpecializedError.message||lastSpecializedError,800),artifact:clean(lastSpecializedError.artifact||'',160)}:null})}
+function state(){return Object.freeze({version:VERSION,listening,speaking,routeToChat:routeTranscriptsToChat,source:sessionSource,language:settings().language,autoSpeak:settings().autoSpeak,lastInterim,lastExecutorError:lastSpecializedError?{code:clean(lastSpecializedError.code||'',120),message:clean(lastSpecializedError.message||lastSpecializedError,800),artifact:clean(lastSpecializedError.artifact||'',160)}:null})}
 
 addEventListener('civweave:local-ai-transcript',event=>onTranscript(event.detail||{}));
 addEventListener('civweave:avatar-direct-text',event=>{const detail=event.detail||{};if(!listening||detail.phase!=='response'||!clean(detail.text))return;void speak(detail.text,{guide:detail.system})});
 addEventListener('pagehide',()=>{stop();stopSpeaking()},{capture:false});
 
-const api=Object.freeze({version:VERSION,guides:GUIDE,systems:SYSTEMS,resolveAddress,routeTranscript,start,stop,toggle,speak,stopSpeaking,state,settings,saveSettings,onTranscript,installedSpeechModelStatus,ensureModelPackRuntime,ensureSpeechExecutor});
+const api=Object.freeze({version:VERSION,guides:GUIDE,startMeter,systems:SYSTEMS,resolveAddress,routeTranscript,start,stop,toggle,speak,stopSpeaking,state,settings,saveSettings,onTranscript,installedSpeechModelStatus,ensureModelPackRuntime,ensureSpeechExecutor});
 globalThis.CivweaveGuideVoiceV1=api;
 try{dispatchEvent(new CustomEvent('civweave:guide-voice-ready',{detail:state()}))}catch{}
 })();

@@ -18,6 +18,7 @@ execFileSync(process.execPath,['--check','public/app/local-ai/gguf-split-browser
 execFileSync(process.execPath,['scripts/test-gguf-browser-split-v1.mjs'],{stdio:'inherit'});
 execFileSync(process.execPath,['--check','public/app/local-ai/browser-gguf-opfs-v1.js'],{stdio:'inherit'});
 execFileSync(process.execPath,['scripts/test-gguf-opfs-import-v1.mjs'],{stdio:'inherit'});
+execFileSync(process.execPath,['scripts/test-gguf-model-uninstall-v1.mjs'],{stdio:'inherit'});
 execFileSync(process.execPath,['scripts/test-gguf-generation-watch-v1.mjs'],{stdio:'inherit'});
 execFileSync(process.execPath,['--check','public/app/local-ai/native-gguf-server-setup-v1.js'],{stdio:'inherit'});
 execFileSync(process.execPath,['scripts/test-native-gguf-server-setup-v1.mjs'],{stdio:'inherit'});
@@ -131,4 +132,21 @@ assert.throws(()=>validateContext.orderedFiles([
   small('Qwen3.5-2B-Q4_K_M-00002-of-00002.gguf')
 ]),/same original model basename/);
 
+// Mobile regression: a slow browser prefill must remain interruptible and
+// must not quietly repeat the GGUF request through the generic fallback.
+const guideChat=await read('public/app/guide-chat-surface-v350.js');
+const generationWatch=await read('public/app/local-ai/gguf-generation-watch-v1.js');
+const guideTracker=await read('public/app/guide-generation-tracker-v1.js');
+assert.match(gguf,/function stopActiveGeneration\(\)/);
+assert.match(gguf,/crossOriginIsolated/);
+assert.match(gguf,/n_threads:threads/);
+assert.match(gguf,/gguf-generation-watch-v3-bounded-prefill/);
+assert.match(runtime,/embedded-gguf-v10-stall-recovery/);
+assert.match(guideChat,/function browserGGUFRequested\(\)/);
+assert.match(guideChat,/gguf\.stopActiveGeneration\?\.\(\)/);
+assert.match(guideChat,/\|\|ggufRequested\)/);
+assert.match(guideChat,/embedded-gguf-v10-stall-recovery/);
+assert.match(generationWatch,/GGUF_MAX_PREFILL_MS=240000/);
+assert.match(generationWatch,/GGUF_PREFILL_TIME_LIMIT/);
+assert.match(guideTracker,/preparing prompt /);
 console.log('Browser-only GGUF contracts: settings, verified cache, native worker runtime, no HTTP inference, and pinned asset stage passed.');

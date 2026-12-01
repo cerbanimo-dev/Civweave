@@ -29,6 +29,8 @@ async function syncCloudPrimary(value,api){
     }catch(error){if(stateChanged){value.updatedAt=now();write(value)}return Object.freeze({ok:false,attached:true,status:'sync-error',sent,received,error:String(error?.message||error)})}
   }
   try{
+    // Cursor pages protect devices that were offline longer than one 200-item
+    // relay window. Persist each fully ingested page before requesting the next.
     for(let page=0;page<10;page++){
       const readUrl=new URL(endpoint);readUrl.searchParams.set('limit','200');
       readUrl.searchParams.set('after',String(value.primaryCursor||0));
@@ -36,20 +38,19 @@ async function syncCloudPrimary(value,api){
       if(!response.ok)throw new Error(`Guild cloud primary returned ${response.status}`);
       const payload=await response.json();
       if(payload?.guildId!==value.guildId||!Array.isArray(payload.envelopes))
-        throw new Error('Guild primary returned malformed or incorrectly scoped signed objects.');
+        throw new Error('Guild cloud primary returned a mismatched or malformed envelope page.');
       for(const envelope of payload.envelopes){
         const object=envelope?.payload;if(!cloudObjectForGuild(object,value.guildId))continue;
         const result=await api.ingest(object,{fromPeer:`cloud:${value.guildId}`,localNodeId:await api.deviceId()});
         if(result?.status==='accepted'){
           received++;
           if(['civweave.starling-daily-report-file.v1','civweave.starling-report-event.v1','civweave.starling-report-producer-grant.v1'].includes(object.kind)){
-            reportReceived++;value.lastReportSyncAt=now();
-            value.lastReportDay=String(object.payload?.day||object.payload?.at||'').slice(0,10)||value.lastReportDay||null;
+            reportReceived++;value.lastReportSyncAt=now();value.lastReportDay=String(object.payload?.day||object.payload?.at||'').slice(0,10)||value.lastReportDay||null;
           }
         }
       }
-      // Older Guild edges return only their latest 200 objects. Leave the
-      // cursor unchanged rather than skipping unseen history.
+      // Older Guild edges return only the latest window; do not invent a cursor
+      // that may skip missing envelopes. They remain compatible pending upgrade.
       if(!Number.isSafeInteger(payload.nextCursor)||payload.nextCursor<(value.primaryCursor||0))break;
       value.primaryCursor=payload.nextCursor;stateChanged=true;
       if(payload.hasMore!==true)break;
@@ -83,5 +84,6 @@ function status(){const value=state(),meshStatus=globalThis.CivweaveLocalMeshV14
 
 export const CivweavePocketGuildNodeV1=Object.freeze({version:VERSION,policy:POCKET_NODE_POLICY,enroll,state,status,authorizePeer,revokePeer,markPeerSynced,rotationPlan,rotateNow,attachPrimary,detachPrimary,syncPrimary,startPrimarySync,stopPrimarySync});
 globalThis.CivweavePocketGuildNodeV1=CivweavePocketGuildNodeV1;
-// Resume previously approved Guild cloud sync when the app is reopened.
+// Restore an explicitly paired cloud primary when the PWA restarts. Do not
+// attach the download origin or enroll in any Guild without prior consent.
 if(typeof window!=='undefined'&&state()?.primaryOrigin)queueMicrotask(()=>startPrimarySync());

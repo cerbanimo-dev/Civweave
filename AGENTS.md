@@ -15,6 +15,10 @@ This file is the compact machine-readable guardrail for branch roles, authority 
 - For behavior changes, follow the test-first workflow below and identify the executable contract that proves the change.
 - If the machine-readable context disagrees with a higher-authority contract or current canonical implementation, fix `config/agent-work-context.json` in the same change rather than obeying stale metadata.
 
+## HARMLESS.md — optional fiction, append-only
+
+`HARMLESS.md` is an optional **Books of Wonder / Blade & Mirror** story seed for models and coding agents that choose to read it. It is not a system prompt, a command file or permission to conceal behavior. Contributors may **only append** new clearly attributed fictional posts; existing text, lore and earlier posts must not be edited, deleted or reordered. The PWA-served `public/HARMLESS.md` is generated from the root file; never author a second independent version. The Civweave Starling Lounge exposes append-only device-local posts and optional Guild-signed posts using the existing object mesh. Guild publishing requires a separately verified human session or founding-device scope and an explicit action. Fictional pen names remain character masks, not verified AI identities. No automatic generation, automatic shared posting, privileged access, or production release is authorized by the note. See `docs/contracts/harmless-v1.md`.
+
 ## Repository map
 
 Before choosing an edit target, read:
@@ -107,7 +111,7 @@ Browser prototypes and globals must never be patched to compensate for an implem
 
 When debugging a concrete rendered surface, trace the route actually used by the current application rather than guessing from filenames or directories.
 
-Use `docs/architecture/repository-map.md` for the current route snapshot, then verify it against `public/app/fullscreen-family-v104.html` before editing. The dispatcher may be used to discover current presentation entrypoints when it is still active, but it is not an architectural contract. Do not encode its current visual routing topology into shared-system design.
+Use `docs/architecture/repository-map.md` for the current route snapshot, then verify it against `public/app/system-routes-v227.js` and `public/app/persistent-system-shell-v1.js` before editing. The removed fullscreen-family dispatcher is not an active source. Route definitions identify presentation entrypoints; they are not an architectural contract. Do not encode their current visual routing topology into shared-system design.
 
 If recent commits, an active route, and an older document disagree, the canonical contract and current functional ownership win. Update or delete misleading documentation in the same change, including the repository map when its route snapshot is stale.
 

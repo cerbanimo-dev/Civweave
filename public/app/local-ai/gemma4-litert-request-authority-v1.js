@@ -2,7 +2,7 @@
 'use strict';
 
 const VERSION='1.2.34-local-litert-request-authority-v1-idempotent-tracker';
-const LOCAL_CHAT_SRC='/app/local-chat-runtime-v295.js?v=1.0.131-v325-family-router';
+const LOCAL_CHAT_SRC='/app/local-chat-runtime-v295.js?v=1.0.134-cancellable-structured-generation';
 const LOCAL_CHAT_REVISION='v312-runtime-first-bootstrap';
 const FAST_EXTENSION_VERSION='1.1.1-gemma4-litert-fast-extension-v1-browser-handoff-guard';
 const FAST_EXTENSION_SRC='/app/local-ai/gemma4-litert-fast-extension-v1.js?v=1.1.1-browser-handoff-guard';

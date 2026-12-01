@@ -5,7 +5,7 @@ const VERSION='1.0.2-guide-forward-failure-policy-v1-http-capabilities';
 const SYSTEMS=new Set(['civweave','living-school','cerbanimo','fellowfare','anarchadia']);
 const PROFILES_KEY='civweave-model-profiles-v1';
 const LEGACY_KEY='civweave.universal-ai.v127';
-const SERVER_ROUTER='/app/server-ai-router-v301.js?v=1.0.117-guild-only-handoff';
+const SERVER_ROUTER='/app/server-ai-router-v301.js?v=1.0.125-guild-scope-cancellation';
 const LOCAL_ROUTES=new Set(['downloaded-local','device-local']);
 const TINY_RE=/\b(?:smollm2-(?:135m|360m)|qwen3-0\.6b|gemma3-1b)\b/i;
 const FALLBACK_TEXT_RE=/(?:kept this locally\.|could not run the selected local model|selected local model did not finish|deterministic(?:-| )local|server-side ai could not complete)/i;

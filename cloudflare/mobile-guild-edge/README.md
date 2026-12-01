@@ -27,20 +27,43 @@ The starter nodes are logical Cloudflare nodes inside the Guildkeeper-owned Work
 
 Civweave records the resulting `civweave.guild-cloud-fabric.v1` manifest in local Guild state and in the signed Guild edge-attachment object. The one-time pairing code is then discarded locally.
 
-## Automatic updates
+## Worker deployment and signed application releases
 
-Deploy to Cloudflare creates a Guildkeeper-owned Git repository and connects it to Cloudflare Workers Builds. This template includes a Civweave updater workflow in that repository.
+These are separate update boundaries. The template's `civweave-update.json` declares **partner relay**, with `automaticCentralUpstream: false`. The workflow named `civweave-auto-update.yml` is a manually triggered policy check with read-only repository permissions. It has no schedule, upstream source synchronization, commit step, or Worker deployment step.
 
-- Every six hours, the updater checks the configured Civweave release channel.
-- It compares the upstream `cloudflare/mobile-guild-edge` tree hash, so unrelated Civweave commits do not cause redeployments.
-- When the Guild Cloud template changes, it synchronizes Civweave-managed source files into the Guildkeeper-owned repository and commits the update with the repository's built-in GitHub Actions credential.
-- Cloudflare Workers Builds sees that commit and deploys the new Worker version automatically.
-- The updater preserves the Guildkeeper repository's Worker name, account-specific Wrangler settings, routes, and existing Durable Object state. Canonical Worker code, Durable Object class declarations/migrations, compatibility settings, and Workers AI bindings remain update-managed.
-- No Cloudflare API token, Account ID, Wrangler command, GitHub secret, or manual Worker redeploy is part of normal Guildkeeping.
+### Guild-owned Worker code
 
-`civweave-update.json` defines the upstream release channel and the boundary between Civweave-managed files and Guildkeeper-owned deployment configuration. `civweave-update-lock.json` is written only when a new upstream template tree is applied.
+Changes to member admission, AI execution, Quest publication, and other server APIs require an explicit deployment of reviewed Worker source to the Guildkeeper's own deployment. A connected Cloudflare Workers Build can deploy a revision after the Guildkeeper updates that repository; this template does not retrieve or approve those source changes automatically. Preserve the Guild's Worker name, account settings, bindings, migrations, and existing Durable Object identity/state when preparing that update.
 
-Existing Guild Clouds created before this updater was added require one final bootstrap deployment to install the updater. After that migration, future Guild Cloud releases follow the automatic path.
+The partner release relay transports browser application assets. It cannot replace Worker code, create a missing member API, or add a new server contract. Updating Civweave's Pages site also does not update an independently owned Guild Worker. Existing Guilds therefore need their own compatible Worker deployment before using a newly introduced server capability.
+
+### Signed browser application packages
+
+The existing relay accepts a complete package through the Guild-authorized `/api/civweave-release/import` route, or obtains one from an explicitly chosen partner through `/api/civweave-release/relay`. Devices verify its signature against their own explicitly trusted release keys, signed delegations, and revocations. A Guild hosting bytes is not, by itself, a release trust decision.
+
+The canonical builder is `scripts/build-guild-release-package-v1.mjs` in the Civweave repository. Its explicit asset set and the matching `WARM_PATHS` in `public/service-worker-release-generation-v1.js` include first-Guild continuation, the native Guild Quest workspace, Commons experiences, and their existing shared generation owners. They do not export the entire public tree, model weights, optional demo/tool pages, or Worker code. Binary artwork and separately managed model/download packages retain their existing owners; the signed boundary covers executable text assets under its declared paths.
+
+The default package includes the canonical local-generation wrapper, core, and auxiliary bootstrap source. A selected **downloaded browser model** also needs its engine's staged executable text. Build that variant with `--include-local-runtime`; the builder reads the existing staging manifests for Transformers v3/v4 (including Asyncify), the structured-output helper, and LiteRT-LM. It rejects missing, empty, stale, or unsafe staged inventories before reading a signing key or signing. It includes their declared JavaScript modules and JSON manifests, while WASM binaries and model weights retain the existing separately managed delivery paths. It does not execute an engine or verify that a particular device can run a selected model.
+
+The engine option requires these existing preparation commands, run from the Civweave repository after its dependencies are installed:
+
+```sh
+node scripts/stage-transformers-assets.mjs
+node scripts/stage-transformers-v4-assets.mjs
+node scripts/stage-llama-structured-output-v1.mjs
+node scripts/stage-litert-lm-web-assets.mjs
+```
+
+The normal Pages build invokes these staging owners. `npm run build:install` packages existing source and assets; it does not replace this engine-staging preparation. Engine staging is optional for a package intended to use the Guild's hosted Workers AI. A browser model selected against a signed package without its engine assets fails visibly; it does not fetch substitute executable code from the origin or change to a hosted provider silently.
+
+To update an existing selected release:
+
+1. A trusted release partner builds a complete package from the reviewed source with a fresh release ID and its existing signing key. Private signing keys are never imported into the Guild relay or shared with participants.
+2. The Guildkeeper imports that package, or explicitly relays it from a partner, through the existing authorized endpoint. Trust changes remain separate explicit actions on each device.
+3. The device's existing release-selection owner checks the selected Guild on navigation, subject to its ten-minute check interval, or when `CivweaveHostNodeStatusSelectionV1.checkGuildRelease()` is explicitly requested. It verifies the complete manifest and every asset hash before replacing the active release.
+4. Reload after the complete release is ready. A missing or older package cannot be repaired by mixing its code with current origin assets. If a new runtime generation requires assets absent from a previously installed signed release, the device keeps its selected Guild authority and returns a visible incompatibility response until a complete compatible package is available. A damaged cache can retry the same complete signed package.
+
+A Guild selected before any compatible signed package has been installed continues to use the existing origin application until its first verified cutover. Once a signed release has been installed, returning to origin transport requires the existing explicit release-source clearing action; an incomplete package does not silently clear that choice. Deploying a new origin service worker and delivering a new signed package are separate steps.
 
 ## Public/status routes
 
@@ -72,6 +95,6 @@ Workers AI generation requires a `model` plus `input`, `messages`, or `prompt`. 
 - Every stored community object is validated against its payload hash, revision hash, origin fingerprint, and ECDSA P-256 signature.
 - The shared Guild lane accepts public/federated objects and `group` objects addressed to this Guild. It rejects private/direct objects.
 - Removing the Cloudflare deployment removes hosted capacity, not the locally canonical Guild genesis or its device-owned identity.
-- Automatic updates modify the Guildkeeper-owned deployment repository, not the local Guild identity or its Durable Object records.
+- A signed browser package does not modify the Guildkeeper-owned Worker deployment, local Guild identity, or Durable Object records.
 
 A desktop, Raspberry Pi, NAS, or other persistent local Anchor can be attached later without changing the Guild identity. A replacement Cloudflare account can likewise be paired around the same local Guild identity rather than becoming its source of truth.

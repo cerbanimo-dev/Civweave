@@ -1,7 +1,7 @@
 'use strict';
 (()=>{
-const REVISION='release-generation-boundary-v9-navigation-response-stream';
-const CACHE='cw-live-runtime-release-generation-v6-20261021';
+const REVISION='release-generation-boundary-v12-picture-ui';
+const CACHE='cw-live-runtime-release-generation-v8-20261201-picture-ui';
 const CACHE_PREFIX='cw-live-runtime-release-generation-';
 const ORIGIN_CACHE_PREFIXES=Object.freeze([CACHE_PREFIX,'civweave-shell-','civweave-runtime-','civweave-offline-']);
 // Must not treat an unsigned/partial Guild cache as the origin's installed release.
@@ -17,6 +17,8 @@ const NETWORK_TIMEOUT_MS=3200;
 const WARM_TIMEOUT_MS=2500;
 const WARM_CONCURRENCY=6;
 const GUILD_CHECK_INTERVAL_MS=10*60*1000;
+const STORAGE_OPEN_TIMEOUT_MS=1200;
+const STORAGE_TRANSACTION_TIMEOUT_MS=1200;
 const TRUST_BUNDLE_SCHEMA='civweave.release-trust-bundle.v1';
 const DELEGATION_SCHEMA='civweave.release-key-delegation.v1';
 const REVOCATION_SCHEMA='civweave.release-key-revocation.v1';
@@ -84,7 +86,200 @@ const WARM_PATHS=Object.freeze([
   '/app/civweave-map-coverage-v277.js',
   '/app/civweave-map-storage-v1.js',
   '/app/civweave-map-offline-v1.js',
-  '/app/civweave-map-ui-v1.js'
+  '/app/civweave-map-ui-v1.js',
+  // First-Guild admission, native Quest publication, Commons rendering, and
+  // the existing shared family loader owners. No model weights or demo tree.
+  '/app/assistant-runtime-v141.css',
+  '/app/assistant-runtime-v141.js',
+  '/app/cerbanimo-intention-landscape-v1.css',
+  '/app/cerbanimo-intention-landscape-v1.js',
+  '/app/civweave-basic-value-review-v1.js',
+  '/app/civweave-basic-value-systems-v1.js',
+  '/app/civweave-brand.js',
+  '/app/civweave-economic-policy-v1.js',
+  '/app/civweave-guild-quest-embed-v1.html',
+  '/app/commons-between-entry-v1.mjs',
+  '/app/commons-between.html',
+  '/app/core-loop-v152.js',
+  '/app/deterministic-mode-v175.js',
+  '/app/emergency-ai-host-v1.mjs',
+  '/app/emergency-ai-mesh-v1.mjs',
+  '/app/family-ai-loader-v105.js',
+  '/app/fast-interactive-runtime-v192.js',
+  '/app/front-door-prismatic-v301.css',
+  '/app/guide-contracts-v141.js',
+  '/app/guild-host-onboarding-v1.mjs',
+  '/app/guild-quest-client-v1.js',
+  '/app/host-node-paid-join-v1.js',
+  '/app/host-node-session-v1.js',
+  '/app/host-node-status-selection-v1.js',
+  '/app/index.html',
+  '/app/installer-quest-threshold-v1.css',
+  '/app/installer-repair-only-v2.js',
+  '/app/intention-planner-v141.js',
+  '/app/intention-ui-v138.css',
+  '/app/intention-ui-v138.js',
+  '/app/knowledge-encyclopedia-bridge-v271.js',
+  '/app/knowledge-school-installer-v1.css',
+  '/app/knowledge-school-runtime-v243.mjs',
+  '/app/learning-source-pack-runtime-v1.mjs',
+  '/app/local-object-mesh-v146.js',
+  '/app/minilm-context-router-v344.js',
+  '/app/minilm-response-router-v347.js',
+  '/app/mobile-guild-create-v1.mjs',
+  '/app/offline-campus-status-v211.js',
+  '/app/pocket-guild-node-v1.mjs',
+  '/app/pwa-install-prompt-v250.js',
+  '/app/server-ai-router-v301.js',
+  '/app/shared/civweave-model-runtime.js',
+  '/app/shared/guild-host-resilience-v1.mjs',
+  '/app/shared/knowledge-encyclopedia-v271.mjs',
+  '/app/shared/quest-pathway-map-v1.css',
+  '/app/shared/quest-pathway-map-v1.js',
+  '/app/shared/starling-cloud-report-bridge-v1.mjs',
+  '/app/shared/starling-collective-v1.mjs',
+  '/app/shared/starling-daily-report-v1.mjs',
+  '/app/shared/starling-report-producers-v1.mjs',
+  '/app/shared/worldweaver-avatar-v1.mjs',
+  '/app/shared/worldweaver-convergence-cast-v1.mjs',
+  '/app/shared/worldweaver-core-v1.mjs',
+  '/app/shared/worldweaver-map-2d-v1.mjs',
+  '/app/shared/worldweaver-opensim-geometry-v1.mjs',
+  '/app/shared/worldweaver-performance-studio-v1.mjs',
+  '/app/shared/worldweaver-portable-client-v1.mjs',
+  '/app/shared/worldweaver-screen-v1.mjs',
+  '/app/shared/worldweaver-story-seeds-v1.mjs',
+  '/app/shared/worldweaver-universe-v1.mjs',
+  '/app/shared/worldweaver-visual-scene-v1.mjs',
+  '/app/unified-chat-system-v1.js',
+  '/app/validation-cloud-optin-v1.js',
+  '/app/weaveling-memory-bridge-v191.js',
+  '/app/weaveling-memory-v191.js',
+  '/extensions/civweave-weaveling-plan-json-v190.js',
+  // Explicit local generation uses this canonical wrapper/core/bootstrap.
+  // Staged engine text is an optional builder addition; weights stay separate.
+  '/app/ai-capability-broker-v268.js',
+  '/app/browser-tool-v1.js',
+  '/app/guide-generation-tracker-v1.js',
+  '/app/local-ai/bootstrap-v266.js',
+  '/app/local-ai/browser-agent-v1.js',
+  '/app/local-ai/browser-pack-download-v1.js',
+  '/app/local-ai/browser-pack-import-worker-v1.js',
+  '/app/local-ai/download-manager-v267.js',
+  '/app/local-ai/download-policy-v278.js',
+  '/app/local-ai/gemma4-browser-pack-coherence-v2.js',
+  '/app/local-ai/gemma4-litert-fast-extension-v1.js',
+  '/app/local-ai/hardware-tier-ui-v278.js',
+  '/app/local-ai/litert-gemma4-fast-runtime-v1.js',
+  '/app/local-ai/llama32-chunked-model-storage-v1.js',
+  '/app/local-ai/llama32-structured-constraints-v1.js',
+  '/app/local-ai/metadata-repair-v276.js',
+  '/app/local-ai/model-packs-v1.js',
+  '/app/local-ai/model-registry-v266.js',
+  '/app/local-ai/package-revision-guard-v307.js',
+  '/app/local-ai/primary-route-v283.js',
+  '/app/local-ai/runtime-bridge-v266.js',
+  '/app/local-ai/runtime-v266.js',
+  '/app/local-ai/settings-panel-v267.js',
+  '/app/local-ai/small-model-policy-v283.js',
+  '/app/local-ai/test-pulse-v269.js',
+  '/app/local-ai/worker-v266.js',
+  '/app/local-chat-runtime-v295.js',
+  // Picture navigation, task states, and explicit read-aloud travel with the UI.
+  '/app/shared/worldweaver-portable-reconcile-v1.mjs',
+  '/app/arcade-v1.js',
+  '/app/arcade-v1.css',
+  '/app/guide-voice-runtime-v1.js',
+  '/app/working-campus-v156.css',
+  '/app/working-campus-v156.js',
+  '/app/working-campus-v156.part1.txt',
+  '/app/working-campus-v156.part2.txt',
+  '/app/working-campus-v156.part3.txt',
+  '/app/working-campus-v156.part4.txt',
+  '/app/working-campus-home-declutter-v1.js',
+  '/app/weaveling-hub-v233.js',
+  '/app/action-board-v1.mjs',
+  '/app/action-board-v1.css',
+  '/app/shared/action-board-core-v1.mjs',
+  '/app/assets/ai/chat/kamiya-face-v255.webp',
+  '/app/assets/ai/chat/merlin-face-v255.webp',
+  '/app/assets/ai/chat/moss-face-v255.webp',
+  '/app/assets/ai/chat/rook-face-v255.webp',
+  '/app/assets/ai/chat/weaveling-face-v255.webp',
+  '/app/assets/ai/kamiya.png',
+  '/app/assets/ai/merlin.png',
+  '/app/assets/ai/moss.png',
+  '/app/assets/ai/rook.png',
+  '/app/assets/ai/weaveling.png',
+  '/app/assets/generated/cerbanimo-icons-2/add-create.png',
+  '/app/assets/generated/cerbanimo-icons-2/close.png',
+  '/app/assets/generated/cerbanimo-icons-2/confirm.png',
+  '/app/assets/generated/cerbanimo-icons-2/resume-mission.png',
+  '/app/assets/generated/cerbanimo-icons-and-nav-tray/settings.png',
+  '/app/assets/generated/cerbanimo-icons/connection-online.png',
+  '/app/assets/generated/cerbanimo-icons/state-blocked.png',
+  '/app/assets/generated/cerbanimo-icons/state-completed.png',
+  '/app/assets/generated/cerbanimo-icons/state-new-task.png',
+  '/app/assets/generated/cerbanimo-icons/state-ready-build.png',
+  '/app/assets/generated/cerbanimo-icons/state-reviewed.png',
+  '/app/assets/generated/cerbanimo-icons/state-system.png',
+  '/app/assets/generated/civweave-navigation-icons/arcade-play.png',
+  '/app/assets/generated/civweave-navigation-icons/civweave-journal.png',
+  '/app/assets/generated/civweave-navigation-icons/civweave-passport.png',
+  '/app/assets/generated/civweave-navigation-icons/civweave-route.png',
+  '/app/assets/generated/civweave-navigation-icons/weaveling-compass.png',
+  '/app/assets/generated/fellowfare-assets-2/favorites-pinboard.png',
+  '/app/assets/generated/fellowfare-assets/button-brass.png',
+  '/app/assets/guild-symbol.png',
+  '/app/assets/map-symbol-v1.png',
+  '/app/services/living-school/visual-assets/wave2/icons/lesson-book.png',
+  '/app/services/living-school/visual-assets/wave2/icons/progress-tree.png',
+  '/app/services/living-school/visual-assets/wave2/rewards/xp-acorn.png',
+  '/app/browser-connection-v1.js',
+  '/app/campus-background-download-v241.js',
+  '/app/document-lifecycle-v221.js',
+  '/app/guild-democratic-governance-v1.js',
+  '/app/guild-node-community-check-v1.js',
+  '/app/guild-owner-management-v1.js',
+  '/app/guild-symbol-v1.js',
+  '/app/headquarters-starling-funding-v1.js',
+  '/app/japanese-mode-v1.js',
+  '/app/japanese-shell-copy-v1.js',
+  '/app/local-ai/local-generation-model-policy-v1.js',
+  '/app/local-ai/model-performance-observer-v1.js',
+  '/app/merlinites-semantic-planner-v164.js',
+  '/app/mobile-ai-hardening-v302.js',
+  '/app/model-settings-controller-v173.js',
+  '/app/new-user-onboarding-v1.css',
+  '/app/new-user-onboarding-v1.js',
+  '/app/open-learning-media-cache-v1.mjs',
+  '/app/platform-experience-v160.js',
+  '/app/radio-safe-stations-v1.js',
+  '/app/radio-track-suggestions-v240.js',
+  '/app/release-version-v2.js',
+  '/app/settings-local-route-v327.js',
+  '/app/shared-review-surface-v234.js',
+  '/app/shared/guide-outcome-scene-v1.css',
+  '/app/shared/guide-outcome-scene-v1.js',
+  '/app/system-interface-v157.css',
+  '/app/system-radio-agent-v233.js',
+  '/app/working-campus-home-relocation-v441.js',
+  '/app/working-campus-topbar-v243.js',
+  '/app/working-campus-v156.part5.txt',
+  // The direct Tasks route and arcade entry must remain usable after signed cutover.
+  '/app/civweave-guild-quest-v1.html',
+  '/app/civweave-ledger-contract-v1.js',
+  '/app/install-boundary-v146.js',
+  '/app/family-shell-v104.css',
+  '/app/family-shell-v104.js',
+  '/app/platform-stability-v159.css',
+  '/app/platform-stability-v159.js',
+  '/app/mobile-regression-v170.css',
+  '/app/mobile-regression-v170.js',
+  '/app/local-first-policy-v131.js',
+  '/app/maggieverse-reader.html',
+  '/app/shared/maggieverse-reader-core.mjs',
+  '/app/shared/maggieverse-reader-library.mjs',
 ]);
 const normalized=value=>{
   if(Array.isArray(value))return value.map(normalized);
@@ -111,28 +306,50 @@ const sha256=async value=>b64url(await crypto.subtle.digest('SHA-256',typeof val
 const clean=(value,max=4000)=>String(value??'').trim().slice(0,max);
 function openDb(){
   return new Promise((resolve,reject)=>{
-    const request=indexedDB.open(DB_NAME,DB_VERSION);
-    request.onupgradeneeded=()=>{const db=request.result;if(!db.objectStoreNames.contains(STORE))db.createObjectStore(STORE)};
-    request.onsuccess=()=>resolve(request.result);
-    request.onerror=()=>reject(request.error||new Error('Release trust database unavailable.'));
+    let request,settled=false;
+    const finish=(error,db)=>{if(settled){if(db)try{db.close()}catch{}return}settled=true;clearTimeout(timer);if(error)reject(error);else resolve(db)};
+    const timer=setTimeout(()=>finish(releaseStorageError('Release selection storage open timed out; the selected Guild authority is unknown.')),STORAGE_OPEN_TIMEOUT_MS);
+    try{
+      request=indexedDB.open(DB_NAME,DB_VERSION);
+      request.onupgradeneeded=()=>{
+        if(settled){try{request.transaction?.abort()}catch{}try{request.result?.close()}catch{}return}
+        const db=request.result;if(!db.objectStoreNames.contains(STORE))db.createObjectStore(STORE);
+      };
+      request.onsuccess=()=>{const db=request.result;if(!settled)db.onversionchange=()=>{try{db.close()}catch{}};finish(null,db)};
+      request.onblocked=()=>finish(releaseStorageError('Release selection storage is blocked; close other Civweave windows or use recovery. Selected Guild authority remains unknown.'));
+      request.onerror=()=>finish(releaseStorageError('Release selection storage is unavailable; selected Guild authority remains unknown.',request.error));
+    }catch(error){finish(releaseStorageError('Release selection storage could not open; selected Guild authority remains unknown.',error))}
   });
 }
-async function dbGet(key){
+function releaseStorageError(message,cause){const error=new Error(message);error.code='CIVWEAVE_RELEASE_STORAGE_UNAVAILABLE';if(cause)error.cause=cause;return error}
+async function storageTransaction(mode,operation){
   const db=await openDb();
-  try{return await new Promise((resolve,reject)=>{const tx=db.transaction(STORE,'readonly'),r=tx.objectStore(STORE).get(key);r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error)})}
-  finally{db.close()}
+  return new Promise((resolve,reject)=>{
+    let tx,settled=false,value;
+    const finish=(error,abort=false)=>{
+      if(settled)return;settled=true;clearTimeout(timer);
+      if(abort)try{tx?.abort()}catch{}
+      try{db.close()}catch{}
+      if(error)reject(error);else resolve(value);
+    };
+    const timer=setTimeout(()=>finish(releaseStorageError('Release selection storage transaction timed out; selected Guild authority is unknown.'),true),STORAGE_TRANSACTION_TIMEOUT_MS);
+    try{
+      tx=db.transaction(STORE,mode);
+      tx.oncomplete=()=>finish(null);
+      tx.onerror=()=>finish(releaseStorageError('Release selection storage transaction failed.',tx.error),true);
+      tx.onabort=()=>finish(releaseStorageError('Release selection storage transaction was aborted.',tx.error));
+      const request=operation(tx.objectStore(STORE));
+      request.onsuccess=()=>{if(!settled)value=request.result};
+      request.onerror=()=>finish(releaseStorageError('Release selection storage request failed.',request.error),true);
+    }catch(error){finish(releaseStorageError('Release selection storage transaction could not start.',error),true)}
+  });
 }
+async function dbGet(key){return storageTransaction('readonly',store=>store.get(key))}
 async function dbPut(key,value){
-  const db=await openDb();
-  try{await new Promise((resolve,reject)=>{const tx=db.transaction(STORE,'readwrite');tx.objectStore(STORE).put(value,key);tx.oncomplete=()=>resolve();tx.onerror=()=>reject(tx.error);tx.onabort=()=>reject(tx.error)})}
-  finally{db.close()}
+  await storageTransaction('readwrite',store=>store.put(value,key));
   return value;
 }
-async function dbDelete(key){
-  const db=await openDb();
-  try{await new Promise((resolve,reject)=>{const tx=db.transaction(STORE,'readwrite');tx.objectStore(STORE).delete(key);tx.oncomplete=()=>resolve();tx.onerror=()=>reject(tx.error);tx.onabort=()=>reject(tx.error)})}
-  finally{db.close()}
-}
+async function dbDelete(key){await storageTransaction('readwrite',store=>store.delete(key))}
 async function allAnchors(){return Array.isArray(await dbGet('anchors'))?await dbGet('anchors'):[]}
 async function keyIdFor(jwk){return`p256:${(await sha256(canonical(jwk))).slice(0,32)}`}
 async function importVerifyKey(jwk){return crypto.subtle.importKey('jwk',jwk,{name:'ECDSA',namedCurve:'P-256'},false,['verify'])}
@@ -186,7 +403,7 @@ const guildCompatibility=new Map();
 async function activeGuildRelease(){
   const active=await dbGet('activeRelease');
   if(!active?.cacheName)return null;
-  if(guildCompatibility.has(active.cacheName))return guildCompatibility.get(active.cacheName)?active:null;
+  if(guildCompatibility.has(active.cacheName))return guildCompatibility.get(active.cacheName)?active:{...active,compatible:false};
   let complete=true;
   try{
     const cache=await caches.open(active.cacheName);
@@ -197,9 +414,11 @@ async function activeGuildRelease(){
   }catch{complete=false}
   guildCompatibility.set(active.cacheName,complete);
   if(!complete){
-    await dbDelete('activeRelease').catch(()=>{});
+    // A new worker may require more assets than the previously selected signed
+    // package. That is an update requirement, not permission to silently switch
+    // an already installed Guild release back to unsigned origin transport.
     try{await notifyClients({type:'CIVWEAVE_GUILD_RELEASE_INCOMPATIBLE',releaseId:active.releaseId||'',cacheName:active.cacheName,requiredGeneration:REVISION})}catch{}
-    return null;
+    return{...active,compatible:false};
   }
   return active;
 }
@@ -249,7 +468,8 @@ async function buildTrust(bundle={}){
   return{trusted:await expand(revoked),revoked};
 }
 function ownedRuntimePath(pathname){
-  if(pathname==='/'||pathname==='/index.html'||pathname==='/offline.html')return true;
+  if(pathname==='/'||pathname==='/index.html'||pathname==='/offline.html'||pathname==='/app/')return true;
+  if(WARM_PATHS.includes(pathname)&&/\.(?:png|webp|jpe?g|svg)$/i.test(pathname))return true;
   return OWNED_PREFIXES.some(prefix=>pathname.startsWith(prefix))&&TEXT_ASSET.test(pathname);
 }
 function releaseAssetPath(value){
@@ -281,6 +501,7 @@ function cacheKey(pathname){return new Request(new URL(pathname,self.location.or
 function valid(response,pathname){
   if(!response?.ok)return false;
   const type=String(response.headers.get('content-type')||'').toLowerCase();
+  if(/\.(?:png|webp|jpe?g|svg)$/i.test(pathname))return type.startsWith('image/');
   if(/\.html?$/i.test(pathname))return type.includes('text/html')||!type;
   if(/\.(?:m?js)$/i.test(pathname))return !type.includes('text/html');
   if(/\.css$/i.test(pathname))return !type.includes('text/html');
@@ -341,7 +562,7 @@ async function checkGuildRelease({force=false}={}){
   const manifest=await response.json();
   await verifyManifest(manifest,bundle);
   const active=await dbGet('activeRelease');
-  if(active?.releaseId===manifest.releaseId&&active?.guildOrigin===guild.origin)return{ok:true,reason:'already-current',releaseId:manifest.releaseId};
+  if(active?.releaseId===manifest.releaseId&&active?.guildOrigin===guild.origin&&(await activeGuildRelease())?.compatible!==false)return{ok:true,reason:'already-current',releaseId:manifest.releaseId};
   const installed=await installGuildRelease(guild,manifest);
   await notifyClients({type:'CIVWEAVE_GUILD_RELEASE_READY',...installed,guildOrigin:guild.origin});
   return{ok:true,reason:'installed',...installed};
@@ -351,6 +572,7 @@ async function notifyClients(message){
 }
 async function activeGuildResponse(pathname,method,active){
   if(!active?.cacheName)return null;
+  if(active.compatible===false)return new Response(method==='HEAD'?null:'The selected signed Guild release is incomplete for this runtime generation. Ask a trusted release partner to provide a complete current signed application package through this Guild, then reload to check again. The existing Guild source and saved data have been kept; no origin code was substituted.',{status:503,headers:{'content-type':'text/plain; charset=utf-8','cache-control':'no-store','x-civweave-release-generation':REVISION,'x-civweave-guild-release':String(active.releaseId||''),'x-civweave-recovery':'guild-release-incompatible'}});
   const response=await(await caches.open(active.cacheName)).match(cacheKey(pathname),{ignoreSearch:true});
   if(valid(response,pathname))return method==='HEAD'?head(response):response;
   return new Response('The active signed Guild release is incomplete for this runtime generation.',{status:503,headers:{'content-type':'text/plain; charset=utf-8','cache-control':'no-store','x-civweave-release-generation':REVISION,'x-civweave-guild-release':String(active.releaseId||'')}});
@@ -457,7 +679,9 @@ async function originFallbackReady(){
 }
 async function purgeStaleRuntimeEntries(){
   const active=await dbGet('activeRelease');
-  const signedReady=Boolean(active&&await activeGuildRelease());
+  const selected=active&&await activeGuildRelease();
+  if(selected?.compatible===false)return;
+  const signedReady=Boolean(selected);
   if(!signedReady&&!await originFallbackReady())return;
   for(const name of await caches.keys()){
     if(name===CACHE||name===active?.cacheName||name===self.CivweaveFiveSystemPagesV1?.cache)continue;
@@ -479,7 +703,14 @@ async function activationRepair(){
   await self.clients.claim();
 }
 self.addEventListener('install',event=>event.waitUntil((async()=>{await warm().catch(()=>[]);await self.skipWaiting()})()));
-self.addEventListener('activate',event=>event.waitUntil(activationRepair()));
+self.addEventListener('activate',event=>event.waitUntil(activationRepair().catch(async error=>{
+  if(error?.code!=='CIVWEAVE_RELEASE_STORAGE_UNAVAILABLE')throw error;
+  // Activate only this recovery-capable worker, not an unverified release.
+  // Every runtime request still re-reads authority and fails closed while the
+  // database is unreadable. Do not warm unsigned origin bytes or purge caches.
+  try{console.warn('[Civweave release] Storage unavailable during activation; retaining release data and serving bounded recovery.',error.message)}catch{}
+  await self.clients.claim();
+})));
 self.addEventListener('message',event=>{
   const data=event.data||{};
   if(data.type==='CIVWEAVE_GUILD_RELEASE_CONFIG')event.waitUntil((async()=>{const config=await setGuildConfig(data.selection||data);await checkGuildRelease({force:true}).catch(error=>notifyClients({type:'CIVWEAVE_GUILD_RELEASE_ERROR',error:String(error?.message||error)}));return config})());
@@ -518,5 +749,5 @@ self.addEventListener('fetch',event=>{
     return new Response(body,{status:503,headers:{'content-type':'text/html; charset=utf-8','cache-control':'no-store','x-civweave-release-generation':REVISION,'x-civweave-navigation-recovery':'worker-failure'}});
   }));
 });
-self.CivweaveReleaseGenerationV1=Object.freeze({revision:REVISION,cache:CACHE,warmPaths:[...WARM_PATHS],networkTimeoutMs:NETWORK_TIMEOUT_MS,warmTimeoutMs:WARM_TIMEOUT_MS,warmConcurrency:WARM_CONCURRENCY,policy:'complete-signed-guild-release-is-exclusive-transport-legacy-or-incomplete-guilds-remain-on-current-origin-release-until-compatible-cutover'});
+self.CivweaveReleaseGenerationV1=Object.freeze({revision:REVISION,cache:CACHE,warmPaths:[...WARM_PATHS],networkTimeoutMs:NETWORK_TIMEOUT_MS,warmTimeoutMs:WARM_TIMEOUT_MS,warmConcurrency:WARM_CONCURRENCY,storageOpenTimeoutMs:STORAGE_OPEN_TIMEOUT_MS,storageTransactionTimeoutMs:STORAGE_TRANSACTION_TIMEOUT_MS,storageFailurePolicy:'unknown-guild-authority-visible-recovery-no-origin-bypass',policy:'signed-guild-release-remains-exclusive-incomplete-installed-releases-fail-visibly-legacy-guilds-use-origin-until-first-compatible-cutover'});
 })();

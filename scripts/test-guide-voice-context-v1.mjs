@@ -66,6 +66,21 @@ test('offline browser speech fallback requires explicit local-only recognition s
   assert.match(source,/will not send an offline voice session to a network speech service/);
 });
 
+test('an explicit read-aloud works with automatic replies muted and never starts a microphone',async()=>{
+  const spoken=[];
+  const ctx=runBrowserScript('public/app/guide-voice-runtime-v1.js',{
+    SpeechSynthesisUtterance:class {constructor(text){this.text=text}},
+    speechSynthesis:{cancel(){},speak(utterance){spoken.push(utterance.text)}}
+  });
+  const voice=ctx.CivweaveGuideVoiceV1;
+  voice.saveSettings({autoSpeak:false});
+  assert.equal(await voice.speak('Automatic reply'),false);
+  assert.equal(await voice.speak('Put the toys away.',{explicit:true}),true);
+  assert.deepEqual(spoken,['Put the toys away.']);
+  assert.equal(voice.state().listening,false);
+  assert.equal(voice.settings().autoSpeak,false,'manual reading must not change the automatic speech preference');
+});
+
 test('Parakeet speech executor registers the installed INT8 model and preserves the NeMo TDT contract',()=>{
   const registrations=[];
   const ctx=runBrowserScript('public/app/local-ai/parakeet-speech-executor-v1.js',{
@@ -188,8 +203,59 @@ test('guide chat owns wake-address submission and version-locks corrected voice 
   assert.match(source,/data-voice/);
   assert.match(source,/submitVoiceText/);
   assert.match(source,/resolveGuideAddress/);
-  assert.match(source,/guide-voice-runtime-v1\.js\?v=1\.1\.6/);
-  assert.match(source,/VOICE_RUNTIME_VERSION='1\.1\.6-guide-voice-runtime-v1-parakeet-no-proxy-worker'/);
+  const runtime=fs.readFileSync('public/app/guide-voice-runtime-v1.js','utf8');
+  const actualVersion=runtime.match(/const VERSION='([^']+)'/)[1];
+  assert.equal(source.match(/const VOICE_RUNTIME_VERSION='([^']+)'/)[1],actualVersion,'Chat must accept the exact runtime that its loader serves.');
+  assert.ok(source.includes(`guide-voice-runtime-v1.js?v=${actualVersion.split('-')[0]}`));
   assert.match(source,/specialized-model-capabilities-v1\.js/);
   assert.match(source,/surface.*single-current-chat-surface|presentation:'single-current-chat-surface'/s);
+});
+
+test('meeting capture mode publishes final transcript without submitting into shared guide chat',async()=>{
+  const calls=[], events=[];
+  class LocalSpeech {
+    constructor(){this.processLocally=false}
+    start(){calls.push('mic-start')}
+    stop(){calls.push('mic-stop')}
+    abort(){}
+  }
+  const ctx=runBrowserScript('public/app/guide-voice-runtime-v1.js',{
+    SpeechRecognition:LocalSpeech,
+    dispatchEvent:event=>{events.push(event);return true},
+    CivweaveGuideChatSurfaceV350:{submitVoiceText:()=>{calls.push('chat-submit')},switchGuide:()=>{calls.push('chat-switch')}}
+  });
+  const voice=ctx.CivweaveGuideVoiceV1;
+  await voice.start({routeToChat:false});
+  voice.onTranscript({text:'Hey Moss, test message',final:true,source:'local-test'});
+  assert.equal(calls.includes('mic-start'),true);
+  assert.equal(calls.some(call=>call.startsWith('chat-')),false);
+  assert.equal(events.some(event=>event.type==='civweave:guide-voice-transcript'&&event.detail.text==='Hey Moss, test message'),true);
+  voice.stop();
+  assert.equal(calls.includes('mic-stop'),true);
+  voice.onTranscript({text:'Hey Moss, normal routing restored',final:true});
+  assert.equal(calls.includes('chat-submit'),true);
+});
+
+
+test('mic meter-only mode works without a speech pack and tears down audio tracks',async()=>{
+  let stopped=0, closed=0;
+  const tracks=[{stop:()=>stopped++}];
+  const ctx=runBrowserScript('public/app/guide-voice-runtime-v1.js',{
+    navigator:{language:'en-US',mediaDevices:{getUserMedia:async()=>({getTracks:()=>tracks})}},
+    AudioContext:class {
+      constructor(){this.state='running';this.sampleRate=48000}
+      createMediaStreamSource(){return{connect(){},disconnect(){}}}
+      createAnalyser(){return{fftSize:0,frequencyBinCount:16,connect(){},disconnect(){},getByteTimeDomainData:arr=>arr.fill(128)}}
+      close(){closed++}
+    },
+    requestAnimationFrame:()=>1,cancelAnimationFrame:()=>{}
+  });
+  const voice=ctx.CivweaveGuideVoiceV1;
+  assert.equal(await voice.startMeter(),true);
+  assert.equal(voice.state().listening,true);
+  assert.equal(voice.state().source,'local-microphone-meter');
+  voice.stop();
+  assert.equal(stopped,1);
+  assert.equal(closed,1);
+  assert.equal(voice.state().listening,false);
 });

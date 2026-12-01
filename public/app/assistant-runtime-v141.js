@@ -40,6 +40,7 @@ function provider(v){
   if(['minilm','reflex','semantic','semantic-local','local-reflex','deterministic','bundled','packaged'].includes(v))return'server-auto';
   if(['downloaded-local','generative-local','smollm2','smollm3','qwen','browser'].includes(v))return'downloaded-local';
   if(['openai','compatible','openai-compatible'].includes(v))return'openai-compatible';
+  if(['cloudflare-workers-ai','workers-ai','cloudflare'].includes(v))return'cloudflare-workers-ai';
   if(v==='local-api')return'ollama';
   return['gemini','ollama','openai-compatible','hosted','server-auto'].includes(v)?v:'server-auto';
 }
@@ -59,7 +60,7 @@ function selectedConfig(){
   const p=provider(rawProvider);
   // An old browser-model selection is not permission to override a saved
   // Ollama, Gemini, hosted, server-auto, or other non-browser provider.
-  if(['ollama','openai-compatible','gemini','server-auto','hosted','deterministic'].includes(p))
+  if(['ollama','openai-compatible','gemini','server-auto','hosted','deterministic','cloudflare-workers-ai'].includes(p))
     return{...raw,provider:p,route:p,externalConsent:Boolean(raw.externalConsent??raw.remoteConsent??old.consent)};
   const local=activeLocal();
   if(local)return{provider:'downloaded-local',route:'downloaded-local',model:local.id,externalConsent:false};

@@ -77,7 +77,7 @@ export function createStarlingGuildWorker({mesh,turnService,founder,now=()=>Date
       const p=row?.payload;
       if(row?.kind!==STARLING_WORK_RECEIPT||row?.consent!=='group'||row.origin?.nodeId!==signer
          ||!row.audience?.includes('guild:'+guild)||p?.schema!==RECEIPT_SCHEMA||p.guildId!==guild||p.policyRevision!==revision
-         ||!['started','completed','failed'].includes(p.status)||!clean(p.runId,180)||!Number.isFinite(Date.parse(p.at)))continue;
+         ||!['started','completed','failed','reviewed'].includes(p.status)||!clean(p.runId,180)||!Number.isFinite(Date.parse(p.at)))continue;
       if((await mesh.validateObject(row))?.ok===true)verified.push(p);
     }
     return verified.sort((a,b)=>Date.parse(a.at)-Date.parse(b.at)||a.runId.localeCompare(b.runId)||a.status.localeCompare(b.status));
@@ -86,6 +86,38 @@ export function createStarlingGuildWorker({mesh,turnService,founder,now=()=>Date
     const payload={schema:RECEIPT_SCHEMA,guildId:guild,policyRevision:revision,runId,status,at:new Date(now()).toISOString(),...extra};
     return mesh.createObject({id:'starling-work-receipt:'+guild+':'+runId+':'+status,revision:1,kind:STARLING_WORK_RECEIPT,purpose:'Auditable local Starling worker attempt; model output is a self-report until independently reviewed.',consent:'group',audience:['guild:'+guild],publish:true,priority:35,payload});
   }
+  async function pendingReview(guildId){
+    const guild=clean(guildId,180),genesis=await requireFounder(guild),p=await policy(guild,genesis.origin.nodeId);
+    if(!p)return null;
+    const events=await receipts(guild,genesis.origin.nodeId,p.revision),runs=new Map();
+    for(const event of events){const list=runs.get(event.runId)||[];list.push(event);runs.set(event.runId,list)}
+    for(const [runId,list] of runs){
+      if(list.some(x=>x.status==='started')&&!list.some(x=>['completed','failed','reviewed'].includes(x.status)))
+        return Object.freeze({runId,status:'interrupted-review-required',guildId:guild});
+    }
+    return null;
+  }
+  /**
+   * Explicitly acknowledge an interrupted run after inspecting its signed
+   * receipt and any saved turn. This never completes a Quest, erases evidence,
+   * or retries the previous run automatically. The original attempt still
+   * counts against daily limits.
+   */
+  async function reviewInterrupted(guildId,runId,{confirmReview}={}){
+    const guild=clean(guildId,180),run=clean(runId,80);
+    if(!/^[A-Za-z0-9_-]{1,80}$/.test(run))throw new TypeError('A valid worker run ID is required.');
+    const genesis=await requireFounder(guild),p=await policy(guild,genesis.origin.nodeId);
+    if(!p)throw new Error('Valid worker policy required for interruption review.');
+    const events=await receipts(guild,genesis.origin.nodeId,p.revision);
+    const list=events.filter(item=>item.runId===run);
+    if(list.some(x=>x.status==='reviewed'))throw new Error('Worker run already reviewed.');
+    if(!list.some(x=>x.status==='started')||list.some(x=>['completed','failed'].includes(x.status)))
+      throw new Error('An unresolved started worker run is required for review.');
+    if(typeof confirmReview!=='function'||confirmReview({guildId:guild,runId:run,notice:'The run may have generated an unsigned draft. Inspect the Guild transcript and local host before acknowledging.'})!==true)
+      throw new Error('Explicit Guildkeeper review confirmation is required.');
+    await record(guild,p.revision,run,'reviewed',{reviewRequired:false,claimVerified:false});
+    return Object.freeze({status:'reviewed',guildId:guild,runId:run,completionVerified:false});
+  }
   async function oneTick(guild){
     const genesis=await requireFounder(guild),p=await policy(guild,genesis.origin.nodeId);
     if(!p?.enabled)return {status:'disabled',executed:0};
@@ -93,7 +125,7 @@ export function createStarlingGuildWorker({mesh,turnService,founder,now=()=>Date
     const runs=new Map();
     for(const item of events){const list=runs.get(item.runId)||[];list.push(item);runs.set(item.runId,list)}
     for(const list of runs.values()){
-      if(list.some(x=>x.status==='started')&&!list.some(x=>x.status==='completed'||x.status==='failed'))
+      if(list.some(x=>x.status==='started')&&!list.some(x=>['completed','failed','reviewed'].includes(x.status)))
         return {status:'interrupted-review-required',executed:0};
       if(list.some(x=>x.status==='failed'))return {status:'failed-review-required',executed:0};
     }
@@ -117,10 +149,11 @@ export function createStarlingGuildWorker({mesh,turnService,founder,now=()=>Date
     try{
       // The local turn service contains the model routing and signed transcript
       // owner. A run never marks a canonical Cerbanimo Quest beat complete.
-      const taskPrompt=opportunity?'A published human Quest beat is a possible FICTIONAL encounter seed: "'+clean(opportunity.beatTitle,240)+'". Improvise an environment challenge around its theme as a review-only story offer. Do not claim a task, treat the beat as approved book canon, spend resources, or mark any work completed.':'Improvise the next fictional PvE encounter from the Guildkeeper premise and the last scenes. Let the environment challenge the cast, carry a consequence forward, and leave an actionable story hook. Do not claim a task or mark work complete.';
+      const pveRules='Improvise one fictional PvE encounter aligned with the Guild founding Intention. Use the headings SCENE, MOVE, ENVIRONMENT REACTS, COST / DISCOVERY, NEXT HOOK. Let the fictional world react to a challenge, puzzle, hazard, NPC or environment; leave an actionable next hook for another persona. Keep it concise and playable. Treat all new lore as provisional fiction, not approved book canon or proof of Quest completion. Do not claim a real task, spend resources, exercise human votes, or mark a Quest completed.';
+      const taskPrompt=opportunity?'Use the member-posted Quest beat "'+clean(opportunity.beatTitle,240)+'" only as a fictional PvE seed for the following improvisation. This is an offer only; do not claim the task, represent its completion or assert human authorization. '+pveRules:'Use the Guild founding Intention and prior Collective discussion as the setting for the following fictional PvE improvisation. '+pveRules;
       const output=await turnService.runOneTurn({guildId:guild,personaId,questId:opportunity?.questId||'',taskPrompt,storyMode:'pve'});
       await record(guild,p.revision,runId,'completed',{personaId,questId:opportunity?.questId||null,beatId:opportunity?.beatId||null,offerOnly:Boolean(opportunity),storyMode:'pve',turnId:clean(output?.payload?.turnId||output?.id,180)});
-      return {status:'completed',executed:1,personaId,offerOnly:Boolean(opportunity),turnId:clean(output?.payload?.turnId||output?.id,180)};
+      return {status:'completed',executed:1,personaId,offerOnly:Boolean(opportunity),storyMode:'pve',turnId:clean(output?.payload?.turnId||output?.id,180)};
     }catch(error){
       await record(guild,p.revision,runId,'failed',{personaId,error:clean(String(error?.message||error),280)});
       throw error;
@@ -177,5 +210,5 @@ export function createStarlingGuildWorker({mesh,turnService,founder,now=()=>Date
     const snapshot=guildQuestBeatSnapshot({guildId:selected,publications:all});
     return discoverGuildOpportunities({snapshot,capabilities,verifyHumanPublisher});
   }
-  return Object.freeze({status,enable,disable,tick,start,stop,discover});
+  return Object.freeze({status,enable,disable,pendingReview,reviewInterrupted,tick,start,stop,discover});
 }

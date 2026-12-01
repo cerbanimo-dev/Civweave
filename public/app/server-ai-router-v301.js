@@ -1,6 +1,6 @@
 (()=>{
 'use strict';
-const VERSION='1.0.124-server-ai-router-v301-explicit-long-deadlines';
+const VERSION='1.0.125-server-ai-router-v301-guild-scope-cancellation';
 const MIDDLEWARE_ID='server-auto-v301';
 const MARKET_SESSION_KEY='civweave.node-ai-marketplace.sessions.v1';
 const CAPACITY_SESSION_KEY='civweave.host-capacity.sessions.v1';
@@ -31,18 +31,24 @@ function requestTimeoutMs(request={},fallback=CLOUDFLARE_REQUEST_TIMEOUT_MS){
   return Number.isFinite(raw)&&raw>0?Math.max(15_000,Math.min(MAX_EXPLICIT_REQUEST_TIMEOUT_MS,Math.floor(raw))):fallback;
 }
 async function fetchJsonWithTimeout(url,options={},timeoutMs=CLOUDFLARE_REQUEST_TIMEOUT_MS,{code='SERVER_AI_REQUEST_TIMEOUT',label='Server AI request'}={}){
-  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),timeoutMs);
+  const signal=options.signal,controller=new AbortController();
+  const cancelled=()=>Object.assign(new Error('Generation stopped.'),{name:'AbortError',code:'GENERATION_CANCELLED'});
+  if(signal?.aborted)throw cancelled();
+  const abort=()=>controller.abort();signal?.addEventListener?.('abort',abort,{once:true});
+  const timer=setTimeout(()=>controller.abort(),timeoutMs);
   try{
     const response=await fetch(url,{...options,signal:controller.signal});
     const body=await response.json().catch(()=>({}));
+    if(signal?.aborted)throw cancelled();
     return{response,body};
   }catch(error){
+    if(signal?.aborted)throw cancelled();
     if(error?.name==='AbortError'){
       const timeout=new Error(`${label} did not respond within ${Math.ceil(timeoutMs/1000)} seconds.`);
       timeout.code=code;timeout.timeoutMs=timeoutMs;throw timeout;
     }
     throw error;
-  }finally{clearTimeout(timer)}
+  }finally{clearTimeout(timer);signal?.removeEventListener?.('abort',abort)}
 }
 function storageObject(storage,key){try{const value=parse(storage.getItem(key),{});return value&&typeof value==='object'&&!Array.isArray(value)?value:{}}catch{return{}}}
 function guildTelemetryRows(){return storageObject(sessionStorage,GUILD_TELEMETRY_KEY)}
@@ -262,32 +268,47 @@ function mobileGuildCapacitySession(){
   }catch{return null}
 }
 function isMobileGuildSession(session){return clean(session?.source,100).startsWith('mobile-guild-owned-cloud')}
-function usableCapacitySession(){
+function scopedGuildSession(request){
+  const config=request?.config||{},id=config.guildNodeId,origin=config.guildOrigin;
+  if(id===undefined&&origin===undefined)return null;
+  const selected=storageObject(localStorage,'civweave.host-node.selection.v1');
+  if(!config.externalConsent||typeof id!=='string'||!/^[A-Za-z0-9:_-]{1,180}$/.test(id)||typeof origin!=='string'||selected.nodeId!==id||selected.origin!==origin)throw new Error('Your selected Guild AI changed. Choose its AI again before generating.');
+  let url;try{url=new URL(origin)}catch{throw new Error('Selected Guild AI has an invalid origin.')}
+  if(url.protocol!=='https:'||url.username||url.password||url.origin!==origin)throw new Error('Selected Guild AI requires a valid HTTPS origin.');
+  const session=hostAccess()?.sessionFor?.(id);
+  if(!session||session.nodeId!==id||session.origin!==origin||!session.userId||!session.token||session.authMode==='legacy-guildkeeper'||session.expiresAt&&!(Date.parse(session.expiresAt)>Date.now()))throw new Error('Your selected Guild member session is unavailable. Sign in again before generating.');
+  return session;
+}
+function usableCapacitySession(request={}){
+  const scoped=scopedGuildSession(request);if(scoped)return scoped;
   const owned=hostAccess()?.sessionFor?.();if(owned)return owned;
   const mobile=mobileGuildCapacitySession();if(mobile)return mobile;
   const all=capacitySessions(),preferred=clean(marketPrefs().preferredNodeId,180),rows=Object.values(all).filter(item=>item?.nodeId&&item?.token&&item?.origin&&(!item.expiresAt||Date.parse(item.expiresAt)>Date.now()));
   return rows.find(item=>item.nodeId===preferred)||rows[0]||null;
 }
 async function cloudflare(request,trace){
-  // Starling cloud PvE is a Guild-owned, preauthorized operation. Never fall
-  // back to unrelated marketplace sessions or other Guilds' neuron balances.
-  const starlingCloud=/^starling-collective-cloud-pve-v1$/.test(String(request?.purpose||''));
-  const session=starlingCloud?mobileGuildCapacitySession():usableCapacitySession();
+  // Explicit Starling cloud scenes use only their paired Guild-owned node.
+  // Ordinary selected-Guild requests retain the current scoped session checks.
+  const starlingCloud=request?.purpose==='starling-collective-cloud-pve-v1';
+  const session=starlingCloud?mobileGuildCapacitySession():usableCapacitySession(request);
   if(starlingCloud&&(!session?.guildId||request?.guildId!==session.guildId))
     throw new Error('Cloud PvE requires the matching, paired Guild-owned AI node.');
   if(!session){trace.push({route:'cloudflare-workers-ai',status:'skipped',reason:'no active Guild-owned or host-capacity session'});return null}
-  const endpointUrl=session.generateUrl?new URL(session.generateUrl):new URL('/api/ai/node/generate',session.origin);
-  if(!session.generateUrl)endpointUrl.searchParams.set('nodeId',session.nodeId);
+  const generateUrl=!starlingCloud&&request?.config?.guildNodeId?'':session.generateUrl;
+  const endpointUrl=generateUrl?new URL(generateUrl):new URL('/api/ai/node/generate',session.origin);
+  if(!generateUrl)endpointUrl.searchParams.set('nodeId',session.nodeId);
   const payload=workersAiPayload(request);
   const headers={'content-type':'application/json','authorization':`Bearer ${session.token}`};
-  if(!session.generateUrl)headers['x-civweave-node-id']=session.nodeId;
+  if(!generateUrl)headers['x-civweave-node-id']=session.nodeId;
   let response,body;
   try{
-    ({response,body}=await fetchJsonWithTimeout(endpointUrl,{method:'POST',headers,body:JSON.stringify({...payload,allowLifetimeCredits:request.allowLifetimeCredits===true||request?.config?.allowLifetimeCredits===true})},requestTimeoutMs(request),{code:'SERVER_AI_CLOUDFLARE_TIMEOUT',label:'Cloudflare Workers AI'}));
+    ({response,body}=await fetchJsonWithTimeout(endpointUrl,{method:'POST',headers,signal:request.signal,body:JSON.stringify({...payload,allowLifetimeCredits:!starlingCloud&&(request.allowLifetimeCredits===true||request?.config?.allowLifetimeCredits===true)})},requestTimeoutMs(request),{code:'SERVER_AI_CLOUDFLARE_TIMEOUT',label:'Cloudflare Workers AI'}));
   }catch(error){
     trace.push({route:'cloudflare-workers-ai',status:'failed',nodeId:session.nodeId,source:session.source||'capacity-session',model:payload.model,code:clean(error?.code,160)||null,reason:clean(error?.message||error,1000)});
     throw error;
   }
+  const current=starlingCloud?mobileGuildCapacitySession():scopedGuildSession(request);
+  if((starlingCloud&&(!current||current.guildId!==session.guildId||current.nodeId!==session.nodeId||current.origin!==session.origin||current.generateUrl!==session.generateUrl))||(current&&(current.userId!==session.userId||current.token!==session.token)))throw new Error('Your Guild member session changed during generation. Generate again from the current session.');
   if(!response.ok){
     const message=clean(body?.error||`Cloudflare Workers AI returned HTTP ${response.status}.`,1000);
     trace.push({route:'cloudflare-workers-ai',status:'failed',nodeId:session.nodeId,source:session.source||'capacity-session',model:payload.model,httpStatus:response.status,reason:message});
@@ -299,13 +320,14 @@ async function cloudflare(request,trace){
   const guildOwned=isMobileGuildSession(session);
   const telemetry=guildOwned?recordGuildUsage(session,body):(hostAccess()?.recordUsage?.({nodeId:session.nodeId,chargedNeurons:Number(body?.usage?.chargedNeurons||0),quota:body.quota||null})||{});
   trace.push({route:'cloudflare-workers-ai',status:'success',nodeId:session.nodeId,source:session.source||'capacity-session',model:body.model||payload.model});
-  // Auditing is best-effort: the existing Guild-owned cloud ledger remains the
-  // only spending authority and report failures never double-bill inference.
+  // Only report an actual successful Starling-specific cloud request, and
+  // only for the same authenticated Guild. The existing router/ledger owns
+  // all metering; the signed mesh merely receives an activity observation.
   if(body?.ok===true&&typeof request?.purpose==='string'&&/^starling-collective-cloud-/.test(request.purpose)
       &&session.guildId&&request.guildId===session.guildId){
     try{
-      const bridge=await import('/app/shared/starling-cloud-report-bridge-v1.mjs');
-      await bridge.recordStarlingCloudGeneration({
+      const mod=await import('/app/shared/starling-cloud-report-bridge-v1.mjs');
+      await mod.recordStarlingCloudGeneration({
         mesh:globalThis.CivweaveLocalMeshV146,request,session,response:body,
         model:body.model||payload.model
       });
