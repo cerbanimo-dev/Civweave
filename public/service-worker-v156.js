@@ -28,4 +28,4 @@
   });
 })();
 
-importScripts('/service-worker-v203.js?v=1.0.164-ai-quest-authority-v210');
+importScripts('/service-worker-v203.js?v=1.0.165-picture-home-clean-urls');

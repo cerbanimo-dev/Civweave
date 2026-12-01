@@ -470,7 +470,7 @@ export default{
       try{
         const token=bearer(request);
         if(!/^[A-Za-z0-9_-]{40,200}$/.test(token))throw Object.assign(new Error('Guild owner authentication required.'),{status:401});
-        const digest=await crypto.subtle.digest('SHA-256',enc.encode('civweave.guild-owner-credential.v1\\n'+token));
+        const digest=await crypto.subtle.digest('SHA-256',enc.encode('civweave.guild-owner-credential.v1\n'+token));
         const authorized=await env.GUILD_STATE.get(env.GUILD_STATE.idFromName('guild')).authorizedOwner(b64url(digest));
         const delegate=authorized?null:await capacityStub(env).governanceDelegation({tokenHash:await sessionTokenHash(token),requestedNodeId:requestedNodeId(request)});
         if(!authorized&&delegate?.role!=='guildkeeper')throw Object.assign(new Error('Only an authorized Guildkeeper can manage this Guild.'),{status:403});

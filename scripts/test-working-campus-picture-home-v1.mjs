@@ -6,8 +6,8 @@ import {JSDOM} from 'jsdom';
 const read=path=>readFileSync(new URL('../public/'+path,import.meta.url),'utf8');
 const source=[1,2,3,4,5].map(index=>read(`app/working-campus-v156.part${index}.txt`)).join('');
 const campusKey='civweave.working-campus.v1',ledgerKey='civweave.intentions.v127';
-function fixture(t){
-  const dom=new JSDOM(read('app/working-campus-v440.html'),{url:'https://civweave.test/app/working-campus-v440.html',runScripts:'outside-only'}),w=dom.window;
+function fixture(t,pathname='/app/working-campus-v440.html'){
+  const dom=new JSDOM(read('app/working-campus-v440.html'),{url:`https://civweave.test${pathname}?version=hosted-fixture`,runScripts:'outside-only'}),w=dom.window;
   t.after(()=>w.close());
   Object.defineProperty(w.document,'readyState',{value:'complete',configurable:true});
   w.structuredClone=structuredClone;w.requestAnimationFrame=fn=>{fn();return 1};w.setTimeout=()=>0;w.setInterval=()=>0;w.matchMedia=()=>({matches:false,addEventListener(){}});
@@ -40,11 +40,13 @@ test('the Saved picture opens the existing library and keeps the exact saved Que
   assert.deepEqual(JSON.parse(w.localStorage.getItem(campusKey)).plan,plan);assert.deepEqual(JSON.parse(w.localStorage.getItem(ledgerKey))[0].plan,plan);
 });
 
-test('the picture menu preserves original shortcuts, hides secondary controls, and traps focus only in visible actions',t=>{
-  const {w}=fixture(t),tour=w.document.querySelector('[data-cw-onboarding-replay]');let tours=0;
+for(const pathname of ['/app/working-campus-v440.html','/app/working-campus-v440','/app/working-campus-v156.html','/app/working-campus-v156'])test(`the picture menu preserves original shortcuts and visible focus on ${pathname}`,t=>{
+  const {w}=fixture(t,pathname),tour=w.document.querySelector('[data-cw-onboarding-replay]');let tours=0;
   tour.addEventListener('click',()=>tours++);w.eval(read('app/working-campus-home-declutter-v1.js'));
   const brand=w.document.getElementById('brand-home');brand.focus();brand.click();
   const menu=w.document.getElementById('cw-working-campus-home-menu-v1'),tools=menu.querySelector('[data-cw-home-tools]');
+  assert.equal(menu.hidden,false,'The same picture menu must open after the host removes the .html suffix.');
+  assert.equal(brand.getAttribute('aria-label'),'Open Civweave menu');
   assert.ok(tools);assert.equal(tools.open,false);assert.equal(menu.querySelector('[data-cw-onboarding-replay]'),tour);
   for(const control of menu.querySelectorAll('.cw-home-menu-action'))assert.ok(control.querySelector('img[alt=""]'));
   assert.ok(tools.contains(menu.querySelector('[data-cw-home-action="settings"]')));assert.ok(tools.contains(menu.querySelector('[data-cw-home-support]')));

@@ -28,8 +28,11 @@ test('canonical v440 campus activates the existing simplified home owner', () =>
     return Boolean(ctx.CivweaveHomeDeclutterV1?.openMenu);
   };
   assert.equal(boot('/app/working-campus-v440.html'), true);
+  assert.equal(boot('/app/working-campus-v440'), true);
   assert.equal(boot('/app/working-campus-v156.html'), true);
+  assert.equal(boot('/app/working-campus-v156'), true);
   assert.equal(boot('/app/unknown.html'), false);
+  assert.equal(boot('/app/working-campus-v440-other'), false);
 });
 
 test('first launch stays usable without a blocking introduction or API key', () => {
