@@ -182,7 +182,12 @@ test('a signed-out Guild and a route scoped to a different Guild cannot silently
 test('portable export is explicit and generated room content renders as text',async()=>{
   const item=record();item.plan.portableExperience.rooms[0].description='<img src=x onerror="alert(1)">';
   const f=await fixture({search:'?quest=weave-fixture',saved:[item]});try{
-    assert.equal(f.document.querySelector('#rooms img'),null);assert.match(f.document.getElementById('rooms').textContent,/<img/);
+    const trustedGallery=[...f.document.querySelectorAll('#rooms img')].map(node=>node.getAttribute('src'));
+    assert.deepEqual(trustedGallery,['/app/assets/ai/chat/weaveling-face-v255.webp','/app/assets/ai/chat/moss-face-v255.webp']);
+    assert.equal(f.document.querySelector('#rooms [onerror], #room-detail [onerror]'),null);
+    assert.equal(f.document.querySelectorAll('#room-detail img').length,1,'only the trusted guide portrait is an element');
+    assert.equal(f.document.querySelector('#room-detail img').getAttribute('src'),trustedGallery[0]);
+    assert.match(f.document.getElementById('room-detail').textContent,/<img/,'user text remains a literal in the selected room detail');
     assert.equal(f.calls.downloads.length,0);f.document.getElementById('export-experience').click();await settle();
     assert.equal(f.calls.downloads.length,1);assert.equal(f.calls.downloads[0].type,'text/html;charset=utf-8');
     assert.equal(f.calls.publish,0);
