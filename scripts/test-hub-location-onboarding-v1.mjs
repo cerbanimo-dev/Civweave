@@ -101,8 +101,10 @@ const setup = await readFile(new URL('../public/host-setup.html', import.meta.ur
 const browserScript = setup.match(/<script>([\s\S]*?)<\/script>/)?.[1];
 assert.ok(browserScript, 'host setup inline script must exist');
 new vm.Script(browserScript, { filename: 'public/host-setup.html#inline-script' });
-assert.ok(setup.includes('Stand where the Guild lives to finish setup.'));
-assert.ok(setup.includes('Every Guild needs a Guild Map location during setup.'));
+assert.match(setup, /Go to the Guild’s place[.] Tap to put it on the map[.]/);
+assert.match(setup, /PLACE THIS GUILD ON THE MESH · REQUIRED/);
+assert.match(setup, /id="publish-precise-location" type="checkbox"/);
+assert.doesNotMatch(setup, /id="publish-precise-location"[^>]*\bchecked\b/);
 assert.ok(setup.includes('id="open-civweave"'));
 assert.ok(setup.includes('aria-disabled="true"'));
 assert.ok(setup.includes('Place this Guild on the Guild Map before entering Civweave'));

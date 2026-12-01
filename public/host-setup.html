@@ -9,69 +9,68 @@
 <style>
 :root{color-scheme:dark;--ink:#07111b;--panel:#0b1d28;--line:#71d9e455;--cyan:#8de5ef;--gold:#e8c96b;--paper:#f3f7f3;--muted:#b9cbd1}*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(circle at 12% 0%,#143644 0,transparent 35%),linear-gradient(160deg,#061019,#0a1b27 58%,#130d22);color:var(--paper);font:16px/1.5 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}main{max-width:920px;margin:auto;padding:28px 20px 80px}.brand{display:flex;align-items:center;gap:15px;margin-bottom:28px}.brand img{width:66px;height:66px;object-fit:contain;border-radius:18px}.brand small,.eyebrow{color:var(--cyan);font-weight:900;letter-spacing:.13em;text-transform:uppercase}.brand h1{margin:0;font:700 clamp(2rem,7vw,4.3rem)/.95 Georgia,serif}.card{margin:18px 0;padding:22px;border:1px solid var(--line);border-radius:22px;background:#071c27e8;box-shadow:0 18px 60px #0005}.hero h2{font:700 clamp(1.8rem,5vw,3.4rem)/1.04 Georgia,serif;margin:.25em 0}.hero p,.muted{color:var(--muted)}.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.tile{padding:16px;border:1px solid #7ee5ff2f;border-radius:16px;background:#061720}.tile small{display:block;color:var(--cyan);font-weight:900;letter-spacing:.09em;text-transform:uppercase}.tile strong{display:block;margin-top:7px;font-size:1rem;overflow-wrap:anywhere}.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}.actions a,.actions button{min-height:44px;padding:10px 14px;border:1px solid #d8b86466;border-radius:12px;background:#172434;color:#fff;text-decoration:none;font-weight:850;cursor:pointer}.actions .primary{background:#6a5118;border-color:#e6c76699}.actions .campus{background:#123a42;border-color:#78e0ea88}.actions a[aria-disabled="true"]{filter:saturate(.3);opacity:.48;cursor:not-allowed}.status{margin-top:12px;color:var(--muted)}.edge-card{border-color:#e8c96b55}.edge-card.ready{border-color:#65dfaa88}.edge-card.pending{border-color:#f2b35f88}.edge-card h2{margin:.2em 0;font:700 clamp(1.5rem,4vw,2.4rem)/1.05 Georgia,serif}.tile a{color:var(--paper);text-decoration:none}.tile a:hover{text-decoration:underline}.permission{margin-top:16px;padding:14px 16px;border:1px solid #e8c96b55;border-radius:14px;background:#2b210f66}.permission summary{cursor:pointer;font-weight:900;color:var(--gold)}.permission code{color:#fff;overflow-wrap:anywhere}.permission li+li{margin-top:7px}@media(max-width:720px){main{padding:18px 14px 70px}.grid{grid-template-columns:1fr}.brand img{width:54px;height:54px}.actions>a,.actions>button{flex:1 1 100%;text-align:center}}
 .actions button:disabled{cursor:not-allowed;filter:saturate(.35);opacity:.58}.edge-card h2,.location-card h2,.stripe-card h2{margin:.2em 0;font:700 clamp(1.5rem,4vw,2.4rem)/1.05 Georgia,serif}.location-card{border-color:#72dfbc66;background:linear-gradient(145deg,#08251fe8,#071c27e8)}.location-card.synced{border-color:#65dfaa}.location-note{padding:13px 15px;border-radius:14px;background:#07161f;border:1px solid #71d9e433;color:var(--muted)}.location-precision{display:flex;align-items:flex-start;gap:12px;margin-top:14px;padding:14px 15px;border-radius:14px;background:#10251f;border:1px solid #72dfbc55;cursor:pointer}.location-precision input{width:20px;height:20px;margin-top:2px;accent-color:#65dfaa;flex:0 0 auto}.location-precision strong{display:block;color:var(--paper)}.location-precision span span{display:block;margin-top:3px;color:var(--muted);font-size:.92rem}.stripe-card{border-color:#a98bff77;background:linear-gradient(145deg,#171331e8,#071c27e8)}
+
+.gauntlet-icon{width:1.35em;height:1.35em;flex:none;vertical-align:-.24em}.gauntlet-link{display:inline-flex;align-items:center;justify-content:center;gap:.45em;min-height:44px;text-decoration:none;color:#adf4ee}.gauntlet-link:hover{text-decoration:underline}button:focus-visible,a:focus-visible,summary:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid #9ef9ec;outline-offset:3px}
+.guild-console-head{display:flex;align-items:center;justify-content:center;text-align:center;flex-direction:column;gap:4px;margin:0 auto 12px}
+.guild-console-head img{width:clamp(78px,24vw,112px);height:auto;filter:drop-shadow(0 0 18px #d8aaff8a)}
+.guild-console-head h1{margin:0;color:#fff2fb;font:700 clamp(2rem,9vw,4rem)/1.06 Georgia,serif}
+.guild-console-head p{margin:4px 0;color:#b9f1ec}
+.guild-console-head .gauntlet-link{color:#adf4ee}
+.guild-console-body{background:radial-gradient(ellipse at 50% 0,#432e5e,#1c1a34 42%,#0b222b 85%)}
+.guild-console-body .card,.guild-console-body .route-card{background:linear-gradient(155deg,#242442,#0a1e2a);border-color:#a09cda79}
+.guild-console-body :is(.edge-card.ready,.location-card.synced){border-color:#a5ffdc;box-shadow:0 0 20px #68ffd330}
+.guild-console-body .actions :is(a,button){display:inline-flex;align-items:center;justify-content:center;gap:.55em;min-width:0;min-height:48px}
+.guild-console-body .actions .primary{color:#251d30;background:#f2cf88;border-color:#fff0c5}
+.guild-console-body .actions .primary:disabled{opacity:.68}
+.guild-console-body .eyebrow{color:#9aece5;margin:0 .1em;font-size:.8rem}
+.guild-console-body .gauntlet-fold{margin:12px 0;overflow-wrap:anywhere}
+.guild-console-body .gauntlet-fold>summary{display:flex;align-items:center;gap:.55em;min-height:48px;color:#c5f7f3;font-weight:800;cursor:pointer}
+.guild-console-body .gauntlet-fold>summary::after{content:"▾";margin-inline-start:auto;color:#f2cf88}
+.guild-console-body .gauntlet-fold[open]>summary::after{content:"▴"}
+.guild-console-body .gauntlet-fold>summary+h2{margin-top:12px}
+.guild-console-body pre{max-width:100%;overflow:auto}
+@media(prefers-reduced-motion:no-preference){.guild-console-head img{animation:gauntlet-arrive 1.8s ease-out 1}@keyframes gauntlet-arrive{0%{filter:drop-shadow(0 0 2px #d8aaff55)}50%{filter:drop-shadow(0 0 24px #d8aaffe0)}100%{filter:drop-shadow(0 0 18px #d8aaff8a)}}}
+@media(max-width:420px){.guild-console-body .tile{padding:10px}.guild-console-body .card,.guild-console-body .route-card{padding:14px}.guild-console-body main{padding-inline:10px}}
+
 </style>
 <link rel="stylesheet" href="/app/front-door-prismatic-v301.css?v=1.0.108-prismatic-front-door-v301">
 </head>
-<body class="cw-frontdoor cw-steward">
+<body class="cw-frontdoor cw-steward guild-console-body">
 <main>
-<header class="cw-brand-lockup" aria-label="Civweave platform and Cerbanimo Guildkeeping">
-  <div class="cw-platform-brand">
-    <img class="cw-platform-logo" src="/app/logos/civweave-prismatic-wordmark-v1.png" alt="Civweave">
-    <div class="cw-platform-copy"><small>GUILDKEEPER</small><h1>Keep the doorway resilient</h1><p>Cloud edge, local Anchor, and federation continuity in one Guildkeeper surface.</p></div>
-  </div>
-  <div class="cw-steward-seal" aria-label="Cerbanimo Guildkeeping">
-    <img class="cw-steward-logo" src="/app/logos/cerbanimo-steward-mark-v1.png" alt="Cerbanimo">
-    <div class="cw-steward-copy"><small>Guildkeeping</small><strong>Cerbanimo</strong><span>Resilience &amp; continuity</span></div>
-  </div>
-</header>
-<header class="brand"><img src="/app/logos/civweave-day-logo.jpg" alt="Civweave"><div><small>Guildkeeper</small><h1>Civweave</h1></div></header>
+<header class="guild-console-head"><a class="gauntlet-link" href="/app/index.html?manage=1#mobile-guild-create"><svg class="gauntlet-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M21 12H4m6-6-6 6 6 6"/></svg> Back</a><img src="/app/assets/generated/civweave-navigation-icons/civweave-passport.png" alt="" width="112" height="112" decoding="async"><h1>Set up your Guild</h1><p>Guildkeeper tools</p></header>
 <section class="card hero">
 <p class="eyebrow">GUILD SETUP</p>
-<h2>This Guild's cloud doorway is live. Now make it resilient.</h2>
-<p>This page belongs to the Guildkeeper, not ordinary Civweave visitors. It records this browser as a Guildkeeper browser and keeps the local Anchor recommendation visible without blocking the campus.</p>
-<div class="grid">
+<h2><svg class="gauntlet-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 2l8 4v5c0 5-3 9-8 11-5-2-8-6-8-11V6z M9 12l2 2 4-5"/></svg> Guild status</h2>
+<details class="gauntlet-fold"><summary><svg class="gauntlet-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M14 7l3 3 4-4a6 6 0 0 1-7 8l-7 7a3 3 0 1 1-4-4l7-7a6 6 0 0 1 8-7z"/></svg> Host details</summary><div class="grid">
 <div class="tile"><small>Guild host</small><strong id="host-origin">loading…</strong></div>
 <div class="tile"><small>Role</small><strong id="host-role">loading…</strong></div>
 <div class="tile"><small>Local Anchor</small><strong id="anchor-state">checking…</strong></div>
-</div>
+</div></details>
 <div class="actions">
-<a class="primary" id="anchor-link" href="/host-local-anchor.html">Set up local Anchor</a>
-<a class="campus" id="open-civweave" href="/app/installed-entry-v146?installed=1&system=civweave&source=host-setup" aria-disabled="true">Open Civweave</a>
-<a href="/app/index.html">Open installer / updater</a>
-<button id="mark-paired" type="button">Anchor is paired</button>
+<a class="primary" id="anchor-link" href="/host-local-anchor.html"><svg class="gauntlet-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 3h18v13H3zM8 21h8m-4-5v5"/></svg> Add Anchor</a>
+<a class="campus" id="open-civweave" href="/app/installed-entry-v146?installed=1&system=civweave&source=host-setup" aria-disabled="true"><svg class="gauntlet-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 22h16M7 22V3h10v19m-7-9h.01M14 13h7m-3-3 3 3-3 3"/></svg> Open Civweave</a>
+<a href="/app/index.html"><svg class="gauntlet-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M14 7l3 3 4-4a6 6 0 0 1-7 8l-7 7a3 3 0 1 1-4-4l7-7a6 6 0 0 1 8-7z"/></svg> Installer</a>
+<button id="mark-paired" type="button"><svg class="gauntlet-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 12l5 5L20 6"/></svg> Mark Anchor paired</button>
 </div>
-<p id="host-status" class="status" role="status">Reading this Guild's deployment metadata…</p>
-</section>
-<section class="card stripe-card" id="stripe-card">
-<p class="eyebrow">CONNECT GUILDKEEPER PAYOUTS</p>
-<h2>Add your Stripe information.</h2>
-<p class="muted">Every Guildkeeper should connect the Stripe account that will receive this Guild's share of membership and commerce revenue. This is separate from any card or membership you use as a Civweave member.</p>
-<div class="grid">
-<div class="tile"><small>Account</small><strong>Stripe connected payout account</strong></div>
-<div class="tile"><small>Readiness</small><strong>Transfers must be active</strong></div>
-<div class="tile"><small>Privacy</small><strong>Details stay with Stripe</strong></div>
-</div>
-<p class="location-note">Connect from the local Anchor's operator console. Civweave receives only the connected-account identifier and capability status; bank, identity, and tax details are entered in Stripe-hosted onboarding.</p>
-<div class="actions"><a class="primary" id="stripe-link" href="http://127.0.0.1:8787/app/node-ai-operator-v1.html#liveCommerce">Connect or manage Stripe payouts</a></div>
-<p class="status" role="status">Start the local Anchor, open its operator controls, then choose <strong>Connect payouts</strong>. Guildkeeper earnings remain unavailable until Stripe reports transfer capability as active.</p>
+<p id="host-status" class="status" role="status">Checking Guild…</p>
 </section>
 <section class="card location-card" id="location-card">
 <p class="eyebrow">PLACE THIS GUILD ON THE MESH · REQUIRED</p>
-<h2>Stand where the Guild lives to finish setup.</h2>
-<p class="muted">Every Guild needs a Guild Map location during setup. Take this device to the physical place this Guild serves, then sync. Civweave asks for location only after you tap the button.</p>
+<h2><svg class="gauntlet-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0z M12 10h.01"/></svg> Place the Guild</h2>
+<p class="muted">Go to the Guild’s place. Tap to put it on the map.</p>
 <div class="grid">
 <div class="tile"><small>Permission</small><strong>Asked on tap</strong></div>
 <div class="tile"><small>Public precision</small><strong id="location-public-mode">Rounded · about 100 m or wider</strong></div>
 <div class="tile"><small>Mesh nodes</small><strong id="location-node-count">waiting for deployment…</strong></div>
 </div>
 <label class="location-precision" for="publish-precise-location"><input id="publish-precise-location" type="checkbox"><span><strong>Publish a precise public Guild pin</strong><span>Optional. Use this for public venues or sites people should be able to walk directly to. The fresh coordinate and its measured accuracy become public Guild metadata and can appear on the Guild Map.</span></span></label>
-<p class="location-note">Rounded placement is the default: the exact reading stays on this device and only an approximately 100 m site position leaves it. If you explicitly enable the precise public pin above, Civweave sends the fresh coordinate at six decimal places together with the device's measured accuracy. The first successful sync pairs this Guildkeeper browser for future location updates, including updates made directly from the Guild Map.</p>
-<div class="actions"><button class="primary" id="sync-location" type="button" disabled>Sync this place with the mesh</button><a href="/app/hub-map-v1.html">Open Guild Map</a></div>
+<details class="gauntlet-fold"><summary><svg class="gauntlet-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M14 7l3 3 4-4a6 6 0 0 1-7 8l-7 7a3 3 0 1 1-4-4l7-7a6 6 0 0 1 8-7z"/></svg> About location</summary><p class="location-note">Rounded placement is the default: the exact reading stays on this device and only an approximately 100 m site position leaves it. If you explicitly enable the precise public pin above, Civweave sends the fresh coordinate at six decimal places together with the device's measured accuracy. The first successful sync pairs this Guildkeeper browser for future location updates, including updates made directly from the Guild Map.</p></details>
+<div class="actions"><button class="primary" id="sync-location" type="button" disabled><svg class="gauntlet-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0z M12 10h.01"/></svg> Set Guild place</button><a href="/app/hub-map-v1.html"><svg class="gauntlet-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20zm3-13-2 4-4 2 2-4z"/></svg> Guild Map</a></div>
 <p id="location-status" class="status" role="status" aria-live="polite">Waiting for the account Worker and starter nodes…</p>
 </section>
 <section class="card edge-card" id="edge-card">
-<p class="eyebrow">CLOUDFLARE DEPLOYMENT</p>
-<h2>Cloud-backed Guild: Worker + three starter nodes</h2>
+<h2><svg class="gauntlet-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 18a4 4 0 1 1 0-8 6 6 0 0 1 11-2 5 5 0 0 1 0 10z"/></svg> Cloud connection</h2>
+<details class="gauntlet-fold"><summary><svg class="gauntlet-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M14 7l3 3 4-4a6 6 0 0 1-7 8l-7 7a3 3 0 1 1-4-4l7-7a6 6 0 0 1 8-7z"/></svg> Worker and starter nodes</summary>
 <p class="muted">This layer exists only when a Guildkeeper provisions Cloudflare for this Guild. Wrangler creates it in the Cloudflare account authenticated for this Guild. Pocket-only mobile Guilds create no Worker and never consume another Guild's Worker or Durable Object capacity.</p>
 <div class="grid">
 <div class="tile"><small>Account Worker</small><strong id="edge-worker">checking…</strong></div>
@@ -79,7 +78,8 @@
 <div class="tile"><small>Starter B</small><strong id="edge-node-b">checking…</strong></div>
 <div class="tile"><small>Starter C</small><strong id="edge-node-c">checking…</strong></div>
 </div>
-<p id="edge-status" class="status" role="status">Reading account-edge deployment status…</p>
+</details>
+<p id="edge-status" class="status" role="status">Checking cloud connection…</p>
 <details class="permission" id="edge-permission">
 <summary>Cloudflare token settings and retry</summary>
 <ol>
@@ -92,9 +92,21 @@
 <p class="muted">Durable Objects are covered by Workers Scripts permission; Cloudflare does not present a separate Durable Objects permission row.</p>
 </details>
 </section>
+<details class="card stripe-card gauntlet-fold" id="stripe-card" aria-label="CONNECT GUILDKEEPER PAYOUTS"><summary><svg class="gauntlet-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 5h18v15H3z M3 9h18m-6 5h3"/></svg> Payouts</summary>
+<h2>Stripe payouts</h2>
+<p class="muted">Every Guildkeeper should connect the Stripe account that will receive this Guild's share of membership and commerce revenue. This is separate from any card or membership you use as a Civweave member.</p>
+<div class="grid">
+<div class="tile"><small>Account</small><strong>Stripe connected payout account</strong></div>
+<div class="tile"><small>Readiness</small><strong>Transfers must be active</strong></div>
+<div class="tile"><small>Privacy</small><strong>Details stay with Stripe</strong></div>
+</div>
+<p class="location-note">Connect from the local Anchor's operator console. Civweave receives only the connected-account identifier and capability status; bank, identity, and tax details are entered in Stripe-hosted onboarding.</p>
+<div class="actions"><a class="primary" id="stripe-link" href="http://127.0.0.1:8787/app/node-ai-operator-v1.html#liveCommerce">Connect or manage Stripe payouts</a></div>
+<p class="status" role="status">Start the local Anchor, open its operator controls, then choose <strong>Connect payouts</strong>. Guildkeeper earnings remain unavailable until Stripe reports transfer capability as active.</p>
+</details>
 <section class="card">
-<p class="eyebrow">WHY THE ANCHOR MATTERS</p>
-<p class="muted">The Cloudflare Guild host remains usable without a local Anchor. A local companion is strongly recommended because it can retain Guild identity and state for recovery, local-first services, and federation work even when the public edge is unavailable.</p>
+<details class="gauntlet-fold"><summary><svg class="gauntlet-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M14 7l3 3 4-4a6 6 0 0 1-7 8l-7 7a3 3 0 1 1-4-4l7-7a6 6 0 0 1 8-7z"/></svg> Why add an Anchor?</summary>
+<p class="muted">The Cloudflare Guild host remains usable without a local Anchor. A local companion is strongly recommended because it can retain Guild identity and state for recovery, local-first services, and federation work even when the public edge is unavailable.</p></details>
 </section>
 </main>
 <script>
@@ -212,17 +224,17 @@ function renderAccountEdge(meta){
   if(edgeRetry)edgeRetry.textContent=edge?.retryCommand||`node scripts/provision-cloudflare-account-edge-v1.mjs --host-id ${meta?.hostId||'<host-id>'} --strict`;
   if(edgePermission)edgePermission.open=!ready;
   if(edgeStatus)edgeStatus.textContent=ready
-    ?'Ready: the account Worker and all three starter nodes passed their health and manifest checks.'
-    :'Pages is live, but the Worker + three starter nodes still need setup. Open the token settings below; this status will clear automatically after a successful deployment retry.';
+    ?'Connected · Worker and 3 nodes ready.'
+    :'Not connected. Open Cloudflare setup below.';
 }
-function renderAnchor(){if(anchorState)anchorState.textContent=paired()?'paired on this browser':'recommended, not yet paired'}
+function renderAnchor(){if(anchorState)anchorState.textContent=paired()?'Paired on this browser':'Not paired'}
 renderAnchor();
 renderPrecisionChoice();
 renderLocationState();
 locationPrecise?.addEventListener('change',renderPrecisionChoice);
 locationButton?.addEventListener('click',syncLocation);
 openCivweave?.addEventListener('click',event=>{if(savedLocationState()?.syncedAt)return;event.preventDefault();locationCard?.scrollIntoView?.({behavior:'smooth',block:'center'});if(locationStatus)locationStatus.textContent='Place this Guild on the Guild Map before entering Civweave. Location is a required Guild setup step.'});
-document.querySelector('#mark-paired')?.addEventListener('click',()=>{try{localStorage.setItem(ANCHOR_KEY,'1');localStorage.removeItem(SNOOZE_KEY)}catch{};renderAnchor();if(status)status.textContent='Anchor pairing acknowledgement saved for this Guildkeeper browser.'});
+document.querySelector('#mark-paired')?.addEventListener('click',()=>{try{localStorage.setItem(ANCHOR_KEY,'1');localStorage.removeItem(SNOOZE_KEY)}catch{};renderAnchor();if(status)status.textContent='Anchor marked paired on this browser.'});
 (async()=>{
   try{
     const response=await fetch('/app/host-deployment-v1.json',{cache:'no-store'});

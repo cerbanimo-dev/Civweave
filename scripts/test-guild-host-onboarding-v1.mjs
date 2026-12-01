@@ -47,7 +47,7 @@ assert.match(mobileCreateSource,/deploy\.workers\.cloudflare\.com/);
 assert.match(downloadsHtml, /id="mobile-guild-create"/);
 assert.match(downloadsHtml, /id="create-mobile-guild"[^>]*type="submit"/);
 assert.match(downloadsHtml, /id="open-mobile-guild-cloud"[^>]*aria-controls="mobile-guild-cloud-step"/);
-assert.match(downloadsHtml, /id="deploy-mobile-guild-edge"[^>]*rel="noopener external"/);
+assert.match(downloadsHtml, /id="deploy-mobile-guild-edge"[^>]*rel="noopener noreferrer external"/);
 assert.match(downloadsHtml, /CIVWEAVE_GUILD_CLAIM_TOKEN/);
 assert.match(downloadsHtml, /mobile-guild-create-v1\.mjs/);
 assert.match(downloadsHtml, /href="\/host-local-anchor\.html\?source=downloads"/);

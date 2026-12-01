@@ -105,7 +105,7 @@ function setHubGateStatus(message,{busy=false}={}){
   if(status)status.textContent=message;
   if(button){
     button.disabled=busy;
-    button.textContent=busy?'Opening Guild & Passport tools…':'Find a Guild or recover a Passport';
+    button.textContent=busy?'Opening…':'Open Guild tools';
   }
 }
 function finishHubGateWhenReady(){
@@ -122,7 +122,7 @@ function finishHubGateWhenReady(){
     if(checks>=40){
       clearInterval(timer);
       hubToolsStarted=false;
-      setHubGateStatus('The Guild and Passport tools did not finish opening. The threshold still works; retry this path when you need it.');
+      setHubGateStatus('Couldn’t open these tools. Try again.');
     }
   },200);
   addEventListener('pagehide',()=>clearInterval(timer),{once:true});
@@ -130,7 +130,7 @@ function finishHubGateWhenReady(){
 function loadHubTools(){
   if(hubToolsStarted)return false;
   hubToolsStarted=true;
-  setHubGateStatus('Opening Guild search, capacity, account, and Passport recovery tools because you chose this path.',{busy:true});
+  setHubGateStatus('Opening Guilds and Passport…',{busy:true});
   installHostNodeLobby();
   installHubRecovery();
   finishHubGateWhenReady();
@@ -142,10 +142,12 @@ function installHubToolsGate(){
   gate.className='status-card';
   gate.dataset.civweaveHubToolsGate=REVISION;
   gate.setAttribute('aria-labelledby','cw-hub-tools-gate-title');
-  gate.innerHTML=`<small>OPTIONAL PATH · GUILD & PASSPORT</small><h3 id="cw-hub-tools-gate-title">Find a Guild when you are ready for company</h3><p>You do not need a Guild to install Civweave or begin exploring. Open this path when you want Guild capacity, account tools, Passport recovery, or a way back into an existing community.</p><div class="gateway-actions card-actions"><button type="button" data-civweave-load-hub-tools>Find a Guild or recover a Passport</button></div><p class="install-help" role="status" data-civweave-hub-tools-status>This path stays dormant until you choose it.</p>`;
+  gate.innerHTML=`<h3 id="cw-hub-tools-gate-title"><svg class="cw-hub-gate-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20zm3-13-2 4-4 2 2-4z"/></svg> Guilds &amp; Passport</h3><div class="gateway-actions card-actions"><button type="button" data-civweave-load-hub-tools aria-label="Open Guild tools: Find a Guild or recover a Passport">Open Guild tools</button></div><p class="install-help" role="status" data-civweave-hub-tools-status></p>`;
   const knowledge=document.querySelector('.knowledge-card');
   const installCard=document.querySelector('.install-card');
-  if(knowledge?.parentNode)knowledge.parentNode.insertBefore(gate,knowledge);
+  const focusedMount=document.documentElement.dataset.guildFocus==='true'?document.querySelector('[data-civweave-guild-tools-mount]'):null;
+  if(focusedMount)focusedMount.append(gate);
+  else if(knowledge?.parentNode)knowledge.parentNode.insertBefore(gate,knowledge);
   else if(installCard?.parentNode)installCard.insertAdjacentElement('afterend',gate);
   else document.querySelector('main')?.append(gate);
   gate.querySelector('[data-civweave-load-hub-tools]')?.addEventListener('click',loadHubTools);

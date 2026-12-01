@@ -18,8 +18,8 @@ The starter nodes are logical Cloudflare nodes inside the Guildkeeper-owned Work
 ## Mobile flow
 
 1. In Civweave, create the Guild locally on the phone.
-2. Civweave shows a one-time pairing code and opens this directory through **Deploy to Cloudflare**.
-3. In the Cloudflare deployment form, paste that exact code into `CIVWEAVE_GUILD_CLAIM_TOKEN`.
+2. Under **Connect**, copy the one-time pairing code, then select **Create repo & deploy**. The Cloudflare template flow lets you select GitHub and create a fresh repository in your account; do not create an empty repository first.
+3. In the Cloudflare deployment form, name your repository and Worker, then paste the code into the Cloudflare secret `CIVWEAVE_GUILD_CLAIM_TOKEN` only. Never paste it into a GitHub file or use a placeholder.
 4. Cloudflare runs the explicit build preflight and deploys the Worker, Durable Objects, and Workers AI binding.
 5. Open the Worker root if desired; it now shows a human-readable **Civweave Guild Cloud is online** status page.
 6. Return to Civweave, paste the Worker's `https://…workers.dev` address, and pair it.

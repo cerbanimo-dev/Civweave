@@ -101,6 +101,11 @@ test('persistent shell capture delegates every More Map picture to the shared ma
     assert.equal(menu.hidden,true,'the shared menu closes after activation');
   }
   assert.equal(mapCalls,systems.length,'capture must reach the existing map action exactly once per click');
+  const directMap=window.document.querySelector('[data-cw-nav-direct="map"]');
+  assert.ok(directMap?.querySelector('img[src*="map-symbol"]'),'Guild Map needs an explicit global compass control');
+  assert.match(directMap.getAttribute('aria-label'),/map/i);
+  directMap.click();
+  assert.equal(mapCalls,systems.length+1,'the direct tile delegates to the same map owner exactly once');
   assert.equal(frame.src,initialFrame,'Map must not navigate a realm to an unsupported map feature');
   assert.equal(window.location.href,initialUrl,'Map delegation must not create a bogus realm history entry');
   assert.ok(window.CivweavePersistentSystemShellV1.sharedQuickFeatures.includes('map'));
@@ -146,10 +151,22 @@ test('shortcut pictures keep clear accessible names and read only after an expli
   api.openQuickMenu('civweave');
   assert.deepEqual(spoken,[],'opening navigation must stay quiet');
   const menu=window.document.getElementById('cw-themed-system-nav-menu');
-  for(const control of menu.querySelectorAll('[data-cw-nav-feature]')){
-    assert.ok(control.querySelector('img'),control.textContent);
-    assert.ok(control.getAttribute('aria-label'),control.textContent);
+  for(const system of systems){
+    api.openQuickMenu(system);
+    const signs=new Set();
+    for(const control of menu.querySelectorAll('[data-cw-nav-feature]')){
+      const image=control.querySelector('img'),glyph=control.querySelector('svg.cw-nav-pictogram');
+      assert.ok(image||glyph,control.textContent);
+      if(image)assert.equal(image.getAttribute('alt'),'');
+      if(glyph)assert.equal(glyph.getAttribute('aria-hidden'),'true');
+      const sign=image?.getAttribute('src')||glyph?.querySelector('path')?.getAttribute('d');
+      assert.ok(sign,control.textContent);
+      assert.ok(!signs.has(sign),`${system}: ${control.textContent} must not repeat the previous action's artwork`);
+      signs.add(sign);
+      assert.ok(control.getAttribute('aria-label'),control.textContent);
+    }
   }
+  assert.deepEqual(spoken,[],'moving between shortcut menus stays quiet');
   menu.querySelector('[data-cw-nav-listen]').click();await Promise.resolve();
   assert.equal(spoken.length,1);assert.equal(spoken[0].options.explicit,true);
   assert.equal(menu.hidden,false,'listening should leave the pictures available');

@@ -1,0 +1,40 @@
+name: Picture-first Guild browser gauntlet
+on:
+  pull_request:
+    branches: [staging, main]
+    paths:
+      - 'public/index.html'
+      - 'public/host-*.html'
+      - 'public/app/index.html'
+      - 'public/app/installer-repair-only-v2.js'
+      - 'public/app/usability-progressive-disclosure-v1.js'
+      - 'public/app/node-ai-operator-v1.html'
+      - 'public/app/*guild*'
+      - 'public/app/*hub*'
+      - 'public/app/*system-shell*'
+      - 'public/app/*system-nav*'
+      - 'public/app/*intention-landscape*'
+      - 'public/app/working-campus*'
+      - 'public/app/commons-between*'
+      - 'scripts/browser-visual-guild-gauntlet-v1.mjs'
+      - '.github/workflows/civweave-visual-guild-gauntlet.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  browser-gauntlet:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install Chromium test runtime
+        run: |
+          npm install --no-save --package-lock=false --ignore-scripts playwright@1.55.0
+          npx playwright install --with-deps chromium
+      - name: Exercise picture-first routes with isolated Guild fixtures
+        run: node scripts/browser-visual-guild-gauntlet-v1.mjs

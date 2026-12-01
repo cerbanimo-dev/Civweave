@@ -8,53 +8,65 @@
 <link rel="icon" href="/app/logos/civweave-day-logo.jpg" type="image/jpeg">
 <style>
 :root{color-scheme:dark}*{box-sizing:border-box}body{margin:0;background:#07111b;color:#f4f0e7;font:16px/1.5 system-ui,-apple-system,sans-serif}main{max-width:900px;margin:auto;padding:34px 20px 80px}h1{font-size:clamp(2rem,7vw,4rem);line-height:1;margin:.2em 0}.eyebrow{color:#e6c766;font-weight:900;letter-spacing:.12em}.card{margin:20px 0;padding:20px;border:1px solid #dfc16655;border-radius:20px;background:#0e1b28}pre{overflow:auto;padding:14px;border-radius:12px;background:#02080d;color:#dff7f4}code{font:13px/1.5 ui-monospace,SFMono-Regular,Consolas,monospace}.note{color:#bdcbd2}.ownership{padding:14px 16px;border:1px solid #74dfc766;border-radius:14px;background:#09251f;color:#dff7ef}.actions{display:flex;gap:10px;flex-wrap:wrap}.actions a,.actions button{padding:11px 14px;border:1px solid #dfc16666;border-radius:11px;background:#1a2938;color:white;text-decoration:none;font-weight:800;cursor:pointer}.actions .primary{background:#604817}.actions .mobile{background:#173f49;border-color:#7ce9f3aa}.actions button:disabled{opacity:.55;cursor:wait}.route-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:22px 0}.route-card{padding:20px;border:1px solid #8de5ef44;border-radius:20px;background:#081924}.route-card.mobile-route{background:linear-gradient(145deg,#09232b,#10142a);border-color:#8de5ef77}.route-card h2{margin:.25em 0 .45em;font-size:1.35rem}.route-badge{display:inline-block;padding:4px 8px;border:1px solid #8de5ef55;border-radius:999px;color:#9debf4;font-size:.7rem;font-weight:900;letter-spacing:.08em;text-transform:uppercase}.steps{margin:14px 0;padding-left:22px}.steps li+li{margin-top:8px}.mobile-status{margin:13px 0 0;padding:12px 14px;border:1px solid #8de5ef33;border-radius:12px;background:#05141d;color:#c6d9df}.mobile-status[data-state="ready"]{border-color:#72dfbc66;color:#c9f8e8;background:#08251f}.mobile-status[data-state="failed"]{border-color:#f0b46866;color:#ffe0b2;background:#2a1a0b}.desktop-section-title{margin-top:34px;padding-top:10px;border-top:1px solid #8de5ef22}.desktop-section-title h2{margin:.25em 0;font-size:clamp(1.5rem,4vw,2.2rem)}@media(max-width:720px){main{padding:22px 14px 70px}.route-grid{grid-template-columns:1fr}.actions>a,.actions>button{flex:1 1 100%;text-align:center}}
+
+.gauntlet-icon{width:1.35em;height:1.35em;flex:none;vertical-align:-.24em}.gauntlet-link{display:inline-flex;align-items:center;justify-content:center;gap:.45em;min-height:44px;text-decoration:none;color:#adf4ee}.gauntlet-link:hover{text-decoration:underline}button:focus-visible,a:focus-visible,summary:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid #9ef9ec;outline-offset:3px}
+.guild-console-head{display:flex;align-items:center;justify-content:center;text-align:center;flex-direction:column;gap:4px;margin:0 auto 12px}
+.guild-console-head img{width:clamp(78px,24vw,112px);height:auto;filter:drop-shadow(0 0 18px #d8aaff8a)}
+.guild-console-head h1{margin:0;color:#fff2fb;font:700 clamp(2rem,9vw,4rem)/1.06 Georgia,serif}
+.guild-console-head p{margin:4px 0;color:#b9f1ec}
+.guild-console-head .gauntlet-link{color:#adf4ee}
+.guild-console-body{background:radial-gradient(ellipse at 50% 0,#432e5e,#1c1a34 42%,#0b222b 85%)}
+.guild-console-body .card,.guild-console-body .route-card{background:linear-gradient(155deg,#242442,#0a1e2a);border-color:#a09cda79}
+.guild-console-body :is(.edge-card.ready,.location-card.synced){border-color:#a5ffdc;box-shadow:0 0 20px #68ffd330}
+.guild-console-body .actions :is(a,button){display:inline-flex;align-items:center;justify-content:center;gap:.55em;min-width:0;min-height:48px}
+.guild-console-body .actions .primary{color:#251d30;background:#f2cf88;border-color:#fff0c5}
+.guild-console-body .actions .primary:disabled{opacity:.68}
+.guild-console-body .eyebrow{color:#9aece5;margin:0 .1em;font-size:.8rem}
+.guild-console-body .gauntlet-fold{margin:12px 0;overflow-wrap:anywhere}
+.guild-console-body .gauntlet-fold>summary{display:flex;align-items:center;gap:.55em;min-height:48px;color:#c5f7f3;font-weight:800;cursor:pointer}
+.guild-console-body .gauntlet-fold>summary::after{content:"▾";margin-inline-start:auto;color:#f2cf88}
+.guild-console-body .gauntlet-fold[open]>summary::after{content:"▴"}
+.guild-console-body .gauntlet-fold>summary+h2{margin-top:12px}
+.guild-console-body pre{max-width:100%;overflow:auto}
+@media(prefers-reduced-motion:no-preference){.guild-console-head img{animation:gauntlet-arrive 1.8s ease-out 1}@keyframes gauntlet-arrive{0%{filter:drop-shadow(0 0 2px #d8aaff55)}50%{filter:drop-shadow(0 0 24px #d8aaffe0)}100%{filter:drop-shadow(0 0 18px #d8aaff8a)}}}
+@media(max-width:420px){.guild-console-body .tile{padding:10px}.guild-console-body .card,.guild-console-body .route-card{padding:14px}.guild-console-body main{padding-inline:10px}}
+
 </style>
 <link rel="stylesheet" href="/app/front-door-prismatic-v301.css?v=1.0.108-prismatic-front-door-v301">
 </head>
-<body class="cw-frontdoor cw-anchor">
+<body class="cw-frontdoor cw-anchor guild-console-body">
 <div class="anchor-shell">
-<header class="cw-brand-lockup" aria-label="Civweave platform and Cerbanimo Guildkeeper tools">
-  <div class="cw-platform-brand">
-    <img class="cw-platform-logo" src="/app/logos/civweave-prismatic-wordmark-v1.png" alt="Civweave">
-    <div class="cw-platform-copy"><small>LOCAL GUILD ANCHOR</small><h1>A root beneath the cloud</h1><p>Add a Pocket Anchor on a phone or tablet, or a persistent Anchor on hardware that can stay awake.</p></div>
-  </div>
-  <div class="cw-steward-seal" aria-label="Cerbanimo Guildkeeper tool">
-    <img class="cw-steward-logo" src="/app/logos/cerbanimo-steward-mark-v1.png" alt="Cerbanimo">
-    <div class="cw-steward-copy"><small>Guildkeeper tool</small><strong>Cerbanimo</strong><span>Local resilience lane</span></div>
-  </div>
-</header>
 <main>
-<section class="anchor-intro">
-<p class="eyebrow">CIVWEAVE GUILDKEEPER</p>
-<h1>Choose a local Anchor</h1>
+<header class="guild-console-head"><a class="gauntlet-link" href="/host-setup.html"><svg class="gauntlet-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M21 12H4m6-6-6 6 6 6"/></svg> Back</a><img src="/app/assets/generated/civweave-navigation-icons/civweave-passport.png" alt="" width="112" height="112" decoding="async"><h1>Add an Anchor</h1><p>Save another copy on a device.</p></header>
+<details class="anchor-intro gauntlet-fold"><summary><svg class="gauntlet-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M14 7l3 3 4-4a6 6 0 0 1-7 8l-7 7a3 3 0 1 1-4-4l7-7a6 6 0 0 1 8-7z"/></svg> About Anchors</summary>
 <p>A local Anchor gives this Guild another device-held copy of its identity and mesh state. Phones and tablets can act as opportunistic Pocket Anchors; desktops, Raspberry Pis, NAS devices, and home servers can run persistent Anchors.</p>
 <p class="ownership"><strong>These routes are complementary.</strong> A Pocket Anchor can travel with a Guildkeeper while a persistent Anchor stays awake at home or on site. Adding either route does not create a different Guild.</p>
-</section>
+</details>
 
 <section class="route-grid" aria-label="Local Anchor setup routes">
 <article class="route-card mobile-route">
 <span class="route-badge">Phone / tablet · Pocket Anchor</span>
-<h2>Use this mobile device as an Anchor</h2>
+<h2><svg class="gauntlet-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 2l8 4v5c0 5-3 9-8 11-5-2-8-6-8-11V6z M9 12l2 2 4-5"/></svg> This device</h2>
+<details class="gauntlet-fold"><summary><svg class="gauntlet-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M14 7l3 3 4-4a6 6 0 0 1-7 8l-7 7a3 3 0 1 1-4-4l7-7a6 6 0 0 1 8-7z"/></svg> Phone setup help</summary>
 <p>Open this page on the phone or tablet you want to carry. Civweave will load its local object mesh and enroll this browser/PWA as a Pocket Node for the Guild represented by this host.</p>
 <ol class="steps">
 <li>Install or open Civweave on this device so the local storage and mesh remain available to the PWA.</li>
 <li>Tap <strong>Use this device as Pocket Anchor</strong>.</li>
 <li>Keep a persistent desktop/Pi Anchor too if you need a node that can stay awake continuously.</li>
-</ol>
+</ol></details>
 <div class="actions">
-<a class="mobile" href="/app/installed-entry-v146?installed=1&system=civweave&source=anchor-mobile">Open Civweave on this device</a>
-<button class="primary" type="button" id="prepare-pocket-anchor">Use this device as Pocket Anchor</button>
+<a class="mobile" href="/app/installed-entry-v146?installed=1&system=civweave&source=anchor-mobile"><svg class="gauntlet-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 22h16M7 22V3h10v19m-7-9h.01M14 13h7m-3-3 3 3-3 3"/></svg> Open Civweave</a>
+<button class="primary" type="button" id="prepare-pocket-anchor"><svg class="gauntlet-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 12l5 5L20 6"/></svg> Use this device</button>
 </div>
 <p id="pocket-anchor-status" class="mobile-status" role="status" aria-live="polite">Checking this Guild and this device…</p>
-<p class="note">Mobile operating systems may suspend a PWA in the background, so a Pocket Anchor is a resilient carried replica rather than an always-running server.</p>
+<details class="gauntlet-fold"><summary><svg class="gauntlet-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M14 7l3 3 4-4a6 6 0 0 1-7 8l-7 7a3 3 0 1 1-4-4l7-7a6 6 0 0 1 8-7z"/></svg> Phone limits</summary><p class="note">Phones can pause Civweave in the background. This is a carried copy, not an always-on server.</p></details>
 </article>
 
 <article class="route-card">
 <span class="route-badge">Desktop / Pi / NAS · persistent Anchor</span>
-<h2>Run an always-available local host</h2>
-<p>Use Docker on a desktop, laptop, Raspberry Pi, NAS, or home server when you want a Guild replica that can remain online for longer periods.</p>
-<p class="note">Continue with the persistent-host directions below. A Pocket Anchor can be added before or after this setup.</p>
-<div class="actions"><a href="#persistent-anchor">Jump to desktop / Pi setup</a></div>
+<h2><svg class="gauntlet-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 3h18v13H3zM8 21h8m-4-5v5"/></svg> Always on</h2>
+<p class="note">Use Docker on a computer that stays awake.</p>
+<div class="actions"><a href="#persistent-anchor"><svg class="gauntlet-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M14 7l3 3 4-4a6 6 0 0 1-7 8l-7 7a3 3 0 1 1-4-4l7-7a6 6 0 0 1 8-7z"/></svg> Desktop / Pi steps</a></div>
 </article>
 </section>
 
@@ -64,6 +76,7 @@
 <p class="note">This machine supplies its own CPU, storage, memory, and network connection. It does not borrow compute from the Guild where you downloaded Civweave.</p>
 </section>
 
+<details class="gauntlet-fold" id="anchor-desktop-steps"><summary><svg class="gauntlet-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M14 7l3 3 4-4a6 6 0 0 1-7 8l-7 7a3 3 0 1 1-4-4l7-7a6 6 0 0 1 8-7z"/></svg> Desktop setup · 6 steps</summary>
 <section class="card">
 <h2>1. Install prerequisites and check Docker</h2>
 <p>Install Git and Docker Desktop/Engine with Docker Compose v2 on the machine that will stay near this Guild.</p>
@@ -101,8 +114,8 @@ node scripts/setup-cloudflare-node.mjs --host-id &lt;guild-id&gt;</code></pre>
 <p>Open the local operator console, unlock its controls with this host's internal credential, and choose <strong>Connect payouts</strong>. Stripe-hosted onboarding collects the Guildkeeper's identity, tax, bank, and payout details; Civweave stores only the connected-account identifier and readiness status.</p>
 <div class="actions"><a class="primary" href="http://127.0.0.1:8787/app/node-ai-operator-v1.html#liveCommerce">Open operator payout setup</a></div>
 <p class="note">A created Stripe account is not enough: Guildkeeper revenue stays disabled until Stripe reports the connected account's transfer capability as active.</p>
-</section>
-<div class="actions"><a class="primary" href="/host-setup.html">Return to Guild setup</a><a href="/app/index.html#guild-host-title">Return to Downloads</a><button type="button" id="mark-paired">Mark this host paired</button></div>
+</section></details>
+<div class="actions"><a class="primary" href="/host-setup.html"><svg class="gauntlet-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M21 12H4m6-6-6 6 6 6"/></svg> Guild setup</a><a href="/app/index.html#guild-host-title"><svg class="gauntlet-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M14 7l3 3 4-4a6 6 0 0 1-7 8l-7 7a3 3 0 1 1-4-4l7-7a6 6 0 0 1 8-7z"/></svg> Downloads</a><button type="button" id="mark-paired"><svg class="gauntlet-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 12l5 5L20 6"/></svg> Mark paired</button></div>
 <p class="note">The reminder is persistent but non-blocking. “Remind me tomorrow” snoozes it for one day; preparing a Pocket Anchor or marking a persistent host paired dismisses it for this Guildkeeper browser.</p>
 </main>
 </div>
@@ -181,6 +194,9 @@ try{
   pocketStatus.textContent=`Could not identify this Guild (${error?.message||error}). Return to Guild setup and reopen Local Anchor.`;
   pocketButton.disabled=true;
 }
+</script>
+<script>
+(()=>{const openDesktop=()=>{if(location.hash==='#persistent-anchor')document.getElementById('anchor-desktop-steps').open=true};addEventListener('hashchange',openDesktop);openDesktop()})();
 </script>
 </body>
 </html>

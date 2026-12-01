@@ -102,9 +102,9 @@ function render(){
     card?.classList.add('synced');
     if(name&&!name.value)name.value=saved.rallyPoint.name||'';
     if(directions&&!directions.value)directions.value=saved.rallyPoint.directions||'';
-    if(status)status.textContent=`Rally Point saved: ${saved.rallyPoint.name}. Its public coordinates are cached with this Guild for offline reconnection.`;
+    if(status)status.textContent=`Saved · ${saved.rallyPoint.name}`;
   }else if(status){
-    status.textContent=savedLocation()?.syncedAt?'Guild placement is ready. Stand at the public Rally Point and save it here.':'Place this Guild on the Guild Map first, then choose its public Rally Point.';
+    status.textContent=savedLocation()?.syncedAt?'Ready · Go to the meeting spot.':'Set the Guild place first.';
   }
   if(button)button.disabled=!target;
 }
@@ -160,21 +160,21 @@ function installCard(){
   if(document.getElementById('rally-card'))return;
   const after=document.getElementById('location-card');if(!after)return;
   const section=document.createElement('section');section.className='card rally-card';section.id='rally-card';section.innerHTML=`
-    <p class="eyebrow">SET THE GUILD RALLY POINT</p>
-    <h2>Choose where people regroup offline.</h2>
-    <p class="muted">Choose a recognizable public or community-accessible place reasonably near the Guild’s map location: a park, library, plaza, community center, campus common, or similar spot. Do not use a private residence.</p>
+    <h2 aria-label="SET THE GUILD RALLY POINT"><svg class="gauntlet-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0z M12 10h.01"/></svg> Rally Point</h2>
+    <p class="muted">Pick a public meeting spot near this Guild. Do not use a private residence.</p>
+    <details class="gauntlet-fold"><summary><svg class="gauntlet-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M14 7l3 3 4-4a6 6 0 0 1-7 8l-7 7a3 3 0 1 1-4-4l7-7a6 6 0 0 1 8-7z"/></svg> How this works</summary><p>Choose where people regroup offline.</p>
     <div class="grid">
       <div class="tile"><small>Purpose</small><strong>Physical reconnection</strong></div>
       <div class="tile"><small>Availability</small><strong>Cached for offline use</strong></div>
       <div class="tile"><small>Visibility</small><strong>Public to Guild members</strong></div>
     </div>
-    <div class="rally-fields">
+    </details><div class="rally-fields">
       <label class="rally-field" for="rally-name"><strong>Public place name</strong><input id="rally-name" maxlength="180" autocomplete="off" placeholder="Example: Riverside Park pavilion"></label>
-      <label class="rally-field" for="rally-directions"><strong>Short directions or landmark</strong><textarea id="rally-directions" maxlength="600" placeholder="Example: Main pavilion beside the east parking lot"></textarea></label>
+      <label class="rally-field" for="rally-directions"><strong>Directions (optional)</strong><textarea id="rally-directions" maxlength="600" placeholder="Example: Main pavilion beside the east parking lot"></textarea></label>
     </div>
-    <label class="rally-confirm" for="rally-public-confirm"><input id="rally-public-confirm" type="checkbox"><span><strong>This is a public or community-accessible meeting place</strong><span>The Rally Point’s precise coordinates, name, and directions are intentionally public Guild metadata so members can find it when digital networking is unavailable.</span></span></label>
-    <p class="location-note">Take this device to the Rally Point before saving it. Civweave stores the Rally Point with the Guild manifest and includes it in the Guild Map directory cache. A member device that has seen the Guild can therefore retain the rendezvous information offline.</p>
-    <div class="actions"><button class="primary" id="sync-rally-point" type="button" disabled>Set Rally Point at this device</button><a href="/finder">Open Guild Map</a></div>
+    <label class="rally-confirm" for="rally-public-confirm"><input id="rally-public-confirm" type="checkbox"><span><strong>This is a public or community-accessible place</strong><span>The exact pin, name and directions are public.</span></span></label>
+    <p class="location-note">Stand at the spot to save its exact public pin.</p>
+    <div class="actions"><button class="primary" id="sync-rally-point" type="button" disabled><svg class="gauntlet-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 12l5 5L20 6"/></svg> Save public pin</button><a href="/finder"><svg class="gauntlet-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20zm3-13-2 4-4 2 2-4z"/></svg> Guild Map</a></div>
     <p id="rally-status" class="status" role="status" aria-live="polite">Loading Guild deployment metadata…</p>
   `;
   after.insertAdjacentElement('afterend',section);
