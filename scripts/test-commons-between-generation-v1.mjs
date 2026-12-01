@@ -41,6 +41,13 @@ test('the sample is explicit and opening the composer performs no model or publi
   const f=await fixture();try{
     assert.match(f.document.getElementById('content-kind').textContent,/sample/i);
     assert.ok(f.document.querySelectorAll('#rooms .room').length>0);
+    assert.equal(f.document.getElementById('rooms').dataset.worldKind,'sample');
+    assert.equal(f.document.getElementById('experience-premise').hidden,true);
+    const story=f.document.getElementById('story-section');
+    assert.equal(story.open,false,'sample story should be optional on first paint');
+    assert.ok(story.querySelector('#sample-premise').textContent.length>20);
+    story.querySelector('summary').click();
+    assert.equal(story.open,true,'the native Story control reveals the premise');
     f.document.getElementById('create-experience').click();
     assert.equal(f.document.getElementById('experience-form').hidden,false);
     assert.equal(f.document.activeElement.id,'experience-brief');
@@ -52,6 +59,10 @@ test('an exact local Quest reopens rooms, station instructions, story prompts an
   const f=await fixture({search:'?quest=weave-fixture&guild=fixture-guild',saved:[record()]});try{
     assert.deepEqual(f.calls.read,['weave-fixture']);
     assert.match(f.document.getElementById('experience-title').textContent,/shared garden/);
+    assert.equal(f.document.getElementById('experience-premise').hidden,false);
+    assert.equal(f.document.getElementById('experience-premise').textContent,portable.premise);
+    assert.equal(f.document.getElementById('sample-premise').hidden,true);
+    assert.equal(f.document.getElementById('rooms').dataset.worldKind,'saved');
     assert.match(f.document.getElementById('room-detail').textContent,/Choose a small planting project/);
     assert.match(f.document.getElementById('story-prompts').textContent,/neighbours grow/);
     assert.ok(f.document.querySelector('#quest-map [data-quest-pathway-map]'));
