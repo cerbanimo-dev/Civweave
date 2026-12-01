@@ -81,6 +81,9 @@
 #guild-setup-card .gauntlet-cloud-row{padding:10px 12px;border:1px solid #8de5ef55;border-radius:14px;background:#0b192d;margin:7px 0}
 #guild-setup-card .gauntlet-cloud-row :is(a,button,summary){min-height:44px;display:inline-flex;align-items:center;gap:.55em}
 #guild-setup-card .gauntlet-cloud-row small{display:block;overflow-wrap:anywhere}
+#guild-setup-card .guild-step-badge{display:inline-grid;place-items:center;min-width:24px;height:24px;border:1px solid currentColor;border-radius:50%;font-weight:850;flex:none}
+#guild-setup-card #deploy-mobile-guild-edge{background:#f2cf88;color:#271c2f;border-color:#ffdeb2}
+#guild-setup-card #mobile-guild-deploy-instructions small{margin-top:6px}
 #guild-setup-card .gauntlet-working{color:#ffd487}
 #guild-setup-card :is(.mobile-guild-status,.mobile-guild-cloud-status)[data-state="working"]:not(:empty)::before{content:"◷ ";color:#ffd487}
 #guild-setup-card :is(.mobile-guild-status,.mobile-guild-cloud-status)[data-state="failed"]:not(:empty)::before{content:"! ";color:#ffd487;font-weight:900}
@@ -192,13 +195,13 @@
       <h3 id="mobile-guild-cloud-title" tabindex="-1"><svg class="gauntlet-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 15l6-6m-8 9-1 1a4 4 0 0 1-6-6l5-5a4 4 0 0 1 6 0m2 1 1-1a4 4 0 0 1 6 6l-5 5a4 4 0 0 1-6 0"/></svg> Connect</h3>
       <button id="back-mobile-guild-cloud" class="gauntlet-link" type="button"><svg class="gauntlet-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M21 12H4m6-6-6 6 6 6"/></svg> Back</button>
       <div id="mobile-guild-pairing" class="mobile-guild-pairing gauntlet-cloud-row">
-        <button id="copy-mobile-guild-pairing-code" type="button"><svg class="gauntlet-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 7h13v14H7zM4 17H3V3h14v1"/></svg> Copy code</button>
+        <button id="copy-mobile-guild-pairing-code" type="button"><svg class="gauntlet-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 7h13v14H7zM4 17H3V3h14v1"/></svg> <span class="guild-step-badge" aria-hidden="true">1</span> Copy code</button>
         <details id="guild-pairing-reveal"><summary>Show code privately</summary><code id="mobile-guild-pairing-code"></code></details>
       </div>
-      <div class="gauntlet-cloud-row"><a id="deploy-mobile-guild-edge" class="guild-host-link" href="#" target="_blank" rel="noopener external"><svg class="gauntlet-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 18a4 4 0 1 1 0-8 6 6 0 0 1 11-2 5 5 0 0 1 0 10z"/></svg> Open Cloudflare</a>
-      <p id="mobile-guild-deploy-instructions"><small>Pause sharing. Paste code into <code>CIVWEAVE_GUILD_CLAIM_TOKEN</code>.</small></p></div>
+      <div class="gauntlet-cloud-row"><a id="deploy-mobile-guild-edge" class="guild-host-link" href="#" target="_blank" rel="noopener noreferrer external" aria-describedby="mobile-guild-deploy-instructions"><svg class="gauntlet-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 18a4 4 0 1 1 0-8 6 6 0 0 1 11-2 5 5 0 0 1 0 10z"/></svg> <span class="guild-step-badge" aria-hidden="true">2</span> Create repo &amp; deploy</a>
+      <p id="mobile-guild-deploy-instructions"><small>Choose GitHub in Cloudflare. It creates the repo for you.</small><small>Pause sharing. Paste the code only into the Cloudflare secret <code>CIVWEAVE_GUILD_CLAIM_TOKEN</code>.</small></p></div>
       <div class="mobile-guild-cloud-actions gauntlet-cloud-row">
-        <label for="mobile-guild-edge-origin"><svg class="gauntlet-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 15l6-6m-8 9-1 1a4 4 0 0 1-6-6l5-5a4 4 0 0 1 6 0m2 1 1-1a4 4 0 0 1 6 6l-5 5a4 4 0 0 1-6 0"/></svg> Worker URL</label>
+        <label for="mobile-guild-edge-origin"><svg class="gauntlet-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 15l6-6m-8 9-1 1a4 4 0 0 1-6-6l5-5a4 4 0 0 1 6 0m2 1 1-1a4 4 0 0 1 6 6l-5 5a4 4 0 0 1-6 0"/></svg> <span class="guild-step-badge" aria-hidden="true">3</span> Worker URL</label>
         <input id="mobile-guild-edge-origin" type="url" inputmode="url" autocomplete="off" placeholder="https://">
         <small>Pairing can publish your approximate location.</small>
         <button id="attach-mobile-guild-edge" class="guild-action" type="button"><svg class="gauntlet-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 12l5 5L20 6"/></svg> Pair</button>

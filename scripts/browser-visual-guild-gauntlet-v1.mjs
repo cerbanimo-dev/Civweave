@@ -36,7 +36,7 @@ async function setup(width,{saved='none'}={}){
   await c.route('**/*',route=>route.request().url().startsWith(origin+'/')?route.continue():route.abort());
   await c.addInitScript(({saved,key,claim})=>{
     if(location.protocol!=='http:')return;
-    const guild={guildId:'fixture-guild',displayName:'Lantern Test Guild',cloudAttached:false,cloudPairingCode:claim,deployUrl:'https://fixture.invalid/deploy'};
+    const guild={guildId:'fixture-guild',displayName:'Lantern Test Guild',cloudAttached:false,cloudPairingCode:claim,deployUrl:'https://deploy.workers.cloudflare.com/?url='+encodeURIComponent('https://github.com/cerbanimo-dev/Civweave/tree/staging/cloudflare/mobile-guild-edge')};
     const read=()=>JSON.parse(localStorage.getItem(key)||'null');
     const put=next=>{localStorage.setItem(key,JSON.stringify(next));return next;};
     if(!sessionStorage.getItem('visual-gauntlet-initialized')){
@@ -78,6 +78,16 @@ try{
       await page.locator('#open-mobile-guild-cloud').click();
       await page.locator('#mobile-guild-cloud-step').waitFor({state:'visible'});
       assert.equal(await page.locator('#mobile-guild-pairing-code').textContent(),'','pairing code starts concealed');
+      const deploy=page.getByRole('link',{name:'Create repo & deploy'});
+      await touch(page,'#deploy-mobile-guild-edge',44);
+      const deployURL=new URL(await deploy.getAttribute('href'));
+      assert.equal(deployURL.origin,'https://deploy.workers.cloudflare.com');
+      assert.equal(deployURL.searchParams.get('url'),'https://github.com/cerbanimo-dev/Civweave/tree/staging/cloudflare/mobile-guild-edge');
+      assert.equal(deployURL.searchParams.size,1,'only the public template reference belongs in the deployment URL');
+      assert.equal(await deploy.getAttribute('target'),'_blank','keep Civweave available while the Guildkeeper signs in');
+      assert.match(await page.locator('#mobile-guild-deploy-instructions').textContent(),/creates the repo for you/);
+      assert.match(await page.locator('#mobile-guild-deploy-instructions').textContent(),/Cloudflare secret/);
+
       await page.locator('#guild-pairing-reveal summary').click();
       await page.waitForFunction(expected=>document.querySelector('#mobile-guild-pairing-code').textContent===expected,claim);
       await page.locator('#back-mobile-guild-cloud').click();
