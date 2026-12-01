@@ -235,9 +235,10 @@ html.cw-themed-system-nav-active[data-cw-themed-current="living-school"] .ls-com
 /* The atlas remains visually dominant, but the rail no longer takes a third of a phone viewport. */
 :root{--cw-themed-nav-height:132px}
 #${NAV_ID}{grid-template-rows:minmax(0,1fr) 44px!important;background:linear-gradient(180deg,#281a3cf7,#100d22fa)!important;border-color:#dca9f189!important;box-shadow:0 -4px 22px #090615ad,0 -1px 16px #ac73ec37!important}
-#${NAV_ID} .cw-nav-utilities{grid-template-columns:repeat(3,minmax(0,1fr))}
+#${NAV_ID} .cw-nav-utilities{grid-template-columns:repeat(4,minmax(0,1fr))}
 #${NAV_ID} .cw-nav-tools,#${NAV_ID} .cw-nav-direct{flex-direction:row;gap:6px;min-height:44px;padding:2px 6px;font-size:11px;background:#18334a;border-color:#64cce673}
-#${NAV_ID} .cw-nav-tools{grid-column:3}
+#${NAV_ID} [data-cw-nav-direct="map"]{grid-column:3;grid-row:1}
+#${NAV_ID} .cw-nav-tools{grid-column:4}
 #${NAV_ID} .cw-nav-tools img,#${NAV_ID} .cw-nav-direct img{width:28px;height:28px}
 #${NAV_ID} .cw-themed-system-button{flex-direction:column;gap:1px;padding:2px}
 #${NAV_ID} .cw-themed-system-avatar-wrap{width:42px;height:42px;border-radius:12px}
@@ -285,7 +286,7 @@ function syncUnread(){const chat=globalThis.CivweaveGuideChatSurfaceV350||global
 function syncOnboarding(){for(const item of SYSTEMS)linkFor(item.id)?.classList.toggle('is-onboarding-highlight',item.id===onboardingSystem)}
 function ensureMenu(){
   if(menu?.isConnected)return menu;menu=document.getElementById(MENU_ID)||document.createElement('div');menu.id=MENU_ID;menu.hidden=true;menu.setAttribute('role','menu');menu.setAttribute('aria-label','Guide shortcuts');
-  menu.addEventListener('click',event=>{if(event.target.closest('[data-cw-nav-listen]')){event.preventDefault();void readAloud('Choose a picture. The controller opens a game. The task card shows your tasks. The guide opens a conversation. More opens the other tools.',{guide:menuSystem});return}const button=event.target.closest('[data-cw-nav-feature]');if(!button)return;event.preventDefault();const system=button.dataset.cwNavSystem,feature=button.dataset.cwNavFeature;closeQuickMenu({restoreFocus:false});launchFeature(system,feature)});
+  menu.addEventListener('click',event=>{if(event.target.closest('[data-cw-nav-listen]')){event.preventDefault();void readAloud('Choose a picture. The controller opens a game. The task card shows your tasks. The compass opens the Guild map. The guide opens a conversation. More opens the other tools.',{guide:menuSystem});return}const button=event.target.closest('[data-cw-nav-feature]');if(!button)return;event.preventDefault();const system=button.dataset.cwNavSystem,feature=button.dataset.cwNavFeature;closeQuickMenu({restoreFocus:false});launchFeature(system,feature)});
   menu.addEventListener('keydown',event=>{const items=[...menu.querySelectorAll('[role="menuitem"]')].filter(node=>!node.closest('details:not([open])'));if(!items.length)return;const index=Math.max(0,items.indexOf(document.activeElement));if(event.key==='Escape'){event.preventDefault();closeQuickMenu({restoreFocus:true});return}if(event.key==='ArrowDown'){event.preventDefault();items[(index+1)%items.length].focus();return}if(event.key==='ArrowUp'){event.preventDefault();items[(index-1+items.length)%items.length].focus();return}if(event.key==='Home'){event.preventDefault();items[0].focus();return}if(event.key==='End'){event.preventDefault();items.at(-1).focus()}});
   if(!menu.isConnected)document.body.append(menu);return menu;
 }
@@ -405,8 +406,8 @@ function mount(){
   }else{nav.dataset.navigationRevision=VERSION;nav.dataset.geometryRevision='responsive-dock-v2';nav.dataset.spriteFogRevision='load-aware-v1';nav.dataset.artRevision='full-tile-portraits-all-breakpoints-v1';nav.dataset.updateSignalRevision='sprite-backlight-v1'}
   let utilities=nav.querySelector('.cw-nav-utilities');
   if(!utilities){utilities=document.createElement('div');utilities.className='cw-nav-utilities';utilities.setAttribute('role','group');utilities.setAttribute('aria-label','Shared tools');nav.append(utilities)}
-  for(const [feature,label] of [['arcade','Play'],['guild-tasks','Tasks']])if(!utilities.querySelector(`[data-cw-nav-direct="${feature}"]`)){
-    const button=document.createElement('button');button.type='button';button.className='cw-nav-direct';button.dataset.cwNavDirect=feature;button.setAttribute('aria-label',feature==='arcade'?'Open the current guide’s arcade':'Open my Guild tasks');button.innerHTML=`<img src="${PICTURE[feature]}" alt="" width="40" height="34"><span>${label}</span>`;button.addEventListener('click',()=>launchFeature(currentSystem(),feature));utilities.append(button);
+  for(const [feature,label] of [['arcade','Play'],['guild-tasks','Tasks'],['map','Map']])if(!utilities.querySelector(`[data-cw-nav-direct="${feature}"]`)){
+    const button=document.createElement('button');button.type='button';button.className='cw-nav-direct';button.dataset.cwNavDirect=feature;button.setAttribute('aria-label',feature==='arcade'?'Play with the current guide':feature==='map'?'Map: find Guilds':'Tasks: open my Guild tasks');button.innerHTML=`<img src="${PICTURE[feature]}" alt="" width="40" height="34"><span>${label}</span>`;button.addEventListener('click',()=>launchFeature(currentSystem(),feature));utilities.append(button);
   }
   if(!nav.querySelector('.cw-nav-tools')){
     const tools=document.createElement('button');tools.type='button';tools.className='cw-nav-tools';tools.innerHTML=`<img src="${PICTURE.settings}" alt="" width="32" height="32"><span>More</span>`;tools.setAttribute('aria-label','More pictures and tools');tools.setAttribute('aria-haspopup','menu');tools.setAttribute('aria-controls',MENU_ID);
