@@ -133,6 +133,22 @@ try{
     await touch(p,'[data-cw-nav-direct=map]',44);
     await noOverflow(p,'home '+p.url());
     await snap(p,'campus-390');
+    await waitReady(p,'/app/persistent-system-shell-v1.html?system=civweave&installed=1');
+    const guilds=await touch(p,'[data-cw-persistent-action=guilds]',44);
+    const mapTile=await touch(p,'[data-cw-nav-direct=map]',44);
+    assert.ok(guilds.x+guilds.width<=mapTile.x+1,'persistent Guilds and Map overlap');
+    await p.locator('[data-cw-persistent-action=guilds]').click();
+    const drawer=p.locator('#cw-nearby-guilds-overlay-v1');
+    await drawer.waitFor({state:'visible'});
+    assert.equal(await drawer.locator('[data-guild-ui-action=leave]').count(),0,'signed-out drawer exposed Leave');
+    assert.equal(await drawer.locator('[data-cw-guild-manage]').isVisible(),false,'signed-out drawer exposed Guildkeeper tools');
+    const invite=drawer.locator('.cw-guild-invite-details');
+    assert.equal(await invite.evaluate(n=>n.open),false,'invitation form should not crowd discovery');
+    await invite.locator('summary').click();
+    assert.equal(await drawer.locator('#cw-guild-origin-input').isVisible(),true,'invitation disclosure did not open');
+    await p.keyboard.press('Escape');
+    await drawer.waitFor({state:'hidden'});
+
 
     await waitReady(p,'/app/commons-between.html');
     const doors=p.locator('#rooms [data-room-id]');

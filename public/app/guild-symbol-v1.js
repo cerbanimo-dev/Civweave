@@ -16,6 +16,18 @@ let guildPanelBusy=false;
 let activeGuildStatus=null;
 let lastGuildNotice='';
 let councilUnreadCount=0;
+const drawerIcon=(path)=>'<svg class="cw-guild-drawer-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="'+path+'"/></svg>';
+const DRAWER_ART=Object.freeze({
+  crest:drawerIcon('M12 2l8 4v5c0 5-3 9-8 11-5-2-8-6-8-11V6z M9 12l2 2 4-5'),
+  map:drawerIcon('M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20z M15 9l-2 4-4 2 2-4z'),
+  door:drawerIcon('M4 22h16M7 22V3h10v19m-7-9h.01M14 13h7m-3-3 3 3-3 3'),
+  quest:drawerIcon('M12 2v20M2 12h20m-17-7 14 14M5 19 19 5'),
+  talk:drawerIcon('M3 4h18v13H8l-5 4z M7 9h10m-10 4h7'),
+  people:drawerIcon('M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2 M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8z M18 3a4 4 0 0 1 0 8m4 10v-2a4 4 0 0 0-3-4'),
+  link:drawerIcon('M9 15l6-6m-8 9-1 1a4 4 0 0 1-6-6l5-5a4 4 0 0 1 6 0m2 1 1-1a4 4 0 0 1 6 6l-5 5a4 4 0 0 1-6 0'),
+  tools:drawerIcon('M14 7l3 3 4-4a6 6 0 0 1-7 8l-7 7a3 3 0 1 1-4-4l7-7a6 6 0 0 1 8-7z')
+});
+
 
 function installStyle(doc=document){
   if(!doc?.documentElement||doc.getElementById(STYLE_ID))return;
@@ -62,6 +74,21 @@ function installStyle(doc=document){
 #${GUILD_MOUNT_ID}{position:relative;z-index:2;padding:12px}
 #${GUILD_MOUNT_ID} .cw-host-node-lobby{margin:0!important;max-width:none!important;position:relative!important;inset:auto!important;transform:none!important;z-index:auto!important}
 #${GUILD_MOUNT_ID} #cw-host-node-search{position:relative!important;inset:auto!important;transform:none!important;z-index:auto!important}
+#${GUILD_CARD_ID}{background:radial-gradient(ellipse at top,#38294f 0%,#191b31 44%,#0b2027 100%)}
+#${GUILD_CARD_ID} .cw-nearby-guilds-card-head,#${GUILD_OVERLAY_ID} .cw-guild-selected{background:transparent}
+#${GUILD_CARD_ID} .cw-guild-drawer-heading{display:flex;align-items:center;gap:9px;color:#f2cf88}
+#${GUILD_CARD_ID} .cw-guild-drawer-icon{width:21px;height:21px;vertical-align:-.25em;flex:none}
+#${GUILD_CARD_ID} .cw-guild-actions :is(button,a),#${GUILD_CARD_ID} .cw-guild-discovery :is(button,a),#${GUILD_CARD_ID} summary,#${GUILD_CARD_ID} .cw-nearby-guilds-close{min-height:44px;gap:6px}
+#${GUILD_CARD_ID} .cw-guild-actions .cw-guild-primary{background:#f2cf88;color:#271c2f;border-color:#ffdeb2}
+#${GUILD_CARD_ID} .cw-guild-state{display:inline-flex;align-items:center;gap:6px;margin:3px 0 0;color:#ffd487;font:750 .83rem system-ui}
+#${GUILD_CARD_ID} [data-guild-view-state="verified"]{color:#a5ffdc}
+#${GUILD_CARD_ID} .cw-guild-access summary{display:flex;align-items:center}
+#${GUILD_CARD_ID} .cw-guild-invite-details{margin:12px 0}
+#${GUILD_CARD_ID} .cw-guild-manual input{font-size:16px}
+#${GUILD_CARD_ID} .cw-guild-help:empty,#${GUILD_CARD_ID} .cw-guild-discovery-error:empty{display:none}
+#${GUILD_CARD_ID} :is(button,a,input,summary):focus-visible{outline:3px solid #a9f5ec;outline-offset:3px}
+@media(prefers-reduced-motion:reduce){#${GUILD_CARD_ID} *{animation:none!important;transition:none!important}}
+
 @media(max-width:640px){#${GUILD_OVERLAY_ID}{place-items:end center;padding:max(10px,env(safe-area-inset-top)) 0 0}#${GUILD_OVERLAY_ID} .cw-nearby-guilds-shell{width:100%;max-height:calc(100dvh - max(10px,env(safe-area-inset-top)));margin:0}#${GUILD_CARD_ID}{border-radius:24px 24px 0 0}#${GUILD_MOUNT_ID}{padding:8px}}
 `;
   (doc.head||doc.documentElement).append(style);
@@ -86,18 +113,17 @@ function ensureNearbyGuildsOverlay(){
   overlay.setAttribute('role','dialog');
   overlay.setAttribute('aria-modal','true');
   overlay.setAttribute('aria-label','Find nearby Civweave Guilds');
-  overlay.innerHTML=`<div class="cw-nearby-guilds-shell"><section id="${GUILD_CARD_ID}" aria-label="Guild discovery and access"><header class="cw-nearby-guilds-card-head"><div><strong>Guilds</strong><small>Find a Guild · Choose your home · Manage access</small></div><button class="cw-guild-manage" type="button" data-cw-guild-manage hidden>Guildkeeper console</button><button class="cw-nearby-guilds-close" type="button" aria-label="Close Guilds">×</button></header>
+  overlay.innerHTML=`<div class="cw-nearby-guilds-shell"><section id="${GUILD_CARD_ID}" aria-label="Guild discovery and access"><header class="cw-nearby-guilds-card-head"><div class="cw-guild-drawer-heading">${DRAWER_ART.crest}<strong>Guilds</strong></div><button class="cw-guild-manage" type="button" data-cw-guild-manage hidden aria-label="Open Guildkeeper console">${DRAWER_ART.tools} Manage</button><button class="cw-nearby-guilds-close" type="button" aria-label="Close Guilds">×</button></header>
   <section data-cw-guild-ui="selected" class="cw-guild-selected" aria-label="Selected Guild" hidden></section>
   <section data-cw-guild-ui="discovery" class="cw-guild-discovery" aria-label="Discover and choose a Guild">
-    <h2>Discover a Guild</h2>
-    <p>Search nearby Guilds by open Citizen/Patron seats, join with an invitation, or return to a Guild you have already joined.</p>
-    <form class="cw-guild-manual" data-cw-guild-manual>
+    <h2>${DRAWER_ART.map} Find a Guild</h2>
+    <details class="cw-guild-access cw-guild-invite-details"><summary>${DRAWER_ART.link} Use an invitation</summary><div class="cw-guild-access-body"><form class="cw-guild-manual" data-cw-guild-manual>
       <label for="cw-guild-origin-input">Guild HTTPS address or Civweave invitation link</label>
-      <div class="cw-guild-manual-row"><input id="cw-guild-origin-input" name="guildOrigin" type="url" inputmode="url" autocomplete="url" placeholder="https://your-guild.workers.dev" required><button type="submit">Inspect Guild</button></div>
-    </form>
+      <div class="cw-guild-manual-row"><input id="cw-guild-origin-input" name="guildOrigin" type="url" inputmode="url" autocomplete="url" placeholder="https://your-guild.workers.dev" required><button type="submit">${DRAWER_ART.map} Check link</button></div>
+    </form></div></details>
     <p class="cw-guild-discovery-error" role="status" aria-live="polite" data-cw-guild-feedback></p>
     <div class="cw-guild-saved" data-cw-guild-saved></div>
-    <p><a href="/app/index.html#mobile-guild-create">Create or host your own Guild</a></p>
+    <p><a href="/app/index.html#mobile-guild-create">${DRAWER_ART.quest} Create a Guild</a></p>
   </section>
   <div id="${GUILD_MOUNT_ID}"></div></section></div>`;
   overlay.addEventListener('click',event=>{const control=event.target.closest?.('[data-guild-ui-action]');if(control){event.preventDefault();void guildAction(control.dataset.guildUiAction,control)}});
@@ -177,22 +203,26 @@ function renderGuildTab(){
       const quota=status?.quota||null,capacity=status?.capacity||null;
       const label=guild.displayName||guild.origin.replace(/^https:\/\//,'');
       const seat=session?(session.seatClass==='guildkeeper'?'Guildkeeper':session.seatClass||'Resident'):guild.localFederated?'Local Guild selected':'Not signed in';
-      const health=status?.ok===true?'Connected · verified Guild session':activeGuildStatus?.error?'Session status unavailable: '+activeGuildStatus.error:session?'Signed in · status not refreshed':guild.localFederated?'Local Guild selected · check the host for admission details':'Choose Join to request access';
+      const accessError=activeGuildStatus?.origin===guild.origin?activeGuildStatus?.error:null;
+      const health=status?.ok===true?'Connected · verified Guild session':accessError?'Session status unavailable: '+accessError:session?'Signed in · status not refreshed':guild.localFederated?'Local Guild selected · check the host for admission details':'Choose Join to request access';
       const allowance=quota?.includedDailyNeurons!=null?guildNumber(quota.includedDailyNeurons):'—';
       const remaining=quota?.includedRemainingNeurons!=null?guildNumber(quota.includedRemainingNeurons):'—';
       const nodeId=guild.nodeId||session?.nodeId||'Unspecified';
-      selected.innerHTML=`<div class="cw-guild-selected-head"><div><span class="cw-guild-kicker">Selected Guild · ${guildEsc(seat)}</span><h2>${guildEsc(label)}</h2><p class="cw-guild-subtitle">${guildEsc(health)}</p></div><button type="button" class="cw-guild-manage" data-guild-ui-action="discover">${discoveryExpanded?'Hide discovery':'Change Guild'}</button></div>
+      const viewState=status?.ok===true?'verified':accessError?'unavailable':session?'saved':'guest';
+      const viewLabel=viewState==='verified'?'✓ Connected':viewState==='unavailable'?'! Check connection':viewState==='saved'?'◷ Signed in':guild.localFederated?'⌂ Local Guild':'○ Not signed in';
+      selected.innerHTML=`<div class="cw-guild-selected-head"><div><span class="cw-guild-kicker">${DRAWER_ART.crest} ${guildEsc(seat)}</span><h2>${guildEsc(label)}</h2><p class="cw-guild-state" data-guild-view-state="${viewState}" role="status">${viewLabel}</p></div><button type="button" class="cw-guild-manage" data-guild-ui-action="discover" aria-expanded="${discoveryExpanded}">${DRAWER_ART.map} ${discoveryExpanded?'Hide finder':'Switch Guild'}</button></div>
         <p class="cw-guild-help" role="status" aria-live="polite" data-cw-guild-notice>${guildEsc(lastGuildNotice)}</p>
-        <div class="cw-guild-statline"><span>Node: <b>${guildEsc(nodeId)}</b></span><span>Remaining included neurons: <b>${remaining}</b></span><span>Daily member allowance: <b>${allowance}</b></span>${capacity?.communitySeatsRemaining!=null?'<span>Open Citizen seats: <b>'+guildNumber(capacity.communitySeatsRemaining)+'</b></span>':''}</div>
+
         <div class="cw-guild-actions">
-          ${session?'<a class="cw-guild-primary" href="/app/civweave-guild-quest-v1.html">Guild Quests</a><button type="button" data-guild-ui-action="chat">Guild chat</button>':''}
-          ${session?'<button type="button" data-guild-ui-action="council">Guild Council &amp; votes'+(councilUnreadCount>0?' · '+guildNumber(councilUnreadCount)+' unread':'')+'</button>':''}
-          <button type="button" data-guild-ui-action="invite" data-cw-guild-invite>Copy invitation</button>
+          ${session?'<a class="cw-guild-primary" href="/app/civweave-guild-quest-v1.html">'+DRAWER_ART.quest+' Quests</a><button type="button" data-guild-ui-action="chat" aria-label="Guild chat">'+DRAWER_ART.talk+' Talk</button>':''}
+          ${session?'<button type="button" data-guild-ui-action="council" aria-label="Guild Council and votes">'+DRAWER_ART.people+' Council'+(councilUnreadCount>0?' · '+guildNumber(councilUnreadCount)+' unread':'')+'</button>':''}
+          <button type="button" data-guild-ui-action="invite" data-cw-guild-invite aria-label="Copy Guild invitation">${DRAWER_ART.link} Invite</button>
           ${session?'<button type="button" data-guild-ui-action="verify">Verify local server</button>':''}
-          ${!session?'<button type="button" class="cw-guild-primary" data-guild-ui-action="'+(api?.hasCredential?.(guild.origin,guild.nodeId)?'relogin':'join')+'">'+(api?.hasCredential?.(guild.origin,guild.nodeId)?'Log back in':'Join as a Hero')+'</button>':''}
+          ${!session?'<button type="button" class="cw-guild-primary" data-guild-ui-action="'+(api?.hasCredential?.(guild.origin,guild.nodeId)?'relogin':'join')+'">'+DRAWER_ART.door+' '+(api?.hasCredential?.(guild.origin,guild.nodeId)?'Log back in':'Join as a Hero')+'</button>':''}
           <button type="button" data-guild-ui-action="refresh">Refresh access</button>
         </div>
-        <details class="cw-guild-access"><summary>Access, membership &amp; Guildkeeper options</summary><div class="cw-guild-access-body">
+        <details class="cw-guild-access"><summary>${DRAWER_ART.tools} Access &amp; tools</summary><div class="cw-guild-access-body"><p class="cw-guild-subtitle">${guildEsc(health)}</p>
+        <div class="cw-guild-statline"><span>Node: <b>${guildEsc(nodeId)}</b></span><span>Remaining included neurons: <b>${remaining}</b></span><span>Daily member allowance: <b>${allowance}</b></span>${capacity?.communitySeatsRemaining!=null?'<span>Open Citizen seats: <b>'+guildNumber(capacity.communitySeatsRemaining)+'</b></span>':''}</div>
           <p class="cw-guild-help">The Guild selected here is the device's active Guild. Joining or leaving requires the Guild's own server; selecting another Guild does not cancel your membership.</p>
           <div class="cw-guild-actions">
             <button type="button" data-guild-ui-action="membership">Citizen / Patron membership</button>
@@ -212,7 +242,7 @@ function renderGuildTab(){
     const own=globalThis.CivweaveGuildOwnerManagementV1?.ownedGuild?.();
     const founded=own?'<strong class="cw-guild-kicker">Guildkeeper</strong><button type="button" data-guild-ui-action="founder-manage">Manage my founded Guild · '+guildEsc(own.displayName||own.origin)+'</button>':'';
     saved.innerHTML=founded+(rows.length?'<strong class="cw-guild-kicker">Your logged-in Guilds</strong>'+rows.map(row=>
-      `<button type="button" data-guild-ui-action="switch" data-guild-node="${guildEsc(row.nodeId)}" data-guild-origin="${guildEsc(row.origin)}"><span>${guildEsc(row.origin.replace(/^https:\/\//,''))} · ${guildEsc(row.seatClass||'Hero')}</span><span>${guild&&guild.origin===row.origin?'Selected':'Select'}</span></button>`).join(''):'<p>Joined Guilds from this browser session appear here. Your device-bound login can be restored after a restart by choosing the Guild again.</p>');
+      `<button type="button" data-guild-ui-action="switch" data-guild-node="${guildEsc(row.nodeId)}" data-guild-origin="${guildEsc(row.origin)}"><span>${guildEsc(row.origin.replace(/^https:\/\//,''))} · ${guildEsc(row.seatClass||'Hero')}</span><span>${guild&&guild.origin===row.origin?'✓ Selected':'→ Switch'}</span></button>`).join(''):'<p>Joined Guilds from this browser session appear here. Your device-bound login can be restored after a restart by choosing the Guild again.</p>');
   }
 }
 async function refreshGuildAccess(){

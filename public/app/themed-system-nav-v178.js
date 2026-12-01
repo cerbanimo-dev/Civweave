@@ -238,6 +238,11 @@ html.cw-themed-system-nav-active[data-cw-themed-current="living-school"] .ls-com
 #${NAV_ID} .cw-nav-utilities{grid-template-columns:repeat(4,minmax(0,1fr))}
 #${NAV_ID} .cw-nav-tools,#${NAV_ID} .cw-nav-direct{flex-direction:row;gap:6px;min-height:44px;padding:2px 6px;font-size:11px;background:#18334a;border-color:#64cce673}
 #${NAV_ID} [data-cw-nav-direct="map"]{grid-column:3;grid-row:1}
+#${NAV_ID} .cw-nav-utilities:has(#cw-persistent-shell-actions-v1){grid-template-columns:repeat(5,minmax(0,1fr))}
+#${NAV_ID} .cw-nav-utilities:has(#cw-persistent-shell-actions-v1) [data-cw-nav-direct="map"]{grid-column:4}
+#${NAV_ID} .cw-nav-utilities:has(#cw-persistent-shell-actions-v1) .cw-nav-tools{grid-column:5}
+@media(max-width:680px){#${NAV_ID} .cw-nav-utilities:has(#cw-persistent-shell-actions-v1) :is(.cw-nav-tools,.cw-nav-direct){flex-direction:column;gap:1px;padding:2px;font-size:10px}#${NAV_ID} .cw-nav-utilities:has(#cw-persistent-shell-actions-v1) :is(.cw-nav-tools,.cw-nav-direct) img{width:22px;height:22px}}
+
 #${NAV_ID} .cw-nav-tools{grid-column:4}
 #${NAV_ID} .cw-nav-tools img,#${NAV_ID} .cw-nav-direct img{width:28px;height:28px}
 #${NAV_ID} .cw-themed-system-button{flex-direction:column;gap:1px;padding:2px}
