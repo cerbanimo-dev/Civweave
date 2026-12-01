@@ -1,7 +1,7 @@
 (()=>{
 'use strict';
 
-const VERSION='1.0.165';
+const VERSION='1.0.166';
 const REVISION='browser-install-boundary-v228-ios-webview-session-v1-ledger-contract-v1-moss-capability-eager-v1-moss-plan-approval-button-v1';
 const params=new URLSearchParams(location.search);
 const requestedRelease=/^\d+\.\d+\.\d+$/.test(params.get('version')||'')?params.get('version'):VERSION;
