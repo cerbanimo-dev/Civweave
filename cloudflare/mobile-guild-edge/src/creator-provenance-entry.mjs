@@ -108,7 +108,7 @@ export class CivweaveGuildCapacityState extends BaseGuildCapacityState{
     const session=this.sessionForHash({tokenHash,requestedNodeId});
     if(!session?.ok)throw Object.assign(new Error(session?.error||'Guild session is invalid.'),{status:session?.status||401});
     const guildId=this.baseStatus().guildId;
-    const outcome=await executeGuildQuestAction(this.ctx.storage,{guildId,nodeId:session.nodeId,userId:session.userId},action,input);
+    const outcome=await executeGuildQuestAction(this.ctx.storage,{guildId,nodeId:session.nodeId,userId:session.userId},action,input,{isCurrentMember:userId=>{const member=this.memberByUser(userId);return Boolean(member&&!isBanned(this.sql,userId,{credentialHash:member.credential_hash}))}});
     // Publishing work is authorship, not accepted evidence of completed work.
     // Independent reviews or physical verification determine proposal eligibility.
     return outcome;

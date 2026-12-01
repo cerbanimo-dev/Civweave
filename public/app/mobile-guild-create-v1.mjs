@@ -24,7 +24,14 @@ function normalizeCharterContext(value){if(!value)return urlCharterContext();con
 async function loadClassic(src,globalName){
   if(globalThis[globalName])return globalThis[globalName];
   if(typeof document==='undefined')throw new Error(`${globalName} is not available in this runtime.`);
-  await new Promise((resolve,reject)=>{const existing=[...(document.scripts||[])].find(script=>String(script.src||'').includes(src));if(existing){if(globalThis[globalName])return resolve();existing.addEventListener('load',resolve,{once:true});existing.addEventListener('error',()=>reject(new Error(`Could not load ${src}.`)),{once:true});return}const script=document.createElement('script');script.src=src;script.async=true;script.onload=resolve;script.onerror=()=>reject(new Error(`Could not load ${src}.`));document.head.append(script)});
+  await new Promise((resolve,reject)=>{
+    const existing=[...(document.scripts||[])].find(script=>String(script.src||'').includes(src)),script=existing||document.createElement('script');
+    const finish=error=>{clearTimeout(timer);script.removeEventListener('load',loaded);script.removeEventListener('error',failed);if(error){script.remove();reject(error)}else resolve()};
+    const loaded=()=>finish(globalThis[globalName]?null:new Error(`${globalName} did not become available.`)),failed=()=>finish(new Error(`Could not load ${src}. Check your connection and try again.`));
+    const timer=setTimeout(()=>finish(new Error(`Loading ${src} timed out. Check your connection and try again.`)),15000);
+    script.addEventListener('load',loaded,{once:true});script.addEventListener('error',failed,{once:true});
+    if(!existing){script.src=src;script.async=true;document.head.append(script)}
+  });
   if(!globalThis[globalName])throw new Error(`${globalName} did not become available.`);return globalThis[globalName];
 }
 export async function ensurePocketMesh(){return loadClassic('/app/local-object-mesh-v146.js','CivweaveLocalMeshV146')}
@@ -165,6 +172,42 @@ export async function attachCloudflareEdge({primaryOrigin}={}){
 
 export function mobileGuildStatus(){const state=read();return state?Object.freeze({...state,deployUrl:cloudflareDeployUrl()}):null}
 
+// An explicit continuation uses the same resident admission and selection owner
+// as the Guild tab. Founding credentials never become a resident session.
+export async function continueMobileGuild(){
+  const state=read();
+  if(!state?.guildId||state.cloudAttached!==true||!state.primaryOrigin)throw new Error('Pair this local Guild with its public edge before signing in. Your local Guild remains on this device.');
+  const url=new URL(state.primaryOrigin);
+  if(url.protocol!=='https:'||url.username||url.password)throw new Error('This Guild needs its own valid HTTPS public edge before signing in.');
+  const origin=url.origin,guildId=clean(state.guildId,180),deviceId=clean(state.deviceId,300);
+  const assertCurrentGuild=()=>{
+    const current=read();
+    if(current?.cloudAttached!==true||current?.guildId!==guildId||current?.deviceId!==state.deviceId||current?.primaryOrigin!==state.primaryOrigin)throw new Error('The local Guild changed during sign-in. Check the current Guild and try again.');
+  };
+  const response=await fetch(new URL('/api/guild/status',origin),{cache:'no-store',redirect:'error',credentials:'omit',signal:globalThis.AbortSignal?.timeout?.(15000),headers:{accept:'application/json'}}),live=await response.json().catch(()=>({}));
+  if(!response.ok)throw new Error(live?.error||`This Guild could not be reached (HTTP ${response.status}). Its local identity and public-edge pairing are still saved.`);
+  if(live?.ok!==true||live.claimed!==true||live.guildId!==guildId||!deviceId||live.foundingDeviceId!==deviceId)throw new Error('The public edge does not match this local Guild and its founding device. Check the paired Guild before signing in.');
+  const nodes=(Array.isArray(live.infrastructure?.starterNodes)?live.infrastructure.starterNodes:[]).slice(0,12).filter(row=>{
+    try{const nodeUrl=new URL(row.publicOrigin);return /^[A-Za-z0-9_-]{1,180}$/.test(row.nodeId)&&nodeUrl.protocol==='https:'&&!nodeUrl.username&&!nodeUrl.password&&nodeUrl.origin===origin}catch{return false}
+  });
+  if(live.infrastructure?.status!=='ready'||!nodes.length)throw new Error('This Guild public edge is paired, but its member service is not ready yet. Try again after the Guild Cloud finishes setup.');
+  const access=await loadClassic('/app/host-node-session-v1.js?v=1.0.138-first-guild-continuation','CivweaveHostNodeSessionV1');
+  if(access.verifiedMemberLogin!==true||!access.join||!access.status||!access.selectSession)throw new Error('Refresh Civweave to load the current Guild member sign-in, then try again.');
+  assertCurrentGuild();
+  const priorSelection=access.selectedOrigin(),prior=access.sessionFor(origin),requestedNodeId=nodes.some(row=>row.nodeId===prior?.nodeId)?prior.nodeId:nodes[0].nodeId;
+  let joined;
+  try{joined=await access.join(origin,{nodeId:requestedNodeId,requireMemberSession:true})}
+  catch(error){if([404,405].includes(error?.status))throw new Error('This older Guild Cloud does not support member sign-in yet. Update its Guild Cloud, then try again. Your local Guild and pairing remain saved.');throw error}
+  const session=joined?.session;
+  if(joined?.legacy===true||session?.authMode==='legacy-guildkeeper'||session?.origin!==origin||session?.nodeId!==requestedNodeId||!session?.userId)throw new Error('The Guild did not return a matching authenticated member session.');
+  const verified=await access.status(session.nodeId,{requireMemberSession:true});
+  if(verified?.ok!==true||verified.legacy===true||verified.nodeId!==session.nodeId||verified.userId!==session.userId||verified.member?.nodeId!==session.nodeId||verified.member?.userId!==session.userId||verified.capacity?.guildId!==guildId)throw new Error('The member status does not match this Guild. Sign-in is not ready; try again.');
+  assertCurrentGuild();
+  if(access.selectedOrigin()!==priorSelection&&access.selectedOrigin()!==origin)throw new Error('Your selected Guild changed during sign-in. Return here when you want to continue into this Guild.');
+  access.selectSession({origin,nodeId:session.nodeId,displayName:state.displayName});
+  return Object.freeze({guildId,nodeId:session.nodeId,displayName:clean(state.displayName,120)||guildId,memberReady:true});
+}
+
 async function geolocationPermissionState(){try{return clean((await globalThis.navigator?.permissions?.query?.({name:'geolocation'}))?.state,40)||'prompt'}catch{return'prompt'}}
 function selfHealPublicDirectory(){
   const eligible=()=>{const state=read();return state?.cloudAttached&&state?.primaryOrigin?state:null};
@@ -189,6 +232,6 @@ function selfHealPublicDirectory(){
   return true;
 }
 
-export const CivweaveMobileGuildCreateV1=Object.freeze({schema:MOBILE_GUILD_CREATE_SCHEMA,ensurePocketMesh,createGuildId,cloudflareDeployUrl,prepareCloudflareEdge,bestGuildLocation,captureGuildLocation,registerMobileGuildDirectory,updateMobileGuildLocation,createMobileGuild,attachCloudflareEdge,mobileGuildStatus,urlCharterContext,selfHealPublicDirectory});
+export const CivweaveMobileGuildCreateV1=Object.freeze({schema:MOBILE_GUILD_CREATE_SCHEMA,ensurePocketMesh,createGuildId,cloudflareDeployUrl,prepareCloudflareEdge,bestGuildLocation,captureGuildLocation,registerMobileGuildDirectory,updateMobileGuildLocation,createMobileGuild,attachCloudflareEdge,mobileGuildStatus,continueMobileGuild,urlCharterContext,selfHealPublicDirectory});
 globalThis.CivweaveMobileGuildCreateV1=CivweaveMobileGuildCreateV1;
 selfHealPublicDirectory();

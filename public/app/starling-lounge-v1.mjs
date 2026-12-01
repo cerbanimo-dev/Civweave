@@ -132,7 +132,7 @@ function setup(){
     </section>
   <section class="sl-card sl-conversation" data-sl-panel="conversation" aria-label="Collective dialogue">
    <div class="sl-panel-title"><div><span class="sl-kicker">02 · THE HEARTH</span><h2>Conversation and decisions</h2></div><span class="sl-mini-pill" data-sl-transcript-count>0 signed turns</span></div>
-   <div class="sl-flex sl-run"><button type="button" class="sl-strong" data-sl-action="turn">Run one local turn</button><button type="button" data-sl-action="round">Run 3-person round</button></div>
+   <div class="sl-flex sl-run"><button type="button" class="sl-strong" data-sl-action="turn">Play next encounter</button><button type="button" data-sl-action="round">Play 3-beat scene</button><button type="button" data-sl-action="cloud-pve">Play cloud PvE beat</button></div>
    <p class="sl-status" data-sl-turn-status>No local model run has started. Runs are explicitly started and never use hosted credits.</p>
    <section class="sl-storyline" aria-label="Signed PvE storyline timeline" data-sl-storyline></section><div class="sl-feed" data-sl-feed aria-live="polite"></div>
    <form class="sl-compose" data-sl-form><label for="cw-sl-message">Message or brief for selected resident</label><textarea id="cw-sl-message" maxlength="1500" placeholder="Share a question or focused task. For a Starling persona, use Run one local turn to generate a signed response." required></textarea><button type="submit" class="sl-strong">Open addressed draft in Civweave chat</button></form>
@@ -188,7 +188,7 @@ function setup(){
      <details><summary>Read today's report</summary><pre data-sl-report-preview style="white-space:pre-wrap;overflow-wrap:anywhere;max-height:20rem;overflow:auto"></pre></details>
    </section>
    <div class="sl-operation-block"><h3>Browser-local collective</h3><div class="sl-flex sl-autopilot"><button type="button" data-sl-action="worker-toggle">Enable local autopilot</button><button type="button" data-sl-action="worker-review" hidden>Review interrupted run</button></div><p class="sl-status" data-sl-worker-status>Off · Guildkeeper opt-in required · runs only while Lounge is open.</p></div>
-   <section class="sl-host-panel sl-operation-block" aria-label="Local execution host"><h3>Device execution host</h3><p class="sl-sub">Resume approved local drafts after leaving the commune. No task claims or spending.</p><label>Backend <select data-sl-host-kind><option value="termux">Termux companion · port 8767</option><option value="android">Android native bridge · WorkManager</option></select></label><div class="sl-flex"><button type="button" data-sl-action="host-connect">Connect</button><button type="button" data-sl-action="host-submit">Queue local draft</button><button type="button" data-sl-action="host-refresh">Refresh jobs</button></div><div class="sl-flex"><button type="button" data-sl-action="host-enable">Enable host autopilot</button><button type="button" data-sl-action="host-disable">Disable host autopilot</button></div><p class="sl-status" data-sl-host-status role="status">Choose a host and connect.</p><pre data-sl-host-output class="sl-host-output"></pre><button type="button" data-sl-action="host-import">Import completed draft for Guild review</button></section>
+   <section class="sl-host-panel sl-operation-block" aria-label="Local execution host"><h3>Device execution host</h3><p class="sl-sub">Resume approved local drafts after leaving the commune. No task claims or spending.</p><label>Backend <select data-sl-host-kind><option value="termux">Termux companion · port 8767</option><option value="android">Android native bridge · WorkManager</option></select></label><div class="sl-flex"><button type="button" data-sl-action="host-connect">Connect</button><button type="button" data-sl-action="host-submit">Queue local PvE improv scene</button><button type="button" data-sl-action="host-refresh">Refresh jobs</button></div><div class="sl-flex"><button type="button" data-sl-action="host-enable">Enable host autopilot</button><button type="button" data-sl-action="host-disable">Disable host autopilot</button></div><p class="sl-status" data-sl-host-status role="status">Choose a host and connect.</p><pre data-sl-host-output class="sl-host-output"></pre><button type="button" data-sl-action="host-import">Import completed draft for Guild review</button></section>
    <details class="sl-toolbench sl-operation-block"><summary>Collective toolbench · installed capabilities</summary><div data-sl-toolbench></div></details>
    <p class="sl-scene-disclaimer">Inference is local unless a separately authorized hosted route is selected. The visual commune never spends neurons or changes permissions by itself.</p>
   </aside>
@@ -329,9 +329,10 @@ function renderSpeaker(){
   $('[data-sl-stage-name]').textContent=person.name+' · '+person.role;
   $('[data-sl-summary]').textContent=person.goal+'. '+(person.style||'Guide activity is shown only when an authenticated service reports it.');
   $('[data-sl-focus-status]').textContent=presenceFor(person.id).label;
-  const turn=$('[data-sl-action=turn]'),round=$('[data-sl-action=round]');
+  const turn=$('[data-sl-action=turn]'),round=$('[data-sl-action=round]'),cloud=$('[data-sl-action=cloud-pve]');
   if(turn)turn.disabled=state.turnsRunning||!fleetIsGuild()||!STARLING_PERSONAS[state.selectedAgent];
   if(round)round.disabled=state.turnsRunning||!fleetIsGuild()||!STARLING_PERSONAS[state.selectedAgent];
+  if(cloud)cloud.disabled=state.turnsRunning||!fleetIsGuild()||!STARLING_PERSONAS[state.selectedAgent];
   renderPresence();
 }
 function setView(view){
@@ -562,7 +563,7 @@ function render(){
   if(!state.root)return;
   $('[data-sl-guild]').textContent=state.guild?.name||state.guild?.displayName||state.guild?.id||'Guild not selected';
   renderSpeaker();renderFeed();renderWork();renderFleetScopes();
-  const button=$('[data-sl-action=turn]');if(button){button.disabled=state.turnsRunning||!fleetIsGuild()||!STARLING_PERSONAS[state.selectedAgent];button.textContent=state.turnsRunning?'Generating local turn…':'Run one local turn'}
+  const button=$('[data-sl-action=turn]');if(button){button.disabled=state.turnsRunning||!fleetIsGuild()||!STARLING_PERSONAS[state.selectedAgent];button.textContent=state.turnsRunning?'Generating scene…':'Play next encounter'}
   const round=$('[data-sl-action=round]');if(round)round.disabled=state.turnsRunning||!fleetIsGuild()||!STARLING_PERSONAS[state.selectedAgent];
   const control=$('[data-sl-action=worker-toggle]');if(control){control.disabled=state.workerLoading;control.textContent=state.workerEnabled?'Disable local autopilot':'Enable local autopilot'}
   const worker=$('[data-sl-worker-status]');if(worker)worker.textContent=state.workerMessage;
@@ -703,6 +704,7 @@ function click(event){
   }
   if(cmd==='turn'&&fleetIsGuild())void runLocalTurn();
   if(cmd==='round'&&fleetIsGuild())void runLocalRound();
+  if(cmd==='cloud-pve'&&fleetIsGuild())void runCloudPveTurn();
   if(cmd==='worker-toggle')void toggleWorker();
   if(cmd==='worker-review')void reviewWorkerInterruption();
   if(cmd==='host-connect')void connectHost();
@@ -731,7 +733,22 @@ async function turnService(){
     readSharedConfig:(...args)=>globalThis.CivweaveModelRuntime?.readSharedConfig?.(...args),
     normalizeConfig:(...args)=>globalThis.CivweaveModelRuntime?.normalizeConfig?.(...args),
     endpointLeavesDevice:(...args)=>globalThis.CivweaveModelRuntime?.endpointLeavesDevice?.(...args),
-    generate:(...args)=>globalThis.CivweaveModelRuntime?.generate?.(...args)??Promise.reject(new Error('The selected Civweave model runtime is unavailable.'))
+    generate:(...args)=>globalThis.CivweaveModelRuntime?.generate?.(...args)??Promise.reject(new Error('The selected Civweave model runtime is unavailable.')),
+    cloudGenerate:async request=>{
+      const router=globalThis.CivweaveServerAIRouterV301;
+      const session=router?.mobileGuildCapacitySession?.();
+      if(!session?.guildId||session.guildId!==request.guildId)
+        throw new Error('Select and pair this Guild’s Cloudflare AI node before running a cloud PvE beat.');
+      const packet=await router.handle({
+        guildId:request.guildId,purpose:request.purpose,requestId:request.requestId,
+        messages:request.messages,maxTokens:Math.min(440,request.maxTokens||440),
+        allowLifetimeCredits:false,config:{provider:'cloudflare-workers-ai'},
+        executionProfile:'interactive'
+      });
+      if(packet?.handled!==true||packet?.result?.status!=='success')
+        throw new Error(packet?.result?.error?.message||'Guild Cloudflare AI generation did not succeed.');
+      return packet.result;
+    }
   };
   state.turnMesh=mesh;
   state.turnService=turns.createCollectiveTurnService({mesh,model:proxy,founder:mobile.mobileGuildStatus});
@@ -855,30 +872,30 @@ async function runLocalTurn(){
   const guild=state.guild,personaId=state.selectedAgent;
   if(!STARLING_PERSONAS[personaId])return;
   state.activePersona=personaId;state.turnsRunning=true;state.turnError='';
-  state.turnMessage='The selected local model is generating one turn. No cloud budget or automatic loop is enabled.';
+  state.turnMessage='The selected local model is improvising one fictional PvE encounter. No cloud budget or automatic loop is enabled.';
   render();
   try{
     await globalThis.CivweaveFamilyAILoaderV105?.ensure?.();
     const service=await turnService();
-    await service.runOneTurn({guildId:guild.id,personaId,taskPrompt:await optionalHarmlessContext(await worldObservationPrompt($('#cw-sl-message')?.value))});
+    await service.runOneTurn({guildId:guild.id,personaId,storyMode:'pve',taskPrompt:await optionalHarmlessContext(await worldObservationPrompt($('#cw-sl-message')?.value))});
     if(state.guild?.id===guild.id){$('#cw-sl-message').value='';state.turnMessage='Local model turn saved and signed to Guild mesh.';await refreshTurns()}
   }catch(error){if(state.guild?.id===guild.id)state.turnError=clean(String(error?.message||error),500)}
   finally{state.activePersona=null;state.turnsRunning=false;if(state.guild?.id===guild.id)render()}
 }
 async function runLocalRound(){
-  if(state.turnsRunning||!state.guild)return;
+  if(state.turnsRunning||!fleetIsGuild())return;
   const guild=state.guild;
   if(!STARLING_PERSONAS[state.selectedAgent])return;
   const ids=Object.keys(STARLING_PERSONAS),start=ids.indexOf(state.selectedAgent);
   const personas=[0,1,2].map(offset=>ids[(Math.max(0,start)+offset)%ids.length]);
   state.activePersona=personas[0];state.turnsRunning=true;state.turnError='';
-  state.turnMessage='Starting a 3-person sequential local round. Each signed response will be saved before the next persona runs.';
+  state.turnMessage='Starting a three-beat local PvE scene. Each signed response will be saved before the next persona runs.';
   render();
   try{
     await globalThis.CivweaveFamilyAILoaderV105?.ensure?.();
     const service=await turnService();
     const result=await service.runRound({
-      guildId:guild.id,personas,taskPrompt:await optionalHarmlessContext(await worldObservationPrompt($('#cw-sl-message')?.value)),
+      guildId:guild.id,personas,storyMode:'pve',taskPrompt:await optionalHarmlessContext(await worldObservationPrompt($('#cw-sl-message')?.value)),
       onTurn:(record,completed,total)=>{
         if(state.guild?.id===guild.id){
           state.turnMessage=completed+'/'+total+' personas have submitted signed local turns.';
@@ -898,7 +915,31 @@ async function runLocalRound(){
       state.turnError='Round stopped; previously signed turns remain saved. '+clean(String(error?.message||error),400);
       await refreshTurns();
     }
-  }finally{state.turnsRunning=false;if(state.guild?.id===guild.id)render()}
+  }finally{state.activePersona=null;state.turnsRunning=false;if(state.guild?.id===guild.id)render()}
+}
+
+async function runCloudPveTurn(){
+  if(state.turnsRunning||!fleetIsGuild())return;
+  const guild=state.guild,personaId=state.selectedAgent;
+  if(!STARLING_PERSONAS[personaId])return;
+  const session=globalThis.CivweaveServerAIRouterV301?.mobileGuildCapacitySession?.();
+  if(!session||session.guildId!==guild.id){
+    state.turnError='Pair this Guild’s Cloudflare AI node to this phone before starting cloud PvE.';
+    render();return;
+  }
+  if(globalThis.confirm?.('Spend up to one capped Guild-owned Cloudflare AI generation for a fictional PvE beat? Four cloud beats are allowed per UTC day; lifetime credits cannot be used.')!==true)return;
+  state.activePersona=personaId;state.turnsRunning=true;state.turnError='';
+  state.turnMessage='Generating one metered Guild cloud PvE beat. Fiction cannot complete a real Quest.';
+  render();
+  try{
+    const service=await turnService();
+    await service.runOneTurn({
+      guildId:guild.id,personaId,storyMode:'pve',inference:'cloud',
+      taskPrompt:await optionalHarmlessContext(await worldObservationPrompt($('#cw-sl-message')?.value))
+    });
+    if(state.guild?.id===guild.id){$('#cw-sl-message').value='';state.turnMessage='Cloud PvE beat signed to Guild mesh; the Guild-owned node records the actual usage.';await refreshTurns()}
+  }catch(error){if(state.guild?.id===guild.id)state.turnError=clean(String(error?.message||error),500)}
+  finally{state.activePersona=null;state.turnsRunning=false;if(state.guild?.id===guild.id)render()}
 }
 
 
@@ -1143,7 +1184,7 @@ async function toggleWorker(){
       // visible opt-in control. It does not grant Quest/task/tool authority.
       await worker.enable(guild.id,{confirmConsent:()=>true,intervalMinutes:60,dailyLimit:4});
       await globalThis.CivweaveFamilyAILoaderV105?.ensure?.();
-      state.workerEnabled=true;state.workerMessage='Local autopilot enabled · up to 4 turns/day, one per hour while Lounge is open.';
+      state.workerEnabled=true;state.workerMessage='Local PvE autopilot enabled · up to 4 turns/day, one per hour while Lounge is open.';
       await worker.start(guild.id,{onStatus:result=>{
         if(state.guild?.id!==guild.id||state.root?.hidden)return;
         state.workerMessage='Autopilot: '+result.status+(result.error?' · '+result.error:'');
@@ -1246,7 +1287,7 @@ async function submitHostDraft(){
     const intention=await selectedFoundingIntention(),guildId=state.guild.id,model='qwen35-4b-native';
     const job=await state.hostTransport.submit({
       jobId:crypto.randomUUID().replaceAll('-',''),guildId,personaId:state.selectedAgent,
-      model,intention,brief:clean($('#cw-sl-message')?.value,1200),maxTokens:440
+      model,intention,brief:clean($('#cw-sl-message')?.value,1200)||'Improvise the next fictional PvE encounter from this Guildkeeper story premise. Let the environment challenge the cast; leave a cost and next hook.',maxTokens:440
     });
     state.hostJob=job;
     try{await archivePairedHostJobs(state.guild,[job])}catch(error){state.reportMessage='Host report sync needs review: '+clean(String(error?.message||error),220)}

@@ -29,9 +29,56 @@ test('storage constructor and request failures reject as UNKNOWN and close any o
  const unopened=harness();unopened.env.indexedDB.open=()=>{throw Error('open constructor failed')};let error;await unopened.env.dbGet('guild').catch(e=>error=e);assert.equal(error.code,'CIVWEAVE_RELEASE_STORAGE_UNAVAILABLE');assert.equal(unopened.timers.size,0);
  for(const constructor of [true,false]){const h=harness();if(constructor)h.db.transaction=()=>{throw Error('transaction constructor failed')};let failed;const pending=h.env.dbGet('guild').catch(e=>failed=e);h.success();await flush();if(!constructor){h.requests[0].error=Error('read failed');h.requests[0].onerror()}await pending;assert.equal(failed.code,'CIVWEAVE_RELEASE_STORAGE_UNAVAILABLE');assert.equal(h.closes,1);assert.equal(h.timers.size,0)}
 });
-function workerHarness(mode){const c=clock(),handlers={},network=[],writes=[],opens=[];let claims=0;const db={close(){},objectStoreNames:{contains:()=>true},transaction(){const tx={objectStore(){return {get(key){const r={};queueMicrotask(()=>{r.result=mode==='signed'?(key==='guild'?{origin:'https://guild.test'}:key==='activeRelease'?{cacheName:'signed-cache',releaseId:'trusted'}:undefined):null;r.onsuccess?.();queueMicrotask(()=>tx.oncomplete?.())});return r}}},abort(){tx.onabort?.()}};return tx}};const env={URL,Request,Response,Headers,TextEncoder,Uint8Array,Map,Set,Promise,AbortController,setTimeout:c.setTimeout,clearTimeout:c.clearTimeout,console:{warn(){}},indexedDB:{open(){if(mode==='constructor')throw Error('database constructor failed');const r={};opens.push(r);if(mode!=='pending')queueMicrotask(()=>{if(mode==='error'){r.error=Error('selection database unavailable');r.onerror?.()}else if(mode==='blocked')r.onblocked?.();else{r.result=db;r.onsuccess?.()}});return r}},fetch:async request=>{network.push(request);return new Response('ORIGIN',{headers:{'content-type':'text/html'}})},caches:{open:async name=>({put:async()=>writes.push(name),match:async request=>name==='signed-cache'?new Response('SIGNED',{headers:{'content-type':/\.m?js$/.test(new URL(request.url).pathname)?'application/javascript':new URL(request.url).pathname.endsWith('.css')?'text/css':'text/html'}}):null})},self:{location:{origin:'https://civweave.test',hostname:'civweave.test'},addEventListener(type,fn){(handlers[type]??=[]).push(fn)},clients:{matchAll:async()=>[],claim:async()=>{claims++}}}};vm.runInNewContext(source,env);let response;return {...c,network,writes,opens,get claims(){return claims},activate(){let task;handlers.activate[0]({waitUntil(p){task=p}});return task},request(){handlers.fetch[0]({request:{method:'GET',mode:'navigate',url:'https://civweave.test/app/working-campus-v440.html'},stopImmediatePropagation(){},waitUntil(p){p.catch(()=>{})},respondWith(p){response=p}});return response}}}
+function workerHarness(mode){const c=clock(),handlers={},network=[],writes=[],opens=[];let claims=0;const db={close(){},objectStoreNames:{contains:()=>true},transaction(){const tx={objectStore(){return {get(key){const r={};queueMicrotask(()=>{r.result=mode==='signed'?(key==='guild'?{origin:'https://guild.test'}:key==='activeRelease'?{cacheName:'signed-cache',releaseId:'trusted'}:undefined):null;r.onsuccess?.();queueMicrotask(()=>tx.oncomplete?.())});return r}}},abort(){tx.onabort?.()}};return tx}};const env={URL,Request,Response,Headers,TextEncoder,Uint8Array,Map,Set,Promise,AbortController,setTimeout:c.setTimeout,clearTimeout:c.clearTimeout,console:{warn(){}},indexedDB:{open(){if(mode==='constructor')throw Error('database constructor failed');const r={};opens.push(r);if(mode!=='pending')queueMicrotask(()=>{if(mode==='error'){r.error=Error('selection database unavailable');r.onerror?.()}else if(mode==='blocked')r.onblocked?.();else{r.result=db;r.onsuccess?.()}});return r}},fetch:async request=>{network.push(request);return new Response('ORIGIN',{headers:{'content-type':'text/html'}})},caches:{open:async name=>({put:async()=>writes.push(name),match:async request=>name==='signed-cache'?new Response('SIGNED',{headers:{'content-type':new URL(request.url).pathname.endsWith('.png')?'image/png':new URL(request.url).pathname.endsWith('.webp')?'image/webp':/\.m?js$/.test(new URL(request.url).pathname)?'application/javascript':new URL(request.url).pathname.endsWith('.css')?'text/css':'text/html'}}):null})},self:{location:{origin:'https://civweave.test',hostname:'civweave.test'},addEventListener(type,fn){(handlers[type]??=[]).push(fn)},clients:{matchAll:async()=>[],claim:async()=>{claims++}}}};vm.runInNewContext(source,env);let response;return {...c,network,writes,opens,get claims(){return claims},activate(){let task;handlers.activate[0]({waitUntil(p){task=p}});return task},request(){handlers.fetch[0]({request:{method:'GET',mode:'navigate',url:'https://civweave.test/app/working-campus-v440.html'},stopImmediatePropagation(){},waitUntil(p){p.catch(()=>{})},respondWith(p){response=p}});return response}}}
 for(const mode of ['pending','blocked','error','constructor'])test('unreadable release selection ('+mode+') returns visible recovery and never bypasses unknown Guild authority',async()=>{const h=workerHarness(mode),pending=h.request();if(mode==='pending')await h.advance(1200);await flush();const response=await pending;assert.equal(response.status,503);assert.match(await response.text(),/navigation recovery|could not open|recovery/i);assert.equal(h.network.length,0);assert.equal(h.writes.length,0)});
 test('a readable empty selection retains origin transport while a complete signed Guild remains exclusive',async()=>{for(const mode of ['origin','signed']){const h=workerHarness(mode),response=await h.request();assert.equal(response.status,200);assert.equal(await response.text(),mode==='signed'?'SIGNED':'ORIGIN');assert.equal(h.network.length,mode==='signed'?0:1)}});
 test('unreadable storage can activate the fail-closed recovery worker without warming, purging or replacing authority',async()=>{
  for(const mode of ['pending','blocked','error','constructor']){const h=workerHarness(mode);let error;const activation=h.activate().catch(e=>error=e);if(mode==='pending')await h.advance(1200);await activation;assert.equal(error,undefined);assert.equal(h.claims,1);assert.equal(h.network.length,0);assert.equal(h.writes.length,0);const responsePromise=h.request();if(mode==='pending')await h.advance(1200);assert.equal((await responsePromise).status,503);assert.equal(h.network.length,0)}
+});
+
+function releaseBoundaryHarness({active=true,missing=false}={}){
+ const state={activeRelease:active?{cacheName:'trusted-cache',releaseId:'previous-signed-release',guildOrigin:'https://guild.test'}:null},deleted=[],notices=[];let originRequests=0;
+ const block=(start,end)=>source.slice(source.indexOf(start),source.indexOf(end,source.indexOf(start)+start.length));
+ const env={Map,Response,Headers,Request,URL,REVISION:'fixture-first-guild-content',WARM_PATHS:['/index.html','/app/commons-between-entry-v1.mjs'],
+  dbGet:async key=>state[key],dbDelete:async key=>{deleted.push(key);delete state[key]},notifyClients:async message=>notices.push(message),
+  cacheKey:path=>path,valid:response=>Boolean(response?.ok),head:response=>new Response(null,{status:response.status,headers:response.headers}),
+  caches:{open:async()=>({match:async path=>missing&&path==='/app/commons-between-entry-v1.mjs'?null:new Response('SIGNED')})},
+  guildConfig:async()=>({origin:'https://guild.test'}),self:{},
+  network:async()=>{originRequests++;return new Response('ORIGIN')},freshCached:async()=>null,legacyFallback:async()=>null
+ };
+ vm.runInNewContext(block('const guildCompatibility=new Map();','async function remoteTrustBundle(guild){')+block('async function activeGuildResponse(pathname,method,active){','async function network(request,pathname){')+block('async function responseFor(request,pathname){','async function warmOne(cache,pathname){'),env);
+ return {env,state,deleted,notices,get originRequests(){return originRequests},request:path=>env.responseFor({method:'GET',mode:'navigate'},path)};
+}
+test('an installed signed release missing a new capability stays selected and fails visibly without origin mixing',async()=>{
+ const h=releaseBoundaryHarness({missing:true});
+ for(const path of ['/app/commons-between.html','/app/commons-between-entry-v1.mjs']){
+  const response=await h.request(path);assert.equal(response.status,503);
+  assert.equal(response.headers.get('x-civweave-recovery'),'guild-release-incompatible');
+  assert.match(await response.text(),/complete.*signed.*package|signed.*release.*incomplete/i);
+ }
+ assert.equal(h.originRequests,0);assert.deepEqual(h.deleted,[]);
+ assert.equal(h.state.activeRelease.releaseId,'previous-signed-release');
+ assert.equal(h.notices.length,1,'An incompatible generation announces once, not on every asset request');
+ assert.equal(h.notices[0].type,'CIVWEAVE_GUILD_RELEASE_INCOMPATIBLE');
+});
+test('first selection without any installed signed package still uses the existing origin runtime',async()=>{
+ const h=releaseBoundaryHarness({active:false,missing:true}),response=await h.request('/app/commons-between.html');
+ assert.equal(response.status,200);assert.equal(await response.text(),'ORIGIN');assert.equal(h.originRequests,1);assert.deepEqual(h.deleted,[]);
+});
+test('a complete current signed package remains the exclusive runtime',async()=>{
+ const h=releaseBoundaryHarness(),response=await h.request('/app/commons-between.html');
+ assert.equal(response.status,200);assert.equal(await response.text(),'SIGNED');assert.equal(h.originRequests,0);assert.deepEqual(h.deleted,[]);
+});
+test('an incomplete installed cache can retry the same complete signed package without declaring it current',async()=>{
+ const manifest={releaseId:'same-signed-release'},calls=[];
+ const active={releaseId:manifest.releaseId,guildOrigin:'https://guild.test',cacheName:'trusted-cache'};
+ const start=source.indexOf('async function checkGuildRelease({force=false}={}){'),end=source.indexOf('async function notifyClients(message){',start);
+ const env={Date,Number,Request,Error,GUILD_CHECK_INTERVAL_MS:600000,NETWORK_TIMEOUT_MS:3200,
+  guildConfig:async()=>({origin:'https://guild.test'}),dbGet:async key=>key==='activeRelease'?active:null,dbPut:async()=>{},
+  remoteTrustBundle:async()=>({}),boundedFetch:async()=>({ok:true,status:200,json:async()=>manifest}),verifyManifest:async()=>{},
+  activeGuildRelease:async()=>({...active,compatible:false}),
+  installGuildRelease:async()=>{calls.push('install');return {releaseId:manifest.releaseId,cacheName:active.cacheName}},notifyClients:async()=>{}
+ };
+ vm.runInNewContext(source.slice(start,end),env);
+ const result=await env.checkGuildRelease({force:true});assert.equal(result.reason,'installed');assert.deepEqual(calls,['install']);
 });

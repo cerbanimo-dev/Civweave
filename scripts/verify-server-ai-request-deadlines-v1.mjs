@@ -17,7 +17,7 @@ const router=fs.readFileSync(routerPath,'utf8');
 const mesh=fs.readFileSync(meshPath,'utf8');
 const livingSchoolBudget=fs.readFileSync(livingSchoolBudgetPath,'utf8');
 
-assert.match(router,/1\.0\.124-server-ai-router-v301-explicit-long-deadlines/);
+assert.match(router,/1\.0\.125-server-ai-router-v301-guild-scope-cancellation/);
 assert.match(router,/CLOUDFLARE_REQUEST_TIMEOUT_MS=90_000/);
 assert.match(router,/MAX_EXPLICIT_REQUEST_TIMEOUT_MS=360_000/);
 assert.match(router,/Math\.min\(MAX_EXPLICIT_REQUEST_TIMEOUT_MS,Math\.floor\(raw\)\)/);

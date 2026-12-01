@@ -67,7 +67,7 @@
   "crossGuideContextPolicy": "explicit-handoff-or-user-directed-transfer-only",
   "humanOnboardingPolicy": {
     "owner": "public/app/new-user-onboarding-v1.js",
-    "activeSurface": "public/app/working-campus-v156.html",
+    "activeSurface": "public/app/working-campus-v440.html",
     "systems": [
       "civweave",
       "living-school",
@@ -76,7 +76,7 @@
       "anarchadia"
     ],
     "optional": true,
-    "autoOpen": "new-user-without-meaningful-prior-activity",
+    "autoOpen": "never; explicit Tour replay only",
     "replayControl": "data-cw-onboarding-replay",
     "capabilityOwnership": false
   },

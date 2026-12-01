@@ -1,7 +1,7 @@
 (()=>{
 'use strict';
 
-const VERSION='1.1.0-new-user-onboarding-ai-setup';
+const VERSION='1.2.0-new-user-onboarding-optional-setup';
 const STORAGE_KEY='civweave.onboarding.hero-tour.v1';
 const ROOT_ID='cw-new-user-onboarding-v1';
 if(globalThis.CivweaveNewUserOnboardingV1?.version===VERSION)return;
@@ -20,13 +20,13 @@ const EXPRESSIONS=Object.freeze({
 
 const STEPS=Object.freeze([
   Object.freeze({
-    system:'civweave',expression:'waving',kicker:'First, choose your AI',title:'Who will weave your world?',role:'Weaveling · AI setup guide',
+    system:'civweave',expression:'waving',kicker:'Start where you are',title:'One small step is enough.',role:'Weaveling · Your first guide',
     paragraphs:[
-      'Start with one system model. Use your own OpenAI API key or Gemini API key, or choose Local Only to keep using downloaded models and manual offline rules.',
-      'System mode lets your selected provider play the Loom, every character, and Lari. Binary mode gives the Loom to ChatGPT and the full cast—including Lari—to Gemini. Multiverse mode adds DeepSeek and Grok only after testing and separate approval.'
+      'Bring one thing you want to do, learn, or make. Begin with a task or a Quest and come back whenever you have a moment.',
+      'The five guides each have a place to help. You can explore at your own pace, use the tools you need, and leave the rest for later.'
     ],
-    connection:'API credentials are optional for Local Only. Cloud API billing is separate from consumer subscriptions. Your key belongs in the shared Settings screen, never a chat, Quest, Guild message, or world scene.',
-    handoff:'Weaveling will introduce the five connected systems as soon as your model choice is made.',next:'Meet Weaveling'
+    connection:'AI and offline downloads are optional. You can set them up later in Settings.',
+    handoff:'Meet the guides, or close the tour and begin.',next:'Meet Weaveling'
   }),
   Object.freeze({
     system:'civweave',expression:'waving',kicker:'Welcome, Hero',title:'An intention becomes a Quest.',role:'Weaveling · Quest guide',
@@ -122,7 +122,7 @@ function createRoot(){
   root.setAttribute('role','dialog');
   root.setAttribute('aria-modal','true');
   root.setAttribute('aria-labelledby','cw-onboarding-title');
-  root.innerHTML=`<div class="cw-onboarding-card"><header class="cw-onboarding-top"><small>Optional Civweave orientation</small><button class="cw-onboarding-skip" type="button" data-cw-onboarding-skip>Skip tour</button></header><nav class="cw-onboarding-rail" aria-label="Guide handoff order">${railMarkup()}</nav><div class="cw-onboarding-stage"><div class="cw-onboarding-character"><div class="cw-onboarding-avatar" role="img"></div></div><div class="cw-onboarding-copy"><p class="cw-onboarding-kicker"></p><h2 id="cw-onboarding-title"></h2><p class="cw-onboarding-role"></p><div data-cw-onboarding-paragraphs></div><div class="cw-onboarding-connection"></div><div class="cw-onboarding-ai-setup" data-cw-ai-setup-actions hidden><p>Choose one path to start:</p><div class="cw-onboarding-ai-choices"><button type="button" data-cw-ai-setup-openai>Connect ChatGPT / OpenAI API</button><button type="button" data-cw-ai-setup-gemini>Connect Gemini API</button><button type="button" data-cw-ai-setup-local>Local only · no API key</button></div><p class="cw-onboarding-ai-status" data-cw-ai-setup-status role="status" aria-live="polite"></p></div><div class="cw-onboarding-handoff"></div><p class="cw-onboarding-note">This tour explains the story-world language. The underlying technical systems remain local-first software, and none of these steps commits you to a Quest, Party, or Guild.</p><div class="cw-onboarding-actions"><div class="cw-onboarding-action-group"><button class="cw-onboarding-back" type="button" data-cw-onboarding-back>Back</button><button class="cw-onboarding-next" type="button" data-cw-onboarding-next></button></div><span class="cw-onboarding-progress" aria-live="polite"></span></div></div></div></div>`;
+  root.innerHTML=`<div class="cw-onboarding-card"><header class="cw-onboarding-top"><small>Optional Civweave orientation</small><button class="cw-onboarding-skip" type="button" data-cw-onboarding-skip>Skip tour</button></header><nav class="cw-onboarding-rail" aria-label="Guide handoff order">${railMarkup()}</nav><div class="cw-onboarding-stage"><div class="cw-onboarding-character"><div class="cw-onboarding-avatar" role="img"></div></div><div class="cw-onboarding-copy"><p class="cw-onboarding-kicker"></p><h2 id="cw-onboarding-title"></h2><p class="cw-onboarding-role"></p><div data-cw-onboarding-paragraphs></div><div class="cw-onboarding-connection"></div><details class="cw-onboarding-ai-setup" data-cw-ai-setup-actions hidden><summary>Optional AI setup</summary><p>You can connect an AI service now or return to this in Settings.</p><div class="cw-onboarding-ai-choices"><button type="button" data-cw-ai-setup-openai>Connect ChatGPT / OpenAI API</button><button type="button" data-cw-ai-setup-gemini>Connect Gemini API</button><button type="button" data-cw-ai-setup-local>Local only · no API key</button></div><p class="cw-onboarding-ai-status" data-cw-ai-setup-status role="status" aria-live="polite"></p></details><div class="cw-onboarding-handoff"></div><p class="cw-onboarding-note">Take what is useful. You can revisit this tour at any time.</p><div class="cw-onboarding-actions"><div class="cw-onboarding-action-group"><button class="cw-onboarding-back" type="button" data-cw-onboarding-back>Back</button><button class="cw-onboarding-next" type="button" data-cw-onboarding-next></button></div><span class="cw-onboarding-progress" aria-live="polite"></span></div></div></div></div>`;
   document.body.append(root);
   root.addEventListener('click',event=>{
     const stepButton=event.target.closest?.('[data-cw-onboarding-step]');
@@ -132,7 +132,7 @@ function createRoot(){
     if(event.target.closest?.('[data-cw-ai-setup-openai]')){beginProviderSetup('openai');return}
     if(event.target.closest?.('[data-cw-ai-setup-gemini]')){beginProviderSetup('gemini');return}
     if(event.target.closest?.('[data-cw-ai-setup-local]')){try{globalThis.CivweaveSettingsV320?.chooseLocalOnly?.();show(1)}catch(error){root.querySelector('[data-cw-ai-setup-status]').textContent=String(error?.message||error)}return}
-    if(event.target.closest?.('[data-cw-onboarding-next]')){if(index===0&&needsAISetup()){root.querySelector('[data-cw-ai-setup-status]').textContent='Connect one API provider or choose Local Only to continue. You can also skip and decide next time.';return}if(index>=STEPS.length-1)close('completed');else show(index+1)}
+    if(event.target.closest?.('[data-cw-onboarding-next]')){if(index>=STEPS.length-1)close('completed');else show(index+1)}
   });
   root.addEventListener('keydown',event=>{
     if(event.key==='Escape'){event.preventDefault();close('skipped');return}
@@ -168,7 +168,7 @@ function show(nextIndex){
   root.querySelector('.cw-onboarding-connection').textContent=step.connection;
   root.querySelector('.cw-onboarding-handoff').textContent=step.handoff;
   root.querySelector('[data-cw-ai-setup-actions]').hidden=index!==0;
-  if(index===0)root.querySelector('[data-cw-ai-setup-status]').textContent=needsAISetup()?'No API key configured. Cloud models are not required to continue locally.':'Your AI startup choice is already saved. You can change it under Settings.';
+  if(index===0)root.querySelector('[data-cw-ai-setup-status]').textContent=needsAISetup()?'No setup is needed to continue this tour.':'Your AI startup choice is already saved. You can change it under Settings.';
   const back=root.querySelector('[data-cw-onboarding-back]');back.hidden=index===0;
   root.querySelector('[data-cw-onboarding-next]').textContent=index===STEPS.length-1?step.next:`${step.next} →`;
   root.querySelector('.cw-onboarding-progress').textContent=`${index+1} of ${STEPS.length} · ${sprite.guide}`;
@@ -217,7 +217,7 @@ function boot(){
     resumeAfterSettings=false;
     if(!needsAISetup())open({force:true,step:1});
   });
-  if(shouldAutoOpen())requestAnimationFrame(()=>requestAnimationFrame(()=>open({force:true,step:needsAISetup()?0:1})));
+  // The Tour button remains available; never block a first Quest with a modal or API setup.
 }
 
 globalThis.CivweaveNewUserOnboardingV1=Object.freeze({version:VERSION,storageKey:STORAGE_KEY,steps:STEPS,sprites:SPRITES,open,close,reset,status,bindReplay,autoSkipsExistingActivity:true,soloAllowed:true,partyEncouraged:true,guildStewardLore:'Guildkeeper',artifactLanguage:'Weaveling=Quest; Moss=Learning Journey; Kamiya=Endeavor; Rook=Manifest',runtimeInjection:false,replayControl:true});

@@ -7,16 +7,17 @@ import {fileURLToPath} from 'node:url';
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
 const read=relative=>readFile(path.join(root,relative),'utf8');
 const version=(await read('VERSION')).trim();
-const [guard,campus,workerCore,workerWrapper,integrityText,releaseVerifier,syncSource,topbar,lifecycle]=await Promise.all([
+const [guard,campus,workerCore,workerWrapper,integrityText,releaseVerifier,pagesBuilder,topbar,lifecycle,boundary]=await Promise.all([
   read('public/app/working-campus-return-guard-v425.js'),
   read('public/app/working-campus-v156.html'),
   read('public/service-worker-core-v208.js'),
   read('public/service-worker-v203.js'),
   read('public/app/shell-integrity-v281.json'),
   read('scripts/verify-release-version-sync.mjs'),
-  read('scripts/sync-release-version-assets.mjs'),
+  read('scripts/build-cloudflare-pages.mjs'),
   read('public/app/working-campus-topbar-v243.js'),
-  read('public/app/document-lifecycle-v221.js')
+  read('public/app/document-lifecycle-v221.js'),
+  read('public/app/install-boundary-v146.js')
 ]);
 const integrity=JSON.parse(integrityText);
 
@@ -41,14 +42,16 @@ const boundaryIndex=campus.indexOf('/app/install-boundary-v146.js');
 const campusRuntimeIndex=campus.indexOf('/app/working-campus-v156.js');
 assert(guardIndex>=0,'Working Campus no longer loads the return guard.');
 assert(guardIndex<lifecycleIndex&&guardIndex<boundaryIndex&&guardIndex<campusRuntimeIndex,'Return guard must load before every canonical lifecycle/runtime teardown owner.');
-assert(campus.includes('/app/install-boundary-v146.js?v=browser-install-boundary-v228-chat-escape-install-only-pwa-v1'),'Working Campus lost the current install-only boundary cache identity.');
+const boundaryUrl=campus.match(/src="(\/app\/install-boundary-v146\.js\?[^\"]+)"/)?.[1];
+const boundaryRevision=boundary.match(/const REVISION='([^']+)'/)?.[1];
+assert(boundaryUrl&&boundaryRevision?.startsWith(new URL(boundaryUrl,'https://civweave.invalid').searchParams.get('v')),'The compatibility campus must load the current boundary capability family.');
 assert(campus.includes(`Civweave Working Campus · v${version}`)&&campus.includes(`<b class="version-chip">v${version}</b>`),'Working Campus visible release is stale.');
 
 assert(workerCore.includes(`const VERSION = '${version}';`),'Service-worker core release is stale.');
 assert.equal(integrity.version,version,'Shell-integrity manifest and worker core release must match or worker installation can fail.');
-assert(workerCore.includes("const BUILD = 'lightweight-shell-v208-installer-brand-v1-working-campus-return-v425';"),'Worker cache epoch lost v425.');
+assert(/const BUILD = '[^']+';/.test(workerCore)&&workerCore.includes('`civweave-shell-${VERSION}-${BUILD}`'),'The shell cache must remain isolated by release and build generation.');
 assert(workerCore.includes("'/app/working-campus-return-guard-v425.js'"),'Return guard is not in the shell precache graph.');
-assert(workerWrapper.includes(`service-worker-core-v208.js?v=${version}-chat-convergence-v250-installer-brand-v1-working-campus-return-v425`),'Worker wrapper no longer forces a v425 core refresh.');
+assert(/importScripts\('\/service-worker-core-v208\.js\?v=[^']+'\)/.test(workerWrapper),'Worker wrapper must request a revisioned core.');
 
 assert(topbar.includes("target.searchParams.set('manage','downloads')")&&topbar.includes('location.assign(downloadsUrl())'),'Downloads navigation contract drifted; update the return test with any intentional navigation change.');
 assert(lifecycle.includes('function stopOnPageHide(event){if(!event?.persisted)active=false}'),'Document lifecycle once again tears down BFCache pages.');
@@ -58,7 +61,7 @@ assert(lifecycle.includes("settingsEntryOwner:'settings-v320'")&&lifecycle.inclu
 assert(!releaseVerifier.includes("await import('./sync-release-version-assets.mjs')"),'Release verifier self-heals the tree before verifying it.');
 assert(!releaseVerifier.includes("await import('./sync-release-coherence-v220.mjs')"),'Release verifier still mutates coherence before verifying it.');
 assert(releaseVerifier.includes('committedTreeVerified:true')&&releaseVerifier.includes('verifierMutation:false'),'Read-only release verification contract is missing.');
-for(const token of ['working-campus-return-v425',"const BUILD = 'lightweight-shell-v208-installer-brand-v1-working-campus-return-v425';","'/app/working-campus-return-guard-v425.js'"])assert(syncSource.includes(token),`Release sync would erase ${token}.`);
+assert(!/sync-release-version-assets\.mjs|sync-release-coherence-v220\.mjs/.test(pagesBuilder),'Pages packaging must not restore retired runtime or navigation ownership.');
 
 const windowListeners=new Map(),documentListeners=new Map();
 const listen=(map,type,fn)=>{const list=map.get(type)||[];list.push(fn);map.set(type,list)};

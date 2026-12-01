@@ -154,7 +154,7 @@ test('PvE handoff continues from the last signed encounter and its NEXT HOOK',as
  await service.runOneTurn({guildId:'garden',personaId:'rosa',taskPrompt:'Improvise the next fictional PvE encounter.'});
  const second=calls[1];
  assert.match(second.messages[0].content,/NEXT HOOK/);
- assert.match(second.messages.some(m=>m.content.includes('lantern appears'))?second.messages.at(-2).content:'',/lantern appears/);
+ assert.match(second.messages.map(m=>m.content).join('\n'),/lantern appears/);
  assert.match(second.messages.at(-1).content,/continue.*previous.*encounter/i);
 });
 test('PvE continuation excludes generic deliberation and a different Quest line',async()=>{

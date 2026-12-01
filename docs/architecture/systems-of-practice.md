@@ -10,7 +10,7 @@ A visible control is not an invitation to attach a new event. A custom realm pag
 
 For every cross-cutting change, an agent must perform this sequence before editing:
 
-1. Trace the active route from `public/app/fullscreen-family-v104.html`.
+1. Trace the active route from `public/app/system-routes-v227.js` and `public/app/persistent-system-shell-v1.js`.
 2. Read `config/system-ownership.json` and identify the capability owner.
 3. Search every active entry and shared runtime for the canonical control, event, global API, storage key, and loader.
 4. Classify each match as **owner**, **subscriber**, **caller**, **compatibility shim**, or **retired code**.
@@ -76,6 +76,10 @@ Living School is not a special case. It uses the same family-shell Settings cont
 - Opening the catalog reads saved preferences only: never download, execute, probe, warm, change provider, or switch to hosted inference.
 
 ## Family navigation
+
+The existing five mascot rectangles retain their artwork and route behavior. Shared navigation owns tap-to-enter, upward drag or ArrowUp-to-arcade, and hold/context-menu shortcuts. Arcade, Guild tasks and secondary Survival/Collective tools use that same menu. The always-visible utility row contains Guilds, Map and Tools; it does not duplicate the home menu.
+
+The optional game owner is `public/app/arcade-v1.js`, with `arcade-v1.css`. Navigation lazily loads it on explicit demand and delegates all spending to `CivweaveCanonicalRewardsV2.burnBundle` in `public/app/cw-reward-ledger-v2.js`. One local memory-match round costs one Acorn plus one Button, with explicit entry, atomic receipts and paid-round recovery. It neither awards currency nor completes work. See `docs/contracts/arcade-v1.md` and `npm run test:arcade`.
 
 - Shared chrome owner: `public/app/family-shell-v104.js`
 - Route authority: `public/app/system-routes-v227.js`
@@ -145,6 +149,8 @@ The v1 P-256 ECDH + HKDF + AES-GCM envelope is a baseline transport-privacy laye
 `public/app/guild-quest-client-v1.js` is the browser transport. It reads existing `CivweaveHostNodeSessionV1` sessions and delegates explicit submission and listing to `/api/node/quests`. The existing Guild Quest Tracker presents that capability. It must not substitute device-local drafts for published Guild records or create a second membership/publication store. Every current member may submit; only the publishing member may revise or withdraw. Publication never activates the local plan, and its allowlist excludes private conversation, wish, profile, evidence, and credentials.
 
 The API and privacy boundaries are defined in `docs/contracts/guild-quest-publication-v1.md` and exercised by `scripts/test-guild-quest-publications-v1.mjs` and `scripts/test-guild-quest-publication-ui-v1.mjs`.
+
+The same owner and `/api/node/quests/tasks` routes handle private member task requests for an exact published step. Existing capacity/resident authorities verify recipients; only sender and recipient read the request. The recipient starts, declines, or reports done; only the sender cancels. These coordination statuses never mutate canonical Quest proof, local actions, or rewards. The tracker presents Tasks for me / Sent tasks and explicit refresh without a new store, polling loop, push-notification claim, or guardian authority. Local basic work remains independent of Guild login.
 
 ## Maggieverse Soundtrack Reader
 

@@ -1,12 +1,34 @@
 #!/usr/bin/env node
 
-import { readdirSync, readFileSync, statSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { relative, resolve } from 'node:path';
 
 const root = resolve(process.cwd());
 const read = path => readFileSync(resolve(root, path), 'utf8');
 
 const rules = [
+  {
+    path: 'public/app/guild-symbol-v1.js',
+    forbid: [
+      [/\bnew\s+MutationObserver\s*\(/, 'Guild access must not watch and rewrite other renderers'],
+      [/replaceSlot|replaceLeadingFlag|ensureGuildChatSymbol|ensureChatLauncher|ensureMapSymbols|wireFrame/, 'Guild, map and chat artwork belongs to the source renderer'],
+      [/installGuildNavigationBehavior/, 'Guild access must not intercept the shared navigation owner'],
+    ],
+    require: [[/runtimeIconRepair:false/, 'Guild access declares source-owned artwork']],
+  },
+  {
+    path: 'public/app/working-campus-return-guard-v425.js',
+    forbid: [
+      [/\bnew\s+MutationObserver\s*\(/, 'Return recovery must not watch and remove static controls'],
+      [/removeLegacyControls|retireLegacyControls|LEGACY_CONTROL/, 'Obsolete controls must be absent at their source'],
+    ],
+    require: [[/runtimeStaticCleanup:false/, 'Return recovery declares static cleanup disabled']],
+  },
+  {
+    path: 'public/app/local-ai/gemma4-browser-pack-coherence-v2.js',
+    forbid: [[/\bnew\s+MutationObserver\s*\(/, 'Browser model handoff must remain event-driven']],
+    require: [[/eventDriven:true/, 'Browser model handoff uses the current event-driven owner']],
+  },
   {
     path: 'public/app/civweave-brand.js',
     forbid: [
@@ -143,6 +165,16 @@ const rules = [
 ];
 
 const reviewedDynamic = new Map([
+  ['public/app/cabinets/living-school/index.html', 'The observer expires a live toast; the independent script.src setter loads an explicit capability dependency. It does not rewrite artwork.'],
+  ['public/app/cabinets/living-school/living-library-panel-v1.js', 'The library dialog is a capability renderer; its iframe src is assigned once by explicit openLibrary, and its launcher follows the live host lifecycle.'],
+  ['public/app/civweave-guild-map-runtime-v2.js', 'Selected Guild details are live map state with a direct-child observer disconnected during rendering; script.src only loads the authenticated session dependency.'],
+  ['public/app/civweave-hub-map-v1.js', 'The existing map adapter renders selected Guild data with direct-child observation; script.src loads its session dependency, not replacement artwork.'],
+  ['public/app/host-node-local-capacity-v1.js', 'A bounded observer waits for the asynchronously mounted lobby and disconnects; script.src loads the live session authority.'],
+  ['public/app/local-ai/gemma4-litert-fast-extension-v1.js', 'The optional model-management card renders actual imported/downloaded model status; script.src loads its canonical browser handoff dependency.'],
+  ['public/app/minilm-decision-strip-v1.js', 'The guide status strip displays real route and Guild quota events; script.src loads those capabilities and does not replace static images.'],
+  ['public/app/moss-learning-plan-approval-button-v1.js', 'The approval renderer follows pending plan state, creates its own guide illustration, and delegates decisions to the canonical learning owner.'],
+  ['public/app/persistent-shell-actions-v1.js', 'The canonical action renderer follows its live navigation host; its src setters load explicit Guild/Collective capabilities rather than altering artwork.'],
+  ['public/app/video-learning-contract-v1.mjs', 'Video cards are live learning media; explicit media failure may replace an unavailable video, while the observer follows open review dialogs.'],
   ['public/app/anarchadia-local-sovereignty-v146.js', 'Explicit user-authored local sovereignty profiles intentionally alter selected DOM/assets and must follow later matching nodes.'],
   ['public/app/assistant-runtime-v141.js', 'Attaches the live assistant controller to dialogs that are genuinely created later; it renders conversation state rather than repairing static presentation.'],
   ['public/app/avatar-expression-director-v343.js', 'Live avatar-expression state deliberately changes visible expressions after model/chat events.'],
@@ -168,6 +200,9 @@ const reviewedDynamic = new Map([
 ]);
 
 const failures = [];
+if (existsSync(resolve(root, 'public/app/local-ai/gemma4-browser-pack-coherence-v1.js'))) {
+  failures.push('public/app/local-ai/gemma4-browser-pack-coherence-v1.js: obsolete observer-based handoff must be removed; the event-driven v2 owner is canonical');
+}
 for (const rule of rules) {
   const source = read(rule.path);
   for (const [pattern, message] of rule.forbid || []) if (pattern.test(source)) failures.push(`${rule.path}: ${message}`);

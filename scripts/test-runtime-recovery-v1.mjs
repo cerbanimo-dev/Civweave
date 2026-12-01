@@ -162,10 +162,14 @@ test('persistent shell accepts Pages clean URLs but rejects stale or foreign fra
 });
 
 test('every system exposes Settings through its existing shortcuts menu',()=>{
-  const quick=boundary('themed-system-nav-v178.js','function quickFor(', 'function clearEmbedded(',{QUICK:{cerbanimo:[{id:'chat'}],civweave:[{id:'settings'}]}});
+  const quick=boundary('themed-system-nav-v178.js','function quickFor(', 'function clearEmbedded(',{QUICK:{cerbanimo:[{id:'chat'}],civweave:[{id:'settings'}]},itemFor:system=>({character:system})});
   assert.equal(quick('cerbanimo').filter(x=>x.id==='settings').length,1);
   assert.equal(quick('civweave').filter(x=>x.id==='settings').length,1);
-  assert.match(read('themed-system-nav-v178.js'),/tools.textContent='Tools & shortcuts'/);
+  const source=read('themed-system-nav-v178.js');
+  assert.match(source,/tools\.innerHTML=`<img src="\$\{PICTURE\.settings\}"[^`]*<span>More<\/span>/,'The shared shortcut control must retain its recognizable Settings picture.');
+  assert.match(source,/tools\.setAttribute\('aria-label','More pictures and tools'\)/,'The picture control must expose its full accessible purpose.');
+  assert.match(source,/tools\.setAttribute\('aria-controls',MENU_ID\)/,'The picture control must identify the shared menu.');
+  assert.match(source,/tools\.addEventListener\('click',\(\)=>openQuickMenu\(currentSystem\(\),\{focus:true\}\)\)/,'Every system must open the same keyboard-focused shortcut menu.');
 });
 
 

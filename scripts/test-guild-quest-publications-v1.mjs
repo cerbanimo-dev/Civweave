@@ -153,6 +153,19 @@ test('standalone mobile Guild residents on different starter nodes share one Gui
   const unauthorized = await call('', { ...bob, token: 'x'.repeat(48) });
   assert.equal(unauthorized.status, 401);
   assert.equal((await call('', { ...bob, nodeId: 'another-guild' })).status, 403, 'an unknown requested node cannot bypass mobile Guild scope checks');
+  const assigned = await call('/tasks', alice, { requestId: 'mobile-task', publicationId: published.data.publication.id, expectedPublicationRevision: 1, pathIndex: 0, stepIndex: 1, recipientUserId: reader });
+  assert.equal(assigned.status, 201, 'mobile membership is resolved across starter nodes inside this Guild');
+  const task = assigned.data.task;
+  assert.equal((await call('/tasks', bob)).data.tasks[0].id, task.id);
+  assert.equal((await call(`/tasks/${encodeURIComponent(task.id)}/progress`, bob, { status: 'in-progress', expectedRevision: 1 })).data.task.status, 'in-progress');
+  assert.equal((await call(`/tasks/${encodeURIComponent(task.id)}/progress`, bob, { status: 'done', expectedRevision: 2 })).data.task.status, 'done');
+  assert.equal((await call('/tasks', alice)).data.tasks[0].status, 'done');
+  const charlie = await capacity.joinResident({ requestedNodeId: 'fictional-mobile-guild-a', userId: 'fictional-mobile-bystander', credentialHash: 'fictional-charlie-hash', origin: 'https://mobile.example.test' });
+  assert.deepEqual((await call('/tasks', charlie)).data.tasks, []);
+  assert.equal((await call(`/tasks/${encodeURIComponent(task.id)}`, charlie)).status, 404);
+  capacity.sql.exec('DELETE FROM resident_members WHERE user_id=?', reader);
+  assert.equal((await call('/tasks', bob)).status, 401);
+  assert.equal((await call('/tasks', alice, { requestId: 'mobile-revoked-recipient', publicationId: published.data.publication.id, expectedPublicationRevision: 1, pathIndex: 0, stepIndex: 0, recipientUserId: reader })).status, 404);
   database.close();
 });
 
@@ -173,6 +186,68 @@ test('retention bounds reject new source publications without losing existing re
   const another = draft(); another.id = another.plan.id = 'weave:additional-source';
   assert.equal((await h.call('/publish', { method: 'POST', body: { quest: another, expectedRevision: 0 } })).status, 409);
   assert.equal((await h.call()).data.quests.length, 1);
+});
+
+test('a Quest author sends a step to a current member and only those participants can read its reported progress', async () => {
+  const h = harness(); h.members.add('fictional-bystander');
+  const publication = (await h.call('/publish', { method: 'POST', body: { quest: draft(), expectedRevision: 0 } })).data.publication;
+  const input = { requestId: 'task-request-one', publicationId: publication.id, expectedPublicationRevision: 1, pathIndex: 0, stepIndex: 1, recipientUserId: reader, title: 'FORGED TITLE', privateEvidence: 'PRIVATE EVIDENCE' };
+  const created = await h.call('/tasks', { method: 'POST', body: input });
+  assert.equal(created.status, 201); const task = created.data.task;
+  assert.equal(task.senderUserId, author); assert.equal(task.recipientUserId, reader);
+  assert.equal(task.title, 'Fit the latch'); assert.equal(task.status, 'pending'); assert.equal(task.revision, 1);
+  assert.doesNotMatch(JSON.stringify(task), /FORGED|PRIVATE|credential|token/);
+  assert.equal((await h.call('/tasks', { userId: reader })).data.tasks[0].id, task.id);
+  assert.equal((await h.call(`/tasks/${task.id}`, { userId: reader })).data.task.id, task.id);
+  assert.deepEqual((await h.call('/tasks', { userId: 'fictional-bystander' })).data.tasks, []);
+  assert.equal((await h.call(`/tasks/${task.id}`, { userId: 'fictional-bystander' })).status, 404);
+  assert.deepEqual((await h.call('/tasks', { nodeId: 'other-guild' })).data.tasks, []);
+  assert.doesNotMatch(JSON.stringify((await h.call()).data), /recipientUserId|senderUserId|guild-task:/);
+  const progress = status => h.call(`/tasks/${task.id}/progress`, { userId: reader, method: 'POST', body: { status, expectedRevision: status === 'in-progress' ? 1 : 2 } });
+  assert.equal((await h.call(`/tasks/${task.id}/progress`, { method: 'POST', body: { status: 'done', expectedRevision: 1 } })).status, 403);
+  assert.equal((await progress('done')).status, 409, 'completion requires starting the task first');
+  assert.equal((await progress('in-progress')).data.task.status, 'in-progress');
+  assert.equal((await progress('done')).data.task.status, 'done');
+  assert.equal((await h.call('/tasks')).data.tasks[0].status, 'done');
+  assert.equal((await h.call()).data.quests[0].revision, 1, 'reports never mutate Quest proof or published progress');
+  assert.equal((await h.call()).data.quests[0].quest.plan.paths[0].steps[1].status, 'ready');
+});
+
+test('task requests verify recipient membership, author authority, source revision and retry identity', async () => {
+  const h = harness();
+  const publication = (await h.call('/publish', { method: 'POST', body: { quest: draft(), expectedRevision: 0 } })).data.publication;
+  const input = { requestId: 'task-request-two', publicationId: publication.id, expectedPublicationRevision: 1, pathIndex: 0, stepIndex: 0, recipientUserId: reader };
+  const send = body => h.call('/tasks', { method: 'POST', body });
+  assert.equal((await send({ ...input, recipientUserId: 'fictional-outsider' })).status, 404);
+  assert.equal((await h.call('/tasks', { userId: reader, method: 'POST', body: { ...input, recipientUserId: author } })).status, 403);
+  assert.equal((await send({ ...input, expectedPublicationRevision: 2 })).status, 409);
+  assert.equal((await send({ ...input, stepIndex: 100 })).status, 400);
+  const first = await send(input), repeated = await send(input);
+  assert.equal(first.status, 201); assert.equal(repeated.status, 200); assert.equal(repeated.data.idempotent, true);
+  assert.equal(first.data.task.id, repeated.data.task.id);
+  assert.equal((await send({ ...input, stepIndex: 1 })).status, 409);
+  const task = first.data.task;
+  const cancelled = await h.call(`/tasks/${task.id}/progress`, { method: 'POST', body: { status: 'cancelled', expectedRevision: 1 } });
+  assert.equal(cancelled.data.task.status, 'cancelled');
+  assert.equal((await h.call(`/tasks/${task.id}/progress`, { userId: reader, method: 'POST', body: { status: 'in-progress', expectedRevision: 1 } })).status, 409);
+  assert.equal((await send(input)).data.task.status, 'cancelled', 'a replay never resets a task');
+  h.members.delete(reader);
+  assert.equal((await send({ ...input, requestId: 'another-task' })).status, 404);
+  assert.equal((await h.call('/tasks', { userId: reader })).status, 404, 'revoked members cannot read old assignments');
+});
+
+test('task progress revisions serialize conflicting reports and bounded pages show active requests first', async () => {
+  const h = harness();
+  const publication = (await h.call('/publish', { method: 'POST', body: { quest: draft(), expectedRevision: 0 } })).data.publication;
+  const input = { publicationId: publication.id, expectedPublicationRevision: 1, pathIndex: 0, stepIndex: 0, recipientUserId: reader };
+  const tasks=[];for(let i=0;i<3;i++)tasks.push((await h.call('/tasks',{method:'POST',body:{...input,requestId:`bounded-task-${i}`}})).data.task);
+  const results=await Promise.all(['in-progress','declined'].map(status=>h.call(`/tasks/${tasks[0].id}/progress`,{userId:reader,method:'POST',body:{status,expectedRevision:1}})));
+  assert.deepEqual(results.map(result=>result.status).sort(),[200,409]);
+  await h.call(`/tasks/${tasks[1].id}/progress`,{method:'POST',body:{status:'cancelled',expectedRevision:1}});
+  const response=await worker.fetch(new Request('https://guild-worker.example.test/api/node/quests/tasks?nodeId=fictional-guild&limit=1',{headers:{authorization:`Bearer ${session(reader)}`}}),h.env,{}),first=await response.json();
+  assert.equal(first.tasks.length,1);assert.ok(['pending','in-progress'].includes(first.tasks[0].status));assert.ok(first.nextCursor);
+  const nextResponse=await worker.fetch(new Request(`https://guild-worker.example.test/api/node/quests/tasks?nodeId=fictional-guild&limit=2&cursor=${encodeURIComponent(first.nextCursor)}`,{headers:{authorization:`Bearer ${session(reader)}`}}),h.env,{}),next=await nextResponse.json();
+  assert.equal(next.tasks.length,2);assert.equal(new Set([...first.tasks,...next.tasks].map(task=>task.id)).size,3);
 });
 
 test('ownership registry and both deployment adapters point to the single portable publication contract', async () => {

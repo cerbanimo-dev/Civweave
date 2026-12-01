@@ -366,7 +366,7 @@ function ensureDesktopRuntime(){
  desktopRuntimePromise=new Promise((resolve,reject)=>{
   const script=document.createElement('script');
   script.async=false;
-  script.src='/app/shared/civweave-model-runtime.js?v=1.0.20-desktop-ollama-fleet';
+  script.src='/app/shared/civweave-model-runtime.js?v=1.0.21-guild-experience-scope';
   script.onload=()=>ready()?resolve(true):reject(Error('The refreshed desktop Ollama role router did not initialize. Reload Civweave and try again.'));
   script.onerror=()=>reject(Error('Desktop Ollama router could not load. No AI route was changed.'));
   if(!document.head?.isConnected)return reject(Error('Civweave Settings is closing.'));

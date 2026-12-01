@@ -44,10 +44,11 @@ test('playtest is explicitly user-driven, has visible caps, and does not persist
  assert.match(js,/await import\('\/app\/shared\/civweave-model-runtime\.js'\)/);
  assert.doesNotMatch(js,/localStorage\.setItem|sessionStorage\.setItem|setInterval|setTimeout\(.*propose/);
 });
-test('Commons Between links only to optional shared-runtime story proposal lab',()=>{
+test('Commons keeps the optional developer playtest outside the everyday experience flow',()=>{
  const html=file('public/app/commons-between.html');
- assert.match(html,/worldweaver-ai-playtest\.html/);
- assert.match(html,/optional/i);
+ assert.doesNotMatch(html,/worldweaver-ai-playtest\.html|worldweaver-ai-playtest-v1\.mjs/);
+ assert.match(html,/commons-between-entry-v1\.mjs/);
+ assert.match(html,/id="generate-experience"/);
 });
 
 test('paid playtest host gate never accepts production or lookalike hosts',()=>{

@@ -3,6 +3,35 @@
   "policy": "extend-existing-owner-never-add-parallel-owner",
   "requiredForAgentWork": true,
   "systems": {
+    "arcade": {
+      "capability": "Explicitly paid, device-local memory play with five guide themes and resumable rounds",
+      "owner": "public/app/arcade-v1.js",
+      "styles": "public/app/arcade-v1.css",
+      "canonicalApi": "globalThis.CivweaveArcadeV1",
+      "canonicalEvents": [
+        "civweave:arcade-opened",
+        "civweave:arcade-closed"
+      ],
+      "allowedCallers": [
+        "public/app/themed-system-nav-v178.js"
+      ],
+      "ledgerOwner": "public/app/cw-reward-ledger-v2.js",
+      "roundStoragePrefix": "civweave.arcade.session.v1:",
+      "contract": "docs/contracts/arcade-v1.md",
+      "executableVerifiers": [
+        "scripts/test-arcade-v1.mjs",
+        "scripts/test-arcade-ledger-v1.mjs"
+      ],
+      "rules": [
+        "Navigation owns the mascot gesture, explicit shortcut and lazy capability loading; the arcade owns one semantic dialog and game lifecycle.",
+        "Opening, closing and inspecting an arcade is free. A new round starts only through the visible 1 Acorn plus 1 Button entry control.",
+        "The canonical reward ledger atomically signs and persists both burns under one cross-document lock; arcade has no wallet or reward minting authority.",
+        "A pending round is durably saved before spending. Matching canonical receipts recover the same paid round without charging again.",
+        "Round storage and ledger projections are scoped to the current Passport account and selected guide. Account changes require reopening.",
+        "The five guide appearances configure one game; no new navigation, chat, inference, posting, timer loop or network service is introduced.",
+        "Saved rounds remain device-local and gameplay awards no currency, credentials or proof. No multiplayer or cross-device balance authority is claimed."
+      ]
+    },
     "browser-connection": {
       "capability": "Shared in-PWA browser, installed PWA web-share receiver, and read-only MCP-compatible AI browsing tools",
       "owner": "public/app/browser-connection-v1.js",
@@ -235,7 +264,7 @@
       "rule": "Settings may manage downloaded models but must never start inference on open."
     },
     "guild-quest-publication": {
-      "capability": "Explicit member submission and shared Guild viewing of saved Weaveling Quests",
+      "capability": "Explicit member Quest and portable experience publication, with participant-scoped task requests and reported progress",
       "owner": "cloudflare/mobile-guild-edge/src/guild-quest-publications-v1.mjs",
       "browserOwner": "public/app/guild-quest-client-v1.js",
       "canonicalApi": "globalThis.CivweaveGuildQuestsV1",
@@ -248,7 +277,8 @@
       ],
       "executableContracts": [
         "scripts/test-guild-quest-publications-v1.mjs",
-        "scripts/test-guild-quest-publication-ui-v1.mjs"
+        "scripts/test-guild-quest-publication-ui-v1.mjs",
+        "scripts/test-guild-quest-experiences-v1.mjs"
       ],
       "rules": [
         "Any currently authenticated member may explicitly submit a saved Weaveling weave-plan to their own Guild.",
@@ -257,7 +287,11 @@
         "Shared Quest records contain an allowlisted snapshot, never original conversation, private wish, evidence, profile, session token, or credential fields.",
         "Local drafts remain device-owned and never become published merely because a Guild is selected.",
         "The browser transport reuses host-node sessions and owns no parallel membership or publication store.",
-        "Both existing Guild deployment adapters execute the same portable publication domain contract."
+        "Both existing Guild deployment adapters execute the same portable publication domain contract.",
+        "Task requests reference an exact published step and verify recipients through the existing membership authority; only sender and recipient may read them.",
+        "Only the recipient reports task progress and only the sender cancels. Task reports do not mutate Quest proof, local actions, rewards, or device permissions.",
+        "A portable experience is an allowlisted attachment to the canonical saved Quest; generation, review, publication, activation, and proof remain separate explicit operations.",
+        "Publication review and the server echo contain the same bounded room, station, and prompt snapshot; malformed attachments and silent server stripping fail visibly."
       ]
     },
     "host-node-access": {
@@ -477,7 +511,9 @@
         "Book-to-screenplay proposals, cast rig bindings, stage blocking, timed cues and rehearsal decisions remain distinct, attributed reviewable production records.",
         "Models can propose 1-3 scenes at a time with a selected runtime; a verified human must approve scenes, cast bindings and rehearsal starts.",
         "Audience transcription and reactions require voluntary opt-in and a separate opt-in for LoRA training; withdrawals clear active text and revoke the corresponding consent.",
-        "FilmCraft interchange and Qwen3.5 LoRA datasets are exports, not rendered footage or model weights; sources need confirmed rights."
+        "FilmCraft interchange and Qwen3.5 LoRA datasets are exports, not rendered footage or model weights; sources need confirmed rights.",
+        "The Commons experience entry calls the existing structured Quest generator and exact planner reader; it owns no second model, chat, persistence, membership, or world runtime.",
+        "Generated portable content uses actual provider provenance and explicit generation; unavailable exact sources do not substitute authored samples."
       ],
       "helpers": [
         "public/app/shared/worldweaver-avatar-v1.mjs",
@@ -510,7 +546,11 @@
         "public/app/tools/worldweaver-map-lab.html",
         "public/app/tools/worldweaver-geometry-lab.html",
         "public/app/tools/worldweaver-performance-lab.html"
-      ]
+      ],
+      "portableContract": "public/app/shared/worldweaver-portable-client-v1.mjs",
+      "experiencePresenter": "public/app/commons-between-entry-v1.mjs",
+      "experienceGenerationOwner": "public/extensions/civweave-weaveling-plan-json-v190.js",
+      "experiencePersistenceOwner": "public/app/intention-planner-v141.js"
     },
     "maggieverse-reader": {
       "capability": "Device-local book reading, per-book soundtrack cue sheets and user-initiated Spotify references",

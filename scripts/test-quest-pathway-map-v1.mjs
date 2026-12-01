@@ -39,6 +39,19 @@ test('only requested actions delegate exact saved identifiers and indexes once',
   }finally{b.close()}
 });
 
+test('binding a Quest map preserves native pointer clicks on details and surrounding controls',()=>{
+  const b=browser();try{
+    const calls=[];b.api.bind(b.host,detail=>calls.push(detail));
+    const disclosure=b.win.document.createElement('details');disclosure.innerHTML='<summary>Share my member ID</summary><code>fictional-member</code>';b.host.append(disclosure);
+    const click=new b.win.MouseEvent('click',{bubbles:true,cancelable:true,detail:1});
+    disclosure.querySelector('summary').dispatchEvent(click);
+    assert.equal(click.defaultPrevented,false,'a non-map click is not a suppressed map gesture');
+    assert.equal(disclosure.open,true);assert.equal(calls.length,0);
+    const mapDisclosure=b.host.querySelector('.cw-qmap-details'),mapClick=new b.win.MouseEvent('click',{bubbles:true,cancelable:true,detail:1});
+    mapDisclosure.querySelector('summary').dispatchEvent(mapClick);assert.equal(mapClick.defaultPrevented,false);assert.equal(mapDisclosure.open,true);
+  }finally{b.close()}
+});
+
 test('dependency locks fail closed for unresolved or ambiguous references without inventing completions',()=>{
   const plan=fixture();plan.paths[1].dependsOn=['missing'];plan.paths[1].steps.push({id:'inspect-id',title:'Duplicate identifier',status:'accepted'},{id:'ambiguous',title:'Ambiguous dependent',dependsOn:['inspect-id']});
   const b=browser(plan,{actions:['inspect','open-native']});try{

@@ -66,6 +66,21 @@ test('offline browser speech fallback requires explicit local-only recognition s
   assert.match(source,/will not send an offline voice session to a network speech service/);
 });
 
+test('an explicit read-aloud works with automatic replies muted and never starts a microphone',async()=>{
+  const spoken=[];
+  const ctx=runBrowserScript('public/app/guide-voice-runtime-v1.js',{
+    SpeechSynthesisUtterance:class {constructor(text){this.text=text}},
+    speechSynthesis:{cancel(){},speak(utterance){spoken.push(utterance.text)}}
+  });
+  const voice=ctx.CivweaveGuideVoiceV1;
+  voice.saveSettings({autoSpeak:false});
+  assert.equal(await voice.speak('Automatic reply'),false);
+  assert.equal(await voice.speak('Put the toys away.',{explicit:true}),true);
+  assert.deepEqual(spoken,['Put the toys away.']);
+  assert.equal(voice.state().listening,false);
+  assert.equal(voice.settings().autoSpeak,false,'manual reading must not change the automatic speech preference');
+});
+
 test('Parakeet speech executor registers the installed INT8 model and preserves the NeMo TDT contract',()=>{
   const registrations=[];
   const ctx=runBrowserScript('public/app/local-ai/parakeet-speech-executor-v1.js',{
@@ -188,8 +203,10 @@ test('guide chat owns wake-address submission and version-locks corrected voice 
   assert.match(source,/data-voice/);
   assert.match(source,/submitVoiceText/);
   assert.match(source,/resolveGuideAddress/);
-  assert.match(source,/guide-voice-runtime-v1\.js\?v=1\.1\.6/);
-  assert.match(source,/VOICE_RUNTIME_VERSION='1\.1\.6-guide-voice-runtime-v1-parakeet-no-proxy-worker'/);
+  const runtime=fs.readFileSync('public/app/guide-voice-runtime-v1.js','utf8');
+  const actualVersion=runtime.match(/const VERSION='([^']+)'/)[1];
+  assert.equal(source.match(/const VOICE_RUNTIME_VERSION='([^']+)'/)[1],actualVersion,'Chat must accept the exact runtime that its loader serves.');
+  assert.ok(source.includes(`guide-voice-runtime-v1.js?v=${actualVersion.split('-')[0]}`));
   assert.match(source,/specialized-model-capabilities-v1\.js/);
   assert.match(source,/surface.*single-current-chat-surface|presentation:'single-current-chat-surface'/s);
 });

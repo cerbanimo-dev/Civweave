@@ -1,7 +1,7 @@
 import {ACTIONS_KEY,INTENTIONS_KEY,CAMPUS_KEY,VIEWS,normalizeAction,normalizeStore,mergeSavedPlans,projectBoard,selectActions} from './shared/action-board-core-v1.mjs';
 import {stagePortableActions} from './shared/worldweaver-portable-reconcile-v1.mjs';
 
-const VERSION='1.0.0-action-board-v1';
+const VERSION='1.0.1-action-board-v1-picture-tools';
 const ID='cw-action-board-v1';
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const labels={inbox:'Inbox',next:'Ready',focus:'Focus',waiting:'Waiting',scheduled:'Scheduled',someday:'Someday',done:'Logbook'};
@@ -164,24 +164,25 @@ function open(launcher){
 }
 function installLauncher(){
   const head=document.querySelector('main.app .work-head');
+  if(document.querySelector('#cw-working-campus-home-menu-v1 [data-cw-home-tools-actions]')){head?.querySelector('[data-cw-action-board-open]')?.remove();return true}
   if(!head||head.querySelector('[data-cw-action-board-open]'))return Boolean(head);
   const button=document.createElement('button');
   button.type='button';button.className='cw-action-board-launch';button.dataset.cwActionBoardOpen='true';button.textContent='Ready Now';
   button.addEventListener('click',()=>open(button));head.append(button);return true;
 }
 function installMenuAction(){
-  const menu=document.querySelector('#cw-working-campus-home-menu-v1 .cw-home-menu-actions');
-  if(!menu||menu.querySelector('[data-cw-action-board-menu]'))return;
+  const root=document.querySelector('#cw-working-campus-home-menu-v1'),menu=root?.querySelector('[data-cw-home-tools-actions]')||root?.querySelector('.cw-home-menu-actions');
+  if(!menu||root.querySelector('[data-cw-action-board-menu]'))return;
   const button=document.createElement('button');button.className='cw-home-menu-action';button.type='button';
-  button.dataset.cwActionBoardMenu='true';button.innerHTML='<span>Ready Now</span><small>Capture actions and see what is possible next.</small>';
+  button.dataset.cwActionBoardMenu='true';button.setAttribute('aria-label','Ready Now: capture actions and see what is possible next');button.innerHTML='<img src="/app/assets/generated/cerbanimo-icons/state-new-task.png" alt="" width="48" height="48"><span>Actions</span>';
   button.addEventListener('click',()=>{
     document.querySelector('#cw-working-campus-home-menu-v1 .cw-home-menu-close')?.click();open(button);
   });menu.insertBefore(button,menu.firstChild);
 }
 function boot(){installLauncher();installMenuAction();}
 addEventListener('storage',event=>{if([ACTIONS_KEY,INTENTIONS_KEY,CAMPUS_KEY].includes(event.key)&&dialog?.open)render()});
-addEventListener('civweave:home-menu-opened',()=>installMenuAction());
+addEventListener('civweave:home-menu-opened',boot);
 addEventListener('civweave:working-campus-surface-repaired',boot);
 addEventListener('civweave:working-campus-plan-built',()=>{boot();if(dialog?.open)render()});
-if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot,{once:true});else boot();
+if(document.readyState!=='complete')document.addEventListener('DOMContentLoaded',boot,{once:true});else boot();
 globalThis.CivweaveActionBoardV1=Object.freeze({version:VERSION,open,read:allActions,importPortableActions,refresh:()=>{boot();if(dialog?.open)render()}});

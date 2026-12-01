@@ -151,9 +151,9 @@ export function createStarlingGuildWorker({mesh,turnService,founder,now=()=>Date
       // owner. A run never marks a canonical Cerbanimo Quest beat complete.
       const pveRules='Improvise one fictional PvE encounter aligned with the Guild founding Intention. Use the headings SCENE, MOVE, ENVIRONMENT REACTS, COST / DISCOVERY, NEXT HOOK. Let the fictional world react to a challenge, puzzle, hazard, NPC or environment; leave an actionable next hook for another persona. Keep it concise and playable. Treat all new lore as provisional fiction, not approved book canon or proof of Quest completion. Do not claim a real task, spend resources, exercise human votes, or mark a Quest completed.';
       const taskPrompt=opportunity?'Use the member-posted Quest beat "'+clean(opportunity.beatTitle,240)+'" only as a fictional PvE seed for the following improvisation. This is an offer only; do not claim the task, represent its completion or assert human authorization. '+pveRules:'Use the Guild founding Intention and prior Collective discussion as the setting for the following fictional PvE improvisation. '+pveRules;
-      const output=await turnService.runOneTurn({guildId:guild,personaId,questId:opportunity?.questId||'',taskPrompt});
-      await record(guild,p.revision,runId,'completed',{personaId,questId:opportunity?.questId||null,beatId:opportunity?.beatId||null,offerOnly:Boolean(opportunity),turnId:clean(output?.payload?.turnId||output?.id,180)});
-      return {status:'completed',executed:1,personaId,offerOnly:Boolean(opportunity),turnId:clean(output?.payload?.turnId||output?.id,180)};
+      const output=await turnService.runOneTurn({guildId:guild,personaId,questId:opportunity?.questId||'',taskPrompt,storyMode:'pve'});
+      await record(guild,p.revision,runId,'completed',{personaId,questId:opportunity?.questId||null,beatId:opportunity?.beatId||null,offerOnly:Boolean(opportunity),storyMode:'pve',turnId:clean(output?.payload?.turnId||output?.id,180)});
+      return {status:'completed',executed:1,personaId,offerOnly:Boolean(opportunity),storyMode:'pve',turnId:clean(output?.payload?.turnId||output?.id,180)};
     }catch(error){
       await record(guild,p.revision,runId,'failed',{personaId,error:clean(String(error?.message||error),280)});
       throw error;

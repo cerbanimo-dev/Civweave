@@ -1,15 +1,15 @@
 (()=>{
 'use strict';
 
-const VERSION='1.0.157-explicit-value-review'
+const VERSION='1.0.158-guild-content-generation'
 if(globalThis.CivweaveFamilyAILoaderV105?.version===VERSION)return;
 
 const CSS=['/app/intention-ui-v138.css?v=1.0.4','/app/assistant-runtime-v141.css?v=1.0.4'];
 const PREREQUISITES=[
   ['/app/shared/civweave-parity-runtime.js?v=1.0.4',()=>globalThis.CivweaveParity],
-  ['/app/shared/civweave-model-runtime.js?v=1.0.17-termux-durable-jobs',()=>globalThis.CivweaveModelRuntime],
+  ['/app/shared/civweave-model-runtime.js?v=1.0.21-guild-experience-scope',()=>globalThis.CivweaveModelRuntime],
   ['/app/weaveling-memory-v191.js?v=1.0.7-v191',()=>globalThis.CivweaveWeavelingMemoryV191],
-  ['/app/intention-planner-v141.js?v=1.1.1-collective-line-identity',()=>globalThis.CivweaveIntentionPlanner],
+  ['/app/intention-planner-v141.js?v=1.1.3-portable-identity',()=>globalThis.CivweaveIntentionPlanner],
   ['/app/guide-contracts-v141.js?v=1.0.6-manifest-revision',()=>globalThis.CivweaveGuideContractsV141]
 ];
 const VALUE_CORE=[
@@ -22,10 +22,11 @@ const VALUE_MODEL=[
   ['/app/civweave-basic-value-systems-v1.js?v=1.2.0-explicit-subject-review',()=>globalThis.CivweaveBasicValueSystemsV1?.explicitSubjectDemand===true]
 ];
 const FAST_RUNTIME=['/app/fast-interactive-runtime-v192.js?v=1.0.118-http-stream',()=>globalThis.CivweaveFastInteractiveV192];
-const SERVER_AI_ROUTER=['/app/server-ai-router-v301.js?v=1.0.117-guild-handoff',()=>globalThis.CivweaveServerAIRouterV301?.status?.().registered===true];
+const SERVER_AI_ROUTER=['/app/server-ai-router-v301.js?v=1.0.125-guild-scope-cancellation',()=>globalThis.CivweaveServerAIRouterV301?.status?.().registered===true];
 const RESPONSE_ROUTER=['/app/minilm-response-router-v347.js?v=1.3.2-bounded-classification',()=>globalThis.CivweaveResponseRouterV347];
-const LOCAL_BOOTSTRAP=['/app/local-ai/bootstrap-v266.js?v=1.0.131-idempotent-pulse',()=>globalThis.CivweaveLocalAIBootstrapV266];
-const ASSISTANT=['/app/assistant-runtime-v141.js?v=1.0.9-bounded-optional-context',()=>globalThis.CivweaveAssistantV141];
+const LOCAL_BOOTSTRAP=['/app/local-ai/bootstrap-v266.js?v=1.0.132-structured-transport-readiness',()=>globalThis.CivweaveLocalAIBootstrapV266];
+const LOCAL_CHAT_RUNTIME=['/app/local-chat-runtime-v295.js?v=1.0.134-cancellable-structured-generation',()=>typeof globalThis.CivweaveLocalChatRuntimeV295?.generate==='function'&&globalThis.CivweaveLocalChatRuntimeV295?.abortSignalGeneration===true];
+const ASSISTANT=['/app/assistant-runtime-v141.js?v=1.0.10-guild-generation',()=>globalThis.CivweaveAssistantV141];
 const PATCHES=[
   ['/app/deterministic-mode-v175.js?v=deterministic-r1',()=>globalThis.CivweaveDeterministicModeV175],
   ['/app/weaveling-memory-bridge-v191.js?v=1.0.7-v191',()=>globalThis.CivweaveWeavelingMemoryBridgeV191],
@@ -38,7 +39,7 @@ const OPTIONAL=[
   ['/app/validation-cloud-optin-v1.js?v=host-capacity-v1',()=>globalThis.CivweaveValidationCloudOptInV1]
 ];
 const GUIDE_CAPABILITIES=[
-  ['/app/unified-chat-system-v1.js?v=1.2.20-moss-multi-plan-library',()=>globalThis.CivweaveUnifiedChatSystemV1?.version==='1.2.20-moss-multi-plan-library'],
+  ['/app/unified-chat-system-v1.js?v=1.2.21-guild-content-generation',()=>globalThis.CivweaveUnifiedChatSystemV1?.version==='1.2.21-guild-content-generation'],
   ['/app/cerbanimo-chat-quest-capability-v2.js?v=2.2.1-ollama-schema-lifecycle',()=>globalThis.CivweaveCerbanimoChatQuestCapabilityV2],
   ['/app/action-followthrough-v165.js?v=1.0.5-material-revisions',()=>globalThis.CivweaveActionFollowthroughV165],
   ['/app/guide-capability-passover-v1.js?v=1.1.4-explicit-change-requests',()=>globalThis.CivweaveGuideCapabilityPassoverV1]
@@ -91,6 +92,14 @@ function installStructuredFallbackGuard(){
     try{const result=await previous(next);return['success','fallback'].includes(result?.status)?result:networkRequiredFallback(system,route,result?.error||`Provider ended with ${result?.status||'an error'}.`)}catch(error){return networkRequiredFallback(system,route,error)}
   };
   globalThis.CivweaveModelRuntime={...runtime,generate,__civweaveStructuredFallbackGuardV352:true};structuredFallbackRuntime=globalThis.CivweaveModelRuntime;try{dispatchEvent(new CustomEvent('civweave:structured-fallback-guard-installed',{detail:{version:VERSION,route:'network-only-for-structured-guide-fallbacks'}}))}catch{}return true;
+}
+async function ensureLocalChatRuntime(){
+  if(!localRequested())return false;
+  // Load the existing direct local owner on explicit structured-generation
+  // demand. Its generate() owns inference-core readiness; the full auxiliary
+  // bootstrap must not become a prerequisite for that path.
+  await loadScript(...LOCAL_CHAT_RUNTIME);
+  return true;
 }
 async function ensureLocalAI(){
   if(!localRequested())return false;
@@ -178,5 +187,5 @@ async function openSettings(launcher){const gateway=globalThis.CivweaveSettingsG
 function warm(){return ensure()}
 function boot(){patchHeader();loadValueCore().catch(error=>console.warn('[Civweave economic value core]',error.message));installStructuredFallbackGuard()}
 document.readyState==='loading'?addEventListener('DOMContentLoaded',boot,{once:true}):boot();addEventListener('pageshow',boot);addEventListener('civweave:guide-workspace-ready',patchHeader);for(const name of ['civweave:response-router-installed','civweave:model-runtime-ready','civweave:local-model-runtime-ready','civweave:local-model-bridge-installed'])addEventListener(name,()=>queueMicrotask(installStructuredFallbackGuard));
-globalThis.CivweaveFamilyAILoaderV105={version:VERSION,ensure,warm,configuredOllama,respondOllama,ensureLocalAI,tryEnsureLocalAI,warmLocalAIOptional,installStructuredFallbackGuard,localRequested,openChat,openSettings,reset,workspaceSnapshot,requestEconomicReview,settingsOwner:'settings-gateway-v317',settingsInputOwnership:false,defaultProvider:'configured-route',transformerActive:false,memoryRevision:'v192-fast-relevant-memory',latencyRevision:'v352-structured-fallback-network-gate',localModelPathway:'selected-model-on-demand-v316',localAIOptionalSideEffects:false,structuredFallbackPolicy:'network-only-for-structured-artifacts',knowledgeRevision:'v271-local-encyclopedia',canonicalChatOwner:'guide-chat-surface-v350',validationCloudOptIn:'v1',economicValueRevision:'v1-explicit-identified-subjects-only',aiAllowed:()=>true,standardAIOnly:true,eagerWarm:false};
+globalThis.CivweaveFamilyAILoaderV105={version:VERSION,ensure,warm,configuredOllama,respondOllama,ensureLocalAI,ensureLocalChatRuntime,tryEnsureLocalAI,warmLocalAIOptional,installStructuredFallbackGuard,localRequested,openChat,openSettings,reset,workspaceSnapshot,requestEconomicReview,settingsOwner:'settings-gateway-v317',settingsInputOwnership:false,defaultProvider:'configured-route',transformerActive:false,memoryRevision:'v192-fast-relevant-memory',latencyRevision:'v352-structured-fallback-network-gate',localModelPathway:'selected-model-on-demand-v316',localAIOptionalSideEffects:false,structuredFallbackPolicy:'network-only-for-structured-artifacts',knowledgeRevision:'v271-local-encyclopedia',canonicalChatOwner:'guide-chat-surface-v350',validationCloudOptIn:'v1',economicValueRevision:'v1-explicit-identified-subjects-only',aiAllowed:()=>true,standardAIOnly:true,eagerWarm:false};
 })();

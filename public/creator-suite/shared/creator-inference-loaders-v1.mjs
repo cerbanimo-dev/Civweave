@@ -10,7 +10,7 @@ export function loadCreatorLocalRuntime(){
   if(localFlight)return localFlight;
   localFlight=new Promise((resolve,reject)=>{
     const script=document.createElement('script');
-    script.src='/app/local-chat-runtime-v295.js?v=1.0.120-local-chat-runtime-v305-moss-core-readiness';
+    script.src='/app/local-chat-runtime-v295.js?v=1.0.134-cancellable-structured-generation';
     script.onload=()=>{
       const owner=globalThis.CivweaveLocalChatRuntimeV295;
       if(owner?.generate)resolve(owner);
@@ -31,7 +31,7 @@ export function loadCreatorServerRuntime(){
     document.head.append(script);
   });
   serverFlight=(async()=>{
-    if(!globalThis.CivweaveHostNodeSessionV1)await load('/app/host-node-session-v1.js');
+    if(!globalThis.CivweaveHostNodeSessionV1)await load('/app/host-node-session-v1.js?v=1.0.138-first-guild-continuation');
     if(!globalThis.CivweaveNodeAIMeshV1)await load('/app/node-ai-mesh-v1.js');
     await load('/app/server-ai-router-v301.js');
     const owner=globalThis.CivweaveServerAIRouterV301;

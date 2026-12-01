@@ -1,7 +1,7 @@
 {
   "schema": "civweave.open-music-daily-batch.v1",
-  "built_at": "2026-10-30T15:02:58Z",
-  "candidate_count": 248,
+  "built_at": "2026-11-30T17:28:03Z",
+  "candidate_count": 239,
   "candidates": [
     {
       "candidate_id": "openmusic:71590564d3c8eb7b51ee0be3",
@@ -443,7 +443,7 @@
     },
     {
       "candidate_id": "openmusic:ea7f108f89fd5df653e0ffe3",
-      "playlist_id": "anarchadia",
+      "playlist_id": "fellowfare",
       "title": "Language of My Reality",
       "artist": "Colin Mutchler",
       "album": "",
@@ -493,16 +493,16 @@
       "curation": "metadata-discovered",
       "playlist_matches": [
         {
-          "playlist_id": "anarchadia",
-          "matched_query": "freedom"
+          "playlist_id": "fellowfare",
+          "matched_query": "share"
         },
         {
           "playlist_id": "civweave",
           "matched_query": "freedom"
         },
         {
-          "playlist_id": "fellowfare",
-          "matched_query": "share"
+          "playlist_id": "anarchadia",
+          "matched_query": "freedom"
         }
       ]
     },
@@ -578,7 +578,7 @@
     },
     {
       "candidate_id": "openmusic:50d2be30400a36d307ecad5c",
-      "playlist_id": "anarchadia",
+      "playlist_id": "civweave",
       "title": "Power To Strike",
       "artist": "Aussens@iter",
       "album": "",
@@ -628,21 +628,21 @@
       "themes": [
         "share",
         "power",
-        "genre:rock"
+        "genre:vocal-pool:spoken_word"
       ],
       "explicit": null,
-      "curation": "genre-discovered",
+      "curation": "vocal-pool-unreviewed",
       "playlist_matches": [
-        {
-          "playlist_id": "anarchadia",
-          "matched_query": "genre:rock"
-        },
         {
           "playlist_id": "civweave",
           "matched_query": "vocal-pool:spoken_word"
         },
         {
           "playlist_id": "cerbanimo",
+          "matched_query": "genre:rock"
+        },
+        {
+          "playlist_id": "anarchadia",
           "matched_query": "genre:rock"
         }
       ]
@@ -852,7 +852,7 @@
       "provider": "ccmixter",
       "provider_id": "36020",
       "source_url": "https://ccmixter.org/files/whytong/36020",
-      "matched_query": "genre:chill",
+      "matched_query": "vocal-pool:vocals",
       "license": {
         "spdx": "CC-BY-SA",
         "label": "Attribution Share-Alike (3.0)",
@@ -888,18 +888,18 @@
       "teeth_score": 1,
       "themes": [
         "share",
-        "genre:chill"
+        "genre:vocal-pool:vocals"
       ],
       "explicit": null,
-      "curation": "genre-discovered",
+      "curation": "vocal-pool-unreviewed",
       "playlist_matches": [
         {
           "playlist_id": "civweave",
-          "matched_query": "genre:chill"
+          "matched_query": "vocal-pool:vocals"
         },
         {
           "playlist_id": "civweave",
-          "matched_query": "vocal-pool:vocals"
+          "matched_query": "genre:chill"
         }
       ]
     },
@@ -961,14 +961,14 @@
     },
     {
       "candidate_id": "openmusic:d87c2f010f4c78442398cc0b",
-      "playlist_id": "anarchadia",
+      "playlist_id": "civweave",
       "title": "A Story of Striking the Root: Striking Down Public Unions",
       "artist": "Papa_Zulu",
       "album": "",
       "provider": "ccmixter",
       "provider_id": "31513",
       "source_url": "https://ccmixter.org/files/Papa_Zulu/31513",
-      "matched_query": "freedom",
+      "matched_query": "vocal-pool:spoken_word",
       "license": {
         "spdx": "CC-BY-SA",
         "label": "Attribution Share-Alike (3.0)",
@@ -1021,28 +1021,29 @@
       "instrumental_only": false,
       "teeth_score": 1,
       "themes": [
-        "share"
+        "share",
+        "genre:vocal-pool:spoken_word"
       ],
       "explicit": null,
-      "curation": "metadata-discovered",
+      "curation": "vocal-pool-unreviewed",
       "playlist_matches": [
-        {
-          "playlist_id": "anarchadia",
-          "matched_query": "freedom"
-        },
-        {
-          "playlist_id": "civweave",
-          "matched_query": "freedom"
-        },
         {
           "playlist_id": "civweave",
           "matched_query": "vocal-pool:spoken_word"
+        },
+        {
+          "playlist_id": "civweave",
+          "matched_query": "freedom"
+        },
+        {
+          "playlist_id": "anarchadia",
+          "matched_query": "freedom"
         }
       ]
     },
     {
       "candidate_id": "openmusic:0284a7078fa2894918b9a54b",
-      "playlist_id": "civweave",
+      "playlist_id": "living-school",
       "title": "America Mad & Naked",
       "artist": "Stefan Kartenberg",
       "album": "",
@@ -1091,18 +1092,18 @@
       "teeth_score": 1,
       "themes": [
         "share",
-        "genre:chill"
+        "genre:jazz"
       ],
       "explicit": null,
       "curation": "genre-discovered",
       "playlist_matches": [
         {
-          "playlist_id": "civweave",
-          "matched_query": "genre:chill"
-        },
-        {
           "playlist_id": "living-school",
           "matched_query": "genre:jazz"
+        },
+        {
+          "playlist_id": "civweave",
+          "matched_query": "genre:chill"
         }
       ]
     },
@@ -1272,22 +1273,18 @@
           "matched_query": "community-playlist:10742"
         },
         {
-          "playlist_id": "fellowfare",
-          "matched_query": "genre:funk"
-        },
-        {
           "playlist_id": "cerbanimo",
           "matched_query": "genre:funk"
         },
         {
-          "playlist_id": "civweave",
+          "playlist_id": "fellowfare",
           "matched_query": "genre:funk"
         }
       ]
     },
     {
       "candidate_id": "openmusic:729b3951f4837a0078354778",
-      "playlist_id": "anarchadia",
+      "playlist_id": "civweave",
       "title": "Dirty Money Money Money Ft. Scomber & Duckett",
       "artist": "coruscate",
       "album": "",
@@ -1330,88 +1327,18 @@
       "teeth_score": 1,
       "themes": [
         "share",
-        "genre:hip_hop"
+        "genre:vocal-pool:vocals"
       ],
       "explicit": null,
-      "curation": "genre-discovered",
+      "curation": "vocal-pool-unreviewed",
       "playlist_matches": [
-        {
-          "playlist_id": "anarchadia",
-          "matched_query": "genre:hip_hop"
-        },
         {
           "playlist_id": "civweave",
           "matched_query": "vocal-pool:vocals"
-        }
-      ]
-    },
-    {
-      "candidate_id": "openmusic:67428b002bc563392fea3623",
-      "playlist_id": "fellowfare",
-      "title": "Funk It: How It Is",
-      "artist": "Aussens@iter",
-      "album": "",
-      "provider": "ccmixter",
-      "provider_id": "56698",
-      "source_url": "https://ccmixter.org/files/tobias_weber/56698",
-      "matched_query": "genre:funk",
-      "license": {
-        "spdx": "CC-BY-SA",
-        "label": "Attribution Share-Alike (3.0)",
-        "url": "http://creativecommons.org/licenses/by-sa/3.0/",
-        "evidence": "ccMixter Query API lic=sa; license=Attribution Share-Alike (3.0); url=http://creativecommons.org/licenses/by-sa/3.0/",
-        "commercial_use": true,
-        "redistribution": true,
-        "derivatives": true,
-        "share_alike": true
-      },
-      "files": [
-        {
-          "url": "https://ccmixter.org/content/tobias_weber/tobias_weber_-_Funk_It_How_It_Is.mp3",
-          "mime": "",
-          "bytes": 6393774,
-          "role": "source-download"
         },
         {
-          "url": "https://ccmixter.org/content/tobias_weber/tobias_weber_-_Funk_It_How_It_Is.flac",
-          "mime": "",
-          "bytes": 29779249,
-          "role": "source-download"
-        }
-      ],
-      "attribution": {
-        "creator": "Aussens@iter",
-        "source_title": "Funk It: How It Is",
-        "source_url": "https://ccmixter.org/files/tobias_weber/56698",
-        "license": "Attribution Share-Alike (3.0)",
-        "license_url": "http://creativecommons.org/licenses/by-sa/3.0/"
-      },
-      "quality_score": 73,
-      "governance_state": "anarchadia-nomination-candidate",
-      "spotify_required": false,
-      "rights_gate": "passed-explicit-redistribution",
-      "vocal_verified": true,
-      "vocal_evidence": "ccMixter source metadata contains an affirmative vocal/voice/lyric marker; audio and lyrics have not been manually audited",
-      "instrumental_only": false,
-      "teeth_score": 1,
-      "themes": [
-        "share",
-        "genre:funk"
-      ],
-      "explicit": null,
-      "curation": "genre-discovered",
-      "playlist_matches": [
-        {
-          "playlist_id": "fellowfare",
-          "matched_query": "genre:funk"
-        },
-        {
-          "playlist_id": "cerbanimo",
-          "matched_query": "genre:funk"
-        },
-        {
-          "playlist_id": "civweave",
-          "matched_query": "genre:funk"
+          "playlist_id": "anarchadia",
+          "matched_query": "genre:hip_hop"
         }
       ]
     },
@@ -1481,15 +1408,11 @@
           "matched_query": "community-playlist:10742"
         },
         {
-          "playlist_id": "fellowfare",
-          "matched_query": "genre:funk"
-        },
-        {
           "playlist_id": "cerbanimo",
           "matched_query": "genre:funk"
         },
         {
-          "playlist_id": "civweave",
+          "playlist_id": "fellowfare",
           "matched_query": "genre:funk"
         }
       ]
@@ -1562,22 +1485,18 @@
           "matched_query": "community-playlist:10742"
         },
         {
-          "playlist_id": "fellowfare",
-          "matched_query": "genre:funk"
-        },
-        {
           "playlist_id": "cerbanimo",
           "matched_query": "genre:funk"
         },
         {
-          "playlist_id": "civweave",
+          "playlist_id": "fellowfare",
           "matched_query": "genre:funk"
         }
       ]
     },
     {
       "candidate_id": "openmusic:7d9342f7ec2bebf23ccbe0aa",
-      "playlist_id": "civweave",
+      "playlist_id": "living-school",
       "title": "I Feel Like Dancing",
       "artist": "Steven M Bryant",
       "album": "",
@@ -1620,18 +1539,18 @@
       "teeth_score": 1,
       "themes": [
         "share",
-        "genre:vocal-pool:vocals"
+        "genre:jazz"
       ],
       "explicit": null,
-      "curation": "vocal-pool-unreviewed",
+      "curation": "genre-discovered",
       "playlist_matches": [
-        {
-          "playlist_id": "civweave",
-          "matched_query": "vocal-pool:vocals"
-        },
         {
           "playlist_id": "living-school",
           "matched_query": "genre:jazz"
+        },
+        {
+          "playlist_id": "civweave",
+          "matched_query": "vocal-pool:vocals"
         }
       ]
     },
@@ -1713,7 +1632,7 @@
       "provider": "ccmixter",
       "provider_id": "62208",
       "source_url": "https://ccmixter.org/files/Bluemillenium/62208",
-      "matched_query": "collaboration",
+      "matched_query": "vocal-pool:vocals",
       "license": {
         "spdx": "CC-BY-SA",
         "label": "Attribution Share-Alike (3.0)",
@@ -1777,18 +1696,18 @@
         },
         {
           "playlist_id": "civweave",
-          "matched_query": "collaboration"
-        },
-        {
-          "playlist_id": "fellowfare",
-          "matched_query": "genre:funk"
-        },
-        {
-          "playlist_id": "civweave",
           "matched_query": "vocal-pool:vocals"
         },
         {
+          "playlist_id": "civweave",
+          "matched_query": "collaboration"
+        },
+        {
           "playlist_id": "cerbanimo",
+          "matched_query": "genre:funk"
+        },
+        {
+          "playlist_id": "fellowfare",
           "matched_query": "genre:funk"
         }
       ]
@@ -1856,10 +1775,6 @@
         },
         {
           "playlist_id": "civweave",
-          "matched_query": "genre:chill"
-        },
-        {
-          "playlist_id": "living-school",
           "matched_query": "genre:chill"
         }
       ]
@@ -2029,15 +1944,15 @@
           "matched_query": "energy"
         },
         {
-          "playlist_id": "fellowfare",
-          "matched_query": "genre:funk"
-        },
-        {
           "playlist_id": "civweave",
           "matched_query": "vocal-pool:vocals"
         },
         {
           "playlist_id": "cerbanimo",
+          "matched_query": "genre:funk"
+        },
+        {
+          "playlist_id": "fellowfare",
           "matched_query": "genre:funk"
         }
       ]
@@ -2101,11 +2016,11 @@
         },
         {
           "playlist_id": "living-school",
-          "matched_query": "truth"
+          "matched_query": "genre:jazz"
         },
         {
           "playlist_id": "living-school",
-          "matched_query": "genre:jazz"
+          "matched_query": "truth"
         }
       ]
     },
@@ -2400,10 +2315,6 @@
         {
           "playlist_id": "civweave",
           "matched_query": "genre:chill"
-        },
-        {
-          "playlist_id": "living-school",
-          "matched_query": "genre:chill"
         }
       ]
     },
@@ -2630,6 +2541,72 @@
           "matched_query": "vocal-pool:rap"
         }
       ]
+    },
+    {
+      "candidate_id": "openmusic:95f1678a04736c8611a1f838",
+      "playlist_id": "civweave",
+      "title": "Connections",
+      "artist": "Gabriel Shellington",
+      "album": "",
+      "provider": "ccmixter",
+      "provider_id": "71497",
+      "source_url": "https://ccmixter.org/files/gabriel_shelligton/71497",
+      "matched_query": "community-playlist:11087",
+      "license": {
+        "spdx": "CC-BY",
+        "label": "Attribution (3.0)",
+        "url": "http://creativecommons.org/licenses/by/3.0/",
+        "evidence": "ccMixter Query API lic=by; license=Attribution (3.0); url=http://creativecommons.org/licenses/by/3.0/",
+        "commercial_use": true,
+        "redistribution": true,
+        "derivatives": true,
+        "share_alike": false
+      },
+      "files": [
+        {
+          "url": "https://ccmixter.org/content/gabriel_shelligton/gabriel_shelligton_-_Connections_1.mp3",
+          "mime": "",
+          "bytes": 8710312,
+          "role": "source-download"
+        },
+        {
+          "url": "https://ccmixter.org/content/gabriel_shelligton/gabriel_shelligton_-_Connections_1.flac",
+          "mime": "",
+          "bytes": 18324661,
+          "role": "source-download"
+        }
+      ],
+      "attribution": {
+        "creator": "Gabriel Shellington",
+        "source_title": "Connections",
+        "source_url": "https://ccmixter.org/files/gabriel_shelligton/71497",
+        "license": "Attribution (3.0)",
+        "license_url": "http://creativecommons.org/licenses/by/3.0/"
+      },
+      "quality_score": 70,
+      "governance_state": "anarchadia-nomination-candidate",
+      "spotify_required": false,
+      "rights_gate": "passed-explicit-redistribution",
+      "vocal_verified": true,
+      "vocal_evidence": "ccMixter source metadata contains an affirmative vocal/voice/lyric marker; audio and lyrics have not been manually audited",
+      "instrumental_only": false,
+      "teeth_score": 0,
+      "themes": [
+        "creative commons",
+        "collaborative music",
+        "sharing",
+        "genre:community-playlist:11087"
+      ],
+      "explicit": null,
+      "curation": "community-playlist-unreviewed",
+      "playlist_matches": [
+        {
+          "playlist_id": "civweave",
+          "matched_query": "community-playlist:11087"
+        }
+      ],
+      "carried_forward": true,
+      "last_verified_at": "2026-11-23T16:42:36Z"
     },
     {
       "candidate_id": "openmusic:e37793d5f3dbc8c4ff61220c",
@@ -3401,6 +3378,181 @@
       ]
     },
     {
+      "candidate_id": "openmusic:c5f1c8e5b8dd81a252eab50a",
+      "playlist_id": "civweave",
+      "title": "Like A Rapper",
+      "artist": "Donnie Ozone",
+      "album": "",
+      "provider": "ccmixter",
+      "provider_id": "36041",
+      "source_url": "https://ccmixter.org/files/donnieozone/36041",
+      "matched_query": "vocal-pool:rap",
+      "license": {
+        "spdx": "CC-BY",
+        "label": "Attribution (3.0)",
+        "url": "http://creativecommons.org/licenses/by/3.0/",
+        "evidence": "ccMixter Query API lic=by; license=Attribution (3.0); url=http://creativecommons.org/licenses/by/3.0/",
+        "commercial_use": true,
+        "redistribution": true,
+        "derivatives": true,
+        "share_alike": false
+      },
+      "files": [
+        {
+          "url": "https://ccmixter.org/content/donnieozone/donnieozone_-_Like_A_Rapper.mp3",
+          "mime": "",
+          "bytes": 7412551,
+          "role": "source-download"
+        }
+      ],
+      "attribution": {
+        "creator": "Donnie Ozone",
+        "source_title": "Like A Rapper",
+        "source_url": "https://ccmixter.org/files/donnieozone/36041",
+        "license": "Attribution (3.0)",
+        "license_url": "http://creativecommons.org/licenses/by/3.0/"
+      },
+      "quality_score": 70,
+      "governance_state": "anarchadia-nomination-candidate",
+      "spotify_required": false,
+      "rights_gate": "passed-explicit-redistribution",
+      "vocal_verified": true,
+      "vocal_evidence": "ccMixter source metadata contains an affirmative vocal/voice/lyric marker; audio and lyrics have not been manually audited",
+      "instrumental_only": false,
+      "teeth_score": 0,
+      "themes": [
+        "genre:vocal-pool:rap"
+      ],
+      "explicit": null,
+      "curation": "vocal-pool-unreviewed",
+      "playlist_matches": [
+        {
+          "playlist_id": "civweave",
+          "matched_query": "vocal-pool:rap"
+        }
+      ]
+    },
+    {
+      "candidate_id": "openmusic:e60583e6feb04fe7091e32be",
+      "playlist_id": "civweave",
+      "title": "Longing - spacious choir remix",
+      "artist": "Zep Hurme",
+      "album": "",
+      "provider": "ccmixter",
+      "provider_id": "33335",
+      "source_url": "https://ccmixter.org/files/zep_hurme/33335",
+      "matched_query": "community-playlist:11087",
+      "license": {
+        "spdx": "CC-BY",
+        "label": "Attribution (3.0)",
+        "url": "http://creativecommons.org/licenses/by/3.0/",
+        "evidence": "ccMixter Query API lic=by; license=Attribution (3.0); url=http://creativecommons.org/licenses/by/3.0/",
+        "commercial_use": true,
+        "redistribution": true,
+        "derivatives": true,
+        "share_alike": false
+      },
+      "files": [
+        {
+          "url": "https://ccmixter.org/content/zep_hurme/zep_hurme_-_Longing_-_spacious_choir_remix.mp3",
+          "mime": "",
+          "bytes": 3195884,
+          "role": "source-download"
+        }
+      ],
+      "attribution": {
+        "creator": "Zep Hurme",
+        "source_title": "Longing - spacious choir remix",
+        "source_url": "https://ccmixter.org/files/zep_hurme/33335",
+        "license": "Attribution (3.0)",
+        "license_url": "http://creativecommons.org/licenses/by/3.0/"
+      },
+      "quality_score": 70,
+      "governance_state": "anarchadia-nomination-candidate",
+      "spotify_required": false,
+      "rights_gate": "passed-explicit-redistribution",
+      "vocal_verified": true,
+      "vocal_evidence": "ccMixter source metadata contains an affirmative vocal/voice/lyric marker; audio and lyrics have not been manually audited",
+      "instrumental_only": false,
+      "teeth_score": 0,
+      "themes": [
+        "creative commons",
+        "collaborative music",
+        "sharing",
+        "genre:community-playlist:11087"
+      ],
+      "explicit": null,
+      "curation": "community-playlist-unreviewed",
+      "playlist_matches": [
+        {
+          "playlist_id": "civweave",
+          "matched_query": "community-playlist:11087"
+        }
+      ]
+    },
+    {
+      "candidate_id": "openmusic:ad23b08d76ca2949a732730a",
+      "playlist_id": "civweave",
+      "title": "Longing for Tumbleweeds",
+      "artist": "Admiral Bob",
+      "album": "",
+      "provider": "ccmixter",
+      "provider_id": "33347",
+      "source_url": "https://ccmixter.org/files/admiralbob77/33347",
+      "matched_query": "community-playlist:11087",
+      "license": {
+        "spdx": "CC-BY",
+        "label": "Attribution (3.0)",
+        "url": "http://creativecommons.org/licenses/by/3.0/",
+        "evidence": "ccMixter Query API lic=by; license=Attribution (3.0); url=http://creativecommons.org/licenses/by/3.0/",
+        "commercial_use": true,
+        "redistribution": true,
+        "derivatives": true,
+        "share_alike": false
+      },
+      "files": [
+        {
+          "url": "https://ccmixter.org/content/admiralbob77/admiralbob77_-_Longing_for_Tumbleweeds.mp3",
+          "mime": "",
+          "bytes": 2756120,
+          "role": "source-download"
+        }
+      ],
+      "attribution": {
+        "creator": "Admiral Bob",
+        "source_title": "Longing for Tumbleweeds",
+        "source_url": "https://ccmixter.org/files/admiralbob77/33347",
+        "license": "Attribution (3.0)",
+        "license_url": "http://creativecommons.org/licenses/by/3.0/"
+      },
+      "quality_score": 70,
+      "governance_state": "anarchadia-nomination-candidate",
+      "spotify_required": false,
+      "rights_gate": "passed-explicit-redistribution",
+      "vocal_verified": true,
+      "vocal_evidence": "ccMixter source metadata contains an affirmative vocal/voice/lyric marker; audio and lyrics have not been manually audited",
+      "instrumental_only": false,
+      "teeth_score": 0,
+      "themes": [
+        "creative commons",
+        "collaborative music",
+        "sharing",
+        "genre:community-playlist:11087"
+      ],
+      "explicit": null,
+      "curation": "community-playlist-unreviewed",
+      "playlist_matches": [
+        {
+          "playlist_id": "civweave",
+          "matched_query": "community-playlist:11087"
+        },
+        {
+          "playlist_id": "fellowfare",
+          "matched_query": "community-playlist:43545"
+        }
+      ]
+    },
+    {
       "candidate_id": "openmusic:7189acce0e060fd13b8f61d9",
       "playlist_id": "living-school",
       "title": "Climate Change The Dirty Water Remix",
@@ -3727,65 +3879,6 @@
       ]
     },
     {
-      "candidate_id": "openmusic:48b7e4cdfaa914861fdc7f51",
-      "playlist_id": "living-school",
-      "title": "everyday choices",
-      "artist": "Colin Mutchler",
-      "album": "",
-      "provider": "ccmixter",
-      "provider_id": "2961",
-      "source_url": "https://ccmixter.org/files/commonsplice/2961",
-      "matched_query": "grow",
-      "license": {
-        "spdx": "CC-BY",
-        "label": "Attribution",
-        "url": "http://creativecommons.org/licenses/by/2.5/",
-        "evidence": "ccMixter Query API lic=by; license=Attribution; url=http://creativecommons.org/licenses/by/2.5/",
-        "commercial_use": true,
-        "redistribution": true,
-        "derivatives": true,
-        "share_alike": false
-      },
-      "files": [
-        {
-          "url": "https://ccmixter.org/content/commonsplice/commonsplice_-_everyday_choices.mp3",
-          "mime": "",
-          "bytes": 1507167,
-          "role": "source-download"
-        }
-      ],
-      "attribution": {
-        "creator": "Colin Mutchler",
-        "source_title": "everyday choices",
-        "source_url": "https://ccmixter.org/files/commonsplice/2961",
-        "license": "Attribution",
-        "license_url": "http://creativecommons.org/licenses/by/2.5/"
-      },
-      "quality_score": 82,
-      "governance_state": "anarchadia-nomination-candidate",
-      "spotify_required": false,
-      "rights_gate": "passed-explicit-redistribution",
-      "vocal_verified": true,
-      "vocal_evidence": "ccMixter source metadata contains an affirmative vocal/voice/lyric marker; audio and lyrics have not been manually audited",
-      "instrumental_only": false,
-      "teeth_score": 3,
-      "themes": [
-        "commons",
-        "choice",
-        "people"
-      ],
-      "explicit": null,
-      "curation": "metadata-discovered",
-      "playlist_matches": [
-        {
-          "playlist_id": "living-school",
-          "matched_query": "grow"
-        }
-      ],
-      "carried_forward": true,
-      "last_verified_at": "2026-10-29T17:14:22Z"
-    },
-    {
       "candidate_id": "openmusic:91d21bc3122635a8bdef1641",
       "playlist_id": "living-school",
       "title": "Changes",
@@ -3979,7 +4072,7 @@
     },
     {
       "candidate_id": "openmusic:9165c70a542e88fa26a0b4d9",
-      "playlist_id": "anarchadia",
+      "playlist_id": "living-school",
       "title": "100 Paper Washingtons",
       "artist": "Pitx",
       "album": "",
@@ -4022,219 +4115,28 @@
       "teeth_score": 1,
       "themes": [
         "share",
-        "genre:rock"
+        "genre:acoustic"
       ],
       "explicit": null,
       "curation": "genre-discovered",
       "playlist_matches": [
-        {
-          "playlist_id": "anarchadia",
-          "matched_query": "genre:rock"
-        },
-        {
-          "playlist_id": "cerbanimo",
-          "matched_query": "genre:rock"
-        },
         {
           "playlist_id": "living-school",
           "matched_query": "genre:acoustic"
-        }
-      ]
-    },
-    {
-      "candidate_id": "openmusic:7cc6cadff15789af28c53c1e",
-      "playlist_id": "living-school",
-      "title": "100 Paper Washingtons",
-      "artist": "ScOmBer",
-      "album": "",
-      "provider": "ccmixter",
-      "provider_id": "31413",
-      "source_url": "https://ccmixter.org/files/scomber/31413",
-      "matched_query": "change",
-      "license": {
-        "spdx": "CC-BY-SA",
-        "label": "Attribution Share-Alike (3.0)",
-        "url": "http://creativecommons.org/licenses/by-sa/3.0/",
-        "evidence": "ccMixter Query API lic=sa; license=Attribution Share-Alike (3.0); url=http://creativecommons.org/licenses/by-sa/3.0/",
-        "commercial_use": true,
-        "redistribution": true,
-        "derivatives": true,
-        "share_alike": true
-      },
-      "files": [
-        {
-          "url": "https://ccmixter.org/content/scomber/scomber_-_100_Paper_Washingtons.mp3",
-          "mime": "",
-          "bytes": 4697537,
-          "role": "source-download"
-        },
-        {
-          "url": "https://ccmixter.org/content/scomber/scomber_-_100_Paper_Washingtons_1.mp3",
-          "mime": "",
-          "bytes": 5311006,
-          "role": "source-download"
-        }
-      ],
-      "attribution": {
-        "creator": "ScOmBer",
-        "source_title": "100 Paper Washingtons",
-        "source_url": "https://ccmixter.org/files/scomber/31413",
-        "license": "Attribution Share-Alike (3.0)",
-        "license_url": "http://creativecommons.org/licenses/by-sa/3.0/"
-      },
-      "quality_score": 73,
-      "governance_state": "anarchadia-nomination-candidate",
-      "spotify_required": false,
-      "rights_gate": "passed-explicit-redistribution",
-      "vocal_verified": true,
-      "vocal_evidence": "ccMixter source metadata contains an affirmative vocal/voice/lyric marker; audio and lyrics have not been manually audited",
-      "instrumental_only": false,
-      "teeth_score": 1,
-      "themes": [
-        "share"
-      ],
-      "explicit": null,
-      "curation": "metadata-discovered",
-      "playlist_matches": [
-        {
-          "playlist_id": "living-school",
-          "matched_query": "change"
-        }
-      ],
-      "carried_forward": true,
-      "last_verified_at": "2026-10-29T17:14:22Z"
-    },
-    {
-      "candidate_id": "openmusic:2284f76fe09cbff9e1e0048a",
-      "playlist_id": "living-school",
-      "title": "100 Paper Washingtons",
-      "artist": "Bluemillenium",
-      "album": "",
-      "provider": "ccmixter",
-      "provider_id": "31908",
-      "source_url": "https://ccmixter.org/files/Bluemillenium/31908",
-      "matched_query": "genre:ambient",
-      "license": {
-        "spdx": "CC-BY-SA",
-        "label": "Attribution Share-Alike (3.0)",
-        "url": "http://creativecommons.org/licenses/by-sa/3.0/",
-        "evidence": "ccMixter Query API lic=sa; license=Attribution Share-Alike (3.0); url=http://creativecommons.org/licenses/by-sa/3.0/",
-        "commercial_use": true,
-        "redistribution": true,
-        "derivatives": true,
-        "share_alike": true
-      },
-      "files": [
-        {
-          "url": "https://ccmixter.org/content/Bluemillenium/Bluemillenium_-_100_Paper_Washingtons.mp3",
-          "mime": "",
-          "bytes": 4078072,
-          "role": "source-download"
-        }
-      ],
-      "attribution": {
-        "creator": "Bluemillenium",
-        "source_title": "100 Paper Washingtons",
-        "source_url": "https://ccmixter.org/files/Bluemillenium/31908",
-        "license": "Attribution Share-Alike (3.0)",
-        "license_url": "http://creativecommons.org/licenses/by-sa/3.0/"
-      },
-      "quality_score": 73,
-      "governance_state": "anarchadia-nomination-candidate",
-      "spotify_required": false,
-      "rights_gate": "passed-explicit-redistribution",
-      "vocal_verified": true,
-      "vocal_evidence": "ccMixter source metadata contains an affirmative vocal/voice/lyric marker; audio and lyrics have not been manually audited",
-      "instrumental_only": false,
-      "teeth_score": 1,
-      "themes": [
-        "share",
-        "genre:ambient"
-      ],
-      "explicit": null,
-      "curation": "genre-discovered",
-      "playlist_matches": [
-        {
-          "playlist_id": "living-school",
-          "matched_query": "genre:ambient"
-        }
-      ],
-      "carried_forward": true,
-      "last_verified_at": "2026-10-29T17:14:22Z"
-    },
-    {
-      "candidate_id": "openmusic:db7211a775298f8e3e72e788",
-      "playlist_id": "anarchadia",
-      "title": "100 Paper Washingtons by Scomber",
-      "artist": "BeatMachine",
-      "album": "",
-      "provider": "ccmixter",
-      "provider_id": "62141",
-      "source_url": "https://ccmixter.org/files/BeatMachine/62141",
-      "matched_query": "genre:blues",
-      "license": {
-        "spdx": "CC-BY-SA",
-        "label": "Attribution Share-Alike (3.0)",
-        "url": "http://creativecommons.org/licenses/by-sa/3.0/",
-        "evidence": "ccMixter Query API lic=sa; license=Attribution Share-Alike (3.0); url=http://creativecommons.org/licenses/by-sa/3.0/",
-        "commercial_use": true,
-        "redistribution": true,
-        "derivatives": true,
-        "share_alike": true
-      },
-      "files": [
-        {
-          "url": "https://ccmixter.org/content/BeatMachine/BeatMachine_-_100_Paper_Washingtons_by_Scomber.mp3",
-          "mime": "",
-          "bytes": 3698982,
-          "role": "source-download"
-        },
-        {
-          "url": "https://ccmixter.org/content/BeatMachine/BeatMachine_-_100_Paper_Washingtons_by_Scomber_1.mp3",
-          "mime": "",
-          "bytes": 3698982,
-          "role": "source-download"
-        }
-      ],
-      "attribution": {
-        "creator": "BeatMachine",
-        "source_title": "100 Paper Washingtons by Scomber",
-        "source_url": "https://ccmixter.org/files/BeatMachine/62141",
-        "license": "Attribution Share-Alike (3.0)",
-        "license_url": "http://creativecommons.org/licenses/by-sa/3.0/"
-      },
-      "quality_score": 73,
-      "governance_state": "anarchadia-nomination-candidate",
-      "spotify_required": false,
-      "rights_gate": "passed-explicit-redistribution",
-      "vocal_verified": true,
-      "vocal_evidence": "ccMixter source metadata contains an affirmative vocal/voice/lyric marker; audio and lyrics have not been manually audited",
-      "instrumental_only": false,
-      "teeth_score": 1,
-      "themes": [
-        "share",
-        "genre:rock"
-      ],
-      "explicit": null,
-      "curation": "genre-discovered",
-      "playlist_matches": [
-        {
-          "playlist_id": "anarchadia",
-          "matched_query": "genre:rock"
         },
         {
           "playlist_id": "cerbanimo",
           "matched_query": "genre:rock"
         },
         {
-          "playlist_id": "living-school",
-          "matched_query": "genre:blues"
+          "playlist_id": "anarchadia",
+          "matched_query": "genre:rock"
         }
       ]
     },
     {
       "candidate_id": "openmusic:0284a7078fa2894918b9a54b",
-      "playlist_id": "civweave",
+      "playlist_id": "living-school",
       "title": "America Mad & Naked",
       "artist": "Stefan Kartenberg",
       "album": "",
@@ -4283,94 +4185,24 @@
       "teeth_score": 1,
       "themes": [
         "share",
-        "genre:chill"
+        "genre:jazz"
       ],
       "explicit": null,
       "curation": "genre-discovered",
       "playlist_matches": [
-        {
-          "playlist_id": "civweave",
-          "matched_query": "genre:chill"
-        },
         {
           "playlist_id": "living-school",
           "matched_query": "genre:jazz"
-        }
-      ]
-    },
-    {
-      "candidate_id": "openmusic:80a750778c06f1157a34a7aa",
-      "playlist_id": "anarchadia",
-      "title": "Can't Hold It Back",
-      "artist": "Stefan Kartenberg",
-      "album": "",
-      "provider": "ccmixter",
-      "provider_id": "52953",
-      "source_url": "https://ccmixter.org/files/JeffSpeed68/52953",
-      "matched_query": "genre:ambient",
-      "license": {
-        "spdx": "CC-BY-SA",
-        "label": "Attribution Share-Alike (3.0)",
-        "url": "http://creativecommons.org/licenses/by-sa/3.0/",
-        "evidence": "ccMixter Query API lic=sa; license=Attribution Share-Alike (3.0); url=http://creativecommons.org/licenses/by-sa/3.0/",
-        "commercial_use": true,
-        "redistribution": true,
-        "derivatives": true,
-        "share_alike": true
-      },
-      "files": [
-        {
-          "url": "https://ccmixter.org/content/JeffSpeed68/JeffSpeed68_-_Can_t_Hold_It_Back.mp3",
-          "mime": "",
-          "bytes": 14073024,
-          "role": "source-download"
         },
         {
-          "url": "https://ccmixter.org/content/JeffSpeed68/JeffSpeed68_-_Can_t_Hold_It_Back.flac",
-          "mime": "",
-          "bytes": 41815312,
-          "role": "source-download"
-        }
-      ],
-      "attribution": {
-        "creator": "Stefan Kartenberg",
-        "source_title": "Can't Hold It Back",
-        "source_url": "https://ccmixter.org/files/JeffSpeed68/52953",
-        "license": "Attribution Share-Alike (3.0)",
-        "license_url": "http://creativecommons.org/licenses/by-sa/3.0/"
-      },
-      "quality_score": 73,
-      "governance_state": "anarchadia-nomination-candidate",
-      "spotify_required": false,
-      "rights_gate": "passed-explicit-redistribution",
-      "vocal_verified": true,
-      "vocal_evidence": "ccMixter source metadata contains an affirmative vocal/voice/lyric marker; audio and lyrics have not been manually audited",
-      "instrumental_only": false,
-      "teeth_score": 1,
-      "themes": [
-        "share",
-        "genre:rock"
-      ],
-      "explicit": null,
-      "curation": "genre-discovered",
-      "playlist_matches": [
-        {
-          "playlist_id": "anarchadia",
-          "matched_query": "genre:rock"
-        },
-        {
-          "playlist_id": "cerbanimo",
-          "matched_query": "genre:rock"
-        },
-        {
-          "playlist_id": "living-school",
-          "matched_query": "genre:ambient"
+          "playlist_id": "civweave",
+          "matched_query": "genre:chill"
         }
       ]
     },
     {
       "candidate_id": "openmusic:64440c7e11114879d9855b8c",
-      "playlist_id": "fellowfare",
+      "playlist_id": "living-school",
       "title": "How it is",
       "artist": "Jeris",
       "album": "",
@@ -4419,11 +4251,19 @@
       "teeth_score": 1,
       "themes": [
         "share",
-        "genre:funk"
+        "genre:jazz"
       ],
       "explicit": null,
       "curation": "genre-discovered",
       "playlist_matches": [
+        {
+          "playlist_id": "living-school",
+          "matched_query": "genre:jazz"
+        },
+        {
+          "playlist_id": "cerbanimo",
+          "matched_query": "genre:funk"
+        },
         {
           "playlist_id": "fellowfare",
           "matched_query": "genre:funk"
@@ -4431,20 +4271,12 @@
         {
           "playlist_id": "fellowfare",
           "matched_query": "genre:soul"
-        },
-        {
-          "playlist_id": "cerbanimo",
-          "matched_query": "genre:funk"
-        },
-        {
-          "playlist_id": "living-school",
-          "matched_query": "genre:jazz"
         }
       ]
     },
     {
       "candidate_id": "openmusic:7d9342f7ec2bebf23ccbe0aa",
-      "playlist_id": "civweave",
+      "playlist_id": "living-school",
       "title": "I Feel Like Dancing",
       "artist": "Steven M Bryant",
       "album": "",
@@ -4487,89 +4319,18 @@
       "teeth_score": 1,
       "themes": [
         "share",
-        "genre:vocal-pool:vocals"
+        "genre:jazz"
       ],
       "explicit": null,
-      "curation": "vocal-pool-unreviewed",
+      "curation": "genre-discovered",
       "playlist_matches": [
-        {
-          "playlist_id": "civweave",
-          "matched_query": "vocal-pool:vocals"
-        },
         {
           "playlist_id": "living-school",
           "matched_query": "genre:jazz"
-        }
-      ]
-    },
-    {
-      "candidate_id": "openmusic:29a3747e9b48a3d2c306100f",
-      "playlist_id": "civweave",
-      "title": "Lamadio Tiado",
-      "artist": "Admiral Bob",
-      "album": "",
-      "provider": "ccmixter",
-      "provider_id": "33497",
-      "source_url": "https://ccmixter.org/files/admiralbob77/33497",
-      "matched_query": "genre:chill",
-      "license": {
-        "spdx": "CC-BY-SA",
-        "label": "Attribution Share-Alike (3.0)",
-        "url": "http://creativecommons.org/licenses/by-sa/3.0/",
-        "evidence": "ccMixter Query API lic=by; license=Attribution Share-Alike (3.0); url=http://creativecommons.org/licenses/by-sa/3.0/",
-        "commercial_use": true,
-        "redistribution": true,
-        "derivatives": true,
-        "share_alike": true
-      },
-      "files": [
-        {
-          "url": "https://ccmixter.org/content/admiralbob77/admiralbob77_-_Lamadio_Tiado.mp3",
-          "mime": "",
-          "bytes": 4174621,
-          "role": "source-download"
-        }
-      ],
-      "attribution": {
-        "creator": "Admiral Bob",
-        "source_title": "Lamadio Tiado",
-        "source_url": "https://ccmixter.org/files/admiralbob77/33497",
-        "license": "Attribution Share-Alike (3.0)",
-        "license_url": "http://creativecommons.org/licenses/by-sa/3.0/"
-      },
-      "quality_score": 73,
-      "governance_state": "anarchadia-nomination-candidate",
-      "spotify_required": false,
-      "rights_gate": "passed-explicit-redistribution",
-      "vocal_verified": true,
-      "vocal_evidence": "ccMixter source metadata contains an affirmative vocal/voice/lyric marker; audio and lyrics have not been manually audited",
-      "instrumental_only": false,
-      "teeth_score": 1,
-      "themes": [
-        "creative commons",
-        "collaborative music",
-        "sharing",
-        "share",
-        "genre:community-playlist:11087"
-      ],
-      "explicit": null,
-      "curation": "community-playlist-unreviewed",
-      "playlist_matches": [
-        {
-          "playlist_id": "civweave",
-          "matched_query": "community-playlist:11087"
-        },
-        {
-          "playlist_id": "cerbanimo",
-          "matched_query": "community-playlist:10742"
         },
         {
           "playlist_id": "civweave",
-          "matched_query": "genre:chill"
-        },
-        {
-          "playlist_id": "living-school",
-          "matched_query": "genre:chill"
+          "matched_query": "vocal-pool:vocals"
         }
       ]
     },
@@ -4582,7 +4343,7 @@
       "provider": "ccmixter",
       "provider_id": "33400",
       "source_url": "https://ccmixter.org/files/VJ_Memes/33400",
-      "matched_query": "truth",
+      "matched_query": "genre:jazz",
       "license": {
         "spdx": "CC-BY-SA",
         "label": "Attribution Share-Alike (3.0)",
@@ -4632,11 +4393,11 @@
         },
         {
           "playlist_id": "living-school",
-          "matched_query": "truth"
+          "matched_query": "genre:jazz"
         },
         {
           "playlist_id": "living-school",
-          "matched_query": "genre:jazz"
+          "matched_query": "truth"
         }
       ]
     },
@@ -4695,160 +4456,6 @@
           "matched_query": "genre:folk"
         }
       ]
-    },
-    {
-      "candidate_id": "openmusic:4ef39c8e26d3577ef48f3949",
-      "playlist_id": "civweave",
-      "title": "Twilight of the Cinema",
-      "artist": "septahelix",
-      "album": "",
-      "provider": "ccmixter",
-      "provider_id": "33343",
-      "source_url": "https://ccmixter.org/files/septahelix/33343",
-      "matched_query": "genre:chill",
-      "license": {
-        "spdx": "CC-BY-SA",
-        "label": "Attribution Share-Alike (3.0)",
-        "url": "http://creativecommons.org/licenses/by-sa/3.0/",
-        "evidence": "ccMixter Query API lic=by; license=Attribution Share-Alike (3.0); url=http://creativecommons.org/licenses/by-sa/3.0/",
-        "commercial_use": true,
-        "redistribution": true,
-        "derivatives": true,
-        "share_alike": true
-      },
-      "files": [
-        {
-          "url": "https://ccmixter.org/content/septahelix/septahelix_-_Twilight_of_the_Cinema.mp3",
-          "mime": "",
-          "bytes": 7555851,
-          "role": "source-download"
-        }
-      ],
-      "attribution": {
-        "creator": "septahelix",
-        "source_title": "Twilight of the Cinema",
-        "source_url": "https://ccmixter.org/files/septahelix/33343",
-        "license": "Attribution Share-Alike (3.0)",
-        "license_url": "http://creativecommons.org/licenses/by-sa/3.0/"
-      },
-      "quality_score": 73,
-      "governance_state": "anarchadia-nomination-candidate",
-      "spotify_required": false,
-      "rights_gate": "passed-explicit-redistribution",
-      "vocal_verified": true,
-      "vocal_evidence": "ccMixter source metadata contains an affirmative vocal/voice/lyric marker; audio and lyrics have not been manually audited",
-      "instrumental_only": false,
-      "teeth_score": 1,
-      "themes": [
-        "creative commons",
-        "collaborative music",
-        "sharing",
-        "share",
-        "genre:community-playlist:11087"
-      ],
-      "explicit": null,
-      "curation": "community-playlist-unreviewed",
-      "playlist_matches": [
-        {
-          "playlist_id": "civweave",
-          "matched_query": "community-playlist:11087"
-        },
-        {
-          "playlist_id": "civweave",
-          "matched_query": "genre:chill"
-        },
-        {
-          "playlist_id": "living-school",
-          "matched_query": "genre:chill"
-        }
-      ]
-    },
-    {
-      "candidate_id": "openmusic:850ca5a29973d8db759af800",
-      "playlist_id": "living-school",
-      "title": "We are Free (at the Root)",
-      "artist": "Madam Snowflake",
-      "album": "",
-      "provider": "ccmixter",
-      "provider_id": "31543",
-      "source_url": "https://ccmixter.org/files/snowflake/31543",
-      "matched_query": "imagine",
-      "license": {
-        "spdx": "CC-BY-SA",
-        "label": "Attribution Share-Alike (3.0)",
-        "url": "http://creativecommons.org/licenses/by-sa/3.0/",
-        "evidence": "ccMixter Query API lic=sa; license=Attribution Share-Alike (3.0); url=http://creativecommons.org/licenses/by-sa/3.0/",
-        "commercial_use": true,
-        "redistribution": true,
-        "derivatives": true,
-        "share_alike": true
-      },
-      "files": [
-        {
-          "url": "https://ccmixter.org/content/snowflake/snowflake_-_We_are_Free_(at_the_Root)_2.mp3",
-          "mime": "",
-          "bytes": 3261380,
-          "role": "source-download"
-        },
-        {
-          "url": "https://ccmixter.org/content/snowflake/snowflake_-_We_are_Free_(at_the_Root).mp3",
-          "mime": "",
-          "bytes": 3269322,
-          "role": "source-download"
-        },
-        {
-          "url": "https://ccmixter.org/content/snowflake/snowflake_-_We_are_Free_(at_the_Root).flac",
-          "mime": "",
-          "bytes": 50798384,
-          "role": "source-download"
-        },
-        {
-          "url": "https://ccmixter.org/content/snowflake/snowflake_-_We_are_Free_(at_the_Root)_1.flac",
-          "mime": "",
-          "bytes": 14518645,
-          "role": "source-download"
-        },
-        {
-          "url": "https://ccmixter.org/content/snowflake/snowflake_-_We_are_Free_(at_the_Root)_2.flac",
-          "mime": "",
-          "bytes": 9126397,
-          "role": "source-download"
-        },
-        {
-          "url": "https://ccmixter.org/content/snowflake/snowflake_-_We_are_Free_(at_the_Root)_3.flac",
-          "mime": "",
-          "bytes": 16926843,
-          "role": "source-download"
-        }
-      ],
-      "attribution": {
-        "creator": "Madam Snowflake",
-        "source_title": "We are Free (at the Root)",
-        "source_url": "https://ccmixter.org/files/snowflake/31543",
-        "license": "Attribution Share-Alike (3.0)",
-        "license_url": "http://creativecommons.org/licenses/by-sa/3.0/"
-      },
-      "quality_score": 73,
-      "governance_state": "anarchadia-nomination-candidate",
-      "spotify_required": false,
-      "rights_gate": "passed-explicit-redistribution",
-      "vocal_verified": true,
-      "vocal_evidence": "ccMixter source metadata contains an affirmative vocal/voice/lyric marker; audio and lyrics have not been manually audited",
-      "instrumental_only": false,
-      "teeth_score": 1,
-      "themes": [
-        "share"
-      ],
-      "explicit": null,
-      "curation": "metadata-discovered",
-      "playlist_matches": [
-        {
-          "playlist_id": "living-school",
-          "matched_query": "imagine"
-        }
-      ],
-      "carried_forward": true,
-      "last_verified_at": "2026-10-29T17:14:22Z"
     },
     {
       "candidate_id": "openmusic:c0b59323c1a6d77600f454a9",
@@ -6455,6 +6062,74 @@
       ]
     },
     {
+      "candidate_id": "openmusic:224ba80ccbc0ff64b8000910",
+      "playlist_id": "civweave",
+      "title": "Unfed",
+      "artist": "Stefan Kartenberg",
+      "album": "",
+      "provider": "ccmixter",
+      "provider_id": "71523",
+      "source_url": "https://ccmixter.org/files/JeffSpeed68/71523",
+      "matched_query": "community-playlist:9158",
+      "license": {
+        "spdx": "CC-BY",
+        "label": "Attribution (4.0)",
+        "url": "https://creativecommons.org/licenses/by/4.0/",
+        "evidence": "ccMixter Query API lic=by; license=Attribution (4.0); url=https://creativecommons.org/licenses/by/4.0/",
+        "commercial_use": true,
+        "redistribution": true,
+        "derivatives": true,
+        "share_alike": false
+      },
+      "files": [
+        {
+          "url": "https://ccmixter.org/content/JeffSpeed68/JeffSpeed68_-_Unfed.mp3",
+          "mime": "",
+          "bytes": 2733120,
+          "role": "source-download"
+        },
+        {
+          "url": "https://ccmixter.org/content/JeffSpeed68/JeffSpeed68_-_Unfed.flac",
+          "mime": "",
+          "bytes": 37911424,
+          "role": "source-download"
+        }
+      ],
+      "attribution": {
+        "creator": "Stefan Kartenberg",
+        "source_title": "Unfed",
+        "source_url": "https://ccmixter.org/files/JeffSpeed68/71523",
+        "license": "Attribution (4.0)",
+        "license_url": "https://creativecommons.org/licenses/by/4.0/"
+      },
+      "quality_score": 70,
+      "governance_state": "anarchadia-nomination-candidate",
+      "spotify_required": false,
+      "rights_gate": "passed-explicit-redistribution",
+      "vocal_verified": true,
+      "vocal_evidence": "ccMixter source metadata contains an affirmative vocal/voice/lyric marker; audio and lyrics have not been manually audited",
+      "instrumental_only": false,
+      "teeth_score": 0,
+      "themes": [
+        "creative commons",
+        "collaborative music",
+        "sharing",
+        "genre:community-playlist:11087"
+      ],
+      "explicit": null,
+      "curation": "community-playlist-unreviewed",
+      "playlist_matches": [
+        {
+          "playlist_id": "civweave",
+          "matched_query": "community-playlist:11087"
+        },
+        {
+          "playlist_id": "living-school",
+          "matched_query": "community-playlist:9158"
+        }
+      ]
+    },
+    {
       "candidate_id": "openmusic:894375576f32aaa831024d0b",
       "playlist_id": "living-school",
       "title": "Wade in",
@@ -7026,7 +6701,7 @@
     },
     {
       "candidate_id": "openmusic:50d2be30400a36d307ecad5c",
-      "playlist_id": "anarchadia",
+      "playlist_id": "civweave",
       "title": "Power To Strike",
       "artist": "Aussens@iter",
       "album": "",
@@ -7076,21 +6751,21 @@
       "themes": [
         "share",
         "power",
-        "genre:rock"
+        "genre:vocal-pool:spoken_word"
       ],
       "explicit": null,
-      "curation": "genre-discovered",
+      "curation": "vocal-pool-unreviewed",
       "playlist_matches": [
-        {
-          "playlist_id": "anarchadia",
-          "matched_query": "genre:rock"
-        },
         {
           "playlist_id": "civweave",
           "matched_query": "vocal-pool:spoken_word"
         },
         {
           "playlist_id": "cerbanimo",
+          "matched_query": "genre:rock"
+        },
+        {
+          "playlist_id": "anarchadia",
           "matched_query": "genre:rock"
         }
       ]
@@ -7159,8 +6834,72 @@
       ]
     },
     {
+      "candidate_id": "openmusic:9165c70a542e88fa26a0b4d9",
+      "playlist_id": "living-school",
+      "title": "100 Paper Washingtons",
+      "artist": "Pitx",
+      "album": "",
+      "provider": "ccmixter",
+      "provider_id": "34033",
+      "source_url": "https://ccmixter.org/files/Pitx/34033",
+      "matched_query": "genre:rock",
+      "license": {
+        "spdx": "CC-BY-SA",
+        "label": "Attribution Share-Alike (3.0)",
+        "url": "http://creativecommons.org/licenses/by-sa/3.0/",
+        "evidence": "ccMixter Query API lic=sa; license=Attribution Share-Alike (3.0); url=http://creativecommons.org/licenses/by-sa/3.0/",
+        "commercial_use": true,
+        "redistribution": true,
+        "derivatives": true,
+        "share_alike": true
+      },
+      "files": [
+        {
+          "url": "https://ccmixter.org/content/Pitx/Pitx_-_100_Paper_Washingtons.mp3",
+          "mime": "",
+          "bytes": 4571647,
+          "role": "source-download"
+        }
+      ],
+      "attribution": {
+        "creator": "Pitx",
+        "source_title": "100 Paper Washingtons",
+        "source_url": "https://ccmixter.org/files/Pitx/34033",
+        "license": "Attribution Share-Alike (3.0)",
+        "license_url": "http://creativecommons.org/licenses/by-sa/3.0/"
+      },
+      "quality_score": 73,
+      "governance_state": "anarchadia-nomination-candidate",
+      "spotify_required": false,
+      "rights_gate": "passed-explicit-redistribution",
+      "vocal_verified": true,
+      "vocal_evidence": "ccMixter source metadata contains an affirmative vocal/voice/lyric marker; audio and lyrics have not been manually audited",
+      "instrumental_only": false,
+      "teeth_score": 1,
+      "themes": [
+        "share",
+        "genre:acoustic"
+      ],
+      "explicit": null,
+      "curation": "genre-discovered",
+      "playlist_matches": [
+        {
+          "playlist_id": "living-school",
+          "matched_query": "genre:acoustic"
+        },
+        {
+          "playlist_id": "cerbanimo",
+          "matched_query": "genre:rock"
+        },
+        {
+          "playlist_id": "anarchadia",
+          "matched_query": "genre:rock"
+        }
+      ]
+    },
+    {
       "candidate_id": "openmusic:6d847ffb65ace84f775f7497",
-      "playlist_id": "anarchadia",
+      "playlist_id": "cerbanimo",
       "title": "100 Paper Washingtons",
       "artist": "unreal_dm",
       "album": "",
@@ -7209,82 +6948,18 @@
       "curation": "genre-discovered",
       "playlist_matches": [
         {
-          "playlist_id": "anarchadia",
-          "matched_query": "genre:rock"
-        },
-        {
-          "playlist_id": "cerbanimo",
-          "matched_query": "genre:rock"
-        }
-      ]
-    },
-    {
-      "candidate_id": "openmusic:9165c70a542e88fa26a0b4d9",
-      "playlist_id": "anarchadia",
-      "title": "100 Paper Washingtons",
-      "artist": "Pitx",
-      "album": "",
-      "provider": "ccmixter",
-      "provider_id": "34033",
-      "source_url": "https://ccmixter.org/files/Pitx/34033",
-      "matched_query": "genre:rock",
-      "license": {
-        "spdx": "CC-BY-SA",
-        "label": "Attribution Share-Alike (3.0)",
-        "url": "http://creativecommons.org/licenses/by-sa/3.0/",
-        "evidence": "ccMixter Query API lic=sa; license=Attribution Share-Alike (3.0); url=http://creativecommons.org/licenses/by-sa/3.0/",
-        "commercial_use": true,
-        "redistribution": true,
-        "derivatives": true,
-        "share_alike": true
-      },
-      "files": [
-        {
-          "url": "https://ccmixter.org/content/Pitx/Pitx_-_100_Paper_Washingtons.mp3",
-          "mime": "",
-          "bytes": 4571647,
-          "role": "source-download"
-        }
-      ],
-      "attribution": {
-        "creator": "Pitx",
-        "source_title": "100 Paper Washingtons",
-        "source_url": "https://ccmixter.org/files/Pitx/34033",
-        "license": "Attribution Share-Alike (3.0)",
-        "license_url": "http://creativecommons.org/licenses/by-sa/3.0/"
-      },
-      "quality_score": 73,
-      "governance_state": "anarchadia-nomination-candidate",
-      "spotify_required": false,
-      "rights_gate": "passed-explicit-redistribution",
-      "vocal_verified": true,
-      "vocal_evidence": "ccMixter source metadata contains an affirmative vocal/voice/lyric marker; audio and lyrics have not been manually audited",
-      "instrumental_only": false,
-      "teeth_score": 1,
-      "themes": [
-        "share",
-        "genre:rock"
-      ],
-      "explicit": null,
-      "curation": "genre-discovered",
-      "playlist_matches": [
-        {
-          "playlist_id": "anarchadia",
-          "matched_query": "genre:rock"
-        },
-        {
           "playlist_id": "cerbanimo",
           "matched_query": "genre:rock"
         },
         {
-          "playlist_id": "living-school",
-          "matched_query": "genre:acoustic"
+          "playlist_id": "anarchadia",
+          "matched_query": "genre:rock"
         }
       ]
     },
     {
       "candidate_id": "openmusic:b786b3d551ff681614e03785",
-      "playlist_id": "anarchadia",
+      "playlist_id": "cerbanimo",
       "title": "100 Paper Washingtons",
       "artist": "Stefan Kartenberg",
       "album": "",
@@ -7339,18 +7014,18 @@
       "curation": "genre-discovered",
       "playlist_matches": [
         {
-          "playlist_id": "anarchadia",
+          "playlist_id": "cerbanimo",
           "matched_query": "genre:rock"
         },
         {
-          "playlist_id": "cerbanimo",
+          "playlist_id": "anarchadia",
           "matched_query": "genre:rock"
         }
       ]
     },
     {
       "candidate_id": "openmusic:db7211a775298f8e3e72e788",
-      "playlist_id": "anarchadia",
+      "playlist_id": "cerbanimo",
       "title": "100 Paper Washingtons by Scomber",
       "artist": "BeatMachine",
       "album": "",
@@ -7405,22 +7080,18 @@
       "curation": "genre-discovered",
       "playlist_matches": [
         {
-          "playlist_id": "anarchadia",
-          "matched_query": "genre:rock"
-        },
-        {
           "playlist_id": "cerbanimo",
           "matched_query": "genre:rock"
         },
         {
-          "playlist_id": "living-school",
-          "matched_query": "genre:blues"
+          "playlist_id": "anarchadia",
+          "matched_query": "genre:rock"
         }
       ]
     },
     {
       "candidate_id": "openmusic:80a750778c06f1157a34a7aa",
-      "playlist_id": "anarchadia",
+      "playlist_id": "cerbanimo",
       "title": "Can't Hold It Back",
       "artist": "Stefan Kartenberg",
       "album": "",
@@ -7475,16 +7146,12 @@
       "curation": "genre-discovered",
       "playlist_matches": [
         {
-          "playlist_id": "anarchadia",
-          "matched_query": "genre:rock"
-        },
-        {
           "playlist_id": "cerbanimo",
           "matched_query": "genre:rock"
         },
         {
-          "playlist_id": "living-school",
-          "matched_query": "genre:ambient"
+          "playlist_id": "anarchadia",
+          "matched_query": "genre:rock"
         }
       ]
     },
@@ -7592,22 +7259,18 @@
           "matched_query": "community-playlist:10742"
         },
         {
-          "playlist_id": "fellowfare",
-          "matched_query": "genre:funk"
-        },
-        {
           "playlist_id": "cerbanimo",
           "matched_query": "genre:funk"
         },
         {
-          "playlist_id": "civweave",
+          "playlist_id": "fellowfare",
           "matched_query": "genre:funk"
         }
       ]
     },
     {
       "candidate_id": "openmusic:67428b002bc563392fea3623",
-      "playlist_id": "fellowfare",
+      "playlist_id": "cerbanimo",
       "title": "Funk It: How It Is",
       "artist": "Aussens@iter",
       "album": "",
@@ -7662,15 +7325,11 @@
       "curation": "genre-discovered",
       "playlist_matches": [
         {
-          "playlist_id": "fellowfare",
-          "matched_query": "genre:funk"
-        },
-        {
           "playlist_id": "cerbanimo",
           "matched_query": "genre:funk"
         },
         {
-          "playlist_id": "civweave",
+          "playlist_id": "fellowfare",
           "matched_query": "genre:funk"
         }
       ]
@@ -7741,15 +7400,11 @@
           "matched_query": "community-playlist:10742"
         },
         {
-          "playlist_id": "fellowfare",
-          "matched_query": "genre:funk"
-        },
-        {
           "playlist_id": "cerbanimo",
           "matched_query": "genre:funk"
         },
         {
-          "playlist_id": "civweave",
+          "playlist_id": "fellowfare",
           "matched_query": "genre:funk"
         }
       ]
@@ -7822,22 +7477,18 @@
           "matched_query": "community-playlist:10742"
         },
         {
-          "playlist_id": "fellowfare",
-          "matched_query": "genre:funk"
-        },
-        {
           "playlist_id": "cerbanimo",
           "matched_query": "genre:funk"
         },
         {
-          "playlist_id": "civweave",
+          "playlist_id": "fellowfare",
           "matched_query": "genre:funk"
         }
       ]
     },
     {
       "candidate_id": "openmusic:64440c7e11114879d9855b8c",
-      "playlist_id": "fellowfare",
+      "playlist_id": "living-school",
       "title": "How it is",
       "artist": "Jeris",
       "album": "",
@@ -7886,11 +7537,19 @@
       "teeth_score": 1,
       "themes": [
         "share",
-        "genre:funk"
+        "genre:jazz"
       ],
       "explicit": null,
       "curation": "genre-discovered",
       "playlist_matches": [
+        {
+          "playlist_id": "living-school",
+          "matched_query": "genre:jazz"
+        },
+        {
+          "playlist_id": "cerbanimo",
+          "matched_query": "genre:funk"
+        },
         {
           "playlist_id": "fellowfare",
           "matched_query": "genre:funk"
@@ -7898,74 +7557,6 @@
         {
           "playlist_id": "fellowfare",
           "matched_query": "genre:soul"
-        },
-        {
-          "playlist_id": "cerbanimo",
-          "matched_query": "genre:funk"
-        },
-        {
-          "playlist_id": "living-school",
-          "matched_query": "genre:jazz"
-        }
-      ]
-    },
-    {
-      "candidate_id": "openmusic:d2d4f3ec6faee9ee73cd0339",
-      "playlist_id": "anarchadia",
-      "title": "I Won The Bet (Time To Collect)",
-      "artist": "coruscate",
-      "album": "",
-      "provider": "ccmixter",
-      "provider_id": "60772",
-      "source_url": "https://ccmixter.org/files/Coruscate/60772",
-      "matched_query": "genre:hip_hop",
-      "license": {
-        "spdx": "CC-BY-SA",
-        "label": "Attribution Share-Alike (3.0)",
-        "url": "http://creativecommons.org/licenses/by-sa/3.0/",
-        "evidence": "ccMixter Query API lic=sa; license=Attribution Share-Alike (3.0); url=http://creativecommons.org/licenses/by-sa/3.0/",
-        "commercial_use": true,
-        "redistribution": true,
-        "derivatives": true,
-        "share_alike": true
-      },
-      "files": [
-        {
-          "url": "https://ccmixter.org/content/Coruscate/Coruscate_-_I_Won_The_Bet_(Time_To_Collect)_1.mp3",
-          "mime": "",
-          "bytes": 5228714,
-          "role": "source-download"
-        }
-      ],
-      "attribution": {
-        "creator": "coruscate",
-        "source_title": "I Won The Bet (Time To Collect)",
-        "source_url": "https://ccmixter.org/files/Coruscate/60772",
-        "license": "Attribution Share-Alike (3.0)",
-        "license_url": "http://creativecommons.org/licenses/by-sa/3.0/"
-      },
-      "quality_score": 73,
-      "governance_state": "anarchadia-nomination-candidate",
-      "spotify_required": false,
-      "rights_gate": "passed-explicit-redistribution",
-      "vocal_verified": true,
-      "vocal_evidence": "ccMixter source metadata contains an affirmative vocal/voice/lyric marker; audio and lyrics have not been manually audited",
-      "instrumental_only": false,
-      "teeth_score": 1,
-      "themes": [
-        "share",
-        "genre:hip_hop"
-      ],
-      "explicit": null,
-      "curation": "genre-discovered",
-      "playlist_matches": [
-        {
-          "playlist_id": "anarchadia",
-          "matched_query": "genre:hip_hop"
-        },
-        {
-          "playlist_id": "cerbanimo",
-          "matched_query": "genre:hip_hop"
         }
       ]
     },
@@ -8111,18 +7702,18 @@
         },
         {
           "playlist_id": "civweave",
-          "matched_query": "collaboration"
-        },
-        {
-          "playlist_id": "fellowfare",
-          "matched_query": "genre:funk"
-        },
-        {
-          "playlist_id": "civweave",
           "matched_query": "vocal-pool:vocals"
         },
         {
+          "playlist_id": "civweave",
+          "matched_query": "collaboration"
+        },
+        {
           "playlist_id": "cerbanimo",
+          "matched_query": "genre:funk"
+        },
+        {
+          "playlist_id": "fellowfare",
           "matched_query": "genre:funk"
         }
       ]
@@ -8191,10 +7782,6 @@
         {
           "playlist_id": "civweave",
           "matched_query": "genre:chill"
-        },
-        {
-          "playlist_id": "living-school",
-          "matched_query": "genre:chill"
         }
       ]
     },
@@ -8252,76 +7839,18 @@
           "matched_query": "energy"
         },
         {
-          "playlist_id": "fellowfare",
-          "matched_query": "genre:funk"
-        },
-        {
           "playlist_id": "civweave",
           "matched_query": "vocal-pool:vocals"
         },
         {
           "playlist_id": "cerbanimo",
           "matched_query": "genre:funk"
+        },
+        {
+          "playlist_id": "fellowfare",
+          "matched_query": "genre:funk"
         }
       ]
-    },
-    {
-      "candidate_id": "openmusic:efee2b7d70e3b7ebd635c026",
-      "playlist_id": "cerbanimo",
-      "title": "Naked",
-      "artist": "CSoul",
-      "album": "",
-      "provider": "ccmixter",
-      "provider_id": "46804",
-      "source_url": "https://ccmixter.org/files/CSoul/46804",
-      "matched_query": "genre:dance",
-      "license": {
-        "spdx": "CC-BY-SA",
-        "label": "Attribution Share-Alike (3.0)",
-        "url": "http://creativecommons.org/licenses/by-sa/3.0/",
-        "evidence": "ccMixter Query API lic=sa; license=Attribution Share-Alike (3.0); url=http://creativecommons.org/licenses/by-sa/3.0/",
-        "commercial_use": true,
-        "redistribution": true,
-        "derivatives": true,
-        "share_alike": true
-      },
-      "files": [
-        {
-          "url": "https://ccmixter.org/content/CSoul/CSoul_-_Naked.mp3",
-          "mime": "",
-          "bytes": 6258180,
-          "role": "source-download"
-        }
-      ],
-      "attribution": {
-        "creator": "CSoul",
-        "source_title": "Naked",
-        "source_url": "https://ccmixter.org/files/CSoul/46804",
-        "license": "Attribution Share-Alike (3.0)",
-        "license_url": "http://creativecommons.org/licenses/by-sa/3.0/"
-      },
-      "quality_score": 73,
-      "governance_state": "anarchadia-nomination-candidate",
-      "spotify_required": false,
-      "rights_gate": "passed-explicit-redistribution",
-      "vocal_verified": true,
-      "vocal_evidence": "ccMixter source metadata contains an affirmative vocal/voice/lyric marker; audio and lyrics have not been manually audited",
-      "instrumental_only": false,
-      "teeth_score": 1,
-      "themes": [
-        "share",
-        "genre:dance"
-      ],
-      "explicit": null,
-      "curation": "genre-discovered",
-      "playlist_matches": [
-        {
-          "playlist_id": "cerbanimo",
-          "matched_query": "genre:dance"
-        }
-      ],
-      "carried_forward": true,
-      "last_verified_at": "2026-10-29T17:14:22Z"
     },
     {
       "candidate_id": "openmusic:097b58402e76a542a6ffad23",
@@ -8387,64 +7916,6 @@
       ]
     },
     {
-      "candidate_id": "openmusic:c4da20d1b8e8410d2a028c53",
-      "playlist_id": "cerbanimo",
-      "title": "Venus show me the way with water theme",
-      "artist": "kinsame",
-      "album": "",
-      "provider": "ccmixter",
-      "provider_id": "47865",
-      "source_url": "https://ccmixter.org/files/kinsame/47865",
-      "matched_query": "genre:dance",
-      "license": {
-        "spdx": "CC-BY-SA",
-        "label": "Attribution Share-Alike (3.0)",
-        "url": "http://creativecommons.org/licenses/by-sa/3.0/",
-        "evidence": "ccMixter Query API lic=sa; license=Attribution Share-Alike (3.0); url=http://creativecommons.org/licenses/by-sa/3.0/",
-        "commercial_use": true,
-        "redistribution": true,
-        "derivatives": true,
-        "share_alike": true
-      },
-      "files": [
-        {
-          "url": "https://ccmixter.org/content/kinsame/kinsame_-_Venus_show_me_the_way_with_water_theme.mp3",
-          "mime": "",
-          "bytes": 5078665,
-          "role": "source-download"
-        }
-      ],
-      "attribution": {
-        "creator": "kinsame",
-        "source_title": "Venus show me the way with water theme",
-        "source_url": "https://ccmixter.org/files/kinsame/47865",
-        "license": "Attribution Share-Alike (3.0)",
-        "license_url": "http://creativecommons.org/licenses/by-sa/3.0/"
-      },
-      "quality_score": 73,
-      "governance_state": "anarchadia-nomination-candidate",
-      "spotify_required": false,
-      "rights_gate": "passed-explicit-redistribution",
-      "vocal_verified": true,
-      "vocal_evidence": "ccMixter source metadata contains an affirmative vocal/voice/lyric marker; audio and lyrics have not been manually audited",
-      "instrumental_only": false,
-      "teeth_score": 1,
-      "themes": [
-        "share",
-        "genre:dance"
-      ],
-      "explicit": null,
-      "curation": "genre-discovered",
-      "playlist_matches": [
-        {
-          "playlist_id": "cerbanimo",
-          "matched_query": "genre:dance"
-        }
-      ],
-      "carried_forward": true,
-      "last_verified_at": "2026-10-29T17:14:22Z"
-    },
-    {
       "candidate_id": "openmusic:7ec8f974c2a7c48d9092f8f2",
       "playlist_id": "fellowfare",
       "title": "We Are Free",
@@ -8502,11 +7973,11 @@
           "matched_query": "community-playlist:43545"
         },
         {
-          "playlist_id": "anarchadia",
+          "playlist_id": "cerbanimo",
           "matched_query": "genre:rock"
         },
         {
-          "playlist_id": "cerbanimo",
+          "playlist_id": "anarchadia",
           "matched_query": "genre:rock"
         }
       ]
@@ -10220,7 +9691,7 @@
     },
     {
       "candidate_id": "openmusic:ea7f108f89fd5df653e0ffe3",
-      "playlist_id": "anarchadia",
+      "playlist_id": "fellowfare",
       "title": "Language of My Reality",
       "artist": "Colin Mutchler",
       "album": "",
@@ -10270,16 +9741,16 @@
       "curation": "metadata-discovered",
       "playlist_matches": [
         {
-          "playlist_id": "anarchadia",
-          "matched_query": "freedom"
+          "playlist_id": "fellowfare",
+          "matched_query": "share"
         },
         {
           "playlist_id": "civweave",
           "matched_query": "freedom"
         },
         {
-          "playlist_id": "fellowfare",
-          "matched_query": "share"
+          "playlist_id": "anarchadia",
+          "matched_query": "freedom"
         }
       ]
     },
@@ -10732,22 +10203,18 @@
           "matched_query": "community-playlist:10742"
         },
         {
-          "playlist_id": "fellowfare",
-          "matched_query": "genre:funk"
-        },
-        {
           "playlist_id": "cerbanimo",
           "matched_query": "genre:funk"
         },
         {
-          "playlist_id": "civweave",
+          "playlist_id": "fellowfare",
           "matched_query": "genre:funk"
         }
       ]
     },
     {
       "candidate_id": "openmusic:67428b002bc563392fea3623",
-      "playlist_id": "fellowfare",
+      "playlist_id": "cerbanimo",
       "title": "Funk It: How It Is",
       "artist": "Aussens@iter",
       "album": "",
@@ -10802,15 +10269,11 @@
       "curation": "genre-discovered",
       "playlist_matches": [
         {
-          "playlist_id": "fellowfare",
-          "matched_query": "genre:funk"
-        },
-        {
           "playlist_id": "cerbanimo",
           "matched_query": "genre:funk"
         },
         {
-          "playlist_id": "civweave",
+          "playlist_id": "fellowfare",
           "matched_query": "genre:funk"
         }
       ]
@@ -10881,15 +10344,11 @@
           "matched_query": "community-playlist:10742"
         },
         {
-          "playlist_id": "fellowfare",
-          "matched_query": "genre:funk"
-        },
-        {
           "playlist_id": "cerbanimo",
           "matched_query": "genre:funk"
         },
         {
-          "playlist_id": "civweave",
+          "playlist_id": "fellowfare",
           "matched_query": "genre:funk"
         }
       ]
@@ -11051,22 +10510,18 @@
           "matched_query": "community-playlist:10742"
         },
         {
-          "playlist_id": "fellowfare",
-          "matched_query": "genre:funk"
-        },
-        {
           "playlist_id": "cerbanimo",
           "matched_query": "genre:funk"
         },
         {
-          "playlist_id": "civweave",
+          "playlist_id": "fellowfare",
           "matched_query": "genre:funk"
         }
       ]
     },
     {
       "candidate_id": "openmusic:64440c7e11114879d9855b8c",
-      "playlist_id": "fellowfare",
+      "playlist_id": "living-school",
       "title": "How it is",
       "artist": "Jeris",
       "album": "",
@@ -11115,11 +10570,19 @@
       "teeth_score": 1,
       "themes": [
         "share",
-        "genre:funk"
+        "genre:jazz"
       ],
       "explicit": null,
       "curation": "genre-discovered",
       "playlist_matches": [
+        {
+          "playlist_id": "living-school",
+          "matched_query": "genre:jazz"
+        },
+        {
+          "playlist_id": "cerbanimo",
+          "matched_query": "genre:funk"
+        },
         {
           "playlist_id": "fellowfare",
           "matched_query": "genre:funk"
@@ -11127,14 +10590,6 @@
         {
           "playlist_id": "fellowfare",
           "matched_query": "genre:soul"
-        },
-        {
-          "playlist_id": "cerbanimo",
-          "matched_query": "genre:funk"
-        },
-        {
-          "playlist_id": "living-school",
-          "matched_query": "genre:jazz"
         }
       ]
     },
@@ -11211,18 +10666,18 @@
         },
         {
           "playlist_id": "civweave",
-          "matched_query": "collaboration"
-        },
-        {
-          "playlist_id": "fellowfare",
-          "matched_query": "genre:funk"
-        },
-        {
-          "playlist_id": "civweave",
           "matched_query": "vocal-pool:vocals"
         },
         {
+          "playlist_id": "civweave",
+          "matched_query": "collaboration"
+        },
+        {
           "playlist_id": "cerbanimo",
+          "matched_query": "genre:funk"
+        },
+        {
+          "playlist_id": "fellowfare",
           "matched_query": "genre:funk"
         }
       ]
@@ -11281,15 +10736,15 @@
           "matched_query": "energy"
         },
         {
-          "playlist_id": "fellowfare",
-          "matched_query": "genre:funk"
-        },
-        {
           "playlist_id": "civweave",
           "matched_query": "vocal-pool:vocals"
         },
         {
           "playlist_id": "cerbanimo",
+          "matched_query": "genre:funk"
+        },
+        {
+          "playlist_id": "fellowfare",
           "matched_query": "genre:funk"
         }
       ]
@@ -11352,11 +10807,11 @@
           "matched_query": "community-playlist:43545"
         },
         {
-          "playlist_id": "anarchadia",
+          "playlist_id": "cerbanimo",
           "matched_query": "genre:rock"
         },
         {
-          "playlist_id": "cerbanimo",
+          "playlist_id": "anarchadia",
           "matched_query": "genre:rock"
         }
       ]
@@ -14578,7 +14033,7 @@
     },
     {
       "candidate_id": "openmusic:ea7f108f89fd5df653e0ffe3",
-      "playlist_id": "anarchadia",
+      "playlist_id": "fellowfare",
       "title": "Language of My Reality",
       "artist": "Colin Mutchler",
       "album": "",
@@ -14628,16 +14083,16 @@
       "curation": "metadata-discovered",
       "playlist_matches": [
         {
-          "playlist_id": "anarchadia",
-          "matched_query": "freedom"
+          "playlist_id": "fellowfare",
+          "matched_query": "share"
         },
         {
           "playlist_id": "civweave",
           "matched_query": "freedom"
         },
         {
-          "playlist_id": "fellowfare",
-          "matched_query": "share"
+          "playlist_id": "anarchadia",
+          "matched_query": "freedom"
         }
       ]
     },
@@ -14982,7 +14437,7 @@
     },
     {
       "candidate_id": "openmusic:50d2be30400a36d307ecad5c",
-      "playlist_id": "anarchadia",
+      "playlist_id": "civweave",
       "title": "Power To Strike",
       "artist": "Aussens@iter",
       "album": "",
@@ -15032,15 +14487,11 @@
       "themes": [
         "share",
         "power",
-        "genre:rock"
+        "genre:vocal-pool:spoken_word"
       ],
       "explicit": null,
-      "curation": "genre-discovered",
+      "curation": "vocal-pool-unreviewed",
       "playlist_matches": [
-        {
-          "playlist_id": "anarchadia",
-          "matched_query": "genre:rock"
-        },
         {
           "playlist_id": "civweave",
           "matched_query": "vocal-pool:spoken_word"
@@ -15048,67 +14499,12 @@
         {
           "playlist_id": "cerbanimo",
           "matched_query": "genre:rock"
-        }
-      ]
-    },
-    {
-      "candidate_id": "openmusic:ec5fe36e7f050adf833b51f8",
-      "playlist_id": "anarchadia",
-      "title": "Power to Strike",
-      "artist": "daniloprates",
-      "album": "",
-      "provider": "ccmixter",
-      "provider_id": "31913",
-      "source_url": "https://ccmixter.org/files/daniloprates/31913",
-      "matched_query": "genre:dub",
-      "license": {
-        "spdx": "CC-BY-SA",
-        "label": "Attribution Share-Alike (3.0)",
-        "url": "http://creativecommons.org/licenses/by-sa/3.0/",
-        "evidence": "ccMixter Query API lic=sa; license=Attribution Share-Alike (3.0); url=http://creativecommons.org/licenses/by-sa/3.0/",
-        "commercial_use": true,
-        "redistribution": true,
-        "derivatives": true,
-        "share_alike": true
-      },
-      "files": [
-        {
-          "url": "https://ccmixter.org/content/daniloprates/daniloprates_-_Power_to_Strike.mp3",
-          "mime": "",
-          "bytes": 5017152,
-          "role": "source-download"
-        }
-      ],
-      "attribution": {
-        "creator": "daniloprates",
-        "source_title": "Power to Strike",
-        "source_url": "https://ccmixter.org/files/daniloprates/31913",
-        "license": "Attribution Share-Alike (3.0)",
-        "license_url": "http://creativecommons.org/licenses/by-sa/3.0/"
-      },
-      "quality_score": 77,
-      "governance_state": "anarchadia-nomination-candidate",
-      "spotify_required": false,
-      "rights_gate": "passed-explicit-redistribution",
-      "vocal_verified": true,
-      "vocal_evidence": "ccMixter source metadata contains an affirmative vocal/voice/lyric marker; audio and lyrics have not been manually audited",
-      "instrumental_only": false,
-      "teeth_score": 2,
-      "themes": [
-        "share",
-        "power",
-        "genre:dub"
-      ],
-      "explicit": null,
-      "curation": "genre-discovered",
-      "playlist_matches": [
+        },
         {
           "playlist_id": "anarchadia",
-          "matched_query": "genre:dub"
+          "matched_query": "genre:rock"
         }
-      ],
-      "carried_forward": true,
-      "last_verified_at": "2026-10-29T17:14:22Z"
+      ]
     },
     {
       "candidate_id": "openmusic:2895392130f18f1dd3c23626",
@@ -15167,8 +14563,72 @@
       ]
     },
     {
+      "candidate_id": "openmusic:9165c70a542e88fa26a0b4d9",
+      "playlist_id": "living-school",
+      "title": "100 Paper Washingtons",
+      "artist": "Pitx",
+      "album": "",
+      "provider": "ccmixter",
+      "provider_id": "34033",
+      "source_url": "https://ccmixter.org/files/Pitx/34033",
+      "matched_query": "genre:rock",
+      "license": {
+        "spdx": "CC-BY-SA",
+        "label": "Attribution Share-Alike (3.0)",
+        "url": "http://creativecommons.org/licenses/by-sa/3.0/",
+        "evidence": "ccMixter Query API lic=sa; license=Attribution Share-Alike (3.0); url=http://creativecommons.org/licenses/by-sa/3.0/",
+        "commercial_use": true,
+        "redistribution": true,
+        "derivatives": true,
+        "share_alike": true
+      },
+      "files": [
+        {
+          "url": "https://ccmixter.org/content/Pitx/Pitx_-_100_Paper_Washingtons.mp3",
+          "mime": "",
+          "bytes": 4571647,
+          "role": "source-download"
+        }
+      ],
+      "attribution": {
+        "creator": "Pitx",
+        "source_title": "100 Paper Washingtons",
+        "source_url": "https://ccmixter.org/files/Pitx/34033",
+        "license": "Attribution Share-Alike (3.0)",
+        "license_url": "http://creativecommons.org/licenses/by-sa/3.0/"
+      },
+      "quality_score": 73,
+      "governance_state": "anarchadia-nomination-candidate",
+      "spotify_required": false,
+      "rights_gate": "passed-explicit-redistribution",
+      "vocal_verified": true,
+      "vocal_evidence": "ccMixter source metadata contains an affirmative vocal/voice/lyric marker; audio and lyrics have not been manually audited",
+      "instrumental_only": false,
+      "teeth_score": 1,
+      "themes": [
+        "share",
+        "genre:acoustic"
+      ],
+      "explicit": null,
+      "curation": "genre-discovered",
+      "playlist_matches": [
+        {
+          "playlist_id": "living-school",
+          "matched_query": "genre:acoustic"
+        },
+        {
+          "playlist_id": "cerbanimo",
+          "matched_query": "genre:rock"
+        },
+        {
+          "playlist_id": "anarchadia",
+          "matched_query": "genre:rock"
+        }
+      ]
+    },
+    {
       "candidate_id": "openmusic:6d847ffb65ace84f775f7497",
-      "playlist_id": "anarchadia",
+      "playlist_id": "cerbanimo",
       "title": "100 Paper Washingtons",
       "artist": "unreal_dm",
       "album": "",
@@ -15217,82 +14677,18 @@
       "curation": "genre-discovered",
       "playlist_matches": [
         {
-          "playlist_id": "anarchadia",
-          "matched_query": "genre:rock"
-        },
-        {
-          "playlist_id": "cerbanimo",
-          "matched_query": "genre:rock"
-        }
-      ]
-    },
-    {
-      "candidate_id": "openmusic:9165c70a542e88fa26a0b4d9",
-      "playlist_id": "anarchadia",
-      "title": "100 Paper Washingtons",
-      "artist": "Pitx",
-      "album": "",
-      "provider": "ccmixter",
-      "provider_id": "34033",
-      "source_url": "https://ccmixter.org/files/Pitx/34033",
-      "matched_query": "genre:rock",
-      "license": {
-        "spdx": "CC-BY-SA",
-        "label": "Attribution Share-Alike (3.0)",
-        "url": "http://creativecommons.org/licenses/by-sa/3.0/",
-        "evidence": "ccMixter Query API lic=sa; license=Attribution Share-Alike (3.0); url=http://creativecommons.org/licenses/by-sa/3.0/",
-        "commercial_use": true,
-        "redistribution": true,
-        "derivatives": true,
-        "share_alike": true
-      },
-      "files": [
-        {
-          "url": "https://ccmixter.org/content/Pitx/Pitx_-_100_Paper_Washingtons.mp3",
-          "mime": "",
-          "bytes": 4571647,
-          "role": "source-download"
-        }
-      ],
-      "attribution": {
-        "creator": "Pitx",
-        "source_title": "100 Paper Washingtons",
-        "source_url": "https://ccmixter.org/files/Pitx/34033",
-        "license": "Attribution Share-Alike (3.0)",
-        "license_url": "http://creativecommons.org/licenses/by-sa/3.0/"
-      },
-      "quality_score": 73,
-      "governance_state": "anarchadia-nomination-candidate",
-      "spotify_required": false,
-      "rights_gate": "passed-explicit-redistribution",
-      "vocal_verified": true,
-      "vocal_evidence": "ccMixter source metadata contains an affirmative vocal/voice/lyric marker; audio and lyrics have not been manually audited",
-      "instrumental_only": false,
-      "teeth_score": 1,
-      "themes": [
-        "share",
-        "genre:rock"
-      ],
-      "explicit": null,
-      "curation": "genre-discovered",
-      "playlist_matches": [
-        {
-          "playlist_id": "anarchadia",
-          "matched_query": "genre:rock"
-        },
-        {
           "playlist_id": "cerbanimo",
           "matched_query": "genre:rock"
         },
         {
-          "playlist_id": "living-school",
-          "matched_query": "genre:acoustic"
+          "playlist_id": "anarchadia",
+          "matched_query": "genre:rock"
         }
       ]
     },
     {
       "candidate_id": "openmusic:b786b3d551ff681614e03785",
-      "playlist_id": "anarchadia",
+      "playlist_id": "cerbanimo",
       "title": "100 Paper Washingtons",
       "artist": "Stefan Kartenberg",
       "album": "",
@@ -15347,18 +14743,18 @@
       "curation": "genre-discovered",
       "playlist_matches": [
         {
-          "playlist_id": "anarchadia",
+          "playlist_id": "cerbanimo",
           "matched_query": "genre:rock"
         },
         {
-          "playlist_id": "cerbanimo",
+          "playlist_id": "anarchadia",
           "matched_query": "genre:rock"
         }
       ]
     },
     {
       "candidate_id": "openmusic:db7211a775298f8e3e72e788",
-      "playlist_id": "anarchadia",
+      "playlist_id": "cerbanimo",
       "title": "100 Paper Washingtons by Scomber",
       "artist": "BeatMachine",
       "album": "",
@@ -15413,22 +14809,18 @@
       "curation": "genre-discovered",
       "playlist_matches": [
         {
-          "playlist_id": "anarchadia",
-          "matched_query": "genre:rock"
-        },
-        {
           "playlist_id": "cerbanimo",
           "matched_query": "genre:rock"
         },
         {
-          "playlist_id": "living-school",
-          "matched_query": "genre:blues"
+          "playlist_id": "anarchadia",
+          "matched_query": "genre:rock"
         }
       ]
     },
     {
       "candidate_id": "openmusic:d87c2f010f4c78442398cc0b",
-      "playlist_id": "anarchadia",
+      "playlist_id": "civweave",
       "title": "A Story of Striking the Root: Striking Down Public Unions",
       "artist": "Papa_Zulu",
       "album": "",
@@ -15488,28 +14880,29 @@
       "instrumental_only": false,
       "teeth_score": 1,
       "themes": [
-        "share"
+        "share",
+        "genre:vocal-pool:spoken_word"
       ],
       "explicit": null,
-      "curation": "metadata-discovered",
+      "curation": "vocal-pool-unreviewed",
       "playlist_matches": [
-        {
-          "playlist_id": "anarchadia",
-          "matched_query": "freedom"
-        },
-        {
-          "playlist_id": "civweave",
-          "matched_query": "freedom"
-        },
         {
           "playlist_id": "civweave",
           "matched_query": "vocal-pool:spoken_word"
+        },
+        {
+          "playlist_id": "civweave",
+          "matched_query": "freedom"
+        },
+        {
+          "playlist_id": "anarchadia",
+          "matched_query": "freedom"
         }
       ]
     },
     {
       "candidate_id": "openmusic:80a750778c06f1157a34a7aa",
-      "playlist_id": "anarchadia",
+      "playlist_id": "cerbanimo",
       "title": "Can't Hold It Back",
       "artist": "Stefan Kartenberg",
       "album": "",
@@ -15564,22 +14957,18 @@
       "curation": "genre-discovered",
       "playlist_matches": [
         {
-          "playlist_id": "anarchadia",
-          "matched_query": "genre:rock"
-        },
-        {
           "playlist_id": "cerbanimo",
           "matched_query": "genre:rock"
         },
         {
-          "playlist_id": "living-school",
-          "matched_query": "genre:ambient"
+          "playlist_id": "anarchadia",
+          "matched_query": "genre:rock"
         }
       ]
     },
     {
       "candidate_id": "openmusic:729b3951f4837a0078354778",
-      "playlist_id": "anarchadia",
+      "playlist_id": "civweave",
       "title": "Dirty Money Money Money Ft. Scomber & Duckett",
       "artist": "coruscate",
       "album": "",
@@ -15622,18 +15011,18 @@
       "teeth_score": 1,
       "themes": [
         "share",
-        "genre:hip_hop"
+        "genre:vocal-pool:vocals"
       ],
       "explicit": null,
-      "curation": "genre-discovered",
+      "curation": "vocal-pool-unreviewed",
       "playlist_matches": [
-        {
-          "playlist_id": "anarchadia",
-          "matched_query": "genre:hip_hop"
-        },
         {
           "playlist_id": "civweave",
           "matched_query": "vocal-pool:vocals"
+        },
+        {
+          "playlist_id": "anarchadia",
+          "matched_query": "genre:hip_hop"
         }
       ]
     },
@@ -15690,99 +15079,8 @@
         {
           "playlist_id": "anarchadia",
           "matched_query": "genre:hip_hop"
-        },
-        {
-          "playlist_id": "cerbanimo",
-          "matched_query": "genre:hip_hop"
         }
       ]
-    },
-    {
-      "candidate_id": "openmusic:9a3dec2602e274cd46e7d08b",
-      "playlist_id": "anarchadia",
-      "title": "Love Liberation (inc stems)",
-      "artist": "stellarartwars",
-      "album": "",
-      "provider": "ccmixter",
-      "provider_id": "43500",
-      "source_url": "https://ccmixter.org/files/stellarartwars/43500",
-      "matched_query": "liberation",
-      "license": {
-        "spdx": "CC-BY-SA",
-        "label": "Attribution Share-Alike (3.0)",
-        "url": "http://creativecommons.org/licenses/by-sa/3.0/",
-        "evidence": "ccMixter Query API lic=sa; license=Attribution Share-Alike (3.0); url=http://creativecommons.org/licenses/by-sa/3.0/",
-        "commercial_use": true,
-        "redistribution": true,
-        "derivatives": true,
-        "share_alike": true
-      },
-      "files": [
-        {
-          "url": "https://ccmixter.org/content/stellarartwars/stellarartwars_-_Love_Liberation_(inc_stems).mp3",
-          "mime": "",
-          "bytes": 3077894,
-          "role": "source-download"
-        },
-        {
-          "url": "https://ccmixter.org/content/stellarartwars/stellarartwars_-_Love_Liberation_(inc_stems)_4.mp3",
-          "mime": "",
-          "bytes": 3039024,
-          "role": "source-download"
-        },
-        {
-          "url": "https://ccmixter.org/content/stellarartwars/stellarartwars_-_Love_Liberation_(inc_stems)_5.mp3",
-          "mime": "",
-          "bytes": 3039024,
-          "role": "source-download"
-        },
-        {
-          "url": "https://ccmixter.org/content/stellarartwars/stellarartwars_-_Love_Liberation_(inc_stems)_6.mp3",
-          "mime": "",
-          "bytes": 3039024,
-          "role": "source-download"
-        },
-        {
-          "url": "https://ccmixter.org/content/stellarartwars/stellarartwars_-_Love_Liberation_(inc_stems)_1.mp3",
-          "mime": "",
-          "bytes": 3039024,
-          "role": "source-download"
-        },
-        {
-          "url": "https://ccmixter.org/content/stellarartwars/stellarartwars_-_Love_Liberation_(inc_stems)_2.mp3",
-          "mime": "",
-          "bytes": 3039024,
-          "role": "source-download"
-        }
-      ],
-      "attribution": {
-        "creator": "stellarartwars",
-        "source_title": "Love Liberation (inc stems)",
-        "source_url": "https://ccmixter.org/files/stellarartwars/43500",
-        "license": "Attribution Share-Alike (3.0)",
-        "license_url": "http://creativecommons.org/licenses/by-sa/3.0/"
-      },
-      "quality_score": 73,
-      "governance_state": "anarchadia-nomination-candidate",
-      "spotify_required": false,
-      "rights_gate": "passed-explicit-redistribution",
-      "vocal_verified": true,
-      "vocal_evidence": "ccMixter source metadata contains an affirmative vocal/voice/lyric marker; audio and lyrics have not been manually audited",
-      "instrumental_only": false,
-      "teeth_score": 1,
-      "themes": [
-        "share"
-      ],
-      "explicit": null,
-      "curation": "metadata-discovered",
-      "playlist_matches": [
-        {
-          "playlist_id": "anarchadia",
-          "matched_query": "liberation"
-        }
-      ],
-      "carried_forward": true,
-      "last_verified_at": "2026-10-29T17:14:22Z"
     },
     {
       "candidate_id": "openmusic:7ec8f974c2a7c48d9092f8f2",
@@ -15842,11 +15140,11 @@
           "matched_query": "community-playlist:43545"
         },
         {
-          "playlist_id": "anarchadia",
+          "playlist_id": "cerbanimo",
           "matched_query": "genre:rock"
         },
         {
-          "playlist_id": "cerbanimo",
+          "playlist_id": "anarchadia",
           "matched_query": "genre:rock"
         }
       ]

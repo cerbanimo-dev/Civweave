@@ -141,7 +141,11 @@ This table is a **route snapshot**, not an architecture contract. If the dispatc
 
 Civweave's \`nativePage=reader\` displays the native Maggieverse Soundtrack Reader (\`public/app/maggieverse-reader.html\`). It retains the parent-owned five-system navigation, reads local EPUB/TXT/MD files, saves imported text to an optional bounded IndexedDB shelf, maintains per-edition reader-page cues, and exposes manual Spotify playlist/song embeds. The shared radio remains separately owned. Reader assets are seeded in the offline package; remote Spotify playback is not an offline guarantee.
 
-Civweave's fixed `nativePage=guild-quests` displays the existing Guild Quest tracker within the persistent shell; `submitQuest` accepts only a bounded saved Quest identifier and opens its preview without publishing.
+Civweave's fixed `nativePage=guild-quests` displays the existing Guild Quest tracker within the persistent shell; `submitQuest` accepts only a bounded saved Quest identifier and opens its preview without publishing. The shared `Guild tasks` shortcut reaches that same tracker. Authenticated members can send a step from their own published Quest to another current member, then view participant-private progress. This extends `/api/node/quests/tasks` in the publication owner; it does not create another membership, local task, proof or reward store.
+
+The board's **Create an experience** action opens `public/app/commons-between.html` with the intended Guild. This presenter calls the existing Weaveling structured generator and canonical planner to save a Quest with a validated portable-world attachment, then reopens that exact record. Its review link preserves both `submitQuest` and bounded `guild` through the persistent shell. Published experiences reopen by exact authenticated publication ID; HTML export uses `worldweaver-portable-client-v1.mjs`. The same presenter may show a clearly labeled authored sample when no source is requested. Generation, storage, membership, publication, and task progress remain with their existing owners.
+
+`mobile-guild-create-v1.mjs` offers **Continue into this Guild** after creation/pairing. It verifies a current resident session before selecting the Guild and entering the installed tracker; a legacy ownership token alone does not admit a member. The installer preserves its `#mobile-guild-create` entry so ordinary browsers can reach that flow. A signed Guild release must carry the matching first-Guild asset closure; incompatible selected packages remain visibly unavailable until updated or explicitly cleared, without silently mixing origin code into the signed release.
 
 Anarchadia's Governance and Workbench are native content destinations within the same persistent shell. `persistent-system-shell-v1.js` accepts only the fixed `nativePage=governance` and `nativePage=workbench` routes for Anarchadia, with allowlisted Workbench views and bounded proposal/Quest identifiers. The first-frame bootstrap uses the same fixed destinations, and the shell validates the expected content origin, path, and launch parameters. Native entry and return controls delegate to the parent's existing `CivweavePersistentSystemShellV1.navigate` owner; standalone returns preserve the installed/embedding context without creating another shell or navigation owner.
 
@@ -158,6 +162,8 @@ The canonical ownership list lives in `docs/architecture/systems-of-practice.md`
 | Shared Settings input | `public/app/settings-gateway-v317.js` |
 | Settings presentation and persistence | `public/app/settings-gateway-v317.js`; local-model renderers delegate saves to this owner |
 | Family navigation/chrome | `public/app/themed-system-nav-v178.js` and `public/app/persistent-system-shell-v1.js` |
+| Guide arcade | `public/app/arcade-v1.js` and CSS; shared navigation owns explicit lazy entry, `cw-reward-ledger-v2.js` owns atomic Acorn/Button fees |
+| Home menu and everyday settings | `public/app/working-campus-home-declutter-v1.js` presents the brand menu; `settings-gateway-v317.js` owns the single App & device tab; `persistent-shell-actions-v1.js` owns Guilds/Map |
 | Route authority | `public/app/system-routes-v227.js` |
 | Guide chat workspace | `public/app/guide-workspace-v242.js` |
 | Guide chat loader | `public/app/family-ai-loader-v105.js` |
@@ -167,7 +173,8 @@ The canonical ownership list lives in `docs/architecture/systems-of-practice.md`
 | Private messaging | `public/app/civweave-private-messaging-v1.js` |
 | Offline object mesh | `public/app/local-object-mesh-v146.js` |
 | Starling Collective | `public/app/starling-collective-v1.js`; `starling-integration-v1.js` exposes the shared rail action. Guild limits and confirmed proposals use `cloudflare/mobile-guild-edge/src/guild-starling-collective-v1.mjs`; optional Guild-local worker, signed turns, and Lounge are subordinate capabilities at `public/app/shared/starling-collective-worker-v1.mjs`, `public/app/shared/starling-collective-turns-v1.mjs`, and `public/app/starling-lounge-v1.mjs`; native/Termux execution host adapters: `public/app/shared/starling-execution-transport-v1.mjs` and `public/termux/civweave_starling_host.py`, with Android WorkManager bridge under `native/android/civweave-starling-v1/`. |
-| Guild Quest publication | `cloudflare/mobile-guild-edge/src/guild-quest-publications-v1.mjs`; `public/app/guild-quest-client-v1.js` calls it through existing member sessions |
+| Guild Quest publication and private task progress | `cloudflare/mobile-guild-edge/src/guild-quest-publications-v1.mjs`; `public/app/guild-quest-client-v1.js` calls it through existing member sessions; `cerbanimo-intention-landscape-v1.js` presents it |
+| Generated portable Guild experience | `public/extensions/civweave-weaveling-plan-json-v190.js` authors via the shared model runtime; `intention-planner-v141.js` owns the saved Quest; `shared/worldweaver-portable-client-v1.mjs` owns the portable contract/export; `commons-between-entry-v1.mjs` presents those owners |
 | Radio | `public/app/system-radio-agent-v233.js` |
 | Quest pathway presentation | `public/app/shared/quest-pathway-map-v1.js` and CSS; chat, shared review and Guild tracker delegate to canonical actions |
 | Review surface | `public/app/shared-review-surface-v234.js`; receipt presentation helper `public/app/shared/guide-outcome-scene-v1.js` and matching CSS |

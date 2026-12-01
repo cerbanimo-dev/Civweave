@@ -2,7 +2,7 @@
 'use strict';
 
 const VERSION='working-campus-return-v425';
-const REVISION='legacy-controls-retired-v432';
+const REVISION='legacy-controls-retired-v432-source-owned-controls';
 const RECOVERY_KEY='civweave.working-campus.return-recovery.v425';
 const RECOVERY_WINDOW_MS=30_000;
 const STARTUP_GRACE_MS=2400;
@@ -18,8 +18,6 @@ const JAPANESE_MODE_SRC='/app/japanese-mode-v1.js?v=japanese-mode-v1';
 const SUPPORT_URL='https://www.patreon.com/c/Civweave';
 const GUILD_QUEST_EMBED_URL='/app/civweave-guild-quest-embed-v1.html?embedded=1&source=working-campus';
 const GUILD_QUEST_BROWSER_ID='cw-guild-quest-browser-v1';
-const LEGACY_CONTROL_STYLE_ID='cw-working-campus-retired-controls-v432';
-const LEGACY_CONTROL_SELECTORS=Object.freeze(['main.app>.campus','nav.bottom','main.app>.top>.mode-switch','#settings-button','#diagnostics-button','#model-chip']);
 const CAMPUS_VIEW_FEATURES=new Set(['weave','progress','library','campus']);
 const REQUIRED_SELECTORS=['main.app','main.app>header.top','main.app>.main','#conversation','#workspace'];
 const WEAVELING_INTERACTION_SELECTOR='.guide button,.guide a,.weaveling-chat-form textarea,.weaveling-chat-form button,[data-open-unified-ai-settings],[data-cw-onboarding-replay]';
@@ -32,8 +30,6 @@ let unhealthySince=0;
 let protectedInteractionActive=false;
 let lastProtectedInteractionAt=0;
 let protectedInteractionFailsafeTimer=0;
-let legacyControlObserver=null;
-let legacyControlsRemoved=0;
 const bootStartedAt=Date.now();
 
 if(globalThis.CivweaveWorkingCampusReturnGuardV425?.version===VERSION&&globalThis.CivweaveWorkingCampusReturnGuardV425?.revision===REVISION)return;
@@ -41,42 +37,6 @@ if(globalThis.CivweaveWorkingCampusReturnGuardV425?.version===VERSION&&globalThi
 const now=()=>Date.now();
 const parse=value=>{try{return JSON.parse(value||'null')}catch{return null}};
 const frame=()=>new Promise(resolve=>(globalThis.requestAnimationFrame||((fn)=>setTimeout(fn,0)))(()=>resolve()));
-function installRetiredControlStyle(){
-  if(document.getElementById(LEGACY_CONTROL_STYLE_ID))return true;
-  const style=document.createElement('style');
-  style.id=LEGACY_CONTROL_STYLE_ID;
-  style.textContent=`
-main.app>.campus,nav.bottom,main.app>.top>.mode-switch,#settings-button,#diagnostics-button,#model-chip{display:none!important}
-main.app>.top{grid-template-columns:minmax(190px,1fr) auto auto!important;grid-template-areas:"brand review theme"!important}
-@media(max-width:960px){main.app>.top{grid-template-columns:minmax(180px,1fr) auto auto!important;grid-template-areas:"brand review theme"!important}}
-@media(max-width:700px){main.app>.top{grid-template-columns:minmax(0,1fr) auto!important;grid-template-areas:"brand brand" "review theme"!important}}
-`;
-  (document.head||document.documentElement).append(style);
-  return true;
-}
-function removeLegacyControls(root=document){
-  const nodes=new Set();
-  for(const selector of LEGACY_CONTROL_SELECTORS){
-    if(root?.matches?.(selector))nodes.add(root);
-    root?.querySelectorAll?.(selector)?.forEach?.(node=>nodes.add(node));
-  }
-  let removed=0;
-  for(const node of nodes){if(node?.isConnected){node.remove();removed+=1}}
-  legacyControlsRemoved+=removed;
-  document.documentElement?.setAttribute('data-civweave-legacy-controls',`retired-v432:${legacyControlsRemoved}`);
-  return removed;
-}
-function retireLegacyControls(){
-  installRetiredControlStyle();
-  removeLegacyControls();
-  if(!legacyControlObserver&&document.documentElement){
-    legacyControlObserver=new MutationObserver(records=>{
-      for(const record of records)for(const node of record.addedNodes||[])removeLegacyControls(node);
-    });
-    legacyControlObserver.observe(document.documentElement,{childList:true,subtree:true});
-  }
-  return true;
-}
 function clearRequestedFeature(){
   try{const url=new URL(location.href);if(!url.searchParams.has('feature'))return false;url.searchParams.delete('feature');history.replaceState(history.state,'',`${url.pathname}${url.search}${url.hash}`);return true}catch{return false}
 }
@@ -281,7 +241,7 @@ function inspect(){
   const missing=REQUIRED_SELECTORS.filter(selector=>!document.querySelector(selector));
   const app=document.querySelector('main.app');
   const healthy=Boolean(document.documentElement?.isConnected&&document.body?.isConnected&&!missing.length&&computedVisible(app));
-  lastInspection={version:VERSION,revision:REVISION,healthy,missing,appVisible:computedVisible(app),visibilityState:document.visibilityState||'unknown',legacyControlsRemoved,at:new Date().toISOString()};
+  lastInspection={version:VERSION,revision:REVISION,healthy,missing,appVisible:computedVisible(app),visibilityState:document.visibilityState||'unknown',at:new Date().toISOString()};
   if(document.documentElement)document.documentElement.dataset.civweaveWorkingCampusReturn=healthy?'healthy':'unhealthy';
   return lastInspection;
 }
@@ -365,7 +325,7 @@ async function verifyOnce(reason='check'){
   if(document.visibilityState==='hidden')return{deferred:true,reason};
   if(deferForProtectedInteraction(reason))return{deferred:true,reason,interaction:true};
   preauthorizeCanonicalCampus();
-  removeLegacyControls();
+
   await frame();await frame();
   let inspection=inspect();
   if(inspection.healthy){unhealthySince=0;clearRetry();releaseExpiredRecovery();return inspection}
@@ -408,7 +368,7 @@ function holdBfCache(event){
 function resume(event){
   preauthorizeCanonicalCampus();
   activateLanguageMode();
-  removeLegacyControls();
+
   ensureSupportButton();
   ensureGuildQuestBrowser();
   scheduleRequestedCampusFeature();
@@ -417,9 +377,9 @@ function resume(event){
   if(event?.persisted)void verifyOrRecover('bfcache-return');
   else scheduleVerify('pageshow',RETRY_DELAY_MS);
 }
-function scheduleInitialCheck(){removeLegacyControls();ensureSupportButton();ensureGuildQuestBrowser();scheduleRequestedCampusFeature();scheduleVerify('initial-paint',RETRY_DELAY_MS)}
+function scheduleInitialCheck(){ensureSupportButton();ensureGuildQuestBrowser();scheduleRequestedCampusFeature();scheduleVerify('initial-paint',RETRY_DELAY_MS)}
 
-retireLegacyControls();
+
 preauthorizeCanonicalCampus();
 activateLanguageMode();
 document.addEventListener('click',interceptGuideRailShortcut,true);
@@ -431,7 +391,7 @@ addEventListener('pagehide',holdBfCache,true);
 addEventListener('pageshow',resume,true);
 document.addEventListener('visibilitychange',()=>{
   if(document.visibilityState==='hidden'){clearRetry();return}
-  removeLegacyControls();
+
   ensureSupportButton();
   ensureGuildQuestBrowser();
   scheduleRequestedCampusFeature();
@@ -452,8 +412,6 @@ globalThis.CivweaveWorkingCampusReturnGuardV425=Object.freeze({
   canonicalUrl,
   preauthorizeCanonicalCampus,
   activateLanguageMode,
-  retireLegacyControls,
-  removeLegacyControls,
   openCampusFeature,
   ensureSupportButton,
   ensureGuildQuestBrowser,
@@ -465,9 +423,9 @@ globalThis.CivweaveWorkingCampusReturnGuardV425=Object.freeze({
   interactionGraceMs:INTERACTION_GRACE_MS,
   installBoundaryPolicy:'canonical-campus-preauthorized-before-shared-boundary-v228',
   reloadPolicy:'sustained-failure-only-single-flight-with-interaction-grace',
-  legacyNavigationPolicy:'controls-removed-before-paint-v432',
-  legacyControlSelectors:[...LEGACY_CONTROL_SELECTORS],
+  legacyNavigationPolicy:'source-owned-controls',
+  runtimeStaticCleanup:false,
   guildQuestBrowserPolicy:'collapsed-by-default-src-assigned-on-first-expansion',
-  state:()=>({lastInspection,recovery:readRecovery(),failsafe:Boolean(recoveryPanel?.isConnected),guildQuestBrowser:Boolean(guildQuestBrowser?.isConnected),guildQuestBrowserOpen:Boolean(guildQuestBrowser?.open),language:requestedLanguage(),unhealthySince,verificationActive:Boolean(verifyFlight),retryScheduled:Boolean(retryTimer),protectedInteractionActive,lastProtectedInteractionAt,legacyControlsRemoved,legacyControlObserverActive:Boolean(legacyControlObserver)})
+  state:()=>({lastInspection,recovery:readRecovery(),failsafe:Boolean(recoveryPanel?.isConnected),guildQuestBrowser:Boolean(guildQuestBrowser?.isConnected),guildQuestBrowserOpen:Boolean(guildQuestBrowser?.open),language:requestedLanguage(),unhealthySince,verificationActive:Boolean(verifyFlight),retryScheduled:Boolean(retryTimer),protectedInteractionActive,lastProtectedInteractionAt})
 });
 })();

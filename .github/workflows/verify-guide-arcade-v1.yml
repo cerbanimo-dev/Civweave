@@ -1,0 +1,44 @@
+name: Verify guide arcade
+
+on:
+  pull_request:
+    paths:
+      - 'public/app/arcade-v1.*'
+      - 'public/app/cw-reward-ledger-v2.js'
+      - 'public/app/civweave-ledger-contract-v1.js'
+      - 'public/app/themed-system-nav-v178.js'
+      - 'public/app/persistent-system-shell-v1.*'
+      - 'public/app/offline-package-v208.json'
+      - 'scripts/test-arcade-*.mjs'
+      - 'package.json'
+      - 'package-lock.json'
+      - '.github/workflows/verify-guide-arcade-v1.yml'
+  push:
+    branches: [staging, main]
+    paths:
+      - 'public/app/arcade-v1.*'
+      - 'public/app/cw-reward-ledger-v2.js'
+      - 'public/app/civweave-ledger-contract-v1.js'
+      - 'public/app/themed-system-nav-v178.js'
+      - 'public/app/persistent-system-shell-v1.*'
+      - 'public/app/offline-package-v208.json'
+      - 'scripts/test-arcade-*.mjs'
+      - 'package.json'
+      - 'package-lock.json'
+      - '.github/workflows/verify-guide-arcade-v1.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  guide-arcade:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - run: npm run test:arcade
+      - run: node --test scripts/test-canonical-reward-grant-notification-v1.mjs scripts/test-embedded-feature-navigation-v1.mjs

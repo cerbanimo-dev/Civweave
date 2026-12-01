@@ -1,7 +1,7 @@
 (()=>{
 'use strict';
 
-const VERSION='1.1.6-guide-voice-runtime-v1-parakeet-no-proxy-worker';
+const VERSION='1.1.7-guide-voice-runtime-v1-explicit-read-aloud';
 if(globalThis.CivweaveGuideVoiceV1?.version===VERSION)return;
 const SETTINGS_KEY='civweave.guide-voice.v1';
 const GUIDE=Object.freeze({weaveling:'civweave',moss:'living-school',kamiya:'cerbanimo',rook:'fellowfare',merlin:'anarchadia'});
@@ -178,7 +178,7 @@ function stop(){const current=recognition;recognition=null;meterSession=null;lis
 async function toggle(options={}){if(listening){stop();return false}await start(options);return true}
 
 async function speak(text,options={}){
-  const value=clean(text,20000);if(!value||settings().autoSpeak===false)return false;
+  const value=clean(text,20000);if(!value||options.explicit!==true&&settings().autoSpeak===false)return false;
   try{const runtime=specialized();if(runtime?.execute){await runtime.execute('speech-synthesis',{text:value,language:options.language||settings().language,guide:options.guide||''},{language:options.language||settings().language});return true}}catch(error){if(error?.code!=='LOCAL_SPECIALIZED_EXECUTOR_UNAVAILABLE')emitState({ttsError:clean(error?.message||error,500)})}
   if(!globalThis.speechSynthesis||typeof SpeechSynthesisUtterance!=='function')return false;
   try{speechSynthesis.cancel();const utterance=new SpeechSynthesisUtterance(value);utterance.lang=options.language||settings().language;speaking=true;utterance.onend=()=>{speaking=false;emitState({speaking:false})};utterance.onerror=()=>{speaking=false;emitState({speaking:false})};speechSynthesis.speak(utterance);emitState({speaking:true,source:'device-speech-synthesis'});return true}catch{return false}

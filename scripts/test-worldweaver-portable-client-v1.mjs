@@ -3,7 +3,8 @@ import assert from 'node:assert/strict';
 import {runInNewContext} from 'node:vm';
 import {COMMONS_BETWEEN} from '../public/app/shared/worldweaver-universe-v1.mjs';
 import {LANTERN_MESH} from '../public/app/shared/worldweaver-lantern-mesh-v1.mjs';
-import {exportPortableUniverseHtml} from '../public/app/shared/worldweaver-portable-client-v1.mjs';
+import {exportPortableUniverseHtml,normalizePortableUniverse} from '../public/app/shared/worldweaver-portable-client-v1.mjs';
+import * as portable from '../public/app/shared/worldweaver-portable-client-v1.mjs';
 
 class Element {
   constructor(tag='div'){
@@ -96,4 +97,46 @@ test('invalid and duplicate IDs and missing rooms fail closed',()=>{
   assert.throws(()=>exportPortableUniverseHtml({id:'../../escape',rooms:[{id:'x'}]}),/Universe ID/);
   assert.throws(()=>exportPortableUniverseHtml({id:'empty',rooms:[]}),/rooms/);
   assert.throws(()=>exportPortableUniverseHtml({id:'duplicate',rooms:[{id:'x'},{id:'x'}]}),/Room ID/);
+});
+
+const experience=()=>({schema:'civweave.portable-universe.v1',id:'garden-common',title:'A shared garden',
+  premise:'Two people help a fictional garden recover after a storm.',
+  rooms:[{id:'garden',title:'The garden',description:'A sheltered bed with a fallen trellis.',guide:'kamiya',
+    stations:[{title:'Trellis repair',kind:'practice',instructions:'Agree on a repair, then record the first safe step.'}]}],
+  prompts:['Which plant needs help first?']});
+
+test('normalizing canonical portable content and exporting it preserves prompts and station kinds',()=>{
+  const input=experience(),once=normalizePortableUniverse(input),twice=normalizePortableUniverse(once);
+  assert.deepEqual(once,input);assert.deepEqual(twice,input);
+  const app=openOfflineFile(exportPortableUniverseHtml(once));
+  assert.deepEqual(app.world.prompts,input.prompts);
+  assert.equal(app.world.rooms[0].stations[0].kind,'practice');
+});
+
+test('the strict portable experience contract returns an independent canonical value',()=>{
+  assert.equal(typeof portable.validatePortableExperience,'function');
+  const input=experience(),snapshot=structuredClone(input),accepted=portable.validatePortableExperience(input);
+  assert.deepEqual(accepted,snapshot);assert.notEqual(accepted,input);
+  accepted.rooms[0].stations[0].instructions='A local edit';
+  assert.deepEqual(input,snapshot,'Validating or editing a returned projection must not mutate its source.');
+});
+
+for(const [label,change] of [
+  ['missing required field',value=>{delete value.premise}],
+  ['unknown private field',value=>{value.sourceConversation=['Private context']}],
+  ['unsupported guide',value=>{value.rooms[0].guide='administrator'}],
+  ['duplicate room',value=>{value.rooms.push(structuredClone(value.rooms[0]))}],
+  ['invalid identifier',value=>{value.id='../../other-world'}],
+  ['empty station instructions',value=>{value.rooms[0].stations[0].instructions='  '}],
+  ['non-string prompt',value=>{value.prompts=[{secret:'private'}]}],
+  ['oversized premise',value=>{value.premise='x'.repeat(1001)}],
+  ['too many rooms',value=>{value.rooms=Array.from({length:7},(_,i)=>({...value.rooms[0],id:'room-'+i}))}],
+  ['too many stations',value=>{value.rooms[0].stations=Array.from({length:5},()=>({...value.rooms[0].stations[0]}))}],
+  ['too many prompts',value=>{value.prompts=Array.from({length:9},()=> 'A prompt')}],
+  ['unexpected station field',value=>{value.rooms[0].stations[0].run='privileged action'}]
+])test('strict portable publication data rejects '+label,()=>{
+  assert.equal(typeof portable.validatePortableExperience,'function');
+  const value=experience();change(value);const before=JSON.stringify(value);
+  assert.throws(()=>portable.validatePortableExperience(value),TypeError);
+  assert.equal(JSON.stringify(value),before,'Rejected content must remain untouched.');
 });

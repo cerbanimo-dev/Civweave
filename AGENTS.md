@@ -111,7 +111,7 @@ Browser prototypes and globals must never be patched to compensate for an implem
 
 When debugging a concrete rendered surface, trace the route actually used by the current application rather than guessing from filenames or directories.
 
-Use `docs/architecture/repository-map.md` for the current route snapshot, then verify it against `public/app/fullscreen-family-v104.html` before editing. The dispatcher may be used to discover current presentation entrypoints when it is still active, but it is not an architectural contract. Do not encode its current visual routing topology into shared-system design.
+Use `docs/architecture/repository-map.md` for the current route snapshot, then verify it against `public/app/system-routes-v227.js` and `public/app/persistent-system-shell-v1.js` before editing. The removed fullscreen-family dispatcher is not an active source. Route definitions identify presentation entrypoints; they are not an architectural contract. Do not encode their current visual routing topology into shared-system design.
 
 If recent commits, an active route, and an older document disagree, the canonical contract and current functional ownership win. Update or delete misleading documentation in the same change, including the repository map when its route snapshot is stale.
 

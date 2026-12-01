@@ -17,8 +17,8 @@ const [wrapper,assets,generator,release,installer,completion,recovery,rootBridge
   read('package.json'),read('VERSION')
 ]);
 
-const shellRevision='shell-assets-v1-repair-v450-desktop-startup-bounded';
-const releaseRevision='release-generation-boundary-v10-bounded-release-storage';
+const shellRevision='shell-assets-v1-repair-v451-picture-ui';
+const releaseRevision='release-generation-boundary-v12-picture-ui';
 const installerRevision='v14-observer-quiescence';
 const output=generator.match(/const output=(`[^]*?`);\s*if\(process\.argv/);
 assert.ok(output,'Registered worker must retain one explicit generator template.');
@@ -27,7 +27,7 @@ assert.equal(wrapper.replace(/\r\n/g,'\n'),generated.replace(/\r\n/g,'\n'),'The 
 for(const source of [wrapper,generator]){
   assert.ok(source.includes(`/service-worker-shell-assets-v1.js?v=${shellRevision}`),'Desktop shell generation must be pinned by the registered worker and its generator.');
   assert.ok(source.includes(`/service-worker-release-generation-v1.js?v=${releaseRevision}`),'Bounded release storage must be pinned by the registered worker and its generator.');
-  assert.ok(source.includes('/service-worker-core-v208.js?v=1.0.165-single-screen-local-fleet-v3'),'Keep the current local Fleet core import.');
+  assert.ok(source.includes('/service-worker-core-v208.js?v=1.0.166-picture-interface-v1'),'Keep the current picture-interface core generation in both worker sources.');
   assert.ok(source.includes('mobile-chat-long-thread-fit-v362'),'Keep the current mobile chat layout import.');
 }
 assert.ok(release.includes(`const REVISION='${releaseRevision}'`));
@@ -68,10 +68,21 @@ for(const pathname of ['/app/system-routes-v227.js','/app/themed-system-nav-v178
 assert.equal(context.self.CivweaveShellAssetsV1.requiredHumanChat.length,4);
 const guides=['weaveling','moss','kamiya','rook','merlin'];
 const media=['/Civweave-weaveling-sprites.png','/Living-School-moss-sprites.png','/Cerbanimo-kamiya-sprites.png','/FellowFare-rook-sprites.png','/Anarchadia-merlin-sprites.png',...guides.map(guide=>`/app/assets/ai/${guide}.png`),...guides.map(guide=>`/app/assets/ai/chat/${guide}-face-v255.webp`)];
-assert.deepEqual(Array.from(context.self.CivweaveShellAssetsV1.requiredNavigationMedia),media);
-for(const pathname of media)assert.ok(context.REQUIRED_SHELL_ASSETS.includes(pathname));
+const pictureOwners=['themed-system-nav-v178.js','persistent-shell-actions-v1.js','working-campus-v156.part2.txt','working-campus-v156.part3.txt','working-campus-home-declutter-v1.js','weaveling-hub-v233.js','action-board-v1.mjs','arcade-v1.js','cerbanimo-intention-landscape-v1.js'];
+const pictureSources=await Promise.all(pictureOwners.map(owner=>read(`public/app/${owner}`)));
+const requiredMedia=new Set(media);
+for(const source of pictureSources)for(const match of source.matchAll(/(\/app\/[^\s'"`<>]+?\.(?:png|webp|jpe?g|svg))/g))requiredMedia.add(match[1]);
+assert.deepEqual(Array.from(context.self.CivweaveShellAssetsV1.requiredNavigationMedia).sort(),[...requiredMedia].sort(),'Required media must match the guide portraits and the artwork used by current picture controls.');
+for(const pathname of requiredMedia){
+  assert.ok(context.REQUIRED_SHELL_ASSETS.includes(pathname),`Picture navigation must remain available offline: ${pathname}`);
+  assert.ok(context.SHELL_ASSETS.includes(pathname));assert.equal(context.OPTIONAL_SHELL_ASSETS.includes(pathname),false);
+}
 for(const file of ['civweave-branded-heart-192-v449.png','civweave-branded-heart-512-v449.png','civweave-branded-heart-maskable-512-v449.png'])assert.ok(context.OPTIONAL_SHELL_ASSETS.includes('/app/logos/'+file),'Keep the current launch branding.');
 assert.ok(context.OPTIONAL_SHELL_ASSETS.includes(`/app/pwa-install-prompt-v250.js?v=${installerRevision}`));
+for(const pathname of ['/app/arcade-v1.js','/app/arcade-v1.css']){
+  assert.ok(context.OPTIONAL_SHELL_ASSETS.includes(pathname),'Arcade is available offline without gating startup.');
+  assert.equal(context.REQUIRED_SHELL_ASSETS.includes(pathname),false);
+}
 const pkg=JSON.parse(packageText),suites=['test-installer-observer-quiescence-v1.mjs','test-pwa-start-bounded-launch-v1.mjs','test-release-storage-boundary-v1.mjs'];
 for(const suite of suites){assert.ok(pkg.scripts['test:desktop-pwa']?.includes('scripts/'+suite));assert.equal(workflow.split("'scripts/"+suite+"'").length-1,2,'Desktop CI must select both PR and push changes to '+suite)}
 assert.ok(pkg.scripts['check:runtime'].includes('npm run test:desktop-pwa'));

@@ -19,11 +19,13 @@ assert(source.includes("observer.observe(list,{childList:true})"),
   'Anarchadia list observation must remain direct-child only so review decoration mutations do not feed back into the observer.');
 assert(source.includes('if(controls.innerHTML!==markup)controls.innerHTML=markup'),
   'Merlin review controls must be idempotent and avoid rewriting identical markup.');
-assert(html.includes('/app/anarchadia-change-review-v165.js?v=review-freeze-r2'),
-  'The Anarchadia review freeze fix must use a rotated asset URL so installed PWAs cannot keep the pre-fix observer from cache.');
+const reviewVersion=source.match(/const VERSION='(\d+\.\d+\.\d+)-/)?.[1];
+const reviewUrl=html.match(/src="(\/app\/anarchadia-change-review-v165\.js\?[^\"]+)"/)?.[1];
+assert(reviewVersion&&reviewUrl&&new URL(reviewUrl,'https://civweave.invalid').searchParams.get('v')?.startsWith(`${reviewVersion}-`),
+  'The current review renderer must have a cache identity matching its declared component version.');
 assert(!html.includes('<script src="/app/family-ai-loader-v105.js'),
   'Anarchadia must not eagerly load the family AI runtime; Merlin should materialize it only after an explicit chat/model action.');
 assert(!/\ncompactLegacyState\(\);\s*\n/.test(stability),
   'Anarchadia startup must not synchronously compact the persisted console state before first paint.');
 
-console.log(JSON.stringify({ok:true,observerScope:'proposal-and-pipeline-direct-children',merlinDecoration:'idempotent',assetRevision:'review-freeze-r2',aiBoot:'explicit-demand-only',startupCompaction:'disabled'},null,2));
+console.log(JSON.stringify({ok:true,observerScope:'proposal-and-pipeline-direct-children',merlinDecoration:'idempotent',assetRevision:reviewVersion,aiBoot:'explicit-demand-only',startupCompaction:'disabled'},null,2));

@@ -6,7 +6,7 @@ const RUNTIME_ROOT='/app/vendor/litert-lm/';
 const RUNTIME_MANIFEST=`${RUNTIME_ROOT}stage-manifest.json`;
 const RUNTIME_CACHE='civweave-litert-lm-runtime-v1';
 const UPGRADE_ID='cw-gemma4-litert-fast-upgrade-v1';
-const BROWSER_HANDOFF_SRC='/app/local-ai/gemma4-browser-pack-coherence-v1.js?v=1.0.1-status-sync';
+const BROWSER_HANDOFF_SRC='/app/local-ai/gemma4-browser-pack-coherence-v2.js?v=1.0.2-event-driven';
 const PREMIER='premier-phone';
 const MODELS=Object.freeze({
   e2: Object.freeze({
@@ -58,7 +58,7 @@ const esc=value=>String(value??'').replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&
 
 function definition(id){return BY_ID.get(id)||null}
 function browserHandoff(){return globalThis.CivweaveGemma4BrowserPackCoherenceV1||null}
-function handoffReady(){return Boolean(browserHandoff()?.startModelDownload&&browserHandoff()?.startPair)}
+function handoffReady(){const handoff=browserHandoff();return Boolean(handoff?.eventDriven===true&&handoff?.mutationObserver===false&&handoff?.startModelDownload&&handoff?.startPair)}
 function directDownloadUrl(model){
   const url=new URL(`https://huggingface.co/${model.repo}/resolve/${model.revision}/${model.artifact}`);
   url.searchParams.set('download','true');

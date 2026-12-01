@@ -1,7 +1,7 @@
 (()=>{
 'use strict';
 
-const VERSION='1.1.1-intention-planner-v141-collective-line-identity';
+const VERSION='1.1.3-intention-planner-v141-portable-identity';
 const INTENTIONS_KEY='civweave.intentions.v127';
 const PLAN_SCHEMA='civweave.intention-weave.v1';
 const EXPLICIT_PLAN_TRIGGER=/\b(plan|roadmap|routine|program|curriculum|pathway|steps|practice schedule|daily practice|weekly practice|reviewable quest|reviewable weave|set (?:an )?intention)\b|\bteach me\b|\bhelp me learn\b|\bcreate (?:me )?(?:a )?plan\b/i;
@@ -58,6 +58,17 @@ function aiAuthoredPlan(plan){
   return Boolean(plan?.id&&plan?.schema===PLAN_SCHEMA&&authoring?.aiGenerated===true&&authoring?.mode==='model-structured-json'&&provider&&!NON_AI_PROVIDER_RE.test(provider));
 }
 function savedItems(){const value=parse(localStorage.getItem(INTENTIONS_KEY),[]);return Array.isArray(value)?value:[]}
+function read(planId){
+  const fail=(code,message)=>{const error=new Error(message);error.code=code;throw error};
+  if(typeof planId!=='string'||!planId||planId.length>180||planId!==planId.trim())fail('QUEST_ID_INVALID','Choose an exact saved Quest ID.');
+  const matches=savedItems().filter(item=>item?.id===planId||item?.plan?.id===planId);
+  if(!matches.length)fail('QUEST_NOT_FOUND','That saved Quest was not found on this device.');
+  if(matches.length!==1)fail('QUEST_ID_AMBIGUOUS','More than one saved record has that Quest ID. Resolve the conflict before continuing.');
+  const item=matches[0];
+  if(item.kind!=='weave-plan'||item.plan?.schema!==PLAN_SCHEMA)fail('QUEST_WEAVE_REQUIRED','Choose a saved Weaveling Quest.');
+  if(item.id!==planId||item.plan.id!==planId)fail('QUEST_RECORD_ID_MISMATCH','The saved Quest and its record have different IDs.');
+  return structuredClone(item);
+}
 function collectiveLine(plan){return plan?.collective?.id==='starling'?clean(plan.collective.lineId):''}
 function existingCollective(items,plan){
   const line=collectiveLine(plan),sameId=items.find(item=>item?.id===plan.id||item?.plan?.id===plan.id);
@@ -65,6 +76,26 @@ function existingCollective(items,plan){
     const error=new Error('That Quest ID belongs to a different Collective line.');error.code='QUEST_COLLECTIVE_LINE_CONFLICT';throw error;
   }
   return line?items.find(item=>collectiveLine(item?.plan)===line)||null:null;
+}
+function portableIdentity(plan,items,prior=null,{restore=false}={}){
+  if(!Object.hasOwn(plan,'portableExperience')){
+    if(!prior||!Object.hasOwn(prior,'portableExperience'))return;
+    plan.portableExperience=structuredClone(prior.portableExperience);
+  }
+  if(!plan.portableExperience||typeof plan.portableExperience!=='object'||Array.isArray(plan.portableExperience)||plan.portableExperience.schema!=='civweave.portable-universe.v1')
+    throw new TypeError('A portable experience must be valid content; Quest revision cannot implicitly detach it.');
+  // The canonical Quest owns this namespace. Model-chosen names must never
+  // merge the private journal or local steps of unrelated portable files.
+  const canonical=id=>typeof id==='string'&&/^quest-world-[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/.test(id),
+    inUse=id=>items.some(item=>item?.id!==plan.id&&item?.plan?.portableExperience?.id===id),
+    priorId=prior?.portableExperience?.id,restoredId=restore?plan.portableExperience.id:null;
+  let id=canonical(priorId)&&!inUse(priorId)?priorId:canonical(restoredId)&&!inUse(restoredId)?restoredId:null;
+  if(!id){
+    if(typeof globalThis.crypto?.randomUUID!=='function')throw new Error('Secure portable experience identity is unavailable. Nothing was saved.');
+    id='quest-world-'+globalThis.crypto.randomUUID();
+    if(!canonical(id)||inUse(id))throw new Error('A unique portable experience identity could not be created. Nothing was saved.');
+  }
+  plan.portableExperience={...plan.portableExperience,id};
 }
 function persist(plan){
   if(!aiAuthoredPlan(plan)){
@@ -75,15 +106,16 @@ function persist(plan){
   // or terminal decision. Revisions are editable only while the Quest is REVIEW.
   if(existing&&String(existing.plan?.state||existing.state)!=='review')return existing;
   if(duplicate){
-    plan.id=duplicate.id;plan.createdAt=duplicate.plan?.createdAt||duplicate.createdAt||plan.createdAt;plan.updatedAt=at;duplicate.plan=plan;duplicate.text=plan.title;duplicate.state='review';duplicate.done=false;duplicate.updatedAt=at;
+    plan.id=duplicate.id;portableIdentity(plan,items,duplicate.plan);plan.createdAt=duplicate.plan?.createdAt||duplicate.createdAt||plan.createdAt;plan.updatedAt=at;duplicate.plan=plan;duplicate.text=plan.title;duplicate.state='review';duplicate.done=false;duplicate.updatedAt=at;
     localStorage.setItem(INTENTIONS_KEY,JSON.stringify(items.slice(0,100)));dispatchChanged(items);return duplicate;
   }
+  portableIdentity(plan,items);
   const item={id:plan.id,kind:'weave-plan',fingerprint,text:plan.title,state:'review',done:false,createdAt:plan.createdAt||at,updatedAt:plan.updatedAt||at,plan};items.unshift(item);localStorage.setItem(INTENTIONS_KEY,JSON.stringify(items.slice(0,100)));dispatchChanged(items);return item;
 }
 function restore(plan){
   if(!plan?.id)return null;const items=savedItems(),existing=existingCollective(items,plan)||items.find(item=>item?.id===plan.id||item?.plan?.id===plan.id);if(existing)return existing;
   if(!aiAuthoredPlan(plan)){emit('civweave:quest-ai-authority-rejected',{surface:'intention-planner.restore',planId:clean(plan?.id),title:clean(plan?.title)});return null}
-  const restored=structuredClone(plan);restored.state=restored.state||'review';const at=new Date().toISOString(),item={id:restored.id,kind:'weave-plan',fingerprint:lower(`${restored.title}|${restored.wish}`).slice(0,500),text:restored.title||'Restored Quest',state:restored.state,done:false,createdAt:restored.createdAt||at,updatedAt:at,plan:restored};items.unshift(item);localStorage.setItem(INTENTIONS_KEY,JSON.stringify(items.slice(0,100)));dispatchChanged(items);return item;
+  const restored=structuredClone(plan);restored.state=restored.state||'review';portableIdentity(restored,items,null,{restore:true});const at=new Date().toISOString(),item={id:restored.id,kind:'weave-plan',fingerprint:lower(`${restored.title}|${restored.wish}`).slice(0,500),text:restored.title||'Restored Quest',state:restored.state,done:false,createdAt:restored.createdAt||at,updatedAt:at,plan:restored};items.unshift(item);localStorage.setItem(INTENTIONS_KEY,JSON.stringify(items.slice(0,100)));dispatchChanged(items);return item;
 }
 function abandon(planId,{collectiveLineId,reason=''}={}){
   const items=savedItems(),item=items.find(item=>item?.id===planId||item?.plan?.id===planId),plan=item?.plan,line=clean(collectiveLineId);
@@ -110,6 +142,6 @@ function maybeCreate(options={}){
   if(shouldCreate(options))emit('civweave:quest-ai-generation-required',{surface:'intention-planner.maybeCreate',text:clean(options?.text)});return null;
 }
 
-globalThis.CivweaveIntentionPlanner={version:VERSION,schema:PLAN_SCHEMA,triggers:{explicit:EXPLICIT_PLAN_TRIGGER,wish:WISH_TRIGGER,direct:DIRECT_INTENTION_TRIGGER,retry:RETRY_TRIGGER,correction:CORRECTION_TRIGGER},stripGreeting,projectIntent,shouldCreate,activeIntentionTurns,aiAuthoredPlan,buildPlan,maybeCreate,persist,restore,abandon,format,deterministicQuestCreation:false,aiQuestOnly:true};
+globalThis.CivweaveIntentionPlanner={version:VERSION,schema:PLAN_SCHEMA,triggers:{explicit:EXPLICIT_PLAN_TRIGGER,wish:WISH_TRIGGER,direct:DIRECT_INTENTION_TRIGGER,retry:RETRY_TRIGGER,correction:CORRECTION_TRIGGER},stripGreeting,projectIntent,shouldCreate,activeIntentionTurns,aiAuthoredPlan,buildPlan,maybeCreate,read,persist,restore,abandon,format,deterministicQuestCreation:false,aiQuestOnly:true};
 emit('civweave:intention-planner-ready',{aiQuestOnly:true,deterministicQuestCreation:false});
 })();

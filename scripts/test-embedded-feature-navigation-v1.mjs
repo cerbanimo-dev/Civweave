@@ -26,9 +26,14 @@ test('embedded Quest Library waits for actual campus readiness and opens the can
   assert.equal(new URL(window.location.href).searchParams.get('feature'),'library','An unavailable destination must remain pending.');
   window.eval(campus);
   assert.equal(window.CivweaveWorkingCampusV156.currentView(),'quest');
+  const plan={id:'embedded-saved-quest',title:'Our small garden',wish:'Grow herbs',outcome:'Herbs in a pot',state:'review',createdAt:'2026-11-30T12:00:00Z',updatedAt:'2026-11-30T12:00:00Z',paths:[],governance:null};
+  const savedLedger=JSON.stringify([{id:plan.id,kind:'weave-plan',plan,state:'review'}]);
+  window.localStorage.setItem('civweave.intentions.v127',savedLedger);
   window.dispatchEvent(new window.CustomEvent('civweave:working-campus-runtime-ready'));
   assert.equal(window.CivweaveWorkingCampusV156.currentView(),'library');
-  assert.equal(window.document.getElementById('view-title').textContent,'Quest Library');
+  assert.equal(window.document.getElementById('view-title').textContent,'Saved');
+  assert.ok(window.document.querySelector('#workspace [data-load="embedded-saved-quest"]'),'The shortcut must render the existing saved Quest with its canonical reopen control.');
+  assert.equal(window.localStorage.getItem('civweave.intentions.v127'),savedLedger,'Opening Saved must not change the existing Quest or its ledger.');
   assert.equal(new URL(window.location.href).searchParams.get('feature'),'library','The parent load identity must remain stable after consuming an embedded shortcut.');
   assert.equal(new URL(window.location.href).searchParams.get('keep'),'1');
   const workspace=window.document.getElementById('workspace').firstElementChild;

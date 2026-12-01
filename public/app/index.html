@@ -5,33 +5,30 @@
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#141126">
   <meta http-equiv="Cache-Control" content="no-store, no-cache, must-revalidate">
-  <title>Install Civweave v1.0.163</title>
+  <title>Civweave · Optional offline setup</title>
   <script>
-  // iOS in-app web views cannot satisfy display-mode:standalone. Treat an
-  // ordinary browser visit as web access, not as a failed installation.
-  // Explicit install=required always keeps the installer available.
+  // Legacy installer links, including ?install=required, lead straight to the browser campus.
+  // Downloads management and the explicit Guild-creation link stay on this installer.
   (()=>{'use strict';
     const params=new URLSearchParams(location.search);
-    const ua=String(navigator.userAgent||'');
-    const ios=/iPhone|iPad|iPod/i.test(ua)||(/Macintosh/i.test(ua)&&Number(navigator.maxTouchPoints||0)>1);
-    let installed=false;try{installed=navigator.standalone===true||matchMedia('(display-mode: standalone)').matches}catch{}
-    if(!ios||installed||params.get('install')==='required'||params.has('installrequired')||params.get('manage'))return;
+    if(params.get('install')==='1'||['1','downloads'].includes(params.get('manage'))||params.get('offline')==='1'||location.hash==='#mobile-guild-create')return;
     const target=new URL('/app/working-campus-v440.html',location.origin);
-    target.searchParams.set('iosLocal','1');
-    target.searchParams.set('source','ios-webview-installer-entry');
+    for(const key of ['lang','locale','guild','host','system'])if(params.has(key))target.searchParams.set(key,params.get(key));
+    target.searchParams.set('source','browser-first-threshold-v1');
     location.replace(target.href);
   })();
   </script>
   <script src="/app/pwa-install-prompt-v250.js?v=v14-observer-quiescence"></script>
-  <link rel="manifest" href="/app/manifest.webmanifest?v=1.0.163">
+  <link rel="manifest" href="/app/manifest.webmanifest?v=1.0.164-brand-v449">
   <link rel="icon" href="/app/logos/civweave-branded-heart-192-v449.png" type="image/png">
   <link rel="apple-touch-icon" href="/app/logos/civweave-branded-heart-192-v449.png">
-  <link rel="stylesheet" href="/install-v130.css?v=1.0.163-lightweight-shell-v208">
+  <link rel="stylesheet" href="/install-v130.css?v=1.0.164-lightweight-shell-v208">
   <link rel="stylesheet" href="/app/knowledge-school-installer-v1.css?v=knowledge-schools-v2">
   <link rel="stylesheet" href="/app/front-door-prismatic-v301.css?v=1.0.108-prismatic-front-door-v301">
   <link rel="stylesheet" href="/app/installer-quest-threshold-v1.css?v=quest-first-v2">
   <style>
     .campus-install-progress{max-width:760px;margin:22px 0 12px;display:grid;gap:7px}.campus-progress-heading,.campus-progress-meta{display:flex;align-items:center;justify-content:space-between;gap:12px}.campus-progress-heading span{color:#8de5ef;font-size:.72rem;font-weight:900;letter-spacing:.11em;text-transform:uppercase}.campus-progress-heading strong{font-size:.84rem;color:#fff}.campus-progress-track{position:relative;height:8px;overflow:hidden;border:1px solid #7ee5ff44;border-radius:999px;background:#001018aa;box-shadow:inset 0 1px 4px #0008}.campus-progress-fill{display:block;width:0;height:100%;border-radius:inherit;background:linear-gradient(90deg,#72d9e7,#f3d77d);box-shadow:0 0 14px #7ee5ff77;transition:width .24s ease}.campus-progress-meta{color:var(--muted);font-size:.76rem}.campus-progress-meta strong{color:#f8e5a2;font:900 .76rem ui-monospace,monospace}.campus-install-progress[data-state="ready"] .campus-progress-fill{box-shadow:0 0 18px #8df0c688}.campus-install-progress[data-state="failed"] .campus-progress-heading strong{color:#ffd08a}.campus-retry{justify-self:start;min-height:32px;padding:5px 9px;border:1px solid #ffd08a77;border-radius:9px;background:#3b2a13;color:#fff;font-weight:800;cursor:pointer}.campus-retry[hidden]{display:none!important}.cw-language-control{min-width:42px;min-height:34px;padding:5px 9px;border:1px solid #8de5ef77;border-radius:999px;background:#13223dcc;color:#dffcff;font:900 .76rem/1 system-ui,sans-serif;letter-spacing:.06em;cursor:pointer}.cw-language-control:focus-visible{outline:2px solid #8de5ef;outline-offset:2px}.guild-host-card{border-color:#8de5ef55;background:linear-gradient(145deg,#071f2be8,#10152be8)}.guild-host-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:16px}.guild-host-option{padding:16px;border:1px solid #8de5ef33;border-radius:16px;background:#07151fcc}.guild-host-option h3{margin:.2em 0 .45em}.guild-host-option p{color:var(--muted);line-height:1.55}.guild-host-badge{display:inline-block;padding:3px 7px;border:1px solid #8de5ef55;border-radius:999px;color:#8de5ef;font-size:.68rem;font-weight:900;letter-spacing:.08em;text-transform:uppercase}.mobile-guild-form{display:grid;gap:8px;margin-top:14px}.mobile-guild-form label,.mobile-guild-cloud-step label{font-weight:850}.mobile-guild-form input,.mobile-guild-cloud-step input{min-height:44px;width:100%;padding:10px 12px;border:1px solid #8de5ef55;border-radius:10px;background:#041019;color:#fff;font:inherit}.mobile-guild-form button,.mobile-guild-cloud-step button,.guild-host-link{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:10px 14px;border:1px solid #e8c96b66;border-radius:11px;background:#604817;color:#fff;text-decoration:none;font-weight:850;cursor:pointer}.mobile-guild-form button:disabled,.mobile-guild-cloud-step button:disabled{opacity:.55;cursor:wait}.mobile-guild-status,.mobile-guild-cloud-status{min-height:1.5em;margin:4px 0 0;color:#b9cbd1}.mobile-guild-status[data-state="ready"],.mobile-guild-cloud-status[data-state="ready"]{color:#9bdd91}.mobile-guild-status[data-state="failed"],.mobile-guild-cloud-status[data-state="failed"]{color:#ffd08a}.mobile-guild-cloud-step{display:grid;gap:10px;margin-top:14px;padding:14px;border:1px solid #72dfbc66;border-radius:14px;background:#08251f88}.mobile-guild-cloud-step[hidden]{display:none!important}.mobile-guild-cloud-step h4{margin:0;font-size:1.05rem}.mobile-guild-cloud-step p{margin:.15em 0}.mobile-guild-pairing{display:grid;gap:7px;padding:11px;border:1px solid #8de5ef33;border-radius:11px;background:#041019aa}.mobile-guild-pairing small{color:#8de5ef;font-weight:900;letter-spacing:.07em;text-transform:uppercase}.mobile-guild-pairing code{display:block;padding:8px;border-radius:8px;background:#0008;color:#fff;overflow-wrap:anywhere;user-select:all}.mobile-guild-cloud-actions{display:grid;gap:8px}.guild-resource-note{margin-top:12px;padding:10px 12px;border:1px solid #e8c96b44;border-radius:10px;background:#1b160c88;color:#f2dfaa;font-size:.86rem}@media(max-width:820px){.campus-progress-heading,.campus-progress-meta{align-items:flex-start}.campus-progress-meta{font-size:.72rem}.guild-host-options{grid-template-columns:1fr}}
+    .mobile-guild-member-step{display:grid;gap:8px;margin-top:4px;padding-top:12px;border-top:1px solid #72dfbc55}.mobile-guild-cloud-step [hidden]{display:none!important}.mobile-guild-status,.mobile-guild-cloud-status{overflow-wrap:anywhere}.mobile-guild-form textarea{box-sizing:border-box;width:100%;min-height:84px;padding:10px 12px;border:1px solid #8de5ef55;border-radius:10px;background:#041019;color:#fff;font:inherit;resize:vertical}
   </style>
 </head>
 <body class="cw-frontdoor cw-installer">
@@ -56,7 +53,7 @@
   <header class="gateway-header">
     <img src="/app/logos/civweave-branded-heart-512-v449.png" alt="Civweave">
     <div><small>THE THRESHOLD</small><h1>Civweave</h1></div>
-    <span class="version">v1.0.163</span>
+    <span class="version">v1.0.164</span>
     <button class="cw-language-control" type="button" data-cw-en-language-control aria-label="日本語 / Japanese">JP</button>
   </header>
 
@@ -68,16 +65,16 @@
       </div>
       <div class="install-copy quest-copy">
         <small>WEAVELING · YOUR FIRST GUIDE</small>
-        <h2 id="install-title">Ready, Hero? Take Civweave with you.</h2>
-        <p><strong>You do not need to prepare the whole world before you enter it.</strong> Start with the small Civweave app. Once inside, bring along the offline campus, knowledge, visuals, and local AI only when your road actually needs them.</p>
+        <h2 id="install-title">Enter Civweave in your browser. Keep offline tools optional.</h2>
+        <p><strong>You do not need to prepare the whole world before you enter it.</strong> Start in any supported browser. If you choose, add the offline campus, knowledge, visuals, and local AI only when your road actually needs them.</p>
         <span class="quest-no-commit">Installing does not join a Guild, create a Quest, or commit you to a Party.</span>
       </div>
     </div>
 
     <div class="topology quest-route" aria-label="Your first three Civweave steps">
-      <article><b>1</b><strong>Carry Civweave</strong><span>Install the small app shell so the doorway lives on your device.</span></article>
+      <article><b>1</b><strong>Open Civweave</strong><span>Use the working campus directly in your browser.</span></article>
       <i>→</i>
-      <article><b>2</b><strong>Cross the threshold</strong><span>Open Civweave from your app launcher and enter the Commons as a Hero.</span></article>
+      <article><b>2</b><strong>Cross the threshold</strong><span>Enter the Commons as a Hero; installation is never required.</span></article>
       <i>→</i>
       <article><b>3</b><strong>Pack for the road</strong><span>Add the offline campus when you want Civweave to travel beyond a dependable connection.</span></article>
     </div>
@@ -91,6 +88,7 @@
       </div>
 
       <div class="gateway-actions">
+        <a class="primary" href="/app/working-campus-v440.html?source=optional-installer">Enter in browser</a>
         <button id="install-app" class="primary" type="button">Install Civweave</button>
         <button id="check-update" class="secondary" type="button">Check release</button>
       </div>
@@ -137,12 +135,16 @@
             <button id="copy-mobile-guild-pairing-code" type="button">Copy pairing code</button>
           </div>
           <a id="deploy-mobile-guild-edge" class="guild-host-link" href="#" target="_blank" rel="noopener external">Connect Cloudflare &amp; create public edge</a>
-          <p>In Cloudflare's deployment form, paste the pairing code above into <code>CIVWEAVE_GUILD_CLAIM_TOKEN</code>. When deployment finishes, copy the Worker's <code>https://…workers.dev</code> address and return here.</p>
+          <p id="mobile-guild-deploy-instructions">In Cloudflare's deployment form, paste the pairing code above into <code>CIVWEAVE_GUILD_CLAIM_TOKEN</code>. When deployment finishes, copy the Worker's <code>https://…workers.dev</code> address and return here.</p>
           <div class="mobile-guild-cloud-actions">
             <label for="mobile-guild-edge-origin">Cloudflare Worker address</label>
             <input id="mobile-guild-edge-origin" type="url" inputmode="url" autocomplete="url" placeholder="https://civweave-guild-edge.your-account.workers.dev">
             <button id="attach-mobile-guild-edge" type="button">Pair public edge</button>
             <p id="mobile-guild-cloud-status" class="mobile-guild-cloud-status" role="status">Your local Guild is safe while you complete Cloudflare setup.</p>
+          </div>
+          <div id="mobile-guild-member-step" class="mobile-guild-member-step" hidden>
+            <button id="continue-mobile-guild" type="button">Continue into this Guild</button>
+            <p id="mobile-guild-member-status" class="mobile-guild-status" role="status" aria-live="polite">Choose Continue to sign in on this device and open Guild Quests.</p>
           </div>
         </section>
         <p class="guild-resource-note">The local Guild remains valid if Cloudflare setup is interrupted. A desktop, Raspberry Pi, NAS, or other persistent Anchor can be added later without changing Guild identity.</p>
@@ -185,7 +187,7 @@
   <p class="quest-footer-note">The installer stays deliberately small. Civweave grows on your device as your Quest asks for more of it.</p>
 </main>
 <script src="/app/civweave-brand.js?v=1.0.163"></script>
-<script src="/install-v130.js?v=1.0.163-lightweight-shell-v208"></script>
+<script src="/install-v130.js?v=1.0.164-lightweight-shell-v208"></script>
 <script src="/app/installer-repair-only-v2.js?v=cache-distinct-freeze-recovery"></script>
 <script src="/app/offline-campus-status-v211.js?v=first-input-safe"></script>
 <script>
@@ -203,11 +205,27 @@
 (()=>{
   'use strict';
   const form=document.querySelector('#mobile-guild-create'),button=document.querySelector('#create-mobile-guild'),status=document.querySelector('#mobile-guild-status'),name=document.querySelector('#mobile-guild-name'),intention=document.querySelector('#mobile-guild-intention'),cloudStep=document.querySelector('#mobile-guild-cloud-step'),pairingBox=document.querySelector('#mobile-guild-pairing'),pairingCode=document.querySelector('#mobile-guild-pairing-code'),copyButton=document.querySelector('#copy-mobile-guild-pairing-code'),deployLink=document.querySelector('#deploy-mobile-guild-edge'),edgeOrigin=document.querySelector('#mobile-guild-edge-origin'),attachButton=document.querySelector('#attach-mobile-guild-edge'),cloudStatus=document.querySelector('#mobile-guild-cloud-status');
-  if(!form||!button||!status||!name||!intention||!cloudStep||!pairingCode||!deployLink||!edgeOrigin||!attachButton||!cloudStatus)return;
+  const memberStep=document.querySelector('#mobile-guild-member-step'),continueButton=document.querySelector('#continue-mobile-guild'),memberStatus=document.querySelector('#mobile-guild-member-status'),deployInstructions=document.querySelector('#mobile-guild-deploy-instructions');
+  if(!form||!button||!status||!name||!intention||!cloudStep||!pairingCode||!deployLink||!edgeOrigin||!attachButton||!cloudStatus||!memberStep||!continueButton||!memberStatus)return;
   let modulePromise=null;
-  const loadModule=()=>modulePromise||(modulePromise=import('/app/mobile-guild-create-v1.mjs?v=pocket-first-cloudflare-edge-v2'));
+  const loadModule=()=>modulePromise||(modulePromise=(globalThis.CivweaveMobileGuildCreateV1?Promise.resolve(globalThis.CivweaveMobileGuildCreateV1):import('/app/mobile-guild-create-v1.mjs?v=first-guild-member-continuation-v1')).catch(error=>{modulePromise=null;throw error}));
   const setStatus=(node,state,text)=>{node.dataset.state=state;node.textContent=text};
-  function renderState(result){if(!result)return;name.value=result.displayName||name.value;intention.value=result.foundingIntention?.text||intention.value;intention.disabled=true;name.disabled=true;button.disabled=true;button.textContent='Local Guild created';setStatus(status,'ready',`Step 1 complete. ${result.displayName||'This Guild'} lives on this device. Guild ID: ${result.guildId}.`);cloudStep.hidden=false;deployLink.href=result.deployUrl||'#';if(result.cloudAttached){if(pairingBox)pairingBox.hidden=true;edgeOrigin.value=result.primaryOrigin||result.primaryGateway||'';edgeOrigin.disabled=true;attachButton.disabled=true;attachButton.textContent='Public edge paired';setStatus(cloudStatus,'ready',`Guild online. The Pocket Node is paired with ${result.primaryOrigin||result.primaryGateway}.`)}else{if(pairingBox)pairingBox.hidden=false;pairingCode.textContent=result.cloudPairingCode||'';edgeOrigin.disabled=false;attachButton.disabled=false;attachButton.textContent='Pair public edge';setStatus(cloudStatus,'',`Step 2 is ready for ${result.displayName||'this Guild'}. Deploy the edge, then paste its workers.dev address here.`)}}
+  function renderState(result){
+    if(!result)return;
+    name.value=result.displayName||name.value;intention.value=result.foundingIntention?.text||intention.value;intention.disabled=true;name.disabled=true;button.disabled=true;button.textContent='Local Guild created';
+    setStatus(status,'ready',`Step 1 complete. ${result.displayName||'This Guild'} lives on this device. Guild ID: ${result.guildId}.`);
+    const connected=result.cloudAttached===true;
+    cloudStep.hidden=false;deployLink.href=result.deployUrl||'#';deployLink.hidden=connected;if(deployInstructions)deployInstructions.hidden=connected;
+    memberStep.hidden=!connected;continueButton.hidden=!connected;continueButton.disabled=false;
+    if(connected){
+      if(pairingBox)pairingBox.hidden=true;edgeOrigin.value=result.primaryOrigin||result.primaryGateway||'';edgeOrigin.disabled=true;attachButton.disabled=true;attachButton.textContent='Public edge paired';
+      setStatus(cloudStatus,'ready',`Public edge connected. The Pocket Node is paired with ${result.primaryOrigin||result.primaryGateway}.`);
+      setStatus(memberStatus,'','Choose Continue to sign in on this device and open Guild Quests. This uses one available Citizen seat, or restores your existing membership.');
+    }else{
+      if(pairingBox)pairingBox.hidden=false;pairingCode.textContent=result.cloudPairingCode||'';edgeOrigin.disabled=false;attachButton.disabled=false;attachButton.textContent='Pair public edge';
+      setStatus(cloudStatus,'',`Step 2 is ready for ${result.displayName||'this Guild'}. Deploy the edge, then paste its workers.dev address here.`);
+    }
+  }
   form.addEventListener('submit',async event=>{
     event.preventDefault();button.disabled=true;setStatus(status,'working','Creating the signed Guild identity on this device…');
     try{const module=await loadModule(),result=await module.createMobileGuild({displayName:name.value,foundingIntention:intention.value});renderState(result)}catch(error){setStatus(status,'failed',String(error?.message||error));button.disabled=false}
@@ -215,6 +233,16 @@
   copyButton?.addEventListener('click',async()=>{const value=pairingCode.textContent.trim();if(!value)return;try{await navigator.clipboard.writeText(value);setStatus(cloudStatus,'ready','Pairing code copied. Paste it into CIVWEAVE_GUILD_CLAIM_TOKEN in Cloudflare.')}catch{setStatus(cloudStatus,'','Select the pairing code above and copy it, then paste it into Cloudflare.')}});
   deployLink.addEventListener('click',()=>{const value=pairingCode.textContent.trim();if(value)navigator.clipboard?.writeText?.(value).then(()=>setStatus(cloudStatus,'ready','Cloudflare opened. The pairing code was copied for CIVWEAVE_GUILD_CLAIM_TOKEN.')).catch(()=>{});});
   attachButton.addEventListener('click',async()=>{attachButton.disabled=true;setStatus(cloudStatus,'working','Claiming this Cloudflare edge for the local Guild and pairing Pocket sync…');try{const module=await loadModule(),result=await module.attachCloudflareEdge({primaryOrigin:edgeOrigin.value});renderState(result)}catch(error){setStatus(cloudStatus,'failed',String(error?.message||error));attachButton.disabled=false}});
+  continueButton.addEventListener('click',async()=>{
+    if(continueButton.disabled)return;
+    continueButton.disabled=true;setStatus(memberStatus,'working','Checking this Guild and signing in with this device…');
+    try{
+      const module=await loadModule(),result=await module.continueMobileGuild();
+      if(result?.memberReady!==true)throw new Error('This Guild has not confirmed a member session.');
+      setStatus(memberStatus,'ready',`Signed in to ${result.displayName||'this Guild'}. Member ready. Opening Guild Quests…`);
+      location.assign('/app/persistent-system-shell-v1.html?system=civweave&installed=1&nativePage=guild-quests&source=first-guild');
+    }catch(error){setStatus(memberStatus,'failed',`${String(error?.message||error)} Your local Guild and public-edge pairing remain saved.`);continueButton.disabled=false}
+  });
   try{if(localStorage.getItem('civweave.mobile-guild.v1'))loadModule().then(module=>renderState(module.prepareCloudflareEdge())).catch(()=>{})}catch{}
 })();
 </script>

@@ -1,7 +1,7 @@
 'use strict';
 
-const VERSION = '1.0.163';
-const BUILD = 'lightweight-shell-v208-desktop-ollama-fleet-v4';
+const VERSION = '1.0.164';
+const BUILD = 'lightweight-shell-v208-picture-interface-v1';
 const SHELL_CACHE = `civweave-shell-${VERSION}-${BUILD}`;
 const RUNTIME_CACHE = `civweave-runtime-${VERSION}-${BUILD}`;
 const OFFLINE_CACHE = `civweave-offline-${VERSION}-${BUILD}`;

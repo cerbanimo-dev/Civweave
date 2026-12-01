@@ -47,22 +47,32 @@ function populatedQuestHarness(count=1000){
   return{engine,quest,scans:()=>taskScans};
 }
 
-async function consoleHarness(){
+async function consoleHarness({build=''}={}){
   const ledger=JSON.parse(ledgerText);
   ledger.index={systems:new Map(ledger.systems.map(row=>[row.id,row])),capabilities:new Map(ledger.capabilities.map(row=>[row.id,row]))};
-  const listeners=new Map(),storage=new Map(),app={innerHTML:'',focus(){}},reads=new Map();
+  const listeners=new Map(),storage=new Map(),app={innerHTML:'',focus(){}},reads=new Map();let parityLoads=0;
   const saved=title=>JSON.stringify({records:{'cerbanimo.manage-quests':[{id:'fixture-quest',data:{title}}]},receipts:[{detail:{notes:'x'.repeat(1000000)}}]});
   storage.set(STORE,saved('Saved fixture quest'));
   const window={};window.self=window;window.top={};
   const context=vm.createContext({URLSearchParams,window,history:{pushState(){},replaceState(){}},location:{search:'?system=cerbanimo&embed=1'},
-    document:{documentElement:{dataset:{}},addEventListener(name,listener){listeners.set(name,listener)},querySelector(selector){return selector==='#rc-app'?app:null}},
-    addEventListener(){},CivweaveParity:{load:async()=>ledger},
+    document:{documentElement:{dataset:{build}},addEventListener(name,listener){listeners.set(name,listener)},querySelector(selector){return selector==='#rc-app'?app:null}},
+    addEventListener(){},CivweaveParity:{load:async()=>{parityLoads++;return ledger}},
     localStorage:{getItem(key){reads.set(key,(reads.get(key)||0)+1);return storage.get(key)||null},setItem(key,value){storage.set(key,String(value))}},
   });
   vm.runInContext(source,context);
   await new Promise(resolve=>setImmediate(resolve));
-  return{app,reads,storage,saved,click:()=>listeners.get('click')({target:{closest:()=>({dataset:{},hasAttribute:name=>name==='data-home'})}})};
+  return{app,reads,storage,saved,parityLoads:()=>parityLoads,click:()=>listeners.get('click')({target:{closest:()=>({dataset:{},hasAttribute:name=>name==='data-home'})}})};
 }
+
+test('dedicated Guild pages mount their own frame without loading or painting the legacy room catalog',async()=>{
+  for(const build of ['civweave-guild-quest-v1','civweave-guild-quest-embed-v1']){
+    const harness=await consoleHarness({build});
+    assert.match(harness.app.innerHTML,/data-cw-native-guild/);
+    assert.doesNotMatch(harness.app.innerHTML,/rc-dashboard|rc-room-nav|rc-workspace|rc-footer|INTENTION CONSOLE/);
+    assert.equal(harness.parityLoads(),0,'The task view must not depend on the legacy room catalog.');
+    assert.equal(harness.reads.get(STORE),undefined,'Opening shared tasks must not parse unrelated local room history.');
+  }
+});
 
 test('Cerbanimo first paint reads its saved record store once regardless of capability count',async()=>{
   const harness=await consoleHarness();
