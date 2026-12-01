@@ -14,7 +14,17 @@
 'use strict';
 const frame=document.getElementById('hubMapFrame');
 const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+const ICONS={"compass":"<svg class=\"gauntlet-icon\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" focusable=\"false\"><path d=\"M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20zm3-13-2 4-4 2 2-4z\"/></svg>","pin":"<svg class=\"gauntlet-icon\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" focusable=\"false\"><path d=\"M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0z M12 10h.01\"/></svg>","shield":"<svg class=\"gauntlet-icon\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" focusable=\"false\"><path d=\"M12 2l8 4v5c0 5-3 9-8 11-5-2-8-6-8-11V6z M9 12l2 2 4-5\"/></svg>","back":"<svg class=\"gauntlet-icon\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" focusable=\"false\"><path d=\"M21 12H4m6-6-6 6 6 6\"/></svg>"};
 const GUILD_SCOUT_CSS=`
+.gauntlet-icon{width:1.3em;height:1.3em;flex:none;vertical-align:-.22em}
+.top .btn,.guild-scout-mode .btn,#mobileToggle,#searchButton,#locate{min-height:48px}
+#mobileToggle{padding:9px 16px}
+#panel :is(button,a,input,select):focus-visible,.top :is(button,a):focus-visible{outline:3px solid #9ef9ec;outline-offset:2px}
+#guildScoutBrief{padding:8px 12px}
+#guildScoutBrief strong{display:flex;align-items:center;gap:.55em;max-width:100%;font:800 1rem system-ui;color:#f8e7ae}
+#guildScoutBrief:before{display:none}
+@media(prefers-reduced-motion:reduce){#panel .btn,.top .btn,#mobileToggle{transition:none;transform:none}}
+
 :root{--scout-ink:#07131f;--scout-deep:#091a25;--scout-panel:#0a1924f5;--scout-line:#d8bd7445;--scout-gold:#f2d483;--scout-gold-soft:#f2d48320;--scout-mint:#86e4d1;--scout-violet:#b99cff;--scout-parchment:#f4ead2;--scout-shadow:#02070dcc}
 body{background:var(--scout-ink)}
 .top{min-height:72px;padding:max(12px,env(safe-area-inset-top)) 16px 12px;border-bottom:1px solid var(--scout-line);background:linear-gradient(180deg,#07131ff7,#091a25f2);box-shadow:0 10px 30px #0006}
@@ -73,6 +83,7 @@ body{background:var(--scout-ink)}
 `;
 function addScript(doc,src,onload){const script=doc.createElement('script');script.src=src;script.async=false;if(onload)script.onload=onload;doc.body.append(script)}
 function setText(el,text){if(el)el.textContent=text}
+function pictureLabel(el,key,label){if(!el)return;el.innerHTML=ICONS[key]+' '+label}
 function addScoutStyles(doc){
   if(doc.getElementById('civweave-guild-scout-ui'))return;
   const style=doc.createElement('style');style.id='civweave-guild-scout-ui';style.textContent=GUILD_SCOUT_CSS;doc.head.append(style);
@@ -86,33 +97,33 @@ function hideLegacyNodeDiscovery(doc){
 }
 function installScoutCopy(doc){
   const panel=doc.getElementById('panel');
-  setText(doc.getElementById('back'),'← Civweave');
-  setText(doc.querySelector('.brand small'),"HERO'S FIELD MAP · LOCAL GUILDS · OFFLINE READY");
-  setText(doc.querySelector('.brand strong'),'Guild Scout');
-  setText(panel?.querySelector('h2'),'Scout the Guild Halls');
-  setText(panel?.querySelector('h2 + p'),'Every Guild has a place in the world. Scout the halls near you, read what the community needs and offers, and join when you find one that feels like home.');
+  pictureLabel(doc.getElementById('back'),'back','Civweave');
+  setText(doc.querySelector('.brand small'),'CIVWEAVE');
+  pictureLabel(doc.querySelector('.brand strong'),'compass','Guild Map');
+  setText(panel?.querySelector('h2'),'Find a Guild');
+  setText(panel?.querySelector('h2 + p'),'Search a place or tap a Guild beacon.');
   const intro=panel?.querySelector('h2 + p');
   if(intro&&!doc.getElementById('guildScoutBrief')){
-    const brief=doc.createElement('div');brief.id='guildScoutBrief';brief.className='scout-brief';brief.innerHTML='<small>Field Quest</small><strong>Find a Guild worth visiting.</strong><p>Choose a place, follow a beacon, and open the hall to see its local board, Rally Point, and ways to take part.</p>';intro.after(brief);
+    const brief=doc.createElement('div');brief.id='guildScoutBrief';brief.className='scout-brief';brief.innerHTML='<strong>'+ICONS.shield+' Guild halls</strong>';intro.after(brief);
   }
   const searchLabel=doc.querySelector('label[for="search"]'),search=doc.getElementById('search'),searchButton=doc.getElementById('searchButton');
-  setText(searchLabel,'Where are you scouting?');if(search)search.placeholder='Town, neighborhood, landmark, or coordinates';setText(searchButton,'✦ Scout');
-  const modeRow=doc.getElementById('modeNodes')?.closest('.row');modeRow?.classList.add('guild-scout-mode');setText(doc.getElementById('modeNodes'),'⚑ Guild halls');
+  setText(searchLabel,'Place');if(search)search.placeholder='Town or landmark';pictureLabel(searchButton,'compass','Search');
+  const modeRow=doc.getElementById('modeNodes')?.closest('.row');modeRow?.classList.add('guild-scout-mode');pictureLabel(doc.getElementById('modeNodes'),'shield','Guilds');
   const featureStat=doc.getElementById('featureCount')?.closest('.stat'),atlasStat=doc.getElementById('atlasCount')?.closest('.stat'),nodeStat=doc.getElementById('nodeCount')?.closest('.stat');
   if(featureStat)featureStat.hidden=true;if(atlasStat)atlasStat.hidden=true;if(nodeStat){setText(nodeStat.querySelector('small'),'Guild halls on the map');nodeStat.parentElement?.classList.add('guild-scout-stats')}
   const legend=doc.querySelector('.legend');if(legend)legend.innerHTML='<span><i class="dot" style="background:var(--scout-gold)"></i>Guild hall</span><span><i class="dot" style="background:var(--scout-violet)"></i>Guild cluster</span>';
   const mapSkin=[...doc.querySelectorAll('.panel > h3')].find(el=>/^Map skin$/i.test(el.textContent.trim()));setText(mapSkin,'Field map');
   setText(doc.querySelector('label[for="theme"]'),'Choose your map');
   const theme=doc.getElementById('theme');if(theme?.options?.length>=3){theme.options[0].text='Hero’s Atlas';theme.options[1].text='Night Watch';theme.options[2].text='Parchment Trail'}
-  const mapSkinCopy=theme?.closest('.field')?.nextElementSibling;setText(mapSkinCopy,'Change the field map without changing the Guilds beneath it. Roads, water, parks, and labels stay live and navigable.');
-  const locality=[...doc.querySelectorAll('.panel > h3')].find(el=>/^Your locality$/i.test(el.textContent.trim()));setText(locality,'Your position');setText(doc.getElementById('locate'),'◎ Orient me');
-  setText(doc.getElementById('locationStatus'),'Your exact device location is used only to orient this scouting session. It is not stored or published to the mesh.');
-  const empty=doc.querySelector('#results .empty');setText(empty,'Scout a place or orient yourself to find the nearest Guild halls.');
+  const mapSkinCopy=theme?.closest('.field')?.nextElementSibling;setText(mapSkinCopy,'Changes the map, not the Guilds.');
+  const locality=[...doc.querySelectorAll('.panel > h3')].find(el=>/^Your locality$/i.test(el.textContent.trim()));setText(locality,'Your position');pictureLabel(doc.getElementById('locate'),'pin','Find me');
+  setText(doc.getElementById('locationStatus'),'Location stays here. It is not saved or shared.');
+  const empty=doc.querySelector('#results .empty');setText(empty,'Search a place to find Guilds.');
   const selected=[...doc.querySelectorAll('.panel > h3')].find(el=>/^Selected$/i.test(el.textContent.trim()));setText(selected,'Guild Hall');
-  const detail=doc.getElementById('detail');if(detail&&!detail.dataset.civweaveGuildDetailNodeId){setText(detail.querySelector('strong'),'No Guild hall selected');setText(detail.querySelector('small'),'Tap a Guild beacon on the map to scout the hall.')}
+  const detail=doc.getElementById('detail');if(detail&&!detail.dataset.civweaveGuildDetailNodeId){setText(detail.querySelector('strong'),'No Guild hall selected');setText(detail.querySelector('small'),'Tap a beacon.')}
   const note=doc.querySelector('.panel > .note');setText(note,'Scout’s note: Guild locations are placed by Guildkeepers and cached for offline use. Signed locality gossip can carry public Needs, Offerings, and Ideas between nearby Guilds. Your roaming GPS is never auto-published.');
   const map=doc.getElementById('map');if(map)map.setAttribute('aria-label','Interactive map for scouting nearby Civweave Guild halls');
-  const toggle=doc.getElementById('mobileToggle');setText(toggle,'Scout');toggle?.setAttribute('aria-label','Open Guild scouting panel');toggle?.setAttribute('aria-expanded',panel?.classList.contains('open')?'true':'false');
+  const toggle=doc.getElementById('mobileToggle');pictureLabel(toggle,'compass','Find');toggle?.setAttribute('aria-label','Find a Guild');toggle?.setAttribute('aria-expanded',panel?.classList.contains('open')?'true':'false');
   hideLegacyNodeDiscovery(doc);
 }
 function applyGuildBeaconSkin(win){
@@ -149,7 +160,7 @@ function install(){
   const win=frame.contentWindow,doc=frame.contentDocument;if(!win||!doc)return;
   doc.title='Civweave Guild Scout';
   addScoutStyles(doc);installScoutCopy(doc);
-  setText(doc.getElementById('status'),'Opening the Guild field map…');
+  setText(doc.getElementById('status'),'Opening Guild Map…');
   const all=doc.getElementById('modeAll'),federations=doc.getElementById('modeFederations'),nodes=doc.getElementById('modeNodes');
   if(all){all.classList.remove('active');all.hidden=true}
   if(federations){federations.classList.remove('active');federations.hidden=true}
