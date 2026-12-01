@@ -163,14 +163,19 @@
     </form>
     <button id="open-mobile-guild-cloud" class="guild-action" type="button" aria-expanded="false" aria-controls="mobile-guild-cloud-step" hidden>Connect <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><path d="M3 12h15m-6-6 6 6-6 6"/></svg></button>
     <section id="mobile-guild-cloud-step" class="mobile-guild-cloud-step" aria-labelledby="mobile-guild-cloud-title" hidden>
-      <h3 id="mobile-guild-cloud-title" tabindex="-1">Connect</h3>
+      <h3 id="mobile-guild-cloud-title" tabindex="-1">Put your Guild online</h3>
       <button id="back-mobile-guild-cloud" type="button">Back</button>
       <div id="mobile-guild-pairing" class="mobile-guild-pairing">
         <button id="copy-mobile-guild-pairing-code" type="button">Copy code</button>
         <details id="guild-pairing-reveal"><summary>Show code privately</summary><code id="mobile-guild-pairing-code"></code></details>
       </div>
-      <a id="deploy-mobile-guild-edge" class="guild-host-link" href="#" target="_blank" rel="noopener external">Open Cloudflare</a>
-      <p id="mobile-guild-deploy-instructions"><small>Pause sharing. Paste code into <code>CIVWEAVE_GUILD_CLAIM_TOKEN</code>.</small></p>
+      <a id="deploy-mobile-guild-edge" class="guild-host-link" href="#" target="_blank" rel="noopener external" aria-describedby="mobile-guild-deploy-instructions">Create GitHub repo &amp; deploy</a>
+      <p id="mobile-guild-deploy-instructions"><small>In Cloudflare, choose your GitHub owner and repository name. Pause sharing, paste your code into <code>CIVWEAVE_GUILD_CLAIM_TOKEN</code>, then select Deploy.</small></p>
+      <details>
+        <summary>Cloudflare didn’t create a repo?</summary>
+        <p><a id="fork-mobile-guild-edge" href="https://github.com/cerbanimo-dev/Civweave/fork" target="_blank" rel="noopener external">Create a GitHub copy</a>. Choose your owner and name, include all branches, then select <strong>Create fork</strong>. GitHub forks are public.</p>
+        <p>In <a href="https://dash.cloudflare.com/" target="_blank" rel="noopener external">Cloudflare</a>, open <strong>Workers &amp; Pages</strong> → <strong>Create application</strong> → <strong>GitHub</strong> and select your fork. Use <code>staging</code> for staging or <code>main</code> for live. Set the root directory to <code>cloudflare/mobile-guild-edge</code>. Use the Worker name from <code>wrangler.jsonc</code> and add <code>CIVWEAVE_GUILD_CLAIM_TOKEN</code> as a Cloudflare secret. After deploying, bring the Worker URL back here.</p>
+      </details>
       <div class="mobile-guild-cloud-actions">
         <label for="mobile-guild-edge-origin">Worker URL</label>
         <input id="mobile-guild-edge-origin" type="url" inputmode="url" autocomplete="off" placeholder="https://">
