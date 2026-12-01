@@ -146,10 +146,22 @@ test('shortcut pictures keep clear accessible names and read only after an expli
   api.openQuickMenu('civweave');
   assert.deepEqual(spoken,[],'opening navigation must stay quiet');
   const menu=window.document.getElementById('cw-themed-system-nav-menu');
-  for(const control of menu.querySelectorAll('[data-cw-nav-feature]')){
-    assert.ok(control.querySelector('img'),control.textContent);
-    assert.ok(control.getAttribute('aria-label'),control.textContent);
+  for(const system of systems){
+    api.openQuickMenu(system);
+    const signs=new Set();
+    for(const control of menu.querySelectorAll('[data-cw-nav-feature]')){
+      const image=control.querySelector('img'),glyph=control.querySelector('svg.cw-nav-pictogram');
+      assert.ok(image||glyph,control.textContent);
+      if(image)assert.equal(image.getAttribute('alt'),'');
+      if(glyph)assert.equal(glyph.getAttribute('aria-hidden'),'true');
+      const sign=image?.getAttribute('src')||glyph?.querySelector('path')?.getAttribute('d');
+      assert.ok(sign,control.textContent);
+      assert.ok(!signs.has(sign),`${system}: ${control.textContent} must not repeat the previous action's artwork`);
+      signs.add(sign);
+      assert.ok(control.getAttribute('aria-label'),control.textContent);
+    }
   }
+  assert.deepEqual(spoken,[],'moving between shortcut menus stays quiet');
   menu.querySelector('[data-cw-nav-listen]').click();await Promise.resolve();
   assert.equal(spoken.length,1);assert.equal(spoken[0].options.explicit,true);
   assert.equal(menu.hidden,false,'listening should leave the pictures available');
