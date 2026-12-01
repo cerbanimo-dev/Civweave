@@ -62,6 +62,25 @@
     #guild-setup-card .mobile-guild-member-step{display:block;border:0;margin:0;padding:0}
     #guild-setup-card .mobile-guild-cloud-step{margin-top:8px}
     #guild-setup-card .guild-back{display:none}
+
+.gauntlet-icon{width:1.35em;height:1.35em;flex:none;vertical-align:-.24em}.gauntlet-link{display:inline-flex;align-items:center;justify-content:center;gap:.45em;min-height:44px;text-decoration:none;color:#adf4ee}.gauntlet-link:hover{text-decoration:underline}button:focus-visible,a:focus-visible,summary:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid #9ef9ec;outline-offset:3px}
+#guild-setup-card .guild-dots{margin:.35rem 0;gap:8px;align-items:center}
+#guild-setup-card .guild-dots i{display:grid;place-items:center;width:36px;height:36px;border:1px solid #779297;border-radius:12px;color:#b2c5cf;background:#101e30}
+#guild-setup-card .guild-dots i:nth-child(n){background:#101e30}
+#guild-setup-card .guild-dots i svg{width:19px;height:19px}
+#guild-setup-card[data-guild-state="new"] .guild-dots i:nth-child(1),#guild-setup-card[data-guild-state="local"] .guild-dots i:nth-child(2),#guild-setup-card[data-guild-state="paired"] .guild-dots i:nth-child(3){border:2px solid var(--guild-glow);color:var(--guild-glow);background:#1b2235;box-shadow:0 0 14px color-mix(in srgb,var(--guild-glow) 35%,transparent)}
+#guild-setup-card[data-guild-state="local"] .guild-dots i:nth-child(1),#guild-setup-card[data-guild-state="paired"] .guild-dots i:nth-child(-n+2){color:#a5ffdc;border-color:#7fe3b688}
+#guild-setup-card .guild-tools summary{display:flex;align-items:center;gap:.45em;min-height:44px}
+#guild-setup-card .gauntlet-alternatives{display:flex;justify-content:center;gap:4px 18px;flex-wrap:wrap;margin:.35rem 0 0}
+#guild-setup-card .mobile-guild-form label,.gauntlet-cloud-row label{display:flex;align-items:center;gap:.6em}
+#guild-setup-card .gauntlet-cloud-row{padding:10px 12px;border:1px solid #8de5ef55;border-radius:14px;background:#0b192d;margin:7px 0}
+#guild-setup-card .gauntlet-cloud-row :is(a,button,summary){min-height:44px;display:inline-flex;align-items:center;gap:.55em}
+#guild-setup-card .gauntlet-cloud-row small{display:block;overflow-wrap:anywhere}
+#guild-setup-card .gauntlet-working{color:#ffd487}
+#guild-setup-card :is(.mobile-guild-status,.mobile-guild-cloud-status)[data-state="working"]:not(:empty)::before{content:"◷ ";color:#ffd487}
+#guild-setup-card :is(.mobile-guild-status,.mobile-guild-cloud-status)[data-state="failed"]:not(:empty)::before{content:"! ";color:#ffd487;font-weight:900}
+#guild-setup-card[data-guild-state="unavailable"]{--guild-glow:#ffd487;--guild-room:#47302d}
+
     html[data-guild-focus="true"] .gateway{display:grid;place-items:start center;min-height:100svh;padding:max(12px,env(safe-area-inset-top)) 12px 24px}
     html[data-guild-focus="true"] .gateway > :not(#guild-setup-card):not([data-cw-pd-id="installer-guild-hosting"]){display:none!important}
     html[data-guild-focus="true"] .gateway > [data-cw-pd-id="installer-guild-hosting"] > summary{display:none}
@@ -149,45 +168,46 @@
       <img src="/app/assets/generated/civweave-navigation-icons/civweave-passport.png" width="112" height="112" alt="" decoding="async">
       <h2 id="guild-host-title" tabindex="-1">Guild</h2>
       <p id="guild-setup-chip" class="guild-chip" role="status"></p>
-      <span class="guild-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+      <span class="guild-dots" aria-hidden="true"><i><svg class="gauntlet-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 2l8 4v5c0 5-3 9-8 11-5-2-8-6-8-11V6z M9 12l2 2 4-5"/></svg></i><i><svg class="gauntlet-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 15l6-6m-8 9-1 1a4 4 0 0 1-6-6l5-5a4 4 0 0 1 6 0m2 1 1-1a4 4 0 0 1 6 6l-5 5a4 4 0 0 1-6 0"/></svg></i><i><svg class="gauntlet-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 22h16M7 22V3h10v19m-7-9h.01M14 13h7m-3-3 3 3-3 3"/></svg></i></span>
     </div>
     <p id="mobile-guild-status" class="mobile-guild-status" role="status">Opening…</p>
-    <button id="retry-mobile-guild" class="guild-action" hidden type="button">Try again</button>
+    <button id="retry-mobile-guild" class="guild-action" hidden type="button"><svg class="gauntlet-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M21 12H4m6-6-6 6 6 6"/></svg> Try again</button>
     <form id="mobile-guild-create" class="mobile-guild-form" hidden>
-      <label for="mobile-guild-name">Name</label>
+      <label for="mobile-guild-name"><svg class="gauntlet-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 2l8 4v5c0 5-3 9-8 11-5-2-8-6-8-11V6z M9 12l2 2 4-5"/></svg> Name</label>
       <input id="mobile-guild-name" name="guildName" maxlength="120" autocomplete="organization" required>
-      <label for="mobile-guild-intention">Our goal</label>
+      <label for="mobile-guild-intention"><svg class="gauntlet-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 2v20M2 12h20m-17-7 14 14M5 19 19 5"/></svg> Our goal</label>
       <textarea id="mobile-guild-intention" name="guildFoundingIntention" required minlength="12" maxlength="4000" rows="2" aria-describedby="guild-location-notice"></textarea>
       <small id="guild-location-notice">Uses your approximate location.</small>
-      <button id="create-mobile-guild" class="guild-action" type="submit">Create Guild <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><path d="M3 12h15m-6-6 6 6-6 6"/></svg></button>
+      <button id="create-mobile-guild" class="guild-action" type="submit"><svg class="gauntlet-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 2v20M2 12h20m-17-7 14 14M5 19 19 5"/></svg> Create Guild</button>
     </form>
-    <button id="open-mobile-guild-cloud" class="guild-action" type="button" aria-expanded="false" aria-controls="mobile-guild-cloud-step" hidden>Connect <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><path d="M3 12h15m-6-6 6 6-6 6"/></svg></button>
+    <button id="open-mobile-guild-cloud" class="guild-action" type="button" aria-expanded="false" aria-controls="mobile-guild-cloud-step" hidden><svg class="gauntlet-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 15l6-6m-8 9-1 1a4 4 0 0 1-6-6l5-5a4 4 0 0 1 6 0m2 1 1-1a4 4 0 0 1 6 6l-5 5a4 4 0 0 1-6 0"/></svg> Connect</button>
     <section id="mobile-guild-cloud-step" class="mobile-guild-cloud-step" aria-labelledby="mobile-guild-cloud-title" hidden>
-      <h3 id="mobile-guild-cloud-title" tabindex="-1">Connect</h3>
-      <button id="back-mobile-guild-cloud" type="button">Back</button>
-      <div id="mobile-guild-pairing" class="mobile-guild-pairing">
-        <button id="copy-mobile-guild-pairing-code" type="button">Copy code</button>
+      <h3 id="mobile-guild-cloud-title" tabindex="-1"><svg class="gauntlet-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 15l6-6m-8 9-1 1a4 4 0 0 1-6-6l5-5a4 4 0 0 1 6 0m2 1 1-1a4 4 0 0 1 6 6l-5 5a4 4 0 0 1-6 0"/></svg> Connect</h3>
+      <button id="back-mobile-guild-cloud" class="gauntlet-link" type="button"><svg class="gauntlet-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M21 12H4m6-6-6 6 6 6"/></svg> Back</button>
+      <div id="mobile-guild-pairing" class="mobile-guild-pairing gauntlet-cloud-row">
+        <button id="copy-mobile-guild-pairing-code" type="button"><svg class="gauntlet-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 7h13v14H7zM4 17H3V3h14v1"/></svg> Copy code</button>
         <details id="guild-pairing-reveal"><summary>Show code privately</summary><code id="mobile-guild-pairing-code"></code></details>
       </div>
-      <a id="deploy-mobile-guild-edge" class="guild-host-link" href="#" target="_blank" rel="noopener external">Open Cloudflare</a>
-      <p id="mobile-guild-deploy-instructions"><small>Pause sharing. Paste code into <code>CIVWEAVE_GUILD_CLAIM_TOKEN</code>.</small></p>
-      <div class="mobile-guild-cloud-actions">
-        <label for="mobile-guild-edge-origin">Worker URL</label>
+      <div class="gauntlet-cloud-row"><a id="deploy-mobile-guild-edge" class="guild-host-link" href="#" target="_blank" rel="noopener external"><svg class="gauntlet-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 18a4 4 0 1 1 0-8 6 6 0 0 1 11-2 5 5 0 0 1 0 10z"/></svg> Open Cloudflare</a>
+      <p id="mobile-guild-deploy-instructions"><small>Pause sharing. Paste code into <code>CIVWEAVE_GUILD_CLAIM_TOKEN</code>.</small></p></div>
+      <div class="mobile-guild-cloud-actions gauntlet-cloud-row">
+        <label for="mobile-guild-edge-origin"><svg class="gauntlet-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 15l6-6m-8 9-1 1a4 4 0 0 1-6-6l5-5a4 4 0 0 1 6 0m2 1 1-1a4 4 0 0 1 6 6l-5 5a4 4 0 0 1-6 0"/></svg> Worker URL</label>
         <input id="mobile-guild-edge-origin" type="url" inputmode="url" autocomplete="off" placeholder="https://">
         <small>Pairing can publish your approximate location.</small>
-        <button id="attach-mobile-guild-edge" class="guild-action" type="button">Pair <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><path d="M3 12h15m-6-6 6 6-6 6"/></svg></button>
+        <button id="attach-mobile-guild-edge" class="guild-action" type="button"><svg class="gauntlet-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 12l5 5L20 6"/></svg> Pair</button>
         <p id="mobile-guild-cloud-status" class="mobile-guild-cloud-status" role="status"></p>
       </div>
     </section>
     <div id="mobile-guild-member-step" class="mobile-guild-member-step" hidden>
-      <button id="continue-mobile-guild" class="guild-action" type="button" aria-describedby="guild-continue-note">Enter Guild <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><path d="M3 12h15m-6-6 6 6-6 6"/></svg></button>
+      <button id="continue-mobile-guild" class="guild-action" type="button" aria-describedby="guild-continue-note"><svg class="gauntlet-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 22h16M7 22V3h10v19m-7-9h.01M14 13h7m-3-3 3 3-3 3"/></svg> Enter Guild</button>
       <span id="guild-continue-note" style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)">Signs in to your Guild using one available Citizen seat or restores existing membership.</span>
       <p id="mobile-guild-member-status" class="mobile-guild-status" role="status" aria-live="polite"></p>
     </div>
-    <details class="guild-tools"><summary>Tools</summary>
+    <nav class="gauntlet-alternatives" aria-label="Other Guild paths"><a class="gauntlet-link" href="/app/hub-map-v1.html"><svg class="gauntlet-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20zm3-13-2 4-4 2 2-4z"/></svg> Find a Guild</a></nav>
+    <details class="guild-tools"><summary><svg class="gauntlet-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M14 7l3 3 4-4a6 6 0 0 1-7 8l-7 7a3 3 0 1 1-4-4l7-7a6 6 0 0 1 8-7z"/></svg> Tools</summary>
       <p id="guild-advanced-details" hidden></p>
       <p id="guild-tools-member-note" hidden>Signing in uses an available Citizen seat or restores your membership.</p>
-      <a href="/host-local-anchor.html?source=downloads">Desktop / Pi</a>
+      <a class="gauntlet-link" href="/host-local-anchor.html?source=downloads"><svg class="gauntlet-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 3h18v13H3zM8 21h8m-4-5v5"/></svg> Desktop / Pi</a>
     </details>
   </section>
 
@@ -274,7 +294,7 @@
     const connected=existing&&result.cloudAttached===true;
     card.dataset.guildState=connected?'paired':existing?'local':'new';
     title.textContent=existing?(result.displayName||'Your Guild'):'New Guild';
-    chip.textContent=connected?'Paired':existing?'On this device':'';
+    chip.textContent=connected?'Paired':existing?'On this device':'Set up';
     form.hidden=existing;create.disabled=existing;retry.hidden=true;
     member.hidden=!connected;enter.disabled=false;
     claimCode=existing&&!connected?String(result.cloudPairingCode||''):'';
@@ -300,7 +320,7 @@
       render(result,{move});
     }catch{
       card.dataset.guildState='unavailable';title.textContent='Your Guild';form.hidden=true;member.hidden=true;
-      showCloud(false);retry.hidden=false;say(status,'failed','Couldn’t open here. Your data was not cleared.');
+      showCloud(false);retry.hidden=false;chip.textContent='Unavailable';say(status,'failed','Couldn’t open here. Your data was not cleared.');
       if(move)focus(retry);
     }
   }
