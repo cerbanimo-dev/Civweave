@@ -3,6 +3,11 @@ import {normalizePortableUniverse,validatePortableExperience,exportPortableUnive
 
 const validId=value=>typeof value==='string'&&/^[A-Za-z0-9:_-]{1,180}$/.test(value);
 const guideNames={weaveling:'Weaveling',moss:'Moss',kamiya:'Kamiya',rook:'Rook',merlin:'Merlin'};
+const sampleRoomArt=Object.freeze({
+  'starling-commons':'/app/assets/ai/chat/weaveling-face-v255.webp',
+  'anarchadia-forum':'/app/assets/ai/chat/merlin-face-v255.webp',
+  'convergence-stage':'/app/assets/generated/civweave-navigation-icons/civweave-route.png'
+});
 const pipelineCopy={started:'Preparing your experience…',generating:'Weaving the Quest and rooms…',streaming:'Weaving the Quest and rooms…',repairing:'Checking the structure…',validating:'Checking the Quest and room details…',validated:'Saving your experience…',saved:'Opening the saved experience…'};
 
 function sourceFrom(params){
@@ -86,7 +91,8 @@ export function mountCommonsBetween(win=globalThis){
     const host=$('rooms');host.replaceChildren();
     for(const room of world?.rooms||[]){
       const selected=room.id===activeRoom, article=make('article',undefined,'room'+(selected?' active':'')),button=make('button',undefined,'cw-room-door');
-      const face=make('img');face.src=guideNames[room.guide]?`/app/assets/ai/chat/${room.guide}-face-v255.webp`:'/app/assets/generated/civweave-navigation-icons/civweave-route.png';face.alt='';face.width=43;face.height=43;
+      const authoredArt=host.dataset.worldKind==='sample'?sampleRoomArt[room.id]:null;
+      const face=make('img');face.src=authoredArt||(guideNames[room.guide]?`/app/assets/ai/chat/${room.guide}-face-v255.webp`:'/app/assets/generated/civweave-navigation-icons/civweave-route.png');face.alt='';face.width=43;face.height=43;
       const status=make('span',selected?'✓ Here':'→','cw-room-here');status.setAttribute('aria-hidden','true');
       button.type='button';button.dataset.roomId=room.id;button.setAttribute('aria-label',room.title);button.setAttribute('aria-pressed',String(selected));
       button.append(face,make('span',room.title),status);article.append(button);host.append(article);
