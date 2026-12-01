@@ -1,14 +1,14 @@
 (()=>{
 'use strict';
 
-const VERSION='1.3.0-picture-home-menu';
+const VERSION='1.3.1-picture-home-clean-urls';
 const STYLE_ID='cw-working-campus-home-declutter-v1-style';
 const MENU_ID='cw-working-campus-home-menu-v1';
 const ART={quest:'/app/assets/generated/civweave-navigation-icons/civweave-route.png',review:'/app/assets/generated/cerbanimo-icons/state-reviewed.png',settings:'/app/assets/generated/cerbanimo-icons/state-system.png',guild:'/app/assets/generated/cerbanimo-icons/connection-online.png',reader:'/app/services/living-school/visual-assets/wave2/icons/lesson-book.png',calm:'/app/services/living-school/visual-assets/wave2/icons/progress-tree.png',guides:'/app/assets/ai/weaveling.png',family:'/app/assets/generated/civweave-navigation-icons/civweave-passport.png',support:'/app/assets/generated/fellowfare-assets-2/favorites-pinboard.png'};
 const picture=name=>`<img src="${ART[name]}" alt="" width="112" height="112" decoding="async">`;
 const speaker='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4zM17 8a6 6 0 0 1 0 8M20 5a10 10 0 0 1 0 14"/></svg>';
 if(globalThis.CivweaveHomeDeclutterV1?.version===VERSION)return;
-if(!['/app/working-campus-v156.html','/app/working-campus-v440.html'].includes(location.pathname))return;
+if(!/^\/app\/working-campus-v(?:156|440)(?:\.html)?$/.test(location.pathname))return;
 
 let menu=null,brand=null,returnFocus=null;
 const clean=value=>String(value??'').replace(/\s+/g,' ').trim();

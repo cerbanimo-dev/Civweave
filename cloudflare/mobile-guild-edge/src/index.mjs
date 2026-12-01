@@ -67,7 +67,19 @@ export class CivweaveGuildEdgeState extends DurableObject{
   meta(key){const row=[...this.sql.exec('SELECT value FROM meta WHERE key = ?',key)][0];return row?JSON.parse(row.value):null}
   putMeta(key,value){this.sql.exec('INSERT OR REPLACE INTO meta (key,value) VALUES (?,?)',key,JSON.stringify(value))}
   status(){return{ok:true,claimed:Boolean(this.meta('guildId')),guildId:this.meta('guildId'),displayName:this.meta('displayName'),foundingDeviceId:this.meta('foundingDeviceId'),location:this.meta('location'),claimedAt:this.meta('claimedAt'),updatedAt:this.meta('updatedAt'),storedEnvelopes:Number([...this.sql.exec('SELECT COUNT(*) AS count FROM envelopes')][0]?.count||0)}}
-  claim({guildId,displayName,foundingDeviceId,membershipKeyHash,ownerKeyHash,location}={}){const existingGuild=this.meta('guildId'),existingDevice=this.meta('foundingDeviceId'),existingHash=this.meta('membershipKeyHash');if(existingGuild){if(existingGuild!==guildId||existingDevice!==foundingDeviceId||existingHash!==membershipKeyHash||(this.meta('ownerKeyHash')&&this.meta('ownerKeyHash')!==ownerKeyHash))return{ok:false,status:409,error:'This Cloudflare Guild is already claimed by a different Guild or founding device.'};if(location&&!this.meta('location')){this.putMeta('location',location);this.putMeta('updatedAt',location.syncedAt||now())}return{...this.status(),idempotent:true}}const claimedAt=now();this.putMeta('guildId',guildId);this.putMeta('displayName',displayName);this.putMeta('foundingDeviceId',foundingDeviceId);this.putMeta('membershipKeyHash',membershipKeyHash);this.putMeta('ownerKeyHash',ownerKeyHash);this.putMeta('location',location);this.putMeta('claimedAt',claimedAt);this.putMeta('updatedAt',location?.syncedAt||claimedAt);return{...this.status(),idempotent:false}}
+  claim({guildId,displayName,foundingDeviceId,membershipKeyHash,ownerKeyHash,location}={}){
+    const existingGuild=this.meta('guildId'),existingDevice=this.meta('foundingDeviceId'),existingHash=this.meta('membershipKeyHash'),existingOwnerHash=this.meta('ownerKeyHash');
+    if(existingGuild){
+      if(existingGuild!==guildId||existingDevice!==foundingDeviceId||existingHash!==membershipKeyHash||(existingOwnerHash&&existingOwnerHash!==ownerKeyHash))return{ok:false,status:409,error:'This Cloudflare Guild is already claimed by a different Guild or founding device.'};
+      // The claim route verifies the owner-held pairing secret before this call.
+      // Upgrade a matching legacy claim once; never infer ownership from a session
+      // or replace an owner already bound to this Guild.
+      if(!existingOwnerHash&&ownerKeyHash)this.putMeta('ownerKeyHash',ownerKeyHash);
+      if(location&&!this.meta('location')){this.putMeta('location',location);this.putMeta('updatedAt',location.syncedAt||now())}
+      return{...this.status(),idempotent:true};
+    }
+    const claimedAt=now();this.putMeta('guildId',guildId);this.putMeta('displayName',displayName);this.putMeta('foundingDeviceId',foundingDeviceId);this.putMeta('membershipKeyHash',membershipKeyHash);this.putMeta('ownerKeyHash',ownerKeyHash);this.putMeta('location',location);this.putMeta('claimedAt',claimedAt);this.putMeta('updatedAt',location?.syncedAt||claimedAt);return{...this.status(),idempotent:false};
+  }
   setLocation(location){if(!this.meta('guildId'))throw Object.assign(new Error('This public edge has not been paired to a Guild yet.'),{status:409});this.putMeta('location',location);this.putMeta('updatedAt',location.syncedAt||now());return this.status()}
   authorized(membershipKeyHash){const expected=this.meta('membershipKeyHash');return Boolean(expected&&constantTimeEqual(expected,membershipKeyHash))}
   authorizedOwner(candidateHash){const expected=this.meta('ownerKeyHash');return Boolean(expected&&constantTimeEqual(expected,candidateHash))}

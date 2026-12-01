@@ -1,7 +1,7 @@
 'use strict';
 (()=>{
-const REVISION='release-generation-boundary-v12-picture-ui';
-const CACHE='cw-live-runtime-release-generation-v8-20261201-picture-ui';
+const REVISION='release-generation-boundary-v13-picture-home-clean-urls';
+const CACHE='cw-live-runtime-release-generation-v9-20261201-picture-home-clean-urls';
 const CACHE_PREFIX='cw-live-runtime-release-generation-';
 const ORIGIN_CACHE_PREFIXES=Object.freeze([CACHE_PREFIX,'civweave-shell-','civweave-runtime-','civweave-offline-']);
 // Must not treat an unsigned/partial Guild cache as the origin's installed release.

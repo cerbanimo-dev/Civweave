@@ -44,3 +44,11 @@ Current source checks were repaired where obsolete component-version or retired 
 The existing Sharp override advances from 0.35.3 to 0.35.5 while Transformers remains pinned to 3.8.1. The maintainers identify the patched image-decoder dependencies in [GHSA-rgj7-g3m4-5g8c](https://github.com/lovell/sharp/security/advisories/GHSA-rgj7-g3m4-5g8c) and [GHSA-wq5f-xc86-pv6w](https://github.com/lovell/sharp/security/advisories/GHSA-wq5f-xc86-pv6w). The locked production audit reports zero vulnerabilities, and the existing Transformers RawImage API successfully reads a trusted repository fixture through the patched native library.
 
 Deployment status and the final release identifier are recorded in the pull request and deployment evidence, rather than inferred from these local screenshots.
+
+## Hosted acceptance follow-up — 1.0.165
+
+The first live browser check found that Cloudflare serves the campus at an extensionless URL. The existing home-menu owner only accepted `.html` paths, so its picture menu and topbar cleanup did not activate even though the new home tiles loaded. The same owner now accepts the two canonical campus paths with or without `.html`; unrelated paths remain excluded. Executable browser-DOM tests cover original control identity, menu opening, closed Tools, keyboard focus, and return focus on all four supported forms.
+
+Review of the existing Kamido Worker also found an owner-credential delimiter mismatch and an incomplete legacy claim upgrade. The canonical Worker now verifies the same owner-key hash that its claim path stores. An already claimed Guild may bind a missing owner key only through an explicit claim carrying the valid Cloudflare pairing secret and the original Guild, founding-device, and membership credentials. A populated owner key cannot be replaced through this path. The real Worker entry is tested with SQLite state for new claims, legacy upgrade, concurrent attempts, and rejected identities and credentials.
+
+This preserves the existing Durable Object classes, migrations, identities, and stored records. It does not grant owner access from a shared membership key or an ordinary member session. An older browser that no longer has its pairing code still needs the owner-held pairing credential for this explicit recovery; deploying updated code alone cannot recreate that credential.

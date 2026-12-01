@@ -17,8 +17,8 @@ const [wrapper,assets,generator,release,installer,completion,recovery,rootBridge
   read('package.json'),read('VERSION')
 ]);
 
-const shellRevision='shell-assets-v1-repair-v451-picture-ui';
-const releaseRevision='release-generation-boundary-v12-picture-ui';
+const shellRevision='shell-assets-v1-repair-v452-picture-home-clean-urls';
+const releaseRevision='release-generation-boundary-v13-picture-home-clean-urls';
 const installerRevision='v14-observer-quiescence';
 const output=generator.match(/const output=(`[^]*?`);\s*if\(process\.argv/);
 assert.ok(output,'Registered worker must retain one explicit generator template.');
@@ -27,12 +27,12 @@ assert.equal(wrapper.replace(/\r\n/g,'\n'),generated.replace(/\r\n/g,'\n'),'The 
 for(const source of [wrapper,generator]){
   assert.ok(source.includes(`/service-worker-shell-assets-v1.js?v=${shellRevision}`),'Desktop shell generation must be pinned by the registered worker and its generator.');
   assert.ok(source.includes(`/service-worker-release-generation-v1.js?v=${releaseRevision}`),'Bounded release storage must be pinned by the registered worker and its generator.');
-  assert.ok(source.includes('/service-worker-core-v208.js?v=1.0.166-picture-interface-v1'),'Keep the current picture-interface core generation in both worker sources.');
+  assert.ok(source.includes('/service-worker-core-v208.js?v=1.0.167-picture-home-clean-urls'),'Keep the current picture-interface core generation in both worker sources.');
   assert.ok(source.includes('mobile-chat-long-thread-fit-v362'),'Keep the current mobile chat layout import.');
 }
 assert.ok(release.includes(`const REVISION='${releaseRevision}'`));
 assert.ok(recovery.includes(`REQUIRED_REVISION='${releaseRevision}'`),'Safe recovery must verify the same release generation.');
-assert.ok(rootBridge.includes("importScripts('/service-worker-v203.js?v=root-worker-bridge-v450-desktop-startup-bounded')"),'Older root registrations must reach the same corrected worker.');
+assert.ok(rootBridge.includes("importScripts('/service-worker-v203.js?v=root-worker-bridge-v451-picture-home-clean-urls')"),'Older root registrations must reach the same corrected worker.');
 assert.ok(installer.includes(`/app/pwa-install-prompt-v250.js?v=${installerRevision}`));
 assert.ok(completion.includes(`INSTALL_BRIDGE_URL=INSTALL_BRIDGE+'?v=${installerRevision}'`),'Installer prefetch must request the corrected prompt owner.');
 
