@@ -51,8 +51,21 @@ body{background:radial-gradient(circle at 60% 2%,#3d2458 0,transparent 35rem),li
 .room:not(.active) .cw-room-here{color:#ffe9bc;font-size:15px;line-height:20px}
 .room-detail{background:linear-gradient(134deg,#24515051,#3b2b5a61);border-color:#89e5d36b}
 button:focus-visible,a.btn:focus-visible{outline:3px solid #fff5d9;outline-offset:3px}
-#story-section{margin-top:14px}#portal-count{min-height:44px;font-weight:850;color:#ece0ff}
+#story-section{margin-top:10px;padding:0 12px}#story-section>summary{display:flex;align-items:center;gap:8px;list-style:none;color:#ece0ff;font-weight:850}#story-section>summary::-webkit-details-marker{display:none}#story-section>summary:before{content:"+";color:#d0a9ff;font-size:19px}#story-section[open]>summary:before{content:"−"}#story-section>summary:focus-visible{outline:3px solid #fff5d9;outline-offset:2px}#story-section[open]{padding-bottom:10px}#sample-premise{color:#d8d8ef;margin:0 0 10px}
+#portal-count{font-weight:700;font-size:11px;color:#c8bdde;margin-left:auto}
 @media(max-width:760px){.page-header>div{gap:9px}.status{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.status>.pill,.status>strong,.status>.meta,.status>form,.status>.stack{grid-column:1/-1}.status #create-experience{min-height:82px;font-size:14px}.status #create-experience img{width:39px;height:39px}.status .cw-commons-map{min-height:82px;flex-direction:column;gap:5px}.status .cw-commons-map img{width:39px;height:39px}.rooms{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}}
+@media(max-width:760px){
+main:has(#rooms[data-world-kind="sample"]) .status{padding:8px;gap:6px}
+main:has(#rooms[data-world-kind="sample"]) .status:not(:has(#experience-form:not([hidden]))) :is(#entry-status-title,#guild-meta){position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important}
+main:has(#rooms[data-world-kind="sample"]) .status #create-experience,main:has(#rooms[data-world-kind="sample"]) .status .cw-commons-map{min-height:64px;flex-direction:row;padding:6px;gap:6px;font-size:12px}
+main:has(#rooms[data-world-kind="sample"]) .status #create-experience img,main:has(#rooms[data-world-kind="sample"]) .status .cw-commons-map img{width:32px;height:32px}
+main:has(#rooms[data-world-kind="sample"]) .experience{padding:10px}
+main:has(#rooms[data-world-kind="sample"]) .experience h2{margin-bottom:5px}
+main:has(#rooms[data-world-kind="sample"]) #rooms-title{margin:4px 0 8px}
+.rooms[data-world-kind="sample"]{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.rooms[data-world-kind="sample"] .cw-room-door{min-height:85px;padding:7px 5px 5px;gap:2px;font-size:11px}
+.rooms[data-world-kind="sample"] .cw-room-door img{width:35px;height:35px}
+}
 @media(forced-colors:active){.room.active .cw-room-door{outline:2px solid Highlight}.status #create-experience,.room .cw-room-door{border:2px solid ButtonText}}
 </style>
 </head>
@@ -97,12 +110,13 @@ button:focus-visible,a.btn:focus-visible{outline:3px solid #fff5d9;outline-offse
   <div class="warning" id="content-error" role="alert" hidden></div>
   <h3 id="rooms-title">Rooms</h3>
   <div id="rooms" class="rooms" aria-live="polite"></div>
-  <section class="room-detail" id="room-detail" aria-label="Selected room" aria-live="polite" hidden></section>
-  <div class="portal" id="story-section">
-    <strong id="portal-count">Story portals</strong>
+  <details class="portal" id="story-section" hidden>
+    <summary><span>Story</span><span id="portal-count"></span></summary>
+    <p id="sample-premise" hidden></p>
     <ul id="story-prompts"></ul>
-    <p class="meta" id="story-note">Story prompts invite exploration. They do not mark Quest work complete or change existing story canon.</p>
-  </div>
+    <p class="meta" id="story-note"></p>
+  </details>
+  <section class="room-detail" id="room-detail" aria-label="Selected room" aria-live="polite" hidden></section>
 </section>
 <section class="card full-width" id="quest-map-panel" aria-label="Saved Quest pathway map" hidden>
   <div id="quest-map"></div>
@@ -118,6 +132,6 @@ button:focus-visible,a.btn:focus-visible{outline:3px solid #fff5d9;outline-offse
 <script src="/app/host-node-session-v1.js?v=1.0.138-first-guild-continuation" defer></script>
 <script src="/app/guild-quest-client-v1.js?v=1.2.0-portable-guild-experience" defer></script>
 <script src="/app/shared/quest-pathway-map-v1.js?v=1.2.1-native-controls" defer></script>
-<script type="module" src="/app/commons-between-entry-v1.mjs?v=picture-room-doors-v1"></script>
+<script type="module" src="/app/commons-between-entry-v1.mjs?v=picture-room-doors-v2"></script>
 </body>
 </html>
