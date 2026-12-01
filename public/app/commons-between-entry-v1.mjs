@@ -53,7 +53,7 @@ export function mountCommonsBetween(win=globalThis){
     if(publication&&publicationSession!==sessionIdentity())contentError(new Error('Your Guild session changed. Reopen this publication after signing in to the same Guild.'));
     const current=session(),name=(params.get('name')||'').trim().slice(0,180);
     $('entry-status-title').textContent=guildId?(name||'Selected Guild'):'Your Guild experience';
-    $('guild-meta').textContent=guildId?`${guildId} · ${current?'signed in':'sign in through the Guild Map to share'}`:'Create on this device. Choose a Guild when you are ready to share.';
+    $('guild-meta').textContent=guildId?`${guildId} · ${current?'Signed in':'Sign in to share'}`:'Private on this device until you share.';
     syncAI();
   }
   function setBusy(value){
@@ -114,11 +114,14 @@ export function mountCommonsBetween(win=globalThis){
     // publications are always read from their canonical owners above.
     if(sample){try{const prior=win.localStorage.getItem('civweave.commons-between.last-room.v1.'+(guildId||'standalone'));if(world.rooms.some(room=>room.id===prior))activeRoom=prior}catch{}}
     $('content-error').hidden=true;$('rooms-title').hidden=false;$('story-section').hidden=false;
-    $('content-kind').textContent=sample?'Authored sample · explore an example':publication?'Published Guild experience':'Saved on this device';
-    $('experience-title').textContent=world.title;$('experience-premise').textContent=world.premise;
-    $('portal-count').textContent=sample?`${COMMONS_BETWEEN.storyPortals.count} Door & Dawn story portals`:'Story prompts';
+    $('rooms').dataset.worldKind=sample?'sample':publication?'published':'saved';
+    $('story-section').open=false;
+    $('content-kind').textContent=sample?'Sample':publication?'Published Guild experience':'Saved on this device';
+    $('experience-title').textContent=world.title;$('experience-premise').hidden=sample;$('experience-premise').textContent=sample?'':world.premise;
+    $('sample-premise').hidden=!sample;$('sample-premise').textContent=sample?world.premise:'';
+    $('portal-count').textContent=sample?`${COMMONS_BETWEEN.storyPortals.count} story prompts`:'';
     $('story-prompts').replaceChildren(...world.prompts.map(prompt=>make('li',prompt)));
-    $('story-note').textContent=sample?'This is an authored example. Create a Guild experience to generate your own rooms and Quest.':'Story prompts invite exploration. They do not mark Quest work complete or change existing story canon.';
+    $('story-note').textContent=sample?'An example world.':'Story prompts don’t change the Quest.';
     $('saved-actions').hidden=!item;
     for(const id of['review-quest','reopen-experience','export-experience'])$(id).hidden=!item;
     if(item){$('review-quest').href=boardUrl().href;$('review-quest').textContent=publication?'Open Guild Quest board':'Review Quest and publish…';$('reopen-experience').href=experienceUrl().href;$('reopen-experience').textContent=publication?'Reopen Guild experience':'Reopen saved experience';$('save-note').textContent=publication?`Published revision ${publication.revision}. Guild access is required to reopen.`:'Saved locally as a Quest. The review screen shows exactly what will be shared.'}
@@ -130,7 +133,7 @@ export function mountCommonsBetween(win=globalThis){
     const experience=validatePortableExperience(record.plan.portableExperience);showWorld(experience,{record,published});
   }
   function contentError(error){
-    world=null;item=null;publication=null;$('content-kind').textContent='Experience unavailable';$('experience-title').textContent='This experience could not be opened';$('experience-premise').textContent='The requested content has not been replaced with an example.';
+    world=null;item=null;publication=null;delete $('rooms').dataset.worldKind;$('experience-premise').hidden=false;$('content-kind').textContent='Experience unavailable';$('experience-title').textContent='This experience could not be opened';$('experience-premise').textContent='The requested content has not been replaced with an example.';
     $('content-error').textContent=String(error?.message||error).slice(0,1200);$('content-error').hidden=false;$('rooms').replaceChildren();$('room-detail').hidden=true;$('rooms-title').hidden=true;$('story-section').hidden=true;$('saved-actions').hidden=true;
     for(const id of['review-quest','reopen-experience','export-experience'])$(id).hidden=true;
     renderMap();$('universe-foot').textContent='Open the original device or Guild link, or create a new experience.';
