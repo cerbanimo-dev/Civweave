@@ -13,7 +13,7 @@ const RETIRED_PATHS=Object.freeze({
   '/app/fullscreen-family-v104.html':'civweave',
   '/app/persistent-family-shell-v1.html':'civweave'
 });
-const GUILD_RUNTIME_SRC='/app/guild-symbol-v1.js?v=guild-symbol-v1.6-in-shell-guild-search';
+const GUILD_RUNTIME_SRC='/app/guild-symbol-v1.js?v=guild-symbol-v1.9-picture-guild-drawer';
 let guildRuntimePromise=null;
 let legacyRouteBound=false;
 let observedNav=null;
@@ -24,10 +24,10 @@ function installStyle(){
   style.id=STYLE_ID;
   style.textContent=`
 #${NAV_ID} #${ACTIONS_ID}{grid-column:3;grid-row:1;min-width:0;display:grid!important;grid-template-columns:minmax(0,1fr);align-items:stretch;gap:4px;pointer-events:auto}
-#${NAV_ID} #${ACTIONS_ID} button{all:unset;box-sizing:border-box;display:inline-flex!important;align-items:center;justify-content:center;flex-direction:column;gap:2px;min-width:0;min-height:56px;padding:4px 6px;border:1px solid #f2d88755;border-radius:8px;background:#ffffff0a;color:#fff4ce;font:700 10px/1.1 system-ui,sans-serif;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
-#${NAV_ID} #${ACTIONS_ID} button:hover,#${NAV_ID} #${ACTIONS_ID} button:focus-visible{border-color:#8af5d299;background:#8af5d217;outline:none}
-#${NAV_ID} #${ACTIONS_ID} img{display:block;width:34px;height:34px;object-fit:contain;flex:0 0 34px}
-@media(max-width:680px){#${NAV_ID} #${ACTIONS_ID} button{gap:2px;padding:2px;font-size:10px}#${NAV_ID} #${ACTIONS_ID} img{width:34px;height:34px;flex-basis:34px}}
+#${NAV_ID} #${ACTIONS_ID} button{all:unset;box-sizing:border-box;display:inline-flex!important;align-items:center;justify-content:center;flex-direction:row;gap:6px;min-width:0;min-height:44px;padding:2px 6px;border:1px solid #64cce673;border-radius:10px;background:#18334a;color:#fff4ce;font:700 10px/1.1 system-ui,sans-serif;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+#${NAV_ID} #${ACTIONS_ID} button:hover,#${NAV_ID} #${ACTIONS_ID} button:focus-visible{border-color:#8af5d299;background:#8af5d217;outline:3px solid #fff;outline-offset:-3px}
+#${NAV_ID} #${ACTIONS_ID} img{display:block;width:28px;height:28px;object-fit:contain;flex:0 0 auto}
+@media(max-width:680px){#${NAV_ID} #${ACTIONS_ID} button{flex-direction:column;gap:1px;padding:2px;font-size:10px}#${NAV_ID} #${ACTIONS_ID} img{width:22px;height:22px}}
 `;
   (document.head||document.documentElement).append(style);
 }

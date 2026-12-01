@@ -206,8 +206,8 @@ test('fresh and local states show only the next action; pairing returns to Enter
   assert.equal(q('mobile-guild-cloud-step').hidden,false);
   const deploy=q('deploy-mobile-guild-edge');
   assert.equal(deploy.getAttribute('href'),local.deployUrl);
-  assert.match(deploy.textContent,/Create GitHub repo/);
-  assert.match(q('mobile-guild-deploy-instructions').textContent,/repository name/i);
+  assert.match(deploy.textContent,/Create repo & deploy/);
+  assert.match(q('mobile-guild-deploy-instructions').textContent,/Choose GitHub/i);
   const fork=q('fork-mobile-guild-edge');
   assert.equal(fork.href,'https://github.com/cerbanimo-dev/Civweave/fork');
   assert.equal(fork.closest('details').open,false);
