@@ -50,7 +50,9 @@ try{
   const launcher=await servedSource('public/index.html',{html:true});
   assert.ok(launcher.includes("new URL('/app/index.html'")&&launcher.includes('/app/pwa-start-v436.html'),'root must expose the canonical installer and installed entry paths');
   const installer=await servedSource('public/app/index.html',{html:true});
-  assert.ok(installer.includes(`<title>Install Civweave v${version}</title>`));
+  assert.match(installer, /<title>Civweave[^<]*<\/title>/, 'The optional setup route must identify Civweave.');
+  assert.ok(installer.includes(`<span class="version">v${version}</span>`), 'Optional setup must advertise the current release.');
+  assert.match(installer, /href="\/app\/working-campus-v440\.html\?source=optional-installer"[^>]*>Enter in browser<\/a>/, 'Optional setup must retain direct browser entry.');
   for(const route of ['/loom/','/lite/']){
     const response=await request(route);
     assert.equal(response.status,410,`${route} must retain the legacy install boundary`);

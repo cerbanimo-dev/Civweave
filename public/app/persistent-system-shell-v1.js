@@ -258,7 +258,7 @@ function intercept(event){
   if(!quick)return;
   const system=cleanSystem(quick.dataset.cwNavSystem),feature=String(quick.dataset.cwNavFeature||'');
   event.preventDefault();event.stopImmediatePropagation();closeQuickMenu();
-  if(['arcade','guild-tasks','survival','collective'].includes(feature)){globalThis.CivweaveFamilyNavigationV178?.activateFeature?.(system,feature);return}
+  if(['arcade','guild-tasks','map','survival','collective'].includes(feature)){globalThis.CivweaveFamilyNavigationV178?.activateFeature?.(system,feature);return}
   if(feature==='settings'){openSettings();return}
   if(feature==='chat'){openGuide(system);return}
   if(feature==='reader'&&system==='civweave'){navigate('civweave',{nativePage:'reader',source:'shared-navbar-quick'});return}
@@ -295,7 +295,7 @@ function boot(){
 
 globalThis.CivweavePersistentSystemShellV1=Object.freeze({
   version:VERSION,navigate,contentUrl,shellUrl,current:()=>current,systems:[...SYSTEMS],anarchadiaNativePages:Object.freeze(Object.keys(ANARCHADIA_NATIVE_PAGES)),civweaveNativePages:Object.freeze(Object.keys(CIVWEAVE_NATIVE_PAGES)),persistentNavbar:true,stage:'iframe-content-only',
-  chromeOwner:true,sharedQuickFeatures:Object.freeze(['settings','chat','arcade','guild-tasks','survival','collective']),updateSignal:'platform-backlight-v2',childChatLauncherPolicy:'parent-only',
+  chromeOwner:true,sharedQuickFeatures:Object.freeze(['settings','chat','arcade','guild-tasks','map','survival','collective']),updateSignal:'platform-backlight-v2',childChatLauncherPolicy:'parent-only',
   openSettings,openGuide,syncBacklights,suppressChildChrome
 });
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot,{once:true});else boot();

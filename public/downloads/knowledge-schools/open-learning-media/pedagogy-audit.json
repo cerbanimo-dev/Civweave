@@ -1,63 +1,64 @@
 {
   "schema": "civweave.open-learning-media-pedagogy-audit.v3",
-  "built_at": "2026-09-21T10:44:38Z",
-  "before": 510,
-  "after": 276,
+  "built_at": "2026-11-23T15:59:36Z",
+  "before": 531,
+  "after": 297,
   "rejected": 234,
   "topics": {
     "world-history": {
       "name": "World History",
       "school_slug": "history",
       "required": true,
-      "records": 2,
-      "mesh_redistributable": 2,
+      "records": 4,
+      "mesh_redistributable": 4,
       "providers": {
         "wikimedia-commons": 1,
-        "peertube": 1
+        "peertube": 3
       },
       "top_titles": [
         "Malcolm Harris on Palo Alto- A History of California, Capitalism, and the World (RSM Speaker Series)",
-        "Civilization｜ Learn B2 English Noun – Discuss world history fluently."
+        "El Salvador Explained in 15 Minutes | History, Geography, Culture",
+        "India Explained in 13 Minutes - History, Geography, And Culture",
+        "Zimbabwe Explained in 11 Minutes (History, Geography, & Culture)"
       ]
     },
     "earth-geography": {
       "name": "Earth & Geography",
       "school_slug": "geography",
       "required": true,
-      "records": 11,
-      "mesh_redistributable": 8,
+      "records": 15,
+      "mesh_redistributable": 12,
       "providers": {
         "wikimedia-commons": 3,
-        "peertube": 8
+        "peertube": 12
       },
       "top_titles": [
         "Come and learn how free maps, free knowledge can help care for the world",
         "How to use Mergin Maps in Academia",
         "WIKIMANIA Day 4 Meru - OpenStreetMap Mapping for Inclusion, Impact, and Sustainability",
+        "Djibouti Explained in 14 Minutes | History, Geography, Culture",
+        "Liechtenstein Explained in 14 Minutes | History, Geography, Culture",
+        "Seychelles Explained in 12 minutes (History, Geography, And Culture)",
+        "South Korea EXPLAINED in 10 Minutes - (History, Geography, & Culture)",
         "TeenMaptivists： Open Mapping in High School ~ Steven Johnson",
-        "Topographical maps for all!",
         "Mobilisation of local people and technology in mapping for the Sierra Leone Ebola epidemic response",
-        "Map Themes in QGIS and Mergin Maps",
-        "\" AIR NAVIGATION MAP READING \" WWII ROYAL AIR FORCE NAVIGATOR TRAINING FILM GG44145",
-        "\" HOW TO GO PLACES \" 1954 CHEVROLET ROAD TRIP INSTRUCTIONAL FILM MAP READING w/ GALE STORM 88574",
-        "FOSS4G 2022 | Aerial Images to Maps: Technological Advancements with OpenDroneMap"
+        "\" AIR NAVIGATION MAP READING \" WWII ROYAL AIR FORCE NAVIGATOR TRAINING FILM GG44145"
       ]
     },
     "civics-society": {
       "name": "Civics & Society",
       "school_slug": "society-and-social-sciences",
       "required": true,
-      "records": 10,
-      "mesh_redistributable": 7,
+      "records": 9,
+      "mesh_redistributable": 6,
       "providers": {
         "peertube": 4,
-        "wikimedia-commons": 6
+        "wikimedia-commons": 5
       },
       "top_titles": [
         "\" DEMOCRACY \" 1945 EDUCATIONAL FILM U.S. GOVERNMENT ELECTIONS & VOTING FREEDOM OF SPEECH 66634",
         "How UK Parliament holds government to account",
         "An introduction to Parliament",
-        "Elections and voting explained (UK)",
         "Introduction to Cyfraith Cymru Law Wales",
         "This is Trade and Investment. This is Wales. Welsh Government video",
         "UK Parliament structure explained",
@@ -70,108 +71,113 @@
       "name": "Biology & Life",
       "school_slug": "science",
       "required": true,
-      "records": 15,
-      "mesh_redistributable": 5,
+      "records": 19,
+      "mesh_redistributable": 11,
       "providers": {
-        "peertube": 14,
+        "peertube": 18,
         "wikimedia-commons": 1
       },
       "top_titles": [
+        "Nature vs Nurture ｜ Genetics ｜ Biology ｜ FuseSchool",
+        "Ecosystem Management | Ecology & Environment | Biology | FuseSchool",
+        "Endangered Species | Environment & Ecology | Biology | FuseSchool",
+        "HongKong-PuiChing: Synthetic Biology (Educational Song) (2026) [English]",
+        "Human Impacts on Biodiversity | Ecology and Environment | Biology | FuseSchool",
+        "REC-CHENNAI: THULIR'S Journey Through Biology, an educational booklet (2026) [Sign Language]",
         "\" DNA: MOLECULE OF HEREDITY \" 1960 ENCYCLOPEDIA BRITANNICA BIOLOGY / GENETICS FILM XD43904",
-        "Learning, Adapting, and Engaging: Hydro Guardian's Educational and Human Practices in Synthetic Biology",
-        "Synthetic Biology Community Education and Outreach via iGEM in Macau",
         "The Cell High School Biology",
-        "CSMU-Taiwan: DECOLOGY: The Perfect Combination of Decolorize and Ecology (2023) - Team Presentation [English]",
-        "Dr Becks (Rebecca) Spake: Virtual Ecology",
-        "\" THIS VITAL EARTH \" 1948 ECOLOGY EDUCATIONAL FILM TOPSOIL, PLANTS, ANIMALS & ECOSYSTEMS GG47065",
-        "“A STORT OF DISCOVERY - WHY PLANTS BEND TOWARDS LIGHT” 1966 BIOLOGY EDUCATIONAL FILM XD72254a",
-        "” SEASHORE ODDITIES ” 1942 MARINE BIOLOGY EDUCATIONAL FILM JELLYFISH & STARFISH XD86905b",
-        "Properties of Hydrogen - Chemistry for All - FuseSchool"
+        "MammothEdu-East: BioCall Podcast 3 - AI and Synthetic Biology (2026) [Chinese]",
+        "“A STORT OF DISCOVERY - WHY PLANTS BEND TOWARDS LIGHT” 1966 BIOLOGY EDUCATIONAL FILM XD72254a"
       ]
     },
     "physics-foundations": {
       "name": "Physics Foundations",
       "school_slug": "science",
       "required": true,
-      "records": 7,
-      "mesh_redistributable": 3,
+      "records": 16,
+      "mesh_redistributable": 13,
       "providers": {
         "wikimedia-commons": 3,
-        "peertube": 4
+        "peertube": 13
       },
       "top_titles": [
         "ENERGY AND ITS TRANSFORMATIONS 1930s EDUCATIONAL FILM PHYSICS & ELECTRICITY 56624",
+        "Coulomb's law | Grade 12 | Physics | NCERT | Khan Academy (IN accent)",
+        "Electric current Grade 12 Physics NCERT Khan Academy (IN accent)",
+        "Electric potential from multiple charges ｜ Grade 12 ｜ Physics ｜ NCERT ｜ Khan Academy (IN accent)",
+        "Lenz's law | Grade 12 | Physics | NCERT | Khan Academy (IN accent)",
+        "Fundamental and Derived quantities | Units and Measurements | Grade 11 | Physics | Khan Academy",
         "Physics Of Crystals by LesBrown",
-        "“SCIENCE FOR SPACE AGE: FORCES” 1964 BASIC PHYSICS EDUCATIONAL FILM XD72264a",
         "Mendeleev and the Periodic Table - Chemistry for All - The Fuse School",
         "What are Radioactive isotopes (radionuclides) - Chemistry for All - The Fuse School",
-        "\" BASIC PHYSICS OF SPACE FLIGHT \" 1970s SOVIET SPACE PROGRAM KONSTANTIN TSIOLKOVSKY R2 XD99875a",
-        "\" BASIC PHYSICS OF SPACE FLIGHT \" 1970s SOVIET SPACE PROGRAM KONSTANTIN TSIOLKOVSKY R2 XD99875b"
+        "Acceleration | Forces & Motion | Physics | FuseSchool"
       ]
     },
     "chemistry-foundations": {
       "name": "Chemistry Foundations",
       "school_slug": "science",
       "required": true,
-      "records": 19,
-      "mesh_redistributable": 17,
+      "records": 21,
+      "mesh_redistributable": 19,
       "providers": {
         "wikimedia-commons": 7,
-        "peertube": 11,
+        "peertube": 13,
         "internet-archive": 1
       },
       "top_titles": [
         "Mendeleev and the Periodic Table - Chemistry for All - The Fuse School",
         "Electron Configuration of the First 20 Elements of Periodic Table - Chemistry for All - FuseSchool",
+        "Intro to Chemical reactions Chemical equation and reactions Chemistry Khan Academy",
         "Chemical Reactions GCSE Chemistry",
         "What are Radioactive isotopes (radionuclides) - Chemistry for All - The Fuse School",
+        "How The Elements Are Laid Out In The Periodic Table | Properties of Matter | Chemistry | FuseSchool",
         "“ METALS AND NON-METALS \" 1964 CHEMISTRY & PERIODIC TABLE OF ELEMENTS EDUCATIONAL FILM XD72264b",
         "Energy Levels and Electron Configuration - Chemistry for All - FuseSchool",
         "How to Understand Mendeleev's Periodic Table of 1869",
-        "The (truly) Periodic Table",
-        "Chemistry - Challenges and Solutions ★ \"Lost\" Annenberg Media Series",
-        "How To Balance Equations - Part 1 ｜ Chemical Calculations ｜ Chemistry ｜ FuseSchool"
+        "The (truly) Periodic Table"
       ]
     },
     "astronomy-space": {
       "name": "Astronomy & Space",
       "school_slug": "science",
       "required": true,
-      "records": 8,
-      "mesh_redistributable": 6,
+      "records": 9,
+      "mesh_redistributable": 8,
       "providers": {
-        "peertube": 5,
-        "wikimedia-commons": 3
+        "peertube": 7,
+        "wikimedia-commons": 2
       },
       "top_titles": [
         "MOUNT WILSON OBSERVATORY 1950s ASTRONOMY EDUCATIONAL FILM \"REALM OF THE GALAXIES\" 65524",
+        "Stars and Galaxies | The Universe | Middle School | Science | Khan Academy",
         "Solar System explained by simpleshow foundation",
-        "Asteroid Bennu's Journey, the formation of our Solar system and the early Earth, NASA",
+        "The Solar System Song",
+        "The solar system ｜ Science ｜ Khan Academy (IN accent)",
         "Wikidata Workshop - Theoretical part - Maastricht University - 15 October 2024",
         "How To Create Space Themed Graphics With Inkscape (March 2011 TasLUG talk)",
-        "The Royal Society - Astronomy by microscope？ ｜ The Royal Society",
-        "Animation Using Constraints Example Solar System",
-        "“ COSMONAUTS AND ASTRONOMY ” COLD WAR ERA RUSSIAN FILM SOVIET MANNED SPACE PROGRAM PART 2 XD99775b"
+        "How To Discover A New Planet (Science Out Loud S1 Ep1)",
+        "The Royal Society - Astronomy by microscope？ ｜ The Royal Society"
       ]
     },
     "mathematics-foundations": {
       "name": "Mathematics Foundations",
       "school_slug": "mathematics",
       "required": true,
-      "records": 9,
-      "mesh_redistributable": 9,
+      "records": 10,
+      "mesh_redistributable": 10,
       "providers": {
-        "peertube": 9
+        "peertube": 10
       },
       "top_titles": [
         "Professor Dave Explains Math (all of it) - Part I - Basics, Algebra, Geometry",
-        "Algebraic Notation - Introduction To Algebra ｜ Algebra ｜ Maths ｜ FuseSchool",
+        "Solving Equations Involving Fractions | Algebra | Maths",
         "Universal Algebra and Lattice Theory - Lecture 1: Introduction and background",
+        "Algebraic Notation - Introduction To Algebra ｜ Algebra ｜ Maths ｜ FuseSchool",
         "Distance between skew lines (applying formulae) ｜ 3D Geometry ｜ Grade 12 ｜ Math ｜ Khan Academy",
         "Sketches and Conjectures ｜ How to Make Conjecture ｜ What Are Conjecture Geometry Tutoring Video #001",
         "Universal Algebra and Lattice Theory - Lecture 5: Posets and lattices",
         "Distance between parallel lines (intuition) ｜ 3D Geometry ｜ Grade 12 ｜ Math ｜ Khan Academy",
-        "Vartika: Inside nowadays Mathematics (Part 4)",
+        "Recognising Number Sequence (Basic) | Patterns in Mathematics | Class 6 NCERT | Math | Khan Academy",
         "Area & Volume of Solids, General formula ｜ Mensuration ｜ Odiya Geometry Class X ｜ Khan Academy"
       ]
     },
@@ -182,13 +188,14 @@
       "records": 5,
       "mesh_redistributable": 4,
       "providers": {
-        "peertube": 4,
+        "peertube": 3,
+        "wikimedia-commons": 1,
         "internet-archive": 1
       },
       "top_titles": [
-        "Niklaus Wirth on Teaching Computer Science",
         "Richard Feynman Computer Science Lecture - Hardware, Software and Heuristics",
         "Uncertainty at Scale - how Computer Science hinders Climate Science",
+        "RSA Crypto Pad Demo",
         "Your App Lives on a Network: Networking for Web Developers - Wim Godden - PHP UK Conference 2019",
         "Learn How Computers Work Between Silicon and Assembly: Build a CPU with Python"
       ]
@@ -197,14 +204,15 @@
       "name": "Arts & Culture",
       "school_slug": "arts",
       "required": true,
-      "records": 8,
-      "mesh_redistributable": 5,
+      "records": 9,
+      "mesh_redistributable": 6,
       "providers": {
-        "peertube": 5,
+        "peertube": 6,
         "internet-archive": 2,
         "wikimedia-commons": 1
       },
       "top_titles": [
+        "Dark matter cloud particles effect - Krita digital-painting tutorial",
         "Dark matter cloud particles effect - Krita digital-painting tutorial - David Revoy",
         "Rain Effect - Krita digital-painting tutorial by David Revoy",
         "Dark matter cloud particles effect - Krita digital-painting tutorial",
@@ -219,10 +227,10 @@
       "name": "Health & Wellness",
       "school_slug": "health-medicine-and-disease",
       "required": true,
-      "records": 5,
-      "mesh_redistributable": 3,
+      "records": 6,
+      "mesh_redistributable": 4,
       "providers": {
-        "peertube": 3,
+        "peertube": 4,
         "wikimedia-commons": 2
       },
       "top_titles": [
@@ -230,7 +238,8 @@
         "\"TOMMY'S DAY\" 1946 HEALTH, HYGIENE, NUTRITION & EXERCISE EDUCATIONAL FILM 47754",
         "Diabetes and Nutrition in the Latino Community",
         "Secretary Kennedy's Statement on Nutrition in Medical Schools",
-        "\" THE HUMAN BODY / THE BRAIN\" 1968 BRAIN FUNCTION & HUMAN ANATOMY EDUCATIONAL FILM XD75764"
+        "\" THE HUMAN BODY / THE BRAIN\" 1968 BRAIN FUNCTION & HUMAN ANATOMY EDUCATIONAL FILM XD75764",
+        "Vitamin deficiency diseases ｜ Nutrition ｜ Class 10 ｜ Life Science ｜ Telangana ｜ Khan Academy"
       ]
     },
     "philosophy-ethics": {
@@ -240,14 +249,14 @@
       "records": 5,
       "mesh_redistributable": 5,
       "providers": {
-        "wikimedia-commons": 2,
-        "peertube": 3
+        "wikimedia-commons": 1,
+        "peertube": 4
       },
       "top_titles": [
         "Ethics of AI in Digital Medicine – Explanation why transparent explainable AI is important",
-        "2017 Public Health Ethics Forum",
         "The Philosophy of Antifa",
         "Make Code that sucks less 🌬️ Bloatware and suckless philosophy",
+        "Ethics | Biology | FuseSchool",
         "juneteeth 2026 part1 introduction chat and arcus chroma"
       ]
     },
@@ -270,13 +279,14 @@
       "school_slug": "technology",
       "required": true,
       "records": 2,
-      "mesh_redistributable": 2,
+      "mesh_redistributable": 1,
       "providers": {
-        "peertube": 2
+        "peertube": 1,
+        "internet-archive": 1
       },
       "top_titles": [
         "This is a story of the prompt design to generate an antifascist aesthetics logo",
-        "Il Prompt Engineering"
+        "Effective prompt engineering for Python programmers"
       ]
     },
     "pseudocoding": {
@@ -297,26 +307,29 @@
       "name": "Critical Thinking & Media Literacy",
       "school_slug": "philosophy-and-religion",
       "required": true,
-      "records": 2,
-      "mesh_redistributable": 2,
+      "records": 4,
+      "mesh_redistributable": 4,
       "providers": {
         "wikimedia-commons": 1,
-        "peertube": 1
+        "peertube": 3
       },
       "top_titles": [
         "Teaching Research & Critical Thinking Skills Through Wikipedia at WikiConference USA 2015",
-        "The Facts about Fact Checking: Crash Course Navigating Digital Information #2"
+        "The Facts about Fact Checking: Crash Course Navigating Digital Information #2",
+        "#316: Discussing critical thinking in today's age with Edward Dowd",
+        "კრიტიკული აზროვნება ქართულად / Critical Thinking (2020)"
       ]
     },
     "logical-frameworks": {
       "name": "Logic & Systems Thinking",
       "school_slug": "philosophy-and-religion",
       "required": true,
-      "records": 6,
+      "records": 7,
       "mesh_redistributable": 6,
       "providers": {
         "wikimedia-commons": 4,
-        "peertube": 2
+        "peertube": 2,
+        "internet-archive": 1
       },
       "top_titles": [
         "Complexity Science- 3 Systems Thinking",
@@ -324,7 +337,8 @@
         "Systems Thinking 10- System Dynamics",
         "Systems Thinking 11- Homeostasis",
         "Systems Thinking 8- Emergence",
-        "Learning Systems Thinking with Diana Montalion and Lisa Moritz"
+        "Learning Systems Thinking with Diana Montalion and Lisa Moritz",
+        "Systems_Thinking_ Using_Aristotle's_Model_Of_Causality_To_Understand_Systemic_Behavior_"
       ]
     },
     "personal-finance": {
@@ -348,14 +362,15 @@
       "name": "Cooking & Food Safety",
       "school_slug": "everyday-life",
       "required": false,
-      "records": 6,
-      "mesh_redistributable": 5,
+      "records": 7,
+      "mesh_redistributable": 6,
       "providers": {
         "wikimedia-commons": 4,
-        "peertube": 2
+        "peertube": 3
       },
       "top_titles": [
         "EU Health and Food Safety - Audit and Non-Audit work explained",
+        "Aalto-Helsinki: DAHLIA - Making Food Safety Visible (2026) - Team Presentation",
         "HunanU: AptAbt: Aptamer-based antibiotic biosensor for ensuring food safety (2025) - Team Presentation [English]",
         "\" COOKING TERMS AND WHAT THEY MEAN \" 1949 KITCHEN / HOME ECONOMICS TEACHING FILM GG24515",
         "Gear Up for Food Safety",
@@ -408,16 +423,17 @@
       "name": "Electronics Basics",
       "school_slug": "technology",
       "required": false,
-      "records": 4,
-      "mesh_redistributable": 2,
+      "records": 5,
+      "mesh_redistributable": 5,
       "providers": {
-        "peertube": 4
+        "peertube": 5
       },
       "top_titles": [
         "Mesecons Tutorial - Basic Circuits",
-        "EmacsConf 2025: Basic Calc functionality for engineering or electronics - Christopher Howard",
+        "Mesecons Tutorial - Basic Circuits",
+        "How to Jump Start a Car Safely: Correct Clamp Order (Do Not Get This Wrong)",
         "[Tech Maid] Mesecons Basics",
-        "Karnaugh Map - Sum of Products Explained"
+        "EmacsConf 2025: Basic Calc functionality for engineering or electronics - Christopher Howard"
       ]
     },
     "woodworking-basics": {
@@ -438,13 +454,12 @@
       "name": "Sewing & Textiles",
       "school_slug": "arts",
       "required": false,
-      "records": 2,
-      "mesh_redistributable": 2,
+      "records": 1,
+      "mesh_redistributable": 1,
       "providers": {
-        "peertube": 2
+        "peertube": 1
       },
       "top_titles": [
-        "Mini Tutorial J&D Creations Sewing Feet",
         "GEMS-Taiwan: Textile Fighters - An Integrated Enzymatic Route to Degrade PET in ... (2025) - Team Presentation [English]"
       ]
     },
@@ -471,11 +486,11 @@
       "name": "Photography & Video",
       "school_slug": "arts",
       "required": false,
-      "records": 7,
+      "records": 6,
       "mesh_redistributable": 4,
       "providers": {
         "wikimedia-commons": 3,
-        "peertube": 4
+        "peertube": 3
       },
       "top_titles": [
         "Basics of fine-art photography (textbook presentation)",
@@ -483,45 +498,41 @@
         "Basics of photography – how you learn to shoot better photos",
         "Shutter Speed explained",
         "U.S. NAVY 1950s BASIC PHOTOGRAPHY & MOTION PICTURE CAMERAS TRAINING FILM 88594",
-        "U.S. NAVY 1950s BASIC PHOTOGRAPHY & MOTION PICTURE CAMERAS TRAINING FILM 88594a",
-        "” PHOTOGRAPHY FOR NEWSPAPERS ” 1948 HIGH SCHOOL NEWSPAPER PHOTO JOURNALIST & EDITOR FILM XD42404"
+        "U.S. NAVY 1950s BASIC PHOTOGRAPHY & MOTION PICTURE CAMERAS TRAINING FILM 88594a"
       ]
     },
     "statistics-data-literacy": {
       "name": "Statistics & Data Literacy",
       "school_slug": "mathematics",
       "required": false,
-      "records": 9,
-      "mesh_redistributable": 9,
+      "records": 2,
+      "mesh_redistributable": 2,
       "providers": {
-        "peertube": 9
+        "peertube": 2
       },
       "top_titles": [
-        "Lecture 1： Probability and Counting ｜ Statistics 110",
-        "Lecture 3： Birthday Problem, Properties of Probability ｜ Statistics 110",
-        "Lecture 4： Conditional Probability ｜ Statistics 110",
-        "Lecture 5： Conditioning Continued, Law of Total Probability ｜ Statistics 110",
-        "Lecture 2： Story Proofs, Axioms of Probability ｜ Statistics 110",
-        "Lecture 6： Monty Hall, Simpson's Paradox ｜ Statistics 110",
-        "Lecture 25： Order Statistics and Conditional Expectation ｜ Statistics 110",
         "Quick Statistics and Visual Overview of Data in LabPlot",
-        "Lecture 28： Inequalities ｜ Statistics 110"
+        "Frequency distribution table | Statistics | TG Grade 9 | Math | Khan Academy"
       ]
     },
     "climate-environment": {
       "name": "Climate & Environment",
       "school_slug": "science",
       "required": false,
-      "records": 3,
-      "mesh_redistributable": 2,
+      "records": 7,
+      "mesh_redistributable": 4,
       "providers": {
+        "internet-archive": 3,
         "wikimedia-commons": 1,
-        "internet-archive": 1,
-        "peertube": 1
+        "peertube": 3
       },
       "top_titles": [
+        "Teaching Climate Change: Science in the Classroom (Denali National Park & Preserve, NPS video)",
         "Welcome to Climate Change and Health – From Science to Practice",
+        "Differences Between Natural & Artificial Ecosystems ｜ Ecology & Environment ｜ Biology ｜ FuseSchool",
+        "Climate Change Science at Mount Rainier (Mount Rainier National Park, NPS video)",
         "Climate Change: Science, Policy, Action",
+        "Belize Explained in 13 Minutes | History, Geography, Culture",
         "Uncertainty at Scale - how Computer Science hinders Climate Science"
       ]
     },
@@ -573,10 +584,15 @@
       "name": "Meditation & Mindfulness",
       "school_slug": "health-medicine-and-disease",
       "required": false,
-      "records": 0,
-      "mesh_redistributable": 0,
-      "providers": {},
-      "top_titles": []
+      "records": 2,
+      "mesh_redistributable": 2,
+      "providers": {
+        "peertube": 2
+      },
+      "top_titles": [
+        "Inner Smile Guided Meditation for Happiness & Relaxation",
+        "Fly Like a Butterfly- Kids Yoga and Mindfulness with @yogapalooza"
+      ]
     },
     "communication-conflict": {
       "name": "Communication & Conflict",
@@ -596,15 +612,14 @@
       "name": "Parenting & Caregiving",
       "school_slug": "everyday-life",
       "required": false,
-      "records": 3,
+      "records": 2,
       "mesh_redistributable": 1,
       "providers": {
-        "peertube": 3
+        "peertube": 2
       },
       "top_titles": [
         "Parenting - Blender 2.80 Fundamentals",
-        "\" GROWING UP (PREADOLESCENCE) \" 1958 CHILD DEVELOPMENT AND HEALTH EDUCATIONAL FILM GG17935",
-        "\" FAREWELL TO CHILDHOOD \" PARENTING & MENTAL HEALTH CHALLENGES OF ADOLESCENCE GG18705"
+        "\" GROWING UP (PREADOLESCENCE) \" 1958 CHILD DEVELOPMENT AND HEALTH EDUCATIONAL FILM GG17935"
       ]
     },
     "gardening-plants": {
@@ -624,15 +639,13 @@
       "name": "Entrepreneurship & Small Business",
       "school_slug": "everyday-life",
       "required": false,
-      "records": 5,
-      "mesh_redistributable": 3,
+      "records": 4,
+      "mesh_redistributable": 2,
       "providers": {
-        "peertube": 4,
-        "wikimedia-commons": 1
+        "peertube": 4
       },
       "top_titles": [
-        "How to Leverage eSIM Standards Evolution for a Business Model Revolution with Infineon",
-        "Partners in Safety- An Insurance and Small Business Perspective",
+        "5 Reasons Why Print-on-Demand is The Best Beginner Friendly Business Model",
         "DEF CON 27 Conference - Philippe Laulheret - Intro to Hardware Hacking",
         "Entrepreneurship by design",
         "Essential Entrepreneurship for iGEM teams (iGEM Global Meetup) - Manchester"
@@ -659,23 +672,22 @@
       "name": "Language Learning",
       "school_slug": "language-and-literature",
       "required": false,
-      "records": 27,
-      "mesh_redistributable": 27,
+      "records": 20,
+      "mesh_redistributable": 20,
       "providers": {
-        "peertube": 21,
-        "wikimedia-commons": 6
+        "peertube": 20
       },
       "top_titles": [
         "Confusing English： BEEN vs BEING (English Vocabulary Lesson)",
-        "Da Maker Lounge: Building a Language-learning App, Part 1 (2026-08-11)",
-        "Da Maker Lounge: Building a Language-learning App, Part 2 (2026-08-11)",
         "Da Maker Lounge: Building a Language-learning App, Part 3 (2026-08-11)",
-        "English Grammar — Present Continuous — Teaching Ideas — 1",
-        "English Grammar — Present Continuous — Teaching Ideas — 2",
-        "English Grammar — Present Contiuous — Teaching Ideas — 3",
         "Starting to learn Taiwanese: Language Learning Journey 1",
         "[Language learning] How to create and edit language in LingLibre?",
-        "[Language learning] How to fast read with LingLibre using Keyboard shortcuts"
+        "[Language learning] How to fast read with LingLibre using Keyboard shortcuts",
+        "4 English phrasal verbs with up - Learn English grammar & vocabulary",
+        "Spanish Lesson 35 Abs Beginner Spanish Prepositons LightSpeed Spanish",
+        "ESL - Guidelines on how to give a good ORAL PRESENTATION",
+        "Jobs Song for Kids | What Do You Do? | Occupations | Kindergarten, Preschool, ESL | Fun Kids English",
+        "NFLSHS-CHINA: Using Synthetic Biology to Decode the Secrets of Youth (2025) - Team Presentation [English]"
       ]
     }
   },
@@ -683,13 +695,6 @@
     {
       "provider": "wikimedia-commons",
       "title": "Baroque Art Rembrandt cc",
-      "relevance_topics": [
-        "arts-culture"
-      ]
-    },
-    {
-      "provider": "peertube",
-      "title": "Color Adjustements for digital-painting using Krita",
       "relevance_topics": [
         "arts-culture"
       ]
@@ -744,15 +749,15 @@
       ]
     },
     {
-      "provider": "peertube",
-      "title": "NASA's Stunning Discoveries on Jupiter's Largest Moons | Our Solar System's Moons Supercut",
+      "provider": "wikimedia-commons",
+      "title": "Solar System- EIC Display (SVS5674)",
       "relevance_topics": [
         "astronomy-space"
       ]
     },
     {
       "provider": "wikimedia-commons",
-      "title": "The oldest stars in the Universe – A tour from the Big Bang to the present and an exploration of the earliest era, the Dark Ages (with info on Square Kilometre Array modern astronomy)",
+      "title": "Solar System Song",
       "relevance_topics": [
         "astronomy-space"
       ]
@@ -766,14 +771,21 @@
     },
     {
       "provider": "peertube",
-      "title": "FOSS4G 2022 | FOSS4G in the Solar System",
+      "title": "The Royal Society - Hunting the oldest stars in the Universe ｜ The Royal Society",
       "relevance_topics": [
         "astronomy-space"
       ]
     },
     {
       "provider": "peertube",
-      "title": "The Royal Society - Hunting the oldest stars in the Universe ｜ The Royal Society",
+      "title": "The Solar System Part 1| Astrophysics | Physics | FuseSchool",
+      "relevance_topics": [
+        "astronomy-space"
+      ]
+    },
+    {
+      "provider": "peertube",
+      "title": "The Solar System Part 2 | Astrophysics | Physics | FuseSchool",
       "relevance_topics": [
         "astronomy-space"
       ]
@@ -808,42 +820,35 @@
     },
     {
       "provider": "peertube",
-      "title": "Factorio Space Age: To The Edge of the Solar System! - 10/10/2025, 5:05:30 PM",
-      "relevance_topics": [
-        "astronomy-space"
-      ]
-    },
-    {
-      "provider": "peertube",
-      "title": "Factorio Space Age: To The Edge of the Solar System! - 10/10/2025, 9:14:25 PM",
-      "relevance_topics": [
-        "astronomy-space"
-      ]
-    },
-    {
-      "provider": "peertube",
-      "title": "The Human Genome Project | Genetics | Biology | FuseSchool",
+      "title": "Mutations ｜ Genetics ｜ Biology ｜ FuseSchool",
       "relevance_topics": [
         "biology-life"
       ]
     },
     {
       "provider": "peertube",
-      "title": "Human Impacts on Biodiversity ｜ Ecology and Environment ｜ Biology ｜ FuseSchool",
+      "title": "Pest Control | Ecology & Environment | Biology | FuseSchool",
       "relevance_topics": [
         "biology-life"
       ]
     },
     {
       "provider": "peertube",
-      "title": "The media ecology of source code access",
+      "title": "Sex Determination ｜ Genetics ｜ Biology ｜ FuseSchool",
       "relevance_topics": [
         "biology-life"
       ]
     },
     {
       "provider": "peertube",
-      "title": "HainanU-China: Improving the micro-ecology of the skin (2023) - Project Promotion [English]",
+      "title": "Sustainable development | Ecology & Environment | Biology | FuseSchool",
+      "relevance_topics": [
+        "biology-life"
+      ]
+    },
+    {
+      "provider": "peertube",
+      "title": "What Is Urban Ecology？ ｜ Ecology & Environment ｜ Biology ｜ FuseSchool",
       "relevance_topics": [
         "biology-life"
       ]
@@ -885,13 +890,6 @@
     },
     {
       "provider": "peertube",
-      "title": "Success does not come from laziness.",
-      "relevance_topics": [
-        "career-work-skills"
-      ]
-    },
-    {
-      "provider": "peertube",
       "title": "RESUME HISTOIRE DU MODELE DE L ATOME",
       "relevance_topics": [
         "career-work-skills"
@@ -906,7 +904,21 @@
     },
     {
       "provider": "peertube",
-      "title": "The Royal Society - Talk： NanoGlow - lighting up a sustainable future",
+      "title": "Double displacement reaction Chemical reactions and equations Chemistry Khan Academy",
+      "relevance_topics": [
+        "chemistry-foundations"
+      ]
+    },
+    {
+      "provider": "peertube",
+      "title": "The modern periodic table | Chemistry | Khan Academy",
+      "relevance_topics": [
+        "chemistry-foundations"
+      ]
+    },
+    {
+      "provider": "peertube",
+      "title": "What Are Catalysts? | Reactions | Chemistry | FuseSchool",
       "relevance_topics": [
         "chemistry-foundations"
       ]
@@ -927,9 +939,9 @@
     },
     {
       "provider": "peertube",
-      "title": "What is average atomic mass 2023",
+      "title": "#fediday2025 Jos Poortvliet - Good and bad ways for the public sector to support a federated future (EN)",
       "relevance_topics": [
-        "chemistry-foundations"
+        "civics-society"
       ]
     },
     {
@@ -941,14 +953,14 @@
     },
     {
       "provider": "peertube",
-      "title": "S12 E28: U.S. Government Shutdown & Police Chases: 11/2/25: Last Week Tonight with John Oliver",
+      "title": "The Future of Democracy @ Horsham Skeptics in the Pub, May 2017",
       "relevance_topics": [
         "civics-society"
       ]
     },
     {
       "provider": "peertube",
-      "title": "The Future of Democracy @ Horsham Skeptics in the Pub, May 2017",
+      "title": "Observers Episode 8 - Strike! - Flatscreen Version",
       "relevance_topics": [
         "civics-society"
       ]
@@ -990,35 +1002,14 @@
     },
     {
       "provider": "peertube",
-      "title": "Beyond Technofixes and Solutionism",
+      "title": "Climate Change： Mitigate or Adapt",
       "relevance_topics": [
         "climate-environment"
       ]
     },
     {
       "provider": "peertube",
-      "title": "FOSS4G - Towards the establishment of a new opensource geospatial remote sensing VRE",
-      "relevance_topics": [
-        "climate-environment"
-      ]
-    },
-    {
-      "provider": "peertube",
-      "title": "FOSS4G 2021 - Towards the establishment of a new opensource geospatial remote sensing VRE for ...",
-      "relevance_topics": [
-        "climate-environment"
-      ]
-    },
-    {
-      "provider": "peertube",
-      "title": "FOSS4GE 2024 | SpectralIndices.jl: Streamlining spectral indices access and computation for ...",
-      "relevance_topics": [
-        "climate-environment"
-      ]
-    },
-    {
-      "provider": "peertube",
-      "title": "FOSS4GE 2025 | Evaluating Matrix Factorization Techniques for Thematic Mapping of Wilderness ...",
+      "title": "How Can We Build Prosperity within Planetary Boundaries? | World Economic Forum Annual Meeting 2026",
       "relevance_topics": [
         "climate-environment"
       ]
@@ -1026,6 +1017,13 @@
     {
       "provider": "peertube",
       "title": "The Royal Society - Talk： The energy makeover - science, sustainability, and you",
+      "relevance_topics": [
+        "climate-environment"
+      ]
+    },
+    {
+      "provider": "peertube",
+      "title": "What Is Environmental Sampling？ ｜ Ecology & Environment ｜ Biology ｜ FuseSchool",
       "relevance_topics": [
         "climate-environment"
       ]
@@ -1067,6 +1065,13 @@
     },
     {
       "provider": "peertube",
+      "title": "BKA-Chipmixer",
+      "relevance_topics": [
+        "computing-basics"
+      ]
+    },
+    {
+      "provider": "peertube",
       "title": "Cloud - Kurz erklärt",
       "relevance_topics": [
         "computing-basics"
@@ -1081,14 +1086,14 @@
     },
     {
       "provider": "peertube",
-      "title": "What is Computer Science",
+      "title": "The Computer Science behind a modern distributed data store",
       "relevance_topics": [
         "computing-basics"
       ]
     },
     {
       "provider": "peertube",
-      "title": "02.05 L'évolution du logiciel libre à l'heure du cloud",
+      "title": "What is Computer Science",
       "relevance_topics": [
         "computing-basics"
       ]
@@ -1102,13 +1107,6 @@
     },
     {
       "provider": "peertube",
-      "title": "Eben Moglen - Freedom In The Cloud (2010)",
-      "relevance_topics": [
-        "computing-basics"
-      ]
-    },
-    {
-      "provider": "peertube",
       "title": "John Hardy's Australian and Kent Pitman's MIT early computer/internet +Ramin Honary #lispyGopherClimate #pc #lisp #basic",
       "relevance_topics": [
         "computing-basics"
@@ -1116,7 +1114,7 @@
     },
     {
       "provider": "peertube",
-      "title": "Tech Assisted Abuse: How smart devices can facilitate abuse",
+      "title": "Space Hippy - Made with Theatrix Hollywood on Windows 3.1",
       "relevance_topics": [
         "computing-basics"
       ]
@@ -1178,22 +1176,15 @@
       ]
     },
     {
+      "provider": "peertube",
+      "title": "The Challenges of Creating a FOSS Fact-Checking Platform for the Brazilian Community",
+      "relevance_topics": [
+        "critical-thinking"
+      ]
+    },
+    {
       "provider": "wikimedia-commons",
       "title": "Wikimania 2026 – The edit button nobody clicks short-form video, creator-gen volunteers, and Wikipedia's recruitment gap",
-      "relevance_topics": [
-        "critical-thinking"
-      ]
-    },
-    {
-      "provider": "peertube",
-      "title": "Tuto IA - Vera, l'appli de fact checking par simple appel ou message sur Whatsapp. Simple et top !!",
-      "relevance_topics": [
-        "critical-thinking"
-      ]
-    },
-    {
-      "provider": "internet-archive",
-      "title": "Trump Just Received Terrible News! Washington Can’t Believe What Iran Just Did – Brilliant Move!",
       "relevance_topics": [
         "critical-thinking"
       ]
@@ -1213,8 +1204,22 @@
       ]
     },
     {
+      "provider": "peertube",
+      "title": "(ASMR-ish) A Bitter Old Man's Guide to Haskell: Basic Syntax",
+      "relevance_topics": [
+        "drawing-design"
+      ]
+    },
+    {
       "provider": "wikimedia-commons",
       "title": "86th Security Forces Land Navigation Spot (1017757)",
+      "relevance_topics": [
+        "earth-geography"
+      ]
+    },
+    {
+      "provider": "wikimedia-commons",
+      "title": "Open Knowledge Maps, Bridging scientific knowledge gaps in Wikimedia projects – Lightning Talks — Wikimania 2018 in Cape Town, South Africa",
       "relevance_topics": [
         "earth-geography"
       ]
@@ -1277,14 +1282,14 @@
     },
     {
       "provider": "peertube",
-      "title": "A Power Supply for a Vintage Weller Soldering Iron",
+      "title": "A Tipping Point! Yihua 706-II Soldering Station Test and Teardown",
       "relevance_topics": [
         "electronics-basics"
       ]
     },
     {
       "provider": "peertube",
-      "title": "A Tipping Point! Yihua 706-II Soldering Station Test and Teardown",
+      "title": "Flux core solder",
       "relevance_topics": [
         "electronics-basics"
       ]
@@ -1458,6 +1463,13 @@
       ]
     },
     {
+      "provider": "peertube",
+      "title": "What is HortusFox? A plant care tracker for the whole household",
+      "relevance_topics": [
+        "gardening-plants"
+      ]
+    },
+    {
       "provider": "wikimedia-commons",
       "title": "7 Tesla MRI of the ex vivo human brain at 100 micron resolution (100 micron MRI acquired FA25 axial)",
       "relevance_topics": [
@@ -1522,23 +1534,16 @@
     },
     {
       "provider": "peertube",
-      "title": "1930s NUTRITION AND HEALTH FOR AIRLINE PILOTS & FLYING CADETS PROMOTIONAL FILM 87204",
+      "title": "GOT BAD HIP MOBILITY? Then DM me “not fine” and I’ll send you my entire exercise […]",
       "relevance_topics": [
         "health-wellness"
       ]
     },
     {
-      "provider": "wikimedia-commons",
-      "title": "25 Essential Chinese Phrases You NEED to Know Before Visiting China!",
+      "provider": "peertube",
+      "title": "1930s NUTRITION AND HEALTH FOR AIRLINE PILOTS & FLYING CADETS PROMOTIONAL FILM 87204",
       "relevance_topics": [
-        "language-learning"
-      ]
-    },
-    {
-      "provider": "wikimedia-commons",
-      "title": "WIKITONGUES- Freddie speaking Portuguese",
-      "relevance_topics": [
-        "language-learning"
+        "health-wellness"
       ]
     },
     {
@@ -1558,6 +1563,13 @@
     {
       "provider": "peertube",
       "title": "Catullus 43 in Latin & English, Vocabulary & Grammar Notes: Salve, nec minimo puella naso",
+      "relevance_topics": [
+        "language-learning"
+      ]
+    },
+    {
+      "provider": "peertube",
+      "title": "Hi, Hello Song! Greeting Song for Kids | Preschool Songs | A Little SPOT",
       "relevance_topics": [
         "language-learning"
       ]
@@ -1619,6 +1631,20 @@
       ]
     },
     {
+      "provider": "peertube",
+      "title": "Holomorphy over real algebras (Charlotte Aten at PALS 2026)",
+      "relevance_topics": [
+        "mathematics-foundations"
+      ]
+    },
+    {
+      "provider": "peertube",
+      "title": "Plot Straight Line Graphs - Part 2 | Graphs | Maths | FuseSchool",
+      "relevance_topics": [
+        "mathematics-foundations"
+      ]
+    },
+    {
       "provider": "wikimedia-commons",
       "title": "Boolean Algebra with very early Wikilambda",
       "relevance_topics": [
@@ -1655,14 +1681,7 @@
     },
     {
       "provider": "peertube",
-      "title": "fractions-decimales-et-nombres-decimaux-.mp4",
-      "relevance_topics": [
-        "mathematics-foundations"
-      ]
-    },
-    {
-      "provider": "peertube",
-      "title": "Inner Smile Guided Meditation for Happiness & Relaxation",
+      "title": "meditation loop",
       "relevance_topics": [
         "meditation-mindfulness"
       ]
@@ -1724,13 +1743,6 @@
       ]
     },
     {
-      "provider": "wikimedia-commons",
-      "title": "Give Me A Beat! Creative Commons licensing, and ethical considerations for cultural heritage collections – Wikimania 2025 in Nairobi, Kenya",
-      "relevance_topics": [
-        "music-performance"
-      ]
-    },
-    {
       "provider": "peertube",
       "title": "🔥 CRADLE OF MUSIC – Nobody’s Wife (Live in Concert) | ROCK POWER Performance 2026 🔥",
       "relevance_topics": [
@@ -1753,13 +1765,6 @@
     },
     {
       "provider": "peertube",
-      "title": "Comparative Mythology: Exploring Similarities Across Cultures",
-      "relevance_topics": [
-        "mythology-folklore"
-      ]
-    },
-    {
-      "provider": "peertube",
       "title": "FOLKLORE",
       "relevance_topics": [
         "mythology-folklore"
@@ -1768,13 +1773,6 @@
     {
       "provider": "peertube",
       "title": "Franse folklore in het Kurhaus",
-      "relevance_topics": [
-        "mythology-folklore"
-      ]
-    },
-    {
-      "provider": "peertube",
-      "title": "Mythology's Influence on Art, Music, and Popular Culture",
       "relevance_topics": [
         "mythology-folklore"
       ]
@@ -1796,6 +1794,20 @@
     {
       "provider": "peertube",
       "title": "Age of Mythology EE: Campagne FR [5] Juste assez de Corde pour se Pendre",
+      "relevance_topics": [
+        "mythology-folklore"
+      ]
+    },
+    {
+      "provider": "peertube",
+      "title": "Age of Mythology EE: Campagne FR [6] Pourvu que Ça Marche",
+      "relevance_topics": [
+        "mythology-folklore"
+      ]
+    },
+    {
+      "provider": "peertube",
+      "title": "Piola Sur - Folklore 1 (28 Abril 2022)",
       "relevance_topics": [
         "mythology-folklore"
       ]

@@ -1,7 +1,7 @@
 (()=>{
 'use strict';
 
-const VERSION='1.1.0-mascot-arcade';
+const VERSION='1.2.0-picture-navigation';
 const NAV_ID='cw-themed-system-nav';
 const MENU_ID='cw-themed-system-nav-menu';
 const STYLE_ID='cw-themed-system-nav-style';
@@ -98,17 +98,45 @@ let onboardingSystem='';
 let consumedFeature='';
 let arcadePromise=null;
 let arcadeRequest=0;
+let voicePromise=null;
+const PICTURE=Object.freeze({
+  arcade:'/app/assets/generated/civweave-navigation-icons/arcade-play.png',
+  'guild-tasks':'/app/assets/generated/cerbanimo-icons/state-new-task.png',
+  quest:'/app/assets/generated/civweave-navigation-icons/civweave-route.png',
+  library:'/app/assets/generated/civweave-navigation-icons/civweave-journal.png',
+  reader:'/app/assets/generated/civweave-navigation-icons/civweave-passport.png',
+  settings:'/app/assets/generated/cerbanimo-icons-and-nav-tray/settings.png',
+  map:'/app/assets/map-symbol-v1.png',
+  survival:'/app/assets/ai/moss.png',
+  collective:'/app/assets/ai/weaveling.png'
+});
+const SHORT_LABEL=Object.freeze({arcade:'Play','guild-tasks':'Tasks',quest:'Quest',library:'Saved',reader:'Read',chat:'Talk',settings:'Settings',survival:'Skills',collective:'Create',map:'Map',continue:'Learn',path:'Path',modules:'Lessons',practicum:'Try','mission-room':'Make','project-workbench':'Work',observatory:'Review',market:'Browse',loom:'Sell',assemblies:'Orders',inbox:'Wallet',profile:'You',passport:'You',proposals:'Ideas',ledger:'History',governance:'Agree'});
+const soundIcon='<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16 8a6 6 0 0 1 0 8M19 5a10 10 0 0 1 0 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
+async function readAloud(text,{guide=currentSystem()}={}){
+  const value=String(text||'').trim().slice(0,5000);if(!value)return false;
+  try{
+    if(EMBEDDED&&parent!==globalThis&&parent.location.origin===location.origin&&parent.CivweaveFamilyNavigationV178?.readAloud)return parent.CivweaveFamilyNavigationV178.readAloud(value,{guide});
+    if(!globalThis.CivweaveGuideVoiceV1?.speak){
+      if(!voicePromise)voicePromise=import('/app/guide-voice-runtime-v1.js?v=1.1.7-explicit-read-aloud').catch(error=>{voicePromise=null;throw error});
+      await voicePromise;
+    }
+    const spoken=await globalThis.CivweaveGuideVoiceV1?.speak(value,{guide,explicit:true});
+    if(!spoken)navFeedback('Voice unavailable.');
+    return Boolean(spoken);
+  }catch{navFeedback('Voice unavailable.');return false}
+}
 
 function itemFor(system){return SYSTEMS.find(item=>item.id===system)||null}
 function quickFor(system){const actions=QUICK[system]||[];return [
   {id:'arcade',label:`${itemFor(system)?.character||'Guide'} arcade`,hint:'Slide up to play with Acorns and Buttons'},
   ...actions.filter(action=>action.id!=='settings'),
   {id:'guild-tasks',label:'Guild tasks',hint:'Send tasks and check progress'},
+  {id:'map',label:'Guild map',hint:'Find Guilds on the map'},
   {id:'settings',label:'Settings',hint:'Appearance, downloads, and preferences'},
   {id:'survival',label:'Survival tools',hint:'Open offline practical resources'},
   {id:'collective',label:'Starling Collective',hint:'Open the optional creative tools'}
 ]}
-function href(item){return ROUTES?.urlFor?.(item.id,{version:'1.0.163',source:currentSystem()||'navigation'}).href||item.fallback}
+function href(item){return ROUTES?.urlFor?.(item.id,{version:'1.0.164',source:currentSystem()||'navigation'}).href||item.fallback}
 function clearEmbedded(){
   document.getElementById(NAV_ID)?.remove();
   document.getElementById(MENU_ID)?.remove();
@@ -120,7 +148,7 @@ function clearEmbedded(){
 // Destination activation belongs to shared navigation even when its chrome is
 // hosted by the persistent parent. Async capabilities announce their own readiness.
 installRequestedFeatureLifecycle();
-globalThis.CivweaveFamilyNavigationV178=Object.freeze({version:VERSION,owner:true,domOwner:NAV_ID,menuOwner:MENU_ID,geometryOwner:'responsive-dock-v2',systems:SYSTEMS.map(item=>item.id),routeContract:'system-routes-v227',interaction:'tap-system-slide-arcade-hold-shortcuts',holdMilliseconds:HOLD_MS,currentSystem,mount,ensureMounted,syncCurrentSelection,setExpression,quickActions:system=>quickFor(system).map(action=>({...action})),openQuickMenu,closeQuickMenu,openArcade,shouldSuppressClick:()=>Date.now()<suppressClickUntil,activateFeature:launchFeature,applyRequestedFeature});
+globalThis.CivweaveFamilyNavigationV178=Object.freeze({version:VERSION,owner:true,domOwner:NAV_ID,menuOwner:MENU_ID,geometryOwner:'responsive-dock-v2',systems:SYSTEMS.map(item=>item.id),routeContract:'system-routes-v227',interaction:'tap-system-slide-arcade-hold-shortcuts',holdMilliseconds:HOLD_MS,currentSystem,mount,ensureMounted,syncCurrentSelection,setExpression,quickActions:system=>quickFor(system).map(action=>({...action})),openQuickMenu,closeQuickMenu,openArcade,readAloud,shouldSuppressClick:()=>Date.now()<suppressClickUntil,activateFeature:launchFeature,applyRequestedFeature});
 if(EMBEDDED){document.readyState==='loading'?document.addEventListener('DOMContentLoaded',clearEmbedded,{once:true}):clearEmbedded();return}
 function currentSystem(){
   const path=location.pathname,query=new URLSearchParams(location.search),found=ROUTES?.identify?.(path);
@@ -138,7 +166,7 @@ function installStyle(){
   if(document.getElementById(STYLE_ID))return;
   const style=document.createElement('style');style.id=STYLE_ID;style.textContent=`
 /* Both navigation and its utility row fit inside this one reserved dock. */
-:root{--cw-themed-nav-height:132px;--cw-themed-nav-bottom-gap:0px}
+:root{--cw-themed-nav-height:154px;--cw-themed-nav-bottom-gap:0px}
 html{scroll-padding-bottom:calc(var(--cw-themed-nav-height) + env(safe-area-inset-bottom) + 16px)}
 html.cw-themed-system-nav-active:not([data-persistent-system]) body{padding-bottom:calc(var(--cw-themed-nav-height) + env(safe-area-inset-bottom) + 12px)!important}
 html.cw-themed-system-nav-active nav.bottom,
@@ -151,7 +179,7 @@ html.cw-themed-system-nav-active[data-cw-themed-current="civweave"] details[data
 html.cw-themed-system-nav-active[data-cw-themed-current="living-school"] .ls-app{grid-template-rows:54px minmax(0,1fr)!important}
 html.cw-themed-system-nav-active[data-cw-themed-current="living-school"] .ls-moss,
 html.cw-themed-system-nav-active[data-cw-themed-current="living-school"] .ls-compass{bottom:calc(var(--cw-themed-nav-height) + env(safe-area-inset-bottom) + 10px)!important}
-#${NAV_ID}{all:unset;box-sizing:border-box;position:fixed!important;z-index:2147483600!important;left:50%!important;right:auto!important;top:auto!important;bottom:0!important;transform:translateX(-50%)!important;width:min(900px,calc(100vw - 12px))!important;min-width:0!important;height:calc(var(--cw-themed-nav-height) + env(safe-area-inset-bottom))!important;min-height:calc(var(--cw-themed-nav-height) + env(safe-area-inset-bottom))!important;max-height:calc(var(--cw-themed-nav-height) + env(safe-area-inset-bottom))!important;display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;grid-template-rows:minmax(0,1fr) 36px!important;gap:4px!important;align-items:stretch!important;padding:6px 6px calc(6px + env(safe-area-inset-bottom))!important;margin:0!important;border:1px solid #d6ab4f88!important;border-radius:14px 14px 0 0!important;background:linear-gradient(180deg,#17121df7,#0e0b13fa)!important;box-shadow:0 -4px 18px #0008!important;overflow:visible!important;contain:layout style!important;isolation:isolate!important;font:inherit!important;color:inherit!important;pointer-events:auto!important}
+#${NAV_ID}{all:unset;box-sizing:border-box;position:fixed!important;z-index:2147483600!important;left:50%!important;right:auto!important;top:auto!important;bottom:0!important;transform:translateX(-50%)!important;width:min(900px,calc(100vw - 12px))!important;min-width:0!important;height:calc(var(--cw-themed-nav-height) + env(safe-area-inset-bottom))!important;min-height:calc(var(--cw-themed-nav-height) + env(safe-area-inset-bottom))!important;max-height:calc(var(--cw-themed-nav-height) + env(safe-area-inset-bottom))!important;display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;grid-template-rows:minmax(0,1fr) 56px!important;gap:4px!important;align-items:stretch!important;padding:6px 6px calc(6px + env(safe-area-inset-bottom))!important;margin:0!important;border:1px solid #d6ab4f88!important;border-radius:14px 14px 0 0!important;background:linear-gradient(180deg,#17121df7,#0e0b13fa)!important;box-shadow:0 -4px 18px #0008!important;overflow:visible!important;contain:layout style!important;isolation:isolate!important;font:inherit!important;color:inherit!important;pointer-events:auto!important}
 #${NAV_ID} .cw-nav-utilities{grid-column:1/-1;grid-row:2;min-width:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;align-items:stretch}
 #${NAV_ID} .cw-nav-tools{grid-column:4;min-width:0;min-height:36px;padding:4px 6px;box-sizing:border-box;border:1px solid #d6ab4f66;border-radius:8px;background:#ffffff0a;color:#fff4d6;font:700 12px/1.1 system-ui;cursor:pointer;touch-action:manipulation;white-space:normal}
 #${NAV_ID} .cw-themed-system-link{all:unset;box-sizing:border-box;position:relative!important;min-width:0!important;width:100%!important;height:100%!important;display:grid!important;place-items:center!important;border-right:1px solid #d6ab4f38!important;background:var(--system-panel)!important;box-shadow:inset 0 1px 0 #f6dda044,inset 0 -1px 0 #765018!important;text-decoration:none!important;cursor:pointer!important;touch-action:manipulation!important;-webkit-tap-highlight-color:transparent!important;overflow:hidden!important;opacity:1!important;filter:none!important;transition:opacity .16s ease,filter .16s ease,transform .16s ease,box-shadow .16s ease!important}
@@ -183,15 +211,19 @@ html.cw-themed-system-nav-active[data-cw-themed-current="living-school"] .ls-com
 #${NAV_ID} .cw-themed-system-avatar{z-index:2;background-image:var(--system-sheet);background-size:500% 400%;background-position:calc(var(--sprite-col)*25%) calc(var(--sprite-row)*33.333333%);background-repeat:no-repeat;filter:saturate(.98) brightness(1.02);transition:transform .18s ease,filter .18s ease}
 #${NAV_ID} .cw-themed-system-link:hover .cw-themed-system-avatar,#${NAV_ID} .cw-themed-system-link.is-current .cw-themed-system-avatar{filter:saturate(1.06) brightness(1.05);transform:scale(1.04)}
 #${NAV_ID} .cw-themed-system-monogram{display:none!important}
-#${NAV_ID} .cw-themed-system-copy{display:grid;gap:2px;min-width:0;text-align:left;color:#fff8e5;text-shadow:0 2px 5px #06040a,0 1px 2px #06040a;font:800 13px/1.1 system-ui,sans-serif}
+#${NAV_ID} .cw-themed-system-copy{display:none!important;gap:2px;min-width:0;text-align:left;color:#fff8e5;text-shadow:0 2px 5px #06040a,0 1px 2px #06040a;font:800 13px/1.1 system-ui,sans-serif}
 #${NAV_ID} .cw-themed-system-copy b{font-size:10px;font-weight:600;opacity:.72}
 #${NAV_ID} .cw-themed-system-copy small{font:inherit;white-space:normal;overflow-wrap:normal}
 #${MENU_ID}{all:unset;box-sizing:border-box;position:fixed!important;z-index:2147483640!important;top:auto!important;right:auto!important;min-width:220px!important;width:min(282px,calc(100vw - 20px))!important;height:auto!important;min-height:0!important;max-height:min(60dvh,480px)!important;overflow:auto!important;padding:8px!important;border:1px solid #f1cf7a88!important;border-radius:14px!important;background:linear-gradient(160deg,#17121ff7,#090b12fa)!important;box-shadow:0 18px 55px #000c,0 0 24px color-mix(in srgb,var(--menu-glow,#fff) 22%,transparent)!important;color:#fff!important;font:13px/1.35 system-ui,sans-serif!important;overscroll-behavior:contain!important;pointer-events:auto!important;contain:layout style paint!important}
 #${MENU_ID}[hidden]{display:none!important}#${MENU_ID} .cw-nav-menu-head{display:grid;grid-template-columns:38px minmax(0,1fr);align-items:center;gap:9px;padding:6px 7px 9px;border-bottom:1px solid #ffffff17}#${MENU_ID} .cw-nav-menu-head img{width:38px;height:38px;border:1px solid #f1cf7a88;border-radius:11px;object-fit:cover}#${MENU_ID} .cw-nav-menu-head b,#${MENU_ID} .cw-nav-menu-head small{display:block}#${MENU_ID} .cw-nav-menu-head small{margin-top:2px;color:#aebac9;font-size:10px}
 #${MENU_ID} .cw-nav-menu-list{display:grid;gap:4px;padding-top:7px}#${MENU_ID} [role="menuitem"]{all:unset;box-sizing:border-box;width:100%;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px;padding:10px 11px;border:1px solid transparent;border-radius:10px;background:#ffffff08;color:#fff;text-align:left;cursor:pointer}#${MENU_ID} [role="menuitem"]:hover,#${MENU_ID} [role="menuitem"]:focus-visible{border-color:#f1cf7a77;background:#ffffff13;outline:0}#${MENU_ID} [role="menuitem"] span{min-width:0}#${MENU_ID} [role="menuitem"] b,#${MENU_ID} [role="menuitem"] small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#${MENU_ID} [role="menuitem"] small{margin-top:2px;color:#9eacbe;font-size:10px}#${MENU_ID} [role="menuitem"] i{font-style:normal;color:#f2d57f;font-weight:900}
+#${NAV_ID} .cw-nav-tools,#${NAV_ID} .cw-nav-direct{box-sizing:border-box;min-width:0;min-height:56px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:2px;border:1px solid #d6ab4f66;border-radius:10px;background:#ffffff0a;color:#fff4d6;font:700 10px/1.1 system-ui,sans-serif;cursor:pointer;touch-action:manipulation}
+#${NAV_ID} .cw-nav-tools img,#${NAV_ID} .cw-nav-direct img{display:block;object-fit:contain;width:38px;height:34px}#${NAV_ID} [data-cw-nav-direct="arcade"]{grid-column:1;grid-row:1}#${NAV_ID} [data-cw-nav-direct="guild-tasks"]{grid-column:2;grid-row:1}#${NAV_ID} .cw-nav-tools{grid-column:4;grid-row:1}#${NAV_ID} .cw-nav-tools:focus-visible,#${NAV_ID} .cw-nav-direct:focus-visible{outline:3px solid #fff;outline-offset:1px}
+#${MENU_ID} .cw-nav-menu-head{grid-template-columns:48px 1fr 44px}#${MENU_ID} .cw-nav-menu-head img{width:48px;height:48px;object-fit:contain;border:0}#${MENU_ID} .cw-nav-listen{width:44px;height:44px;display:grid;place-items:center;border:1px solid #ffffff40;border-radius:50%;background:#ffffff0b;color:#c9fff1;cursor:pointer}#${MENU_ID} .cw-nav-listen svg{width:25px;height:25px;fill:currentColor}
+#${MENU_ID} .cw-nav-menu-list{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}#${MENU_ID} [role="menuitem"]{display:flex;flex-direction:column;justify-content:center;gap:4px;min-height:96px;padding:8px;border:1px solid #ffffff20;text-align:center;font-weight:750}#${MENU_ID} [role="menuitem"] img{width:64px;height:64px;object-fit:contain}#${MENU_ID} .cw-nav-more{margin-top:9px}#${MENU_ID} .cw-nav-more summary{min-height:44px;display:list-item;padding:12px;box-sizing:border-box;cursor:pointer;color:#d1dbed}#${MENU_ID} .cw-nav-more:not([open])>.cw-nav-menu-list{display:none}
 #cwp215-launcher,#cw-radio-suggestion-v233{bottom:calc(var(--cw-themed-nav-height) + env(safe-area-inset-bottom) + 10px)!important}
 @keyframes cw-nav-guide-pulse{from{transform:translateY(-2px) scale(1)}to{transform:translateY(-5px) scale(1.03)}}
-@media(max-width:680px){:root{--cw-themed-nav-height:146px}#${NAV_ID}{grid-template-rows:minmax(0,1fr) 44px!important;width:100vw!important;border-left:0!important;border-right:0!important;gap:4px!important;padding-left:max(4px,env(safe-area-inset-left))!important;padding-right:max(4px,env(safe-area-inset-right))!important}#${NAV_ID} .cw-themed-system-button{flex-direction:column;gap:3px;padding:3px 2px}#${NAV_ID} .cw-themed-system-avatar-wrap{width:52px;height:52px;border-radius:11px}#${NAV_ID} .cw-themed-system-copy{text-align:center;font-size:11px;line-height:1.05}#${NAV_ID} .cw-themed-system-copy b{display:none}#${NAV_ID} .cw-nav-tools{font-size:11px;min-height:44px}}
+@media(max-width:680px){:root{--cw-themed-nav-height:162px}#${NAV_ID}{grid-template-rows:minmax(0,1fr) 60px!important;width:100vw!important;border-left:0!important;border-right:0!important;gap:4px!important;padding-left:max(4px,env(safe-area-inset-left))!important;padding-right:max(4px,env(safe-area-inset-right))!important}#${NAV_ID} .cw-themed-system-button{flex-direction:column;gap:3px;padding:3px 2px}#${NAV_ID} .cw-themed-system-avatar-wrap{width:52px;height:52px;border-radius:11px}#${NAV_ID} .cw-themed-system-copy{text-align:center;font-size:11px;line-height:1.05}#${NAV_ID} .cw-themed-system-copy b{display:none}#${NAV_ID} .cw-nav-tools{font-size:11px;min-height:44px}}
 @media(max-width:430px){#${NAV_ID} .cw-themed-system-copy{font-size:10px}#${MENU_ID}{width:calc(100vw - 16px)!important;max-height:56dvh!important}}
 @media(prefers-reduced-motion:reduce){#${NAV_ID} .cw-themed-system-link,#${NAV_ID} .cw-themed-system-link::after,#${NAV_ID} .cw-themed-system-avatar,#${NAV_ID} .cw-themed-system-avatar-wrap,#${NAV_ID} .cw-themed-system-avatar-wrap::after{transition:none!important}#${NAV_ID} .cw-themed-system-link.is-onboarding-highlight{animation:none}}
 `;
@@ -229,8 +261,8 @@ function syncUnread(){const chat=globalThis.CivweaveGuideChatSurfaceV350||global
 function syncOnboarding(){for(const item of SYSTEMS)linkFor(item.id)?.classList.toggle('is-onboarding-highlight',item.id===onboardingSystem)}
 function ensureMenu(){
   if(menu?.isConnected)return menu;menu=document.getElementById(MENU_ID)||document.createElement('div');menu.id=MENU_ID;menu.hidden=true;menu.setAttribute('role','menu');menu.setAttribute('aria-label','Guide shortcuts');
-  menu.addEventListener('click',event=>{const button=event.target.closest('[data-cw-nav-feature]');if(!button)return;event.preventDefault();const system=button.dataset.cwNavSystem,feature=button.dataset.cwNavFeature;closeQuickMenu({restoreFocus:false});launchFeature(system,feature)});
-  menu.addEventListener('keydown',event=>{const items=[...menu.querySelectorAll('[role="menuitem"]')];if(!items.length)return;const index=Math.max(0,items.indexOf(document.activeElement));if(event.key==='Escape'){event.preventDefault();closeQuickMenu({restoreFocus:true});return}if(event.key==='ArrowDown'){event.preventDefault();items[(index+1)%items.length].focus();return}if(event.key==='ArrowUp'){event.preventDefault();items[(index-1+items.length)%items.length].focus();return}if(event.key==='Home'){event.preventDefault();items[0].focus();return}if(event.key==='End'){event.preventDefault();items.at(-1).focus()}});
+  menu.addEventListener('click',event=>{if(event.target.closest('[data-cw-nav-listen]')){event.preventDefault();void readAloud('Choose a picture. The controller opens a game. The task card shows your tasks. The guide opens a conversation. More opens the other tools.',{guide:menuSystem});return}const button=event.target.closest('[data-cw-nav-feature]');if(!button)return;event.preventDefault();const system=button.dataset.cwNavSystem,feature=button.dataset.cwNavFeature;closeQuickMenu({restoreFocus:false});launchFeature(system,feature)});
+  menu.addEventListener('keydown',event=>{const items=[...menu.querySelectorAll('[role="menuitem"]')].filter(node=>!node.closest('details:not([open])'));if(!items.length)return;const index=Math.max(0,items.indexOf(document.activeElement));if(event.key==='Escape'){event.preventDefault();closeQuickMenu({restoreFocus:true});return}if(event.key==='ArrowDown'){event.preventDefault();items[(index+1)%items.length].focus();return}if(event.key==='ArrowUp'){event.preventDefault();items[(index-1+items.length)%items.length].focus();return}if(event.key==='Home'){event.preventDefault();items[0].focus();return}if(event.key==='End'){event.preventDefault();items.at(-1).focus()}});
   if(!menu.isConnected)document.body.append(menu);return menu;
 }
 function positionMenu(link){
@@ -238,7 +270,9 @@ function positionMenu(link){
 }
 function openQuickMenu(system,{focus=true}={}){
   const item=itemFor(system),link=linkFor(system);if(!item||!link)return false;ensureMenu();closeQuickMenu({restoreFocus:false});menuSystem=system;menu.style.setProperty('--menu-glow',item.glow);menu.setAttribute('aria-label',`${item.character} shortcuts`);
-  menu.innerHTML=`<div class="cw-nav-menu-head"><img src="${FALLBACK[system]}" alt=""><div><b>${item.character}</b><small>${item.label} · quick launch</small></div></div><div class="cw-nav-menu-list">${quickFor(system).map(action=>`<button type="button" role="menuitem" data-cw-nav-system="${system}" data-cw-nav-feature="${action.id}"><span><b>${action.label}</b><small>${action.hint}</small></span><i>›</i></button>`).join('')}</div>`;
+  const actions=quickFor(system),primary=new Set(['arcade','guild-tasks','chat',actions.find(action=>!['arcade','guild-tasks','chat'].includes(action.id))?.id]);
+  const picture=action=>`<button type="button" role="menuitem" data-cw-nav-system="${system}" data-cw-nav-feature="${action.id}" aria-label="${action.label}. ${action.hint}"><img src="${PICTURE[action.id]||ART[system]}" alt="" width="64" height="64"><span>${SHORT_LABEL[action.id]||action.label}</span></button>`;
+  menu.innerHTML=`<div class="cw-nav-menu-head"><img src="${ART[system]}" alt=""><b>${item.character}</b><button type="button" class="cw-nav-listen" data-cw-nav-listen aria-label="Listen to what these pictures do">${soundIcon}</button></div><div class="cw-nav-menu-list">${actions.filter(action=>primary.has(action.id)).map(picture).join('')}</div><details class="cw-nav-more"><summary>More</summary><div class="cw-nav-menu-list">${actions.filter(action=>!primary.has(action.id)).map(picture).join('')}</div></details>`;
   menu.hidden=false;positionMenu(link);link.classList.add('is-menu-open');link.setAttribute('aria-expanded','true');if(focus)requestAnimationFrame(()=>menu.querySelector('[role="menuitem"]')?.focus({preventScroll:true}));try{dispatchEvent(new CustomEvent('civweave:navigation-quick-menu-opened',{detail:{system,version:VERSION}}))}catch{}return true;
 }
 function closeQuickMenu({restoreFocus=false}={}){if(!menu||menu.hidden)return false;const system=menuSystem,link=linkFor(system);menu.hidden=true;menuSystem='';link?.classList.remove('is-menu-open');link?.setAttribute('aria-expanded','false');if(restoreFocus)link?.focus({preventScroll:true});return true}
@@ -287,10 +321,10 @@ function loadArcadeScript(path,ready){
 function ensureArcade(){
   if(globalThis.CivweaveArcadeV1?.open)return Promise.resolve(globalThis.CivweaveArcadeV1);
   if(arcadePromise)return arcadePromise;
-  if(!document.querySelector('link[data-cw-arcade-style]')){const style=document.createElement('link');style.rel='stylesheet';style.href='/app/arcade-v1.css?v=1.0.0';style.dataset.cwArcadeStyle='true';document.head.append(style)}
+  if(!document.querySelector('link[data-cw-arcade-style]')){const style=document.createElement('link');style.rel='stylesheet';style.href='/app/arcade-v1.css?v=1.0.1';style.dataset.cwArcadeStyle='true';document.head.append(style)}
   arcadePromise=loadArcadeScript('/app/civweave-ledger-contract-v1.js?v=1.0.1',()=>Boolean(globalThis.CivweaveLedgerContractV1))
     .then(()=>loadArcadeScript('/app/cw-reward-ledger-v2.js?v=2.2.0-atomic-burns',()=>Boolean(globalThis.CivweaveCanonicalRewardsV2?.burnBundle)))
-    .then(()=>loadArcadeScript('/app/arcade-v1.js?v=1.0.0',()=>Boolean(globalThis.CivweaveArcadeV1?.open)))
+    .then(()=>loadArcadeScript('/app/arcade-v1.js?v=1.0.1',()=>Boolean(globalThis.CivweaveArcadeV1?.open)))
     .then(()=>globalThis.CivweaveArcadeV1).finally(()=>{arcadePromise=null});
   return arcadePromise;
 }
@@ -301,7 +335,7 @@ async function openArcade(system=currentSystem()){
   catch(error){if(request===arcadeRequest)navFeedback(String(error?.message||'Arcade could not open. Try again.'));return false}
   finally{link?.removeAttribute('aria-busy')}
 }
-function routeSystem(system,feature=''){const item=itemFor(system);if(!item)return false;ROUTES?.authorize?.();let url;try{url=ROUTES?.urlFor?.(system,{version:'1.0.163',source:currentSystem()||'navigation'})||new URL(item.fallback,location.origin)}catch{url=new URL(item.fallback,location.origin)}if(feature)url.searchParams.set('feature',feature);location.assign(url.href);return true}
+function routeSystem(system,feature=''){const item=itemFor(system);if(!item)return false;ROUTES?.authorize?.();let url;try{url=ROUTES?.urlFor?.(system,{version:'1.0.164',source:currentSystem()||'navigation'})||new URL(item.fallback,location.origin)}catch{url=new URL(item.fallback,location.origin)}if(feature)url.searchParams.set('feature',feature);location.assign(url.href);return true}
 function reveal(target){if(!target)return false;let node=target;if(node.matches?.('details'))node.open=true;for(let parent=node.parentElement;parent;parent=parent.parentElement)if(parent.matches?.('details'))parent.open=true;requestAnimationFrame(()=>{target.scrollIntoView?.({behavior:'smooth',block:'start'});const focusable=target.matches?.('button,a,input,select,textarea,summary,[tabindex]')?target:target.querySelector?.('button,a,input,select,textarea,summary,[tabindex]');focusable?.focus?.({preventScroll:true})});return true}
 function openChat(system){const chat=globalThis.CivweaveGuideChatSurfaceV350||globalThis.CivweavePersistentGuideChatV215;try{return Boolean(chat?.open?.({guide:system,focus:true}))}catch{return false}}
 function openSettings(){const settings=globalThis.CivweaveSettingsV320||globalThis.CivweaveSettingsGatewayV317;try{if(settings?.open){settings.open(linkFor('civweave')||document.activeElement);return true}}catch{}return false}
@@ -318,7 +352,8 @@ function activateLocalFeature(system,feature){
 function launchFeature(system,feature){
   closeQuickMenu({restoreFocus:false});
   if(feature==='arcade'){void openArcade(system);return true}
-  if(feature==='guild-tasks'){const shell=globalThis.CivweavePersistentSystemShellV1;if(shell?.navigate)return shell.navigate('civweave',{nativePage:'guild-quests',source:'guild-tasks-shortcut'});location.assign('/app/persistent-system-shell-v1.html?system=civweave&nativePage=guild-quests&installed=1');return true}
+  if(feature==='map'){const actions=globalThis.CivweavePersistentShellActionsV1;if(actions?.openMap)return actions.openMap();location.assign('/finder?view=map&source=picture-navigation');return true}
+  if(feature==='guild-tasks'){const shell=globalThis.CivweavePersistentSystemShellV1;if(shell?.navigate)return shell.navigate('civweave',{nativePage:'guild-quests',feature:'guild-tasks',source:'guild-tasks-shortcut'});location.assign('/app/persistent-system-shell-v1.html?system=civweave&nativePage=guild-quests&feature=guild-tasks&installed=1');return true}
   if(feature==='survival'){const actions=globalThis.CivweavePersistentShellActionsV1;if(actions?.openSurvival)return actions.openSurvival();location.assign('/app/survival/index.html');return true}
   if(feature==='collective'){const actions=globalThis.CivweavePersistentShellActionsV1;if(actions?.openStarling){void actions.openStarling().then(opened=>{if(!opened)navFeedback('Collective could not open. Try again from Tools.');else navFeedback()});return true}navFeedback('Collective is available from the shared app. Open a lane and try again.');return false}
   if(system==='civweave'&&feature==='reader'){location.assign('/app/persistent-system-shell-v1.html?system=civweave&nativePage=reader&installed=1');return true;}
@@ -346,8 +381,11 @@ function mount(){
   }else{nav.dataset.navigationRevision=VERSION;nav.dataset.geometryRevision='responsive-dock-v2';nav.dataset.spriteFogRevision='load-aware-v1';nav.dataset.artRevision='full-tile-portraits-all-breakpoints-v1';nav.dataset.updateSignalRevision='sprite-backlight-v1'}
   let utilities=nav.querySelector('.cw-nav-utilities');
   if(!utilities){utilities=document.createElement('div');utilities.className='cw-nav-utilities';utilities.setAttribute('role','group');utilities.setAttribute('aria-label','Shared tools');nav.append(utilities)}
+  for(const [feature,label] of [['arcade','Play'],['guild-tasks','Tasks']])if(!utilities.querySelector(`[data-cw-nav-direct="${feature}"]`)){
+    const button=document.createElement('button');button.type='button';button.className='cw-nav-direct';button.dataset.cwNavDirect=feature;button.setAttribute('aria-label',feature==='arcade'?'Open the current guide’s arcade':'Open my Guild tasks');button.innerHTML=`<img src="${PICTURE[feature]}" alt="" width="40" height="34"><span>${label}</span>`;button.addEventListener('click',()=>launchFeature(currentSystem(),feature));utilities.append(button);
+  }
   if(!nav.querySelector('.cw-nav-tools')){
-    const tools=document.createElement('button');tools.type='button';tools.className='cw-nav-tools';tools.textContent='Tools & shortcuts';tools.setAttribute('aria-haspopup','menu');tools.setAttribute('aria-controls',MENU_ID);
+    const tools=document.createElement('button');tools.type='button';tools.className='cw-nav-tools';tools.innerHTML=`<img src="${PICTURE.settings}" alt="" width="32" height="32"><span>More</span>`;tools.setAttribute('aria-label','More pictures and tools');tools.setAttribute('aria-haspopup','menu');tools.setAttribute('aria-controls',MENU_ID);
     tools.addEventListener('click',()=>openQuickMenu(currentSystem(),{focus:true}));utilities.append(tools);
   }
   ensureMenu();for(const item of SYSTEMS)armSpriteFog(item.id);syncChrome();for(const item of SYSTEMS)if(!linkFor(item.id)?.dataset.expression)setExpression(item.id,'neutral','boot');hydrate();void ensureStateMapper().then(hydrate);return true;

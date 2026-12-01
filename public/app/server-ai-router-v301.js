@@ -287,9 +287,14 @@ function usableCapacitySession(request={}){
   return rows.find(item=>item.nodeId===preferred)||rows[0]||null;
 }
 async function cloudflare(request,trace){
-  const session=usableCapacitySession(request);
+  // Explicit Starling cloud scenes use only their paired Guild-owned node.
+  // Ordinary selected-Guild requests retain the current scoped session checks.
+  const starlingCloud=request?.purpose==='starling-collective-cloud-pve-v1';
+  const session=starlingCloud?mobileGuildCapacitySession():usableCapacitySession(request);
+  if(starlingCloud&&(!session?.guildId||request?.guildId!==session.guildId))
+    throw new Error('Cloud PvE requires the matching, paired Guild-owned AI node.');
   if(!session){trace.push({route:'cloudflare-workers-ai',status:'skipped',reason:'no active Guild-owned or host-capacity session'});return null}
-  const generateUrl=request?.config?.guildNodeId?'':session.generateUrl;
+  const generateUrl=!starlingCloud&&request?.config?.guildNodeId?'':session.generateUrl;
   const endpointUrl=generateUrl?new URL(generateUrl):new URL('/api/ai/node/generate',session.origin);
   if(!generateUrl)endpointUrl.searchParams.set('nodeId',session.nodeId);
   const payload=workersAiPayload(request);
@@ -297,13 +302,13 @@ async function cloudflare(request,trace){
   if(!generateUrl)headers['x-civweave-node-id']=session.nodeId;
   let response,body;
   try{
-    ({response,body}=await fetchJsonWithTimeout(endpointUrl,{method:'POST',headers,signal:request.signal,body:JSON.stringify({...payload,allowLifetimeCredits:request.allowLifetimeCredits===true||request?.config?.allowLifetimeCredits===true})},requestTimeoutMs(request),{code:'SERVER_AI_CLOUDFLARE_TIMEOUT',label:'Cloudflare Workers AI'}));
+    ({response,body}=await fetchJsonWithTimeout(endpointUrl,{method:'POST',headers,signal:request.signal,body:JSON.stringify({...payload,allowLifetimeCredits:!starlingCloud&&(request.allowLifetimeCredits===true||request?.config?.allowLifetimeCredits===true)})},requestTimeoutMs(request),{code:'SERVER_AI_CLOUDFLARE_TIMEOUT',label:'Cloudflare Workers AI'}));
   }catch(error){
     trace.push({route:'cloudflare-workers-ai',status:'failed',nodeId:session.nodeId,source:session.source||'capacity-session',model:payload.model,code:clean(error?.code,160)||null,reason:clean(error?.message||error,1000)});
     throw error;
   }
-  const current=scopedGuildSession(request);
-  if(current&&(current.userId!==session.userId||current.token!==session.token))throw new Error('Your Guild member session changed during generation. Generate again from the current session.');
+  const current=starlingCloud?mobileGuildCapacitySession():scopedGuildSession(request);
+  if((starlingCloud&&(!current||current.guildId!==session.guildId||current.nodeId!==session.nodeId||current.origin!==session.origin||current.generateUrl!==session.generateUrl))||(current&&(current.userId!==session.userId||current.token!==session.token)))throw new Error('Your Guild member session changed during generation. Generate again from the current session.');
   if(!response.ok){
     const message=clean(body?.error||`Cloudflare Workers AI returned HTTP ${response.status}.`,1000);
     trace.push({route:'cloudflare-workers-ai',status:'failed',nodeId:session.nodeId,source:session.source||'capacity-session',model:payload.model,httpStatus:response.status,reason:message});

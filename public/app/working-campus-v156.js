@@ -6,7 +6,7 @@ const BRAND_CYCLE_REVISION='single-wordmark-asset-v450';
 const BRAND_DAY='/app/logos/civweave-branded-heart-512-v449.png';
 const BRAND_NIGHT='/app/logos/civweave-branded-heart-512-v449.png';
 const WEB_ENTRY_REVISION='web-install-entry-v232';
-const HUB_REVISION='weaveling-hub-v233-current-selection';
+const HUB_REVISION='weaveling-hub-v233-picture-journal-v1';
 const STATE_REPAIR_REVISION='working-campus-state-repair-v240-preserve-governance';
 const HUB_SCRIPT='/app/weaveling-hub-v233.js';
 const routeScript='/app/system-routes-v227.js?v=1.0.164-single-shell-context';

@@ -14,7 +14,7 @@ const before=(source,a,b,label)=>{
 
 const settingsPath='public/app/model-settings-controller-v173.js';
 const retirementPath='public/app/local-ai/gemma4-q2-retirement-v1.js';
-const browserPackPath='public/app/local-ai/gemma4-browser-pack-coherence-v1.js';
+const browserPackPath='public/app/local-ai/gemma4-browser-pack-coherence-v2.js';
 const fastPath='public/app/local-ai/gemma4-litert-fast-extension-v1.js';
 const opfsPath='public/app/local-ai/gemma4-opfs-storage-v1.js';
 const workerPath='public/app/local-ai/browser-pack-import-worker-v2.js';
@@ -26,8 +26,10 @@ includes(settings,"const GEMMA4_FAST_VERSION='1.1.1-gemma4-litert-fast-extension
 includes(settings,"const GEMMA4_FAST_SRC='/app/local-ai/gemma4-litert-fast-extension-v1.js?v=1.1.1-browser-handoff-guard'",'model settings controller');
 includes(settings,"const GEMMA4_PHONE_VERSION='1.2.0-gemma4-phone-performance-core-v1-resume-authority'",'model settings controller');
 includes(settings,"const GEMMA4_Q2_RETIRE_VERSION='1.0.0-gemma4-q2-retirement-v1'",'model settings controller');
-includes(settings,"const GEMMA4_BROWSER_PACK_VERSION='1.0.1-gemma4-browser-pack-coherence-v1-status-sync'",'model settings controller');
-includes(settings,"const GEMMA4_BROWSER_PACK_SRC='/app/local-ai/gemma4-browser-pack-coherence-v1.js?v=1.0.1-status-sync'",'model settings controller');
+const browserPackVersion=read(browserPackPath).match(/const VERSION='([^']+)'/)?.[1];
+assert(browserPackVersion,'The browser handoff owner must declare its current generation.');
+includes(settings,`const GEMMA4_BROWSER_PACK_VERSION='${browserPackVersion}'`,'model settings controller handoff readiness');
+includes(settings,'/app/local-ai/gemma4-browser-pack-coherence-v2.js?','model settings controller canonical handoff source');
 includes(settings,"const GEMMA4_OPFS_VERSION='1.0.0-gemma4-opfs-storage-v1'",'model settings controller');
 includes(settings,"const GEMMA4_OPFS_SRC='/app/local-ai/gemma4-opfs-storage-v1.js?v=1.0.0-opfs-large-model'",'model settings controller');
 includes(settings,"if(packLoadPromise)return packLoadPromise;",'model settings controller awaitable handoff');
@@ -82,7 +84,10 @@ includes(retirement,'maxSupportedVariantsPerGemmaSize:2','obsolete-model cleanup
 includes(retirement,'function activate(){scheduleDecorate();return true}','obsolete models must not auto-delete');
 
 const browserPack=read(browserPackPath);
-includes(browserPack,"VERSION='1.0.1-gemma4-browser-pack-coherence-v1-status-sync'",'Gemma browser handoff');
+includes(browserPack,'eventDriven:true','Gemma browser handoff');
+includes(browserPack,'mutationObserver:false','Gemma browser handoff');
+includes(fast,'handoff?.eventDriven===true&&handoff?.mutationObserver===false','LiteRT must reject the obsolete observer-based handoff');
+includes(fast,'/app/local-ai/gemma4-browser-pack-coherence-v2.js?','LiteRT canonical handoff source');
 includes(browserPack,"const FAST_E2='gemma4-e2b-it-litert-web'",'Gemma browser handoff');
 includes(browserPack,"const FAST_E4='gemma4-e4b-it-litert-web'",'Gemma browser handoff');
 includes(browserPack,"const BRIDGE_SRC='/app/local-ai/browser-pack-download-v1.js?v=1.3.0-progress-and-final-match'",'Gemma browser handoff');

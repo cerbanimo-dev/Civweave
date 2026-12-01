@@ -14,7 +14,8 @@ on:
       - 'public/app/realm-session-integrity-v237.js'
       - 'public/app/guide-provider-policy-v1.js'
       - 'public/app/new-user-onboarding-v1.js'
-      - 'public/app/working-campus-v156.html'
+      - 'public/app/working-campus-*.html'
+      - 'public/app/system-routes-v227.js'
       - 'tools/civweave-dev-mcp/**'
       - '.github/workflows/verify-agent-work-context.yml'
   push:
@@ -31,7 +32,8 @@ on:
       - 'public/app/realm-session-integrity-v237.js'
       - 'public/app/guide-provider-policy-v1.js'
       - 'public/app/new-user-onboarding-v1.js'
-      - 'public/app/working-campus-v156.html'
+      - 'public/app/working-campus-*.html'
+      - 'public/app/system-routes-v227.js'
       - 'tools/civweave-dev-mcp/**'
       - '.github/workflows/verify-agent-work-context.yml'
   workflow_dispatch:
@@ -52,6 +54,7 @@ jobs:
         run: |
           node <<'NODE'
           const fs = require('node:fs');
+          const vm = require('node:vm');
           const assert = (condition, message) => { if (!condition) throw new Error(message); };
           const context = JSON.parse(fs.readFileSync('config/agent-work-context.json', 'utf8'));
           const agents = fs.readFileSync('AGENTS.md', 'utf8');
@@ -61,7 +64,10 @@ jobs:
           const sessions = fs.readFileSync('public/app/realm-session-integrity-v237.js', 'utf8');
           const providerPolicy = fs.readFileSync('public/app/guide-provider-policy-v1.js', 'utf8');
           const onboarding = fs.readFileSync('public/app/new-user-onboarding-v1.js', 'utf8');
-          const campus = fs.readFileSync('public/app/working-campus-v156.html', 'utf8');
+          const routeContext = { URL, URLSearchParams };
+          vm.runInNewContext(fs.readFileSync('public/app/system-routes-v227.js', 'utf8'), routeContext);
+          const campusPath = `public${routeContext.CivweaveSystemRoutesV227.routeFor('civweave').pathname}`;
+          const campus = fs.readFileSync(campusPath, 'utf8');
 
           assert(context.schema === 'civweave.agent-work-context.v1', 'Agent work context schema changed unexpectedly.');
           assert(context.branchPolicy?.developmentIntegration === 'staging', 'Staging is not declared as the development integration branch.');
@@ -85,20 +91,81 @@ jobs:
           }
           assert(core.includes('const MEMORY_FOLDERS=Object.freeze(Object.fromEntries(SYSTEMS.map(system=>[system,`civweave.guide-thread.${system}.v237`])));'), 'Unified chat no longer declares one memory folder per guide.');
           assert(surface.includes('function historyFor(system){return(readThread(system).messages'), 'Guide surface history is no longer scoped through readThread(system).');
-          assert(surface.includes('history:historyFor(system)'), 'Guide submission no longer sends only the active guide history.');
+          // Execute the current history projection, including removal of the
+          // visible current turn before it is submitted separately. Each route
+          // must receive that same private history, with no cross-guide merge.
+          const historyProjection = surface.match(/function historyFor\(system\)\{[^\n]+\}/)?.[0];
+          const submittedHistory = surface.match(/const recentHistory=historyFor\(system\);[\s\S]*?const pastHistory=[\s\S]*?;/)?.[0];
+          assert(historyProjection && submittedHistory, 'Guide submission must derive bounded history from the selected guide.');
+          for (const route of ['respondOllama', 'respondNative', 'assistant.respond']) {
+            const call = surface.slice(surface.indexOf(`${route}({`)).split(';', 1)[0];
+            assert(/history:pastHistory\b/.test(call), `${route} must receive only the active guide history without duplicating the current turn.`);
+          }
+          for (const system of systems) {
+            const current = `Current ${system} request`;
+            const threads = Object.fromEntries(systems.map(id => [id, { messages: [
+              { role: 'user', text: `${id} private question` },
+              { role: 'assistant', text: `${id} private answer` },
+              { role: 'assistant', text: 'pending must not escape', pending: true },
+              { role: 'assistant', text: 'failed must not escape', modelError: true },
+              { role: 'assistant', text: 'fallback must not escape', provider: 'deterministic-local' },
+              { role: 'handover', text: 'handover records are not chat history' },
+              { role: 'user', text: id === system ? current : 'another guide current turn' },
+            ] }]));
+            const history = vm.runInNewContext(`(()=>{${historyProjection};${submittedHistory};return pastHistory})()`, {
+              system, value: current, readThread: id => threads[id], clean: (value, max) => String(value ?? '').trim().slice(0, max),
+            });
+            assert(JSON.stringify(history) === JSON.stringify([
+              { role: 'user', text: `${system} private question` },
+              { role: 'assistant', text: `${system} private answer` },
+            ]), `Submission leaked, duplicated, or misrouted ${system} history.`);
+          }
           assert(sessions.includes('const threadKey=system=>`civweave.guide-thread.${system}.v237`'), 'Realm session storage lost per-guide thread keys.');
           assert(sessions.includes("append(target,{role:'handover'"), 'Cross-guide context no longer enters through an explicit handover record.');
           assert(sessions.includes('history:historyFor(target)'), 'Handover generation is not scoped to the destination guide history.');
 
           const tour = context.humanOnboardingPolicy || {};
-          assert(tour.owner === 'public/app/new-user-onboarding-v1.js' && tour.activeSurface === 'public/app/working-campus-v156.html', 'Human onboarding owner/surface drifted.');
+          assert(tour.owner === 'public/app/new-user-onboarding-v1.js' && tour.activeSurface === campusPath, 'Human onboarding must describe the active canonical Civweave route.');
           assert(tour.optional === true && tour.capabilityOwnership === false, 'The orientation must remain optional presentation, not a capability owner.');
           assert(JSON.stringify(tour.systems) === JSON.stringify(systems), 'Human onboarding no longer covers all five guide contexts.');
           assert(tour.replayControl === 'data-cw-onboarding-replay', 'Human onboarding replay control changed without updating the policy.');
           assert(campus.includes('data-cw-onboarding-replay') && campus.includes('/app/new-user-onboarding-v1.js'), 'Active Civweave campus no longer exposes the optional Tour replay.');
           for (const system of systems) assert(onboarding.includes(`system:'${system}'`), `Onboarding lost the ${system} guide step.`);
           assert(onboarding.includes('Optional Civweave orientation'), 'Onboarding no longer labels itself optional.');
-          assert(onboarding.includes('none of these steps commits you to a Quest, Party, or Guild'), 'Onboarding no longer preserves non-commitment/user agency copy.');
+          // Wording can change; the Tour must remain optional and incapable of
+          // creating work, joining a Guild, or starting inference by itself.
+          const onboardingEvents = new Map(), onboardingStorage = new Map();
+          let modelCalls = 0, tourRoot;
+          const presentationNode = () => ({
+            isConnected: true, hidden: false, dataset: {}, style: { setProperty() {} },
+            setAttribute() {}, removeAttribute() {}, addEventListener() {}, focus() {},
+            querySelector: () => presentationNode(), querySelectorAll: () => [],
+          });
+          const tourContext = {
+            URLSearchParams, HTMLElement: class {},
+            location: { search: '' },
+            localStorage: { getItem: key => onboardingStorage.get(key) ?? null, setItem: (key, value) => onboardingStorage.set(key, value), removeItem: key => onboardingStorage.delete(key) },
+            document: {
+              readyState: 'loading', activeElement: null,
+              createElement: () => { tourRoot = presentationNode(); return tourRoot; },
+              querySelector: () => null, querySelectorAll: () => [],
+              body: { append() {}, classList: { add() {}, remove() {} } },
+            },
+            addEventListener: (type, listener) => onboardingEvents.set(type, listener),
+            dispatchEvent() {}, CustomEvent: class {},
+            CivweaveSettingsV320: { needsAISetup: () => true },
+            CivweaveModelRuntime: { generate: () => { modelCalls++; throw new Error('Tour cannot generate'); } },
+          };
+          vm.runInNewContext(onboarding, tourContext);
+          onboardingEvents.get('DOMContentLoaded')();
+          const tourApi = tourContext.CivweaveNewUserOnboardingV1;
+          assert(tourRoot.hidden === true && tourApi.status().open === false, 'First launch must not force a tour or AI setup.');
+          assert(tourRoot.innerHTML.includes('data-cw-onboarding-skip'), 'The optional Tour must retain an explicit Skip action.');
+          tourApi.open({ force: true });
+          assert(tourApi.status().open === true, 'The Tour must remain available on explicit replay.');
+          tourApi.close('skipped');
+          assert(tourApi.status().open === false && modelCalls === 0, 'Skipping the Tour must close it without generating content.');
+          assert([...onboardingStorage.keys()].every(key => key === tourApi.storageKey), 'Tour actions may only write their own completion state.');
 
           const hosted = context.hostedAIDegradationPolicy || {};
           assert(hosted.activation === 'explicit-server-auto-configuration', 'Hosted guide routing is no longer explicitly activated through server-auto configuration.');

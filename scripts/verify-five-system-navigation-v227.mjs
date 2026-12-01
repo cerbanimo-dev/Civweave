@@ -57,7 +57,7 @@ for(const source of [routesSource,boundarySource,navSource,familyShell,workerNav
 // Ownership and presentation: five guides, one global navigation rail and one geometry owner.
 assert.match(navSource,/CivweaveFamilyNavigationV178/,'The navigation owner must publish its ownership contract.');
 assert.match(navSource,/cw-themed-system-avatar/,'The rail must render guide avatars.');
-assert.match(navSource,/cw-themed-system-copy/,'The rail must render guide names/system labels rather than monogram-only navigation.');
+assert.match(navSource,/cw-themed-system-copy/,'The rail must retain the source guide names and system labels.');
 for(const guide of ['Weaveling','Moss','Kamiya','Rook','Merlin'])assert.match(navSource,new RegExp(`character:'${guide}'`),`The rail is missing ${guide}.`);
 assert.match(navSource,/grid-template-columns:repeat\(5/,'The rail must remain a five-guide control.');
 assert.match(navSource,/nav\.bottom[\s\S]*?\.rc-bottom[\s\S]*?\.ls-tray[\s\S]*?\.bottom-nav\{display:none!important\}/,'Competing persistent bottom navigation must be suppressed while the guide rail owns navigation.');
@@ -72,11 +72,19 @@ assert.match(navSource,/utilities\.append\(tools\)/,'Tools must mount in the sha
 assert.match(utilitySource,/utilities\.prepend\(actions\)/,'Guilds, Map and Survival must mount in the same utility row.');
 assert.doesNotMatch(navSource,/\.cw-nav-tools\{[^}]*position:absolute|bottom:calc\(100% \+ 64px\)/,'Tools must not float over realm content.');
 assert.doesNotMatch(utilitySource,/bottom:calc\(100% \+|padding-bottom:calc\(var\(--cw-themed-nav-height\)/,'Utility chrome must not add unreserved space above the dock.');
-assert.doesNotMatch(navSource,/\.cw-themed-system-copy\{[^}]*(?:clip:|width:1px|display:none)/,'System names must be readable rather than visually hidden.');
+// Picture navigation keeps full names on the controls while removing repeated
+// visible captions. Both initial rendering and unread updates must preserve them.
+assert.match(navSource,/\.cw-themed-system-copy\{[^}]*display:none!important/,'Repeated system captions must stay visually hidden in the picture rail.');
+assert.match(navSource,/nav\.innerHTML=SYSTEMS\.map\(item=>[^\n]*aria-label="\$\{item\.character\} · \$\{item\.label\}\. Tap to open \$\{item\.label\}\./,'Every pictured system control must expose its full guide name, system name and action.');
+assert.match(navSource,/function syncUnread\(\)[^\n]*link\.setAttribute\('aria-label',`\$\{item\.character\} · \$\{item\.label\}\./,'Unread updates must preserve each picture control’s full accessible name.');
 assert.match(navSource,/\.cw-themed-system-copy small\{[^}]*white-space:normal/,'Long realm names must wrap on narrow devices.');
-assert.match(navSource,/@media\(max-width:680px\)[\s\S]*?flex-direction:column/,'Phone navigation must retain clear compact avatar and label targets.');
+assert.match(navSource,/@media\(max-width:680px\)[\s\S]*?flex-direction:column/,'Phone navigation must retain clear compact avatar targets.');
 assert.match(shellDock,/--cw-persistent-nav-space:calc\(var\(--cw-themed-nav-height,[^)]*\) \+ env\(safe-area-inset-bottom\)\)/,'The content frame must reserve the entire dock plus its safe area.');
-assert.ok(navSource.includes(`const VERSION='${version}-five-system-navigation-v233-responsive-dock';`),'The current rail must advertise its responsive dock revision.');
+// Capability revisions are independent of the shipping package version. Verify
+// the advertised geometry owner below instead of pinning an obsolete build tag.
+assert.match(navSource, /const VERSION='\d+\.\d+\.\d+(?:-[a-z0-9-]+)?';/, 'The rail must declare a source revision.');
+assert.match(navSource, /CivweaveFamilyNavigationV178=Object\.freeze\(\{version:VERSION/, 'The rail must publish its source revision through the canonical API.');
+assert.match(navSource, /nav\.dataset\.geometryRevision='responsive-dock-v2'/, 'The rendered rail must advertise the responsive dock owner.');
 assert.ok(navSource.includes("geometryOwner:'responsive-dock-v2'"),'The rail must remain the sole responsive geometry owner.');
 const decodedPlatformCss=platformCss.replace(/\\([0-9a-f]{1,6})\s?/gi,(_,hex)=>String.fromCodePoint(parseInt(hex,16)));
 assert.doesNotMatch(decodedPlatformCss,/#cw-themed-system-nav[^{}]*\{[^}]*(?:\bwidth:|\bheight:|\binset:|\bpadding:|\boverflow:|\bclip-path:|\bborder-radius:)/,'Escaped platform selectors must not override the canonical dock or avatar geometry.');
@@ -237,7 +245,8 @@ console.log(JSON.stringify({
   geometryOwner:'themed-system-nav-v178',
   platformGeometryOwner:false,
   sharedGuideGeometryOwner:false,
-  readableSystemLabels:true,
+  accessibleSystemLabels:true,
+  visibleSystemCaptions:false,
   utilitiesInsideReservedDock:true,
   staleGeometryCachePolicy:'current-generation-cache-only-with-install-refresh',
   competingPersistentNavigationSuppressed:true,

@@ -1,7 +1,7 @@
 ;(()=>{
 'use strict';
-const REVISION='shell-assets-v1-repair-v450-desktop-startup-bounded-clear-signal-v2-arcade-v1-guild-experience-v1';
-const OPTIONAL=['/app/arcade-v1.js','/app/arcade-v1.css','/app/clear-signal-v1.html','/app/logos/civweave-branded-heart-192-v449.png','/app/logos/civweave-branded-heart-512-v449.png','/app/logos/civweave-branded-heart-maskable-512-v449.png','/app/action-board-v1.css','/app/action-board-v1.mjs','/app/shared/action-board-core-v1.mjs','/app/shared/quest-pathway-map-v1.js','/app/shared/quest-pathway-map-v1.css','/app/assets/ai/weaveling-review-sprites-v1.png','/app/assets/ai/moss-review-sprites-v1.png','/app/assets/ai/rook-review-sprites-v1.png','/app/assets/ai/merlin-review-sprites-v1.png','/app/installer-repair-only-v2.js','/app/starling-collective-v1.js','/app/starling-collective-v1.css','/app/starling-integration-v1.js','/app/starling-lounge-v1.mjs','/app/shared/starling-collective-turns-v1.mjs','/app/shared/starling-collective-worker-v1.mjs','/app/shared/starling-daily-report-v1.mjs','/app/shared/starling-report-producers-v1.mjs','/app/shared/starling-cloud-report-bridge-v1.mjs','/app/guild-starling-client-v1.js','/app/assets/ai/lari-review-sprites-v1.png','/app/assets/ai/kamiya-review-sprites-v1.png','/app/shared/guide-outcome-scene-v1.js','/app/shared/guide-outcome-scene-v1.css'];
+const REVISION='shell-assets-v1-repair-v451-picture-ui';
+const OPTIONAL=['/app/guide-voice-runtime-v1.js','/app/arcade-v1.js','/app/arcade-v1.css','/app/clear-signal-v1.html','/app/logos/civweave-branded-heart-192-v449.png','/app/logos/civweave-branded-heart-512-v449.png','/app/logos/civweave-branded-heart-maskable-512-v449.png','/app/action-board-v1.css','/app/action-board-v1.mjs','/app/shared/action-board-core-v1.mjs','/app/shared/quest-pathway-map-v1.js','/app/shared/quest-pathway-map-v1.css','/app/assets/ai/weaveling-review-sprites-v1.png','/app/assets/ai/moss-review-sprites-v1.png','/app/assets/ai/rook-review-sprites-v1.png','/app/assets/ai/merlin-review-sprites-v1.png','/app/installer-repair-only-v2.js','/app/starling-collective-v1.js','/app/starling-collective-v1.css','/app/starling-integration-v1.js','/app/starling-lounge-v1.mjs','/app/shared/starling-collective-turns-v1.mjs','/app/shared/starling-story-pve-v1.mjs','/app/shared/starling-collective-worker-v1.mjs','/app/shared/starling-daily-report-v1.mjs','/app/shared/starling-report-producers-v1.mjs','/app/shared/starling-cloud-report-bridge-v1.mjs','/app/guild-starling-client-v1.js','/app/assets/ai/lari-review-sprites-v1.png','/app/assets/ai/kamiya-review-sprites-v1.png','/app/shared/guide-outcome-scene-v1.js','/app/shared/guide-outcome-scene-v1.css'];
 const REQUIRED_FAMILY_NAV=[
   '/app/persistent-system-shell-v1.html',
   '/app/persistent-system-shell-v1.js',
@@ -26,7 +26,31 @@ const REQUIRED_NAV_MEDIA=[
   '/app/assets/ai/chat/moss-face-v255.webp',
   '/app/assets/ai/chat/kamiya-face-v255.webp',
   '/app/assets/ai/chat/rook-face-v255.webp',
-  '/app/assets/ai/chat/merlin-face-v255.webp'
+  '/app/assets/ai/chat/merlin-face-v255.webp',
+  '/app/assets/generated/cerbanimo-icons-2/add-create.png',
+  '/app/assets/generated/cerbanimo-icons-2/close.png',
+  '/app/assets/generated/cerbanimo-icons-2/confirm.png',
+  '/app/assets/generated/cerbanimo-icons-2/resume-mission.png',
+  '/app/assets/generated/cerbanimo-icons-and-nav-tray/settings.png',
+  '/app/assets/generated/cerbanimo-icons/connection-online.png',
+  '/app/assets/generated/cerbanimo-icons/state-blocked.png',
+  '/app/assets/generated/cerbanimo-icons/state-completed.png',
+  '/app/assets/generated/cerbanimo-icons/state-new-task.png',
+  '/app/assets/generated/cerbanimo-icons/state-ready-build.png',
+  '/app/assets/generated/cerbanimo-icons/state-reviewed.png',
+  '/app/assets/generated/cerbanimo-icons/state-system.png',
+  '/app/assets/generated/civweave-navigation-icons/arcade-play.png',
+  '/app/assets/generated/civweave-navigation-icons/civweave-journal.png',
+  '/app/assets/generated/civweave-navigation-icons/civweave-passport.png',
+  '/app/assets/generated/civweave-navigation-icons/civweave-route.png',
+  '/app/assets/generated/civweave-navigation-icons/weaveling-compass.png',
+  '/app/assets/generated/fellowfare-assets-2/favorites-pinboard.png',
+  '/app/assets/generated/fellowfare-assets/button-brass.png',
+  '/app/assets/guild-symbol.png',
+  '/app/assets/map-symbol-v1.png',
+  '/app/services/living-school/visual-assets/wave2/icons/lesson-book.png',
+  '/app/services/living-school/visual-assets/wave2/icons/progress-tree.png',
+  '/app/services/living-school/visual-assets/wave2/rewards/xp-acorn.png',
 ];
 const REQUIRED_CIVWEAVE_BOOT=[
   '/app/pwa-start-v436.html',

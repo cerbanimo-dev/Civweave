@@ -85,7 +85,7 @@ test('all utility actions remain inside the reserved dock through repeated mount
   for(let i=0;i<20;i++)assert.equal(h.api.ensureMounted(),true);
   assert.equal(h.utilities.children.filter(node=>node.id===actions.id).length,1,'remount must preserve one action group');
   assert.equal(h.utilities.children[0],actions);
-  assert.match(actions.innerHTML,/Find nearby Guilds/);assert.match(actions.innerHTML,/Open Guild Map/);
+  assert.match(actions.innerHTML,/Find nearby Guilds/);assert.doesNotMatch(actions.innerHTML,/data-cw-persistent-action="map"/,'Map remains in More so the direct row has four large controls');assert.match(navigationSource,/id:'map',label:'Guild map'/);
   assert.doesNotMatch(actions.innerHTML,/data-cw-persistent-action="(?:survival|starling)"/,'Less frequent tools belong in the existing shortcuts menu');
   assert.equal(typeof h.api.openStarling,'function','The Collective remains available through shared shortcuts');
   h.api.openMap();h.api.openSurvival();

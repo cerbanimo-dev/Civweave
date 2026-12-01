@@ -42,6 +42,43 @@ test('all five lanes open the same semantic preview without spending or creating
   assert.equal(app.events.filter(event=>event.type==='civweave:arcade-opened').length,5);
 });
 
+test('picture-led entry shows the exact spend, familiar currency art, and one Play control with few visible words',async t=>{
+  const app=fixture(t);await app.fund();app.open();
+  const dialog=app.w.document.getElementById('cw-arcade-v1');
+  const cost=dialog.querySelector('[data-arcade-entry-cost]');
+  assert.ok(cost,'The entry cost must stay visible beside Play.');
+  assert.match(cost.getAttribute('aria-label'),/Spend 1 Acorn and 1 Button/);
+  assert.equal(cost.querySelector('[data-arcade-cost="acorn"] b').textContent,'1');
+  assert.equal(cost.querySelector('[data-arcade-cost="button"] b').textContent,'1');
+  assert.equal(cost.querySelector('[data-arcade-cost="acorn"] img').getAttribute('src'),'/app/services/living-school/visual-assets/wave2/rewards/xp-acorn.png');
+  assert.equal(cost.querySelector('[data-arcade-cost="button"] img').getAttribute('src'),'/app/assets/generated/fellowfare-assets/button-brass.png');
+  const play=dialog.querySelector('[data-arcade-action="start"]');
+  assert.equal(play.textContent.trim(),'Play');assert.match(play.getAttribute('aria-label'),/Spend 1 Acorn and 1 Button/);
+  assert.equal(play.querySelector('img').getAttribute('src'),'/app/assets/generated/civweave-navigation-icons/arcade-play.png');
+  assert.equal(dialog.querySelectorAll('[data-arcade-action="start"]').length,1);
+  assert.equal(app.ledger.readLedger().entries.filter(row=>row.sourceKind==='arcade').length,0);
+  const visible=dialog.cloneNode(true);for(const node of visible.querySelectorAll('.cw-arcade-sr-only,[hidden]'))node.remove();
+  const textNodes=app.w.document.createTreeWalker(visible,app.w.NodeFilter.SHOW_TEXT);let node,words=0;
+  while(node=textNodes.nextNode())words+=(node.textContent.match(/\p{L}+/gu)||[]).length;
+  assert.ok(words<=10,'The funded entry preview must not require reading a paragraph.');
+  assert.match(dialog.querySelector('#cw-arcade-instructions').textContent,/Find all six pairs/);
+  assert.match(dialog.querySelector('#cw-arcade-instructions').textContent,/does not award currency/);
+});
+
+test('instructions are spoken only on request through the shared guide voice and never spend currency',async t=>{
+  const app=fixture(t),spoken=[];
+  app.w.CivweaveFamilyNavigationV178={readAloud:async(text,options)=>{spoken.push({text,options});return true}};
+  await app.fund();app.open('living-school');
+  assert.equal(spoken.length,0,'Opening a lane must not begin audio.');
+  const before=app.ledger.readLedger().entries.length;
+  await app.click('[data-arcade-action="listen"]');
+  assert.equal(spoken.length,1);assert.match(spoken[0].text,/Spend 1 Acorn and 1 Button/);assert.equal(spoken[0].options.guide,'living-school');
+  assert.equal(app.ledger.readLedger().entries.length,before);assert.equal(app.api.snapshot('living-school'),null);
+  await app.click('[data-arcade-action="start"]');const paidCount=app.ledger.readLedger().entries.length;
+  await app.click('[data-arcade-action="listen"]');
+  assert.match(spoken[1].text,/Entry paid/);assert.equal(app.ledger.readLedger().entries.length,paidCount);
+});
+
 test('explicit fee entry starts a playable round and close/reopen resumes the same paid board',async t=>{
   const app=fixture(t);await app.fund();app.open();const before=app.ledger.readLedger().entries.length;
   await app.click('[data-arcade-action="start"]');const session=app.api.snapshot('civweave');
@@ -70,7 +107,7 @@ test('matching all pairs completes a local round without earning currency or aut
   const before=app.values.get(ledgerKey),session=app.api.snapshot('living-school');
   for(const value of new Set(session.cards))for(const index of session.cards.map((card,index)=>card===value?index:-1).filter(index=>index>=0))await app.click(`[data-arcade-card="${index}"]`);
   const completed=app.api.snapshot('living-school');assert.equal(completed.status,'complete');assert.equal(completed.moves,6);assert.equal(completed.matched.length,12);
-  assert.match(app.text(),/All six pairs/);assert.equal(app.values.get(ledgerKey),before);assert.match(app.text(),/Another round/);
+  assert.match(app.text(),/All six pairs/);assert.equal(app.values.get(ledgerKey),before);assert.match(app.w.document.querySelector('[data-arcade-action="start"]').getAttribute('aria-label'),/Another round.*Spend 1 Acorn and 1 Button/);
 });
 
 test('the initial session must be stored before spending and a failed save leaves balances intact',async t=>{

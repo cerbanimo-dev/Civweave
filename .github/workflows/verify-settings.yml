@@ -66,12 +66,14 @@ jobs:
         with:
           node-version: 22
           cache: npm
-      - name: Install locked Render-equivalent production dependencies
-        run: npm ci --omit=dev --no-audit --no-fund
+      - name: Install locked Render-equivalent build dependencies
+        run: npm ci --include=dev --no-audit --no-fund
       - name: Verify clean-room AI settings
         run: node scripts/verify-ai-settings-cleanroom-v188.mjs
       - name: Run Render-equivalent release build
         run: npm run build:release
+      - name: Remove build-only dependencies before production packaging
+        run: npm prune --omit=dev --no-audit --no-fund
       - name: Build Cloudflare Pages package
         run: node scripts/build-cloudflare-pages.mjs
       - name: Verify packaged single-owner Settings files

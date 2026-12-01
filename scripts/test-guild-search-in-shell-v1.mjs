@@ -40,8 +40,18 @@ function fixture(t,{lobby=true,symbol=true,failResource='',html=shell}={}){
   };
   if(lobby)window.eval(lobbySource);if(symbol)window.eval(symbolSource);
   t.after(async()=>{for(const observer of observers)observer.disconnect();intervals.clear();await flush();window.close()});
-  return{window,requests,intervals,errors,get locationCalls(){return locationCalls},get joins(){return joins}};
+  return{window,requests,intervals,errors,get locationCalls(){return locationCalls},get joins(){return joins},get observerCount(){return observers.length}};
 }
+
+test('Guild access leaves source-rendered icons, labels and navigation ownership intact',async t=>{
+  const h=fixture(t,{lobby:false,symbol:false,html:'<main><button data-cw-civweave-nav="guilds"><img src="/own-guild.svg" alt="">Guilds</button><button data-cw-civweave-nav="map"><img src="/own-map.svg" alt="">Map</button><div id="cw-human-message-launcher-v1"><span class="cw-human-face">Chat</span></div></main>'});
+  const {window}=h,before=window.document.body.innerHTML;
+  window.eval(symbolSource);await flush();
+  assert.equal(window.document.body.innerHTML,before,'Loading Guild access must not repair another renderer after paint.');
+  assert.equal(h.observerCount,0,'Guild access must not watch later pages or frames for presentation rewrites.');
+  window.CivweaveGuildSymbolV1.refresh();
+  assert.equal(window.document.body.innerHTML,before,'Refreshing Guild state must affect only its own open access dialog.');
+});
 
 test('nearby Guild search mounts the canonical lobby in a persistent shell without a main element',async t=>{
   const h=fixture(t),{window}=h;

@@ -1,7 +1,7 @@
 (()=>{
 'use strict';
 
-const VERSION='1.0.163';
+const VERSION='1.0.164';
 const REVISION='browser-install-boundary-v228-ios-webview-session-v1-ledger-contract-v1-moss-capability-eager-v1-moss-plan-approval-button-v1';
 const params=new URLSearchParams(location.search);
 const requestedRelease=/^\d+\.\d+\.\d+$/.test(params.get('version')||'')?params.get('version'):VERSION;
@@ -48,7 +48,7 @@ const QUEST_VEIL_LEDGER_GATE='/app/quest-veil-ledger-gate-v1.js';
 const SYSTEM_RADIO_AGENT='/app/system-radio-agent-v233.js';
 const RADIO_SAFE_STATIONS='/app/radio-safe-stations-v1.js';
 const RADIO_TRACK_SUGGESTIONS='/app/radio-track-suggestions-v240.js';
-const EXPERIENCE_SCRIPT_REVISIONS=Object.freeze({[HOST_NODE_SESSION]:'1.0.138-first-guild-continuation','/app/shared-review-surface-v234.js':'1.0.7-map-focus-review',[CANONICAL_REWARD_LEDGER]:'2.2.0-atomic-burns',[THEMED_SYSTEM_NAV]:'1.1.0-mascot-arcade',[SETTINGS_GATEWAY]:'1.0.142-settings-v324-guild-generation',[SYSTEM_RADIO_AGENT]:'1.2.1-mobile-music-launcher-v1',[RADIO_SAFE_STATIONS]:'1.1.1-direct-audio-v1',[RADIO_TRACK_SUGGESTIONS]:'1.6.1-direct-audio-v1',[MOSS_PLAN_APPROVAL_BUTTON]:'1.1.2-manual-approved-plan-selection',[UNIFIED_CHAT_SYSTEM]:'1.2.21-guild-content-generation'});
+const EXPERIENCE_SCRIPT_REVISIONS=Object.freeze({[HOST_NODE_SESSION]:'1.0.138-first-guild-continuation','/app/shared-review-surface-v234.js':'1.0.7-map-focus-review',[CANONICAL_REWARD_LEDGER]:'2.2.0-atomic-burns',[THEMED_SYSTEM_NAV]:'1.2.0-picture-navigation',[SETTINGS_GATEWAY]:'1.0.142-settings-v324-guild-generation',[SYSTEM_RADIO_AGENT]:'1.2.1-mobile-music-launcher-v1',[RADIO_SAFE_STATIONS]:'1.1.1-direct-audio-v1',[RADIO_TRACK_SUGGESTIONS]:'1.6.1-direct-audio-v1',[MOSS_PLAN_APPROVAL_BUTTON]:'1.1.2-manual-approved-plan-selection',[UNIFIED_CHAT_SYSTEM]:'1.2.21-guild-content-generation'});
 const CANONICAL_PLAYLISTS='/app/canonical-playlists-v1.js';
 const RADIO_PLAYLIST_GOVERNANCE='/app/radio-playlist-governance-v1.js';
 const SHARED_REVIEW_SURFACE='/app/shared-review-surface-v234.js';

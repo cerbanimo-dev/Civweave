@@ -1,6 +1,6 @@
 (()=>{
 'use strict';
-const VERSION='1.2.0-essential-guild-map-actions';
+const VERSION='1.3.0-picture-guild-action';
 const NAV_ID='cw-themed-system-nav';
 const ACTIONS_ID='cw-persistent-shell-actions-v1';
 const STYLE_ID='cw-persistent-shell-actions-v1-style';
@@ -23,11 +23,11 @@ function installStyle(){
   const style=document.createElement('style');
   style.id=STYLE_ID;
   style.textContent=`
-#${NAV_ID} #${ACTIONS_ID}{grid-column:1/span 3;grid-row:1;min-width:0;display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch;gap:4px;pointer-events:auto}
-#${NAV_ID} #${ACTIONS_ID} button{all:unset;box-sizing:border-box;display:inline-flex!important;align-items:center;justify-content:center;gap:6px;min-width:0;min-height:36px;padding:4px 6px;border:1px solid #f2d88755;border-radius:8px;background:#ffffff0a;color:#fff4ce;font:700 12px/1.1 system-ui,sans-serif;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+#${NAV_ID} #${ACTIONS_ID}{grid-column:3;grid-row:1;min-width:0;display:grid!important;grid-template-columns:minmax(0,1fr);align-items:stretch;gap:4px;pointer-events:auto}
+#${NAV_ID} #${ACTIONS_ID} button{all:unset;box-sizing:border-box;display:inline-flex!important;align-items:center;justify-content:center;flex-direction:column;gap:2px;min-width:0;min-height:56px;padding:4px 6px;border:1px solid #f2d88755;border-radius:8px;background:#ffffff0a;color:#fff4ce;font:700 10px/1.1 system-ui,sans-serif;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 #${NAV_ID} #${ACTIONS_ID} button:hover,#${NAV_ID} #${ACTIONS_ID} button:focus-visible{border-color:#8af5d299;background:#8af5d217;outline:none}
-#${NAV_ID} #${ACTIONS_ID} img{display:block;width:18px;height:18px;object-fit:contain;flex:0 0 18px}
-@media(max-width:680px){#${NAV_ID} #${ACTIONS_ID} button{gap:4px;padding:4px;font-size:11px}#${NAV_ID} #${ACTIONS_ID} img{width:16px;height:16px;flex-basis:16px}}
+#${NAV_ID} #${ACTIONS_ID} img{display:block;width:34px;height:34px;object-fit:contain;flex:0 0 34px}
+@media(max-width:680px){#${NAV_ID} #${ACTIONS_ID} button{gap:2px;padding:2px;font-size:10px}#${NAV_ID} #${ACTIONS_ID} img{width:34px;height:34px;flex-basis:34px}}
 `;
   (document.head||document.documentElement).append(style);
 }
@@ -80,7 +80,7 @@ function bindNavObserver(nav){
 }
 function ensureMounted(){
   installStyle();bindLegacyRoutes();const nav=document.getElementById(NAV_ID);if(!nav){bindNavObserver(null);return false}bindNavObserver(nav);const utilities=nav.querySelector('.cw-nav-utilities');if(!utilities)return false;let actions=document.getElementById(ACTIONS_ID);if(actions){if(actions.parentElement!==utilities)utilities.prepend(actions);return true}
-  actions=document.createElement('div');actions.id=ACTIONS_ID;actions.setAttribute('role','group');actions.setAttribute('aria-label','Guild and map tools');actions.innerHTML=`<button type="button" data-cw-persistent-action="guilds" data-cw-civweave-nav="guilds" aria-label="Find nearby Guilds"><img src="${GUILD_SRC}" alt="" aria-hidden="true"><span>Guilds</span></button><button type="button" data-cw-persistent-action="map" data-cw-civweave-nav="map" aria-label="Open Guild Map"><img src="${MAP_SRC}" alt="" aria-hidden="true"><span>Map</span></button>`;actions.addEventListener('click',event=>{const action=event.target.closest?.('[data-cw-persistent-action]')?.dataset.cwPersistentAction;if(action==='guilds'){event.preventDefault();void openGuilds()}else if(action==='map'){event.preventDefault();openMap()}});utilities.prepend(actions);nav.dataset.persistentActions='guilds-map-all-systems-v2';return true
+  actions=document.createElement('div');actions.id=ACTIONS_ID;actions.setAttribute('role','group');actions.setAttribute('aria-label','Guilds');actions.innerHTML=`<button type="button" data-cw-persistent-action="guilds" data-cw-civweave-nav="guilds" aria-label="Find nearby Guilds"><img src="${GUILD_SRC}" alt="" aria-hidden="true"><span>Guilds</span></button>`;actions.addEventListener('click',event=>{const action=event.target.closest?.('[data-cw-persistent-action]')?.dataset.cwPersistentAction;if(action==='guilds'){event.preventDefault();void openGuilds()}else if(action==='map'){event.preventDefault();openMap()}});utilities.prepend(actions);nav.dataset.persistentActions='picture-guild-all-systems-v3';return true
 }
 const observer=new MutationObserver(records=>{if(records.some(record=>[...record.addedNodes,...record.removedNodes].some(node=>node?.nodeType===1&&(node.id===NAV_ID||node.querySelector?.(`#${NAV_ID}`)))))ensureMounted()});
 function boot(){bindLegacyRoutes();ensureMounted();const target=document.body||document.documentElement;observer.observe(target,{childList:true,subtree:false});for(const delay of [80,300,900,1800])setTimeout(ensureMounted,delay)}

@@ -99,3 +99,37 @@ test('a late response cannot become usable content after the member session chan
   release({ ok: true, json: async () => ({ text: 'Late content', model: '@cf/test/model' }) });
   await assert.rejects(call, /Guild|session|changed/i);
 });
+
+function pairedStoryGuild() {
+  return { guildId: 'story-guild', cloudAttached: true, primaryOrigin: 'https://story.example.test', membershipKey: 'test-story-membership', cloudFabric: { status: 'ready', aiEnabled: true, starterNodes: [{ nodeId: 'story-guild-a', publicOrigin: 'https://story.example.test/nodes/story-guild-a', runtime: 'cloudflare-workers-ai' }] } };
+}
+function cloudStoryRequest(overrides = {}) {
+  return { guildId: 'story-guild', purpose: 'starling-collective-cloud-pve-v1', config: { provider: 'cloudflare-workers-ai', allowLifetimeCredits: true }, allowLifetimeCredits: true, messages: [{ role: 'user', content: 'Play one fictional scene.' }], ...overrides };
+}
+test('explicit Starling cloud scenes stay on their paired Guild and always forbid lifetime credits', async t => {
+  const b = browser(t), router = b.win.CivweaveServerAIRouterV301;
+  b.win.localStorage.setItem('civweave.mobile-guild.v1', JSON.stringify(pairedStoryGuild()));
+  await assert.rejects(router.handle(cloudStoryRequest({ guildId: 'another-guild' })), /matching.*Guild/i);
+  assert.equal(b.calls.length, 0, 'A generic capacity session cannot substitute for the requested Guild');
+  const result = await router.handle(cloudStoryRequest());
+  assert.equal(result.result.status, 'success');
+  assert.equal(b.calls.length, 1);
+  assert.equal(b.calls[0].url.href, 'https://story.example.test/nodes/story-guild-a/api/ai/node/generate');
+  assert.equal(b.calls[0].options.headers.authorization, 'Bearer test-story-membership');
+  assert.equal(JSON.parse(b.calls[0].options.body).allowLifetimeCredits, false);
+  b.win.localStorage.removeItem('civweave.mobile-guild.v1');
+  await assert.rejects(router.handle(cloudStoryRequest()), /matching.*Guild/i);
+  assert.equal(b.calls.length, 1, 'Removing the pair cannot fall through to another paid route');
+});
+test('a cloud PvE response is discarded when its Guild pairing or membership changes in flight', async t => {
+  for (const replacement of [null, { ...pairedStoryGuild(), membershipKey: 'changed-membership' }, { ...pairedStoryGuild(), primaryOrigin: 'https://changed.example.test' }]) {
+    const b = browser(t); let release;
+    b.win.localStorage.setItem('civweave.mobile-guild.v1', JSON.stringify(pairedStoryGuild()));
+    b.defer(() => new Promise(resolve => { release = resolve; }));
+    const call = b.win.CivweaveServerAIRouterV301.handle(cloudStoryRequest());
+    if (replacement) b.win.localStorage.setItem('civweave.mobile-guild.v1', JSON.stringify(replacement));
+    else b.win.localStorage.removeItem('civweave.mobile-guild.v1');
+    release({ ok: true, json: async () => ({ text: 'Late scene', model: '@cf/test/model' }) });
+    await assert.rejects(call, /Guild.*session.*changed/i);
+  }
+});

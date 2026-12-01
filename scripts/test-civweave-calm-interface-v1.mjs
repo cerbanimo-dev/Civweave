@@ -11,7 +11,7 @@ const relocation=read('public/app/working-campus-home-relocation-v441.js');
 const onboarding=read('public/app/new-user-onboarding-v1.js');
 
 function fixture(t){
-  const dom=new JSDOM('<!doctype html><html data-civweave-system="civweave"><head></head><body><main class="app"><header class="top"><button id="brand-home">Civweave</button></header><button data-cw-onboarding-replay>Tour</button><aside class="guide"></aside></main><nav id="cw-themed-system-nav"><div class="cw-nav-utilities"></div></nav></body></html>',{url:'https://civweave.test/app/working-campus-v440.html',runScripts:'outside-only'});
+  const dom=new JSDOM('<!doctype html><html data-civweave-system="civweave"><head></head><body><main class="app"><header class="top"><button id="brand-home">Civweave</button></header><aside class="guide"><div class="guide-foot"><button data-cw-onboarding-replay>Tour</button></div></aside></main><nav id="cw-themed-system-nav"><div class="cw-nav-utilities"></div></nav></body></html>',{url:'https://civweave.test/app/working-campus-v440.html',runScripts:'outside-only'});
   const {window}=dom,queued=[];
   t.after(()=>window.close());
   Object.defineProperty(window.document,'readyState',{value:'complete',configurable:true});
@@ -107,7 +107,9 @@ test('the home menu holds existing discovery controls once and preserves their o
   const app=fixture(t),doc=app.window.document;
   const tour=doc.querySelector('[data-cw-onboarding-replay]');let visits=0;
   tour.addEventListener('click',()=>{visits++;assert.equal(doc.getElementById('cw-working-campus-home-menu-v1').hidden,true,'Close the menu before its existing Tour handler runs')});
-  doc.querySelector('main.app').insertAdjacentHTML('beforeend','<a href="/app/clear-signal-v1.html">Clear Signal</a><a href="/app/family-guardian-v1.html">Family safety</a><a href="/app/persistent-system-shell-v1.html?system=civweave&amp;nativePage=reader&amp;installed=1" target="_top">Read Maggieverse</a>');
+  doc.querySelector('.guide-foot').insertAdjacentHTML('beforeend','<a href="/app/clear-signal-v1.html">Clear Signal</a>');
+  doc.querySelector('main.app>header.top').insertAdjacentHTML('beforeend','<a class="cw-family-safety-link" href="/app/family-guardian-v1.html">Family safety</a>');
+  doc.querySelector('main.app').insertAdjacentHTML('beforeend','<div class="work-head"><a href="/app/persistent-system-shell-v1.html?system=civweave&amp;nativePage=reader&amp;installed=1" target="_top">Read Maggieverse</a></div>');
   app.window.eval(declutter);
   const menu=doc.getElementById('cw-working-campus-home-menu-v1');
   assert.equal(menu.querySelector('[data-cw-onboarding-replay]'),tour,'Move the existing control instead of creating a competing launcher');

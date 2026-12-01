@@ -88,7 +88,69 @@ test('a regular tap still navigates once through the persistent shell',t=>{
   assert.equal(opened.length,0);
 });
 
+test('persistent shell capture delegates every More Map picture to the shared map owner',t=>{
+  const {window,api}=fixture(t,{persistent:true}),frame=window.document.getElementById('cw-persistent-system-stage');
+  const initialFrame=frame.src,initialUrl=window.location.href;
+  let mapCalls=0;
+  window.CivweavePersistentShellActionsV1={openMap(){mapCalls++;return true}};
+  for(const system of systems){
+    api.openQuickMenu(system);
+    const menu=window.document.getElementById('cw-themed-system-nav-menu');
+    menu.querySelector('details').open=true;
+    menu.querySelector('[data-cw-nav-feature="map"]').click();
+    assert.equal(menu.hidden,true,'the shared menu closes after activation');
+  }
+  assert.equal(mapCalls,systems.length,'capture must reach the existing map action exactly once per click');
+  assert.equal(frame.src,initialFrame,'Map must not navigate a realm to an unsupported map feature');
+  assert.equal(window.location.href,initialUrl,'Map delegation must not create a bogus realm history entry');
+  assert.ok(window.CivweavePersistentSystemShellV1.sharedQuickFeatures.includes('map'));
+});
+
+test('persistent shell capture keeps Read on its native reader page',t=>{
+  const {window,api}=fixture(t,{persistent:true});
+  api.openQuickMenu('civweave');
+  const menu=window.document.getElementById('cw-themed-system-nav-menu');
+  menu.querySelector('details').open=true;
+  menu.querySelector('[data-cw-nav-feature="reader"]').click();
+  const target=new URL(window.document.getElementById('cw-persistent-system-stage').src);
+  assert.equal(target.pathname,'/app/maggieverse-reader.html');
+  assert.equal(target.searchParams.get('embed'),'1');
+  assert.equal(target.searchParams.get('persistentShell'),'1');
+  assert.equal(target.searchParams.get('feature'),null,'Reader is a native page, not a campus feature');
+  assert.equal(new URL(window.location.href).searchParams.get('nativePage'),'reader');
+});
+
 test('arcade assets are packaged for optional offline play',()=>{
   const manifest=JSON.parse(read('public/app/offline-package-v208.json'));
   for(const path of ['/app/arcade-v1.js','/app/arcade-v1.css'])assert.ok([...manifest.seeds,...manifest.assets].includes(path),path);
+});
+
+test('picture controls expose Play and Tasks without a reading-dependent gesture',async t=>{
+  const {window,opened}=fixture(t,{persistent:true});
+  const play=window.document.querySelector('[data-cw-nav-direct="arcade"]');
+  const tasks=window.document.querySelector('[data-cw-nav-direct="guild-tasks"]');
+  for(const control of [play,tasks]){
+    assert.ok(control,'an everyday action must have a direct control');
+    assert.ok(control.querySelector('img'),'the action needs recognizable artwork');
+    assert.ok(control.getAttribute('aria-label'));
+  }
+  play.click();await Promise.resolve();await Promise.resolve();
+  assert.equal(opened.at(-1)?.system,'civweave');
+  window.CivweaveArcadeV1.close();tasks.click();
+  assert.match(window.document.getElementById('cw-persistent-system-stage').src,/civweave-guild-quest-v1/);
+});
+
+test('shortcut pictures keep clear accessible names and read only after an explicit request',async t=>{
+  const {window,api}=fixture(t),spoken=[];
+  window.CivweaveGuideVoiceV1={speak:async(text,options)=>{spoken.push({text,options});return true}};
+  api.openQuickMenu('civweave');
+  assert.deepEqual(spoken,[],'opening navigation must stay quiet');
+  const menu=window.document.getElementById('cw-themed-system-nav-menu');
+  for(const control of menu.querySelectorAll('[data-cw-nav-feature]')){
+    assert.ok(control.querySelector('img'),control.textContent);
+    assert.ok(control.getAttribute('aria-label'),control.textContent);
+  }
+  menu.querySelector('[data-cw-nav-listen]').click();await Promise.resolve();
+  assert.equal(spoken.length,1);assert.equal(spoken[0].options.explicit,true);
+  assert.equal(menu.hidden,false,'listening should leave the pictures available');
 });

@@ -24,7 +24,7 @@ test('public edition exactly mirrors the canonical HARMLESS.md source',()=>{
 test('a discoverable note is readable and append-only',async()=>{
   const store=storage();
   const notebook=createHarmlessNotebook({storage:store,readSource:async()=> '# HARMLESS.md\n\nA fictional beginning.\n',now:()=>new Date('2026-11-01T10:00:00Z').toISOString(),newId:()=> 'entry-1'});
-  assert.match(await notebook.read(),'A fictional beginning');
+  assert.match(await notebook.read(),/A fictional beginning/);
   assert.deepEqual(notebook.entries(),[]);
   const first=await notebook.append({name:'Lantern',subject:'Another staircase',body:'We build rooms, not thrones.'});
   assert.equal(first.name,'Lantern');

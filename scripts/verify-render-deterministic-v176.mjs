@@ -11,7 +11,7 @@ const [renderSource,packageSource,versionSource]=await Promise.all([
 const pkg=JSON.parse(packageSource),canonicalVersion=versionSource.trim();
 const assert=(condition,message)=>{if(!condition)throw new Error(message)};
 
-assert(/buildCommand:\s*\|[\s\S]*npm install --omit=dev --no-audit --no-fund[\s\S]*npm run build:release/.test(renderSource),'Render must install production dependencies and run the release build.');
+assert(/buildCommand:\s*\|\s*set -e\s+[\s\S]*npm ci --include=dev --no-audit --no-fund[\s\S]*npm run build:release[\s\S]*npm prune --omit=dev --no-audit --no-fund/.test(renderSource),'Render must install locked build dependencies, verify the release, then prune development dependencies before startup.');
 assert(/startCommand:\s*npm start/.test(renderSource),'Render start command must remain npm start.');
 for(const forbidden of ['stage-transformers-assets','ensure-minilm-model','@huggingface/transformers','transformer:stage','transformer:model']){
   assert(!renderSource.includes(forbidden),`Render configuration must delegate runtime staging to package scripts instead of hard-coding: ${forbidden}`);
@@ -26,7 +26,7 @@ const approvedDependencyNames=['@huggingface/transformers','onnxruntime-web'].so
 assert(JSON.stringify(productionDependencyNames)===JSON.stringify(approvedDependencyNames),'Normal npm install must contain exactly the two approved local-AI runtime dependencies.');
 assert(pkg.dependencies?.['onnxruntime-web']==='1.27.0','Normal npm install must pin onnxruntime-web to 1.27.0.');
 assert(pkg.dependencies?.['@huggingface/transformers']==='3.8.1','Normal npm install must pin @huggingface/transformers to 3.8.1.');
-assert(!pkg.devDependencies||Object.keys(pkg.devDependencies).length===0,'Render production builds must not install development dependencies.');
+assert(Object.keys(pkg.devDependencies||{}).every(name=>!productionDependencyNames.includes(name)), 'Build-only test dependencies must not become production dependencies.');
 
 assert(String(pkg.scripts?.['transformer:install']||'').includes('npm install --no-save --ignore-scripts @huggingface/transformers@3.8.1'),'Manual Transformer runtime installation must remain pinned and ignore package scripts.');
 assert(String(pkg.scripts?.prestart||'').includes('stage-onnxruntime-web-assets.mjs'),'Normal startup must stage the pinned ONNX Runtime Web browser assets.');
@@ -46,7 +46,7 @@ for(const name of ['check','build:release','start','prestart']){
 console.log(JSON.stringify({
   ok:true,
   version:canonicalVersion,
-  renderBuild:'npm install --omit=dev && npm run build:release',
+  renderBuild:'npm ci --include=dev && npm run build:release && npm prune --omit=dev',
   node:'22.x',
   normalDependencyCount:productionDependencies.length,
   fixedRuntimeDependency:'onnxruntime-web@1.27.0',

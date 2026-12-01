@@ -209,6 +209,27 @@ test('task cards show compact member identities while native disclosures preserv
   }finally{recipient.close();sender?.close()}
 });
 
+test('a task opens as pictures with explicit read-aloud and no automatic progress or microphone action',async()=>{
+  const service=fixtureService();
+  const publication=(await service.execute(session.userId,'publish',{quest:draft,expectedRevision:0})).publication;
+  await service.execute(session.userId,'assign',{requestId:'picture-task-fixture',publicationId:publication.id,expectedPublicationRevision:1,pathIndex:0,stepIndex:0,recipientUserId:'fictional-second-member'});
+  const b=await browser({service,userId:'fictional-second-member',drafts:[],startupQuery:'?tasks=1'}),spoken=[];
+  try{
+    b.win.CivweaveFamilyNavigationV178={readAloud:async text=>{spoken.push(text);return true}};
+    assert.equal(b.win.document.querySelector('#cerbanimo-intention-landscape').dataset.view,'tasks');
+    const card=b.win.document.querySelector('[data-task-request]');
+    assert.ok(card.querySelector('img[data-task-picture]'));
+    assert.equal(card.querySelector('.cil-task-details').open,false);
+    const start=card.querySelector('[data-task-status="in-progress"]');
+    assert.ok(start.querySelector('img'));assert.match(start.getAttribute('aria-label'),/Start/);
+    assert.equal(spoken.length,0);
+    await b.click('[data-quest-action="listen-task"]');
+    assert.match(spoken[0],/Inspect the fictional joint/);
+    assert.equal(b.requests.filter(row=>row.options.method==='POST').length,0,'listening must not report progress');
+    assert.equal((await service.execute('fictional-second-member','tasks',{})).tasks[0].status,'pending');
+  }finally{b.close()}
+});
+
 test('a map submission URL waits for its actual Guild board and never loops or posts on an unavailable board',async()=>{
   const b=await browser({startupQuery:'?submitQuest='+draft.id,rejectList:true});try{await flush();assert.match(b.win.document.body.textContent,/Fictional board is unavailable/);assert.equal(b.requests.filter(row=>row.url.pathname==='/api/node/quests').length,1);assert.equal(b.requests.some(row=>row.options.method==='POST'),false)}finally{b.close()}
   const ready=await browser({startupQuery:'?submitQuest='+draft.id});try{await flush();assert.equal(ready.win.document.querySelector('[data-quest-draft]')?.value,draft.id);assert.equal(ready.requests.some(row=>row.options.method==='POST'),false);assert.equal(ready.win.CivweaveGuildQuestTrackerV1.openSubmission(draft.id+'x'.repeat(180)),false)}finally{ready.close()}
@@ -333,7 +354,7 @@ test('hostile Quest titles stay inert and shared map completion is explicitly me
   const service=fixtureService(),hostile=structuredClone(draft);hostile.plan.title='<img src=x onerror="globalThis.fixtureXss=true">';hostile.plan.paths[0].progress=[0];
   await service.execute(session.userId,'publish',{quest:hostile,expectedRevision:0});const b=await browser({service,drafts:[]});
   try{
-    await b.click('[data-advance="guild"]');assert.match(b.win.document.body.textContent,/<img src=x/);assert.equal(b.win.document.querySelector('img'),null);assert.equal(b.win.fixtureXss,undefined);
+    await b.click('[data-advance="guild"]');assert.match(b.win.document.body.textContent,/<img src=x/);assert.equal(b.win.document.querySelector('img[src="x"], [onerror]'),null);assert.equal(b.win.fixtureXss,undefined);
     await b.click('[data-advance="quest"]');assert.match(b.win.document.body.textContent,/member-reported/i);assert.doesNotMatch(b.win.document.body.textContent,/proof state/i);
   }finally{b.close()}
 });

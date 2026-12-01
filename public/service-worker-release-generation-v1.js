@@ -1,7 +1,7 @@
 'use strict';
 (()=>{
-const REVISION='release-generation-boundary-v11-first-guild-content';
-const CACHE='cw-live-runtime-release-generation-v7-20261201';
+const REVISION='release-generation-boundary-v12-picture-ui';
+const CACHE='cw-live-runtime-release-generation-v8-20261201-picture-ui';
 const CACHE_PREFIX='cw-live-runtime-release-generation-';
 const ORIGIN_CACHE_PREFIXES=Object.freeze([CACHE_PREFIX,'civweave-shell-','civweave-runtime-','civweave-offline-']);
 // Must not treat an unsigned/partial Guild cache as the origin's installed release.
@@ -167,7 +167,7 @@ const WARM_PATHS=Object.freeze([
   '/app/local-ai/browser-pack-import-worker-v1.js',
   '/app/local-ai/download-manager-v267.js',
   '/app/local-ai/download-policy-v278.js',
-  '/app/local-ai/gemma4-browser-pack-coherence-v1.js',
+  '/app/local-ai/gemma4-browser-pack-coherence-v2.js',
   '/app/local-ai/gemma4-litert-fast-extension-v1.js',
   '/app/local-ai/hardware-tier-ui-v278.js',
   '/app/local-ai/litert-gemma4-fast-runtime-v1.js',
@@ -184,7 +184,102 @@ const WARM_PATHS=Object.freeze([
   '/app/local-ai/small-model-policy-v283.js',
   '/app/local-ai/test-pulse-v269.js',
   '/app/local-ai/worker-v266.js',
-  '/app/local-chat-runtime-v295.js'
+  '/app/local-chat-runtime-v295.js',
+  // Picture navigation, task states, and explicit read-aloud travel with the UI.
+  '/app/shared/worldweaver-portable-reconcile-v1.mjs',
+  '/app/arcade-v1.js',
+  '/app/arcade-v1.css',
+  '/app/guide-voice-runtime-v1.js',
+  '/app/working-campus-v156.css',
+  '/app/working-campus-v156.js',
+  '/app/working-campus-v156.part1.txt',
+  '/app/working-campus-v156.part2.txt',
+  '/app/working-campus-v156.part3.txt',
+  '/app/working-campus-v156.part4.txt',
+  '/app/working-campus-home-declutter-v1.js',
+  '/app/weaveling-hub-v233.js',
+  '/app/action-board-v1.mjs',
+  '/app/action-board-v1.css',
+  '/app/shared/action-board-core-v1.mjs',
+  '/app/assets/ai/chat/kamiya-face-v255.webp',
+  '/app/assets/ai/chat/merlin-face-v255.webp',
+  '/app/assets/ai/chat/moss-face-v255.webp',
+  '/app/assets/ai/chat/rook-face-v255.webp',
+  '/app/assets/ai/chat/weaveling-face-v255.webp',
+  '/app/assets/ai/kamiya.png',
+  '/app/assets/ai/merlin.png',
+  '/app/assets/ai/moss.png',
+  '/app/assets/ai/rook.png',
+  '/app/assets/ai/weaveling.png',
+  '/app/assets/generated/cerbanimo-icons-2/add-create.png',
+  '/app/assets/generated/cerbanimo-icons-2/close.png',
+  '/app/assets/generated/cerbanimo-icons-2/confirm.png',
+  '/app/assets/generated/cerbanimo-icons-2/resume-mission.png',
+  '/app/assets/generated/cerbanimo-icons-and-nav-tray/settings.png',
+  '/app/assets/generated/cerbanimo-icons/connection-online.png',
+  '/app/assets/generated/cerbanimo-icons/state-blocked.png',
+  '/app/assets/generated/cerbanimo-icons/state-completed.png',
+  '/app/assets/generated/cerbanimo-icons/state-new-task.png',
+  '/app/assets/generated/cerbanimo-icons/state-ready-build.png',
+  '/app/assets/generated/cerbanimo-icons/state-reviewed.png',
+  '/app/assets/generated/cerbanimo-icons/state-system.png',
+  '/app/assets/generated/civweave-navigation-icons/arcade-play.png',
+  '/app/assets/generated/civweave-navigation-icons/civweave-journal.png',
+  '/app/assets/generated/civweave-navigation-icons/civweave-passport.png',
+  '/app/assets/generated/civweave-navigation-icons/civweave-route.png',
+  '/app/assets/generated/civweave-navigation-icons/weaveling-compass.png',
+  '/app/assets/generated/fellowfare-assets-2/favorites-pinboard.png',
+  '/app/assets/generated/fellowfare-assets/button-brass.png',
+  '/app/assets/guild-symbol.png',
+  '/app/assets/map-symbol-v1.png',
+  '/app/services/living-school/visual-assets/wave2/icons/lesson-book.png',
+  '/app/services/living-school/visual-assets/wave2/icons/progress-tree.png',
+  '/app/services/living-school/visual-assets/wave2/rewards/xp-acorn.png',
+  '/app/browser-connection-v1.js',
+  '/app/campus-background-download-v241.js',
+  '/app/document-lifecycle-v221.js',
+  '/app/guild-democratic-governance-v1.js',
+  '/app/guild-node-community-check-v1.js',
+  '/app/guild-owner-management-v1.js',
+  '/app/guild-symbol-v1.js',
+  '/app/headquarters-starling-funding-v1.js',
+  '/app/japanese-mode-v1.js',
+  '/app/japanese-shell-copy-v1.js',
+  '/app/local-ai/local-generation-model-policy-v1.js',
+  '/app/local-ai/model-performance-observer-v1.js',
+  '/app/merlinites-semantic-planner-v164.js',
+  '/app/mobile-ai-hardening-v302.js',
+  '/app/model-settings-controller-v173.js',
+  '/app/new-user-onboarding-v1.css',
+  '/app/new-user-onboarding-v1.js',
+  '/app/open-learning-media-cache-v1.mjs',
+  '/app/platform-experience-v160.js',
+  '/app/radio-safe-stations-v1.js',
+  '/app/radio-track-suggestions-v240.js',
+  '/app/release-version-v2.js',
+  '/app/settings-local-route-v327.js',
+  '/app/shared-review-surface-v234.js',
+  '/app/shared/guide-outcome-scene-v1.css',
+  '/app/shared/guide-outcome-scene-v1.js',
+  '/app/system-interface-v157.css',
+  '/app/system-radio-agent-v233.js',
+  '/app/working-campus-home-relocation-v441.js',
+  '/app/working-campus-topbar-v243.js',
+  '/app/working-campus-v156.part5.txt',
+  // The direct Tasks route and arcade entry must remain usable after signed cutover.
+  '/app/civweave-guild-quest-v1.html',
+  '/app/civweave-ledger-contract-v1.js',
+  '/app/install-boundary-v146.js',
+  '/app/family-shell-v104.css',
+  '/app/family-shell-v104.js',
+  '/app/platform-stability-v159.css',
+  '/app/platform-stability-v159.js',
+  '/app/mobile-regression-v170.css',
+  '/app/mobile-regression-v170.js',
+  '/app/local-first-policy-v131.js',
+  '/app/maggieverse-reader.html',
+  '/app/shared/maggieverse-reader-core.mjs',
+  '/app/shared/maggieverse-reader-library.mjs',
 ]);
 const normalized=value=>{
   if(Array.isArray(value))return value.map(normalized);
@@ -374,6 +469,7 @@ async function buildTrust(bundle={}){
 }
 function ownedRuntimePath(pathname){
   if(pathname==='/'||pathname==='/index.html'||pathname==='/offline.html'||pathname==='/app/')return true;
+  if(WARM_PATHS.includes(pathname)&&/\.(?:png|webp|jpe?g|svg)$/i.test(pathname))return true;
   return OWNED_PREFIXES.some(prefix=>pathname.startsWith(prefix))&&TEXT_ASSET.test(pathname);
 }
 function releaseAssetPath(value){
@@ -405,6 +501,7 @@ function cacheKey(pathname){return new Request(new URL(pathname,self.location.or
 function valid(response,pathname){
   if(!response?.ok)return false;
   const type=String(response.headers.get('content-type')||'').toLowerCase();
+  if(/\.(?:png|webp|jpe?g|svg)$/i.test(pathname))return type.startsWith('image/');
   if(/\.html?$/i.test(pathname))return type.includes('text/html')||!type;
   if(/\.(?:m?js)$/i.test(pathname))return !type.includes('text/html');
   if(/\.css$/i.test(pathname))return !type.includes('text/html');

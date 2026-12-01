@@ -1,6 +1,6 @@
 {
   "name": "civweave-host-node-hub",
-  "version": "1.0.163",
+  "version": "1.0.164",
   "private": true,
   "description": "Install-only Civweave device package with deterministic local operation, local sovereignty, and optional connected AI providers.",
   "type": "module",
@@ -57,7 +57,7 @@
     "build:install": "node scripts/sync-harmless-notebook-v1.mjs && bash scripts/build-install-artifacts.sh",
     "build:release": "npm run minilm:fixed-model:pull && npm run transformer:stage && npm run check && npm run build:install",
     "audit:production": "npm audit --omit=dev --audit-level=high",
-    "check:release-discipline": "node scripts/verify-release-contract.mjs && node scripts/verify-root-hygiene.mjs && node scripts/verify-version-policy.mjs --self-test && node scripts/verify-canonical-launch-release.mjs",
+    "check:release-discipline": "node scripts/verify-release-contract.mjs && node scripts/verify-root-hygiene.mjs && node scripts/verify-version-policy.mjs --self-test && node scripts/verify-canonical-launch-release.mjs && node --test scripts/test-release-version-sync-v1.mjs",
     "release:materialize": "node scripts/materialize-canonical-release.mjs",
     "check:canonical-release": "node scripts/verify-canonical-launch-release.mjs",
     "test:open-learning-media": "node scripts/test-open-learning-media-runtime-v1.mjs && python scripts/test-open-learning-media-harvest-v1.py",
@@ -65,7 +65,7 @@
     "test:survival": "node --test scripts/test-survival-mode-v1.mjs",
     "check:runtime": "node scripts/verify-generation-lifecycle-v1.mjs && node scripts/verify-local-generation-model-policy-v1.mjs && node --test scripts/test-runtime-recovery-v1.mjs scripts/test-reward-receiver-startup-v1.mjs scripts/test-five-system-pages-worker-v1.mjs scripts/test-cerbanimo-startup-v1.mjs scripts/test-persistent-shell-first-frame-rescue-v1.mjs scripts/test-generation-takeover-cache-v1.mjs scripts/test-persistent-human-chrome-v1.mjs scripts/test-chat-observer-work-v1.mjs scripts/test-chat-chrome-layout-v1.mjs scripts/test-navigation-dock-v1.mjs scripts/test-release-navigation-response-v1.mjs scripts/test-minilm-routing-deadline-v1.mjs && npm run test:desktop-pwa && npm run test:browser-connection",
     "test:browser-connection": "node --test scripts/test-browser-connection-v1.mjs",
-    "test:desktop-pwa": "node scripts/verify-desktop-civweave-boot-v1.mjs && node --test scripts/test-installer-observer-quiescence-v1.mjs scripts/test-pwa-start-bounded-launch-v1.mjs scripts/test-release-storage-boundary-v1.mjs && node --test scripts/test-civweave-simple-entry-v1.mjs scripts/test-civweave-calm-interface-v1.mjs",
+    "test:desktop-pwa": "node scripts/verify-desktop-civweave-boot-v1.mjs && node --test scripts/test-installer-observer-quiescence-v1.mjs scripts/test-pwa-start-bounded-launch-v1.mjs scripts/test-release-storage-boundary-v1.mjs && node --test scripts/test-civweave-simple-entry-v1.mjs scripts/test-civweave-calm-interface-v1.mjs scripts/test-working-campus-picture-home-v1.mjs scripts/test-guide-voice-context-v1.mjs",
     "verify:mobile-qwen-gguf": "node scripts/verify-mobile-qwen-gguf-primary-v1.mjs",
     "test:starling-collective": "node --test scripts/test-starling-collective-v1.mjs",
     "test:starling-tools": "node --test scripts/test-starling-collective-tools-v1.mjs",
@@ -87,7 +87,7 @@
     "test:first-guild-experience": "node --test scripts/test-mobile-guild-continuation-v1.mjs scripts/test-guild-generation-selection-v1.mjs scripts/test-intention-planner-read-v1.mjs scripts/test-weaveling-portable-experience-v1.mjs scripts/test-commons-between-generation-v1.mjs scripts/test-family-local-generation-loader-v1.mjs"
   },
   "overrides": {
-    "sharp": "0.35.3"
+    "sharp": "0.35.5"
   },
   "devDependencies": {
     "fake-indexeddb": "6.0.0",
