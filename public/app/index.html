@@ -55,6 +55,11 @@
     #guild-setup-card .guild-tools summary{width:max-content;max-width:100%;margin:auto;padding:7px;cursor:pointer;color:#bce7e6}
     #guild-setup-card .guild-tools[open]{text-align:start;overflow-wrap:anywhere}
     #guild-setup-card .guild-tools a{display:inline-block;padding:7px;color:#bce7e6}
+    .cw-hub-gate-icon{width:32px;height:32px;color:#a9fff0;vertical-align:-.22em;filter:drop-shadow(0 0 7px #8abbed7a)}
+    [data-civweave-hub-tools-gate] h3{display:flex;align-items:center;gap:.5em;margin:.2rem 0 .5rem}
+    [data-civweave-hub-tools-status]:empty{display:none}
+    #guild-setup-card [data-civweave-guild-tools-mount] .cw-host-node-lobby{padding:12px;margin:.75rem 0}
+    #guild-setup-card [data-civweave-guild-tools-mount] .cw-host-node-search{padding:10px}
     #guild-setup-card .mobile-guild-form{margin:8px 0 0}
     #guild-setup-card .mobile-guild-form textarea{min-height:56px}
     #guild-setup-card :is(input,textarea){box-sizing:border-box;font-size:16px}
@@ -210,6 +215,7 @@
       <p id="guild-advanced-details" hidden></p>
       <p id="guild-tools-member-note" hidden>Signing in uses an available Citizen seat or restores your membership.</p>
       <a class="gauntlet-link" href="/host-local-anchor.html?source=downloads"><svg class="gauntlet-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 3h18v13H3zM8 21h8m-4-5v5"/></svg> Desktop / Pi</a>
+      <div data-civweave-guild-tools-mount></div>
     </details>
   </section>
 
@@ -280,6 +286,8 @@
     // route uses the same controls but has no disclosures to open or scroll past.
     const gateway=card.closest('.gateway');
     card.classList.remove('guild-host-card');
+    const mount=card.querySelector?.('[data-civweave-guild-tools-mount]');
+    if(mount){for(const selector of ['[data-civweave-hub-tools-gate]','#cw-host-node-lobby']){const element=document.querySelector(selector);if(element&&element.parentElement!==mount)mount.append(element)}}
     if(gateway){if(card.parentNode!==gateway||gateway.firstElementChild!==card)gateway.prepend(card)}
   }
   if(document.documentElement.dataset.guildFocus==='true')focusInstaller();
