@@ -1,0 +1,106 @@
+{
+  "ok": true,
+  "sourceCommit": "65c39155b1f1651c80b2f1994849a94003236e8e",
+  "sourceTree": "5900e472340791faf7df9d66d7dff2a03a7014e2",
+  "keeperBase": "19ae02d052d0585058de4d4631f3f57eb6f33006",
+  "exactCanonicalExports": 16,
+  "checkedModules": 12,
+  "localImports": 16,
+  "externalModules": [
+    "cloudflare:workers"
+  ],
+  "preservedCloudflareConfigExceptMainAndKeepVars": true,
+  "keepVars": true,
+  "preservedPackageExceptObsoleteUpdaterMetadata": true,
+  "workerName": "civweave-guild-cloud",
+  "bindings": [
+    {
+      "name": "GUILD_STATE",
+      "class_name": "CivweaveGuildEdgeState"
+    },
+    {
+      "name": "CAPACITY",
+      "class_name": "CivweaveGuildCapacityState"
+    },
+    {
+      "name": "NODES",
+      "class_name": "CivweaveGuildNodeState"
+    }
+  ],
+  "migrations": [
+    {
+      "tag": "v1",
+      "new_sqlite_classes": [
+        "CivweaveGuildEdgeState"
+      ]
+    },
+    {
+      "tag": "v2",
+      "new_sqlite_classes": [
+        "CivweaveGuildCapacityState",
+        "CivweaveGuildNodeState"
+      ]
+    }
+  ],
+  "ai": {
+    "binding": "AI"
+  },
+  "automaticCentralUpstream": false,
+  "canonicalPolicyCheck": "Guild partner-release policy verified.",
+  "approvedChangedPaths": [
+    ".civweave/sync-upstream.mjs",
+    ".github/workflows/bootstrap-civweave.yml",
+    ".github/workflows/civweave-auto-update.yml",
+    "README.md",
+    "civweave-update-heartbeat.json",
+    "civweave-update-lock.json",
+    "civweave-update.json",
+    "package.json",
+    "src/creator-provenance-entry.mjs",
+    "src/guild-bundles-v1.json",
+    "src/guild-capacity-progression-v1.mjs",
+    "src/guild-community-proof-v1.mjs",
+    "src/guild-democratic-governance-state-v1.mjs",
+    "src/guild-democratic-governance-v1.mjs",
+    "src/guild-neuron-flow-v1.mjs",
+    "src/guild-quest-publications-v1.mjs",
+    "src/guild-radio-schedule-v1.mjs",
+    "src/guild-starling-collective-v1.mjs",
+    "src/guild-starling-transport-v1.mjs",
+    "src/index.mjs",
+    "src/release-relay-entry.mjs",
+    "wrangler.jsonc"
+  ],
+  "pendingAgentEdits": false,
+  "preparedChangesAwaitingRootCommit": true,
+  "noUnexpectedRepositoryChanges": true,
+  "status": "prepared-not-published-or-deployed",
+  "repository": "CivweaveNNY/civweave-guild-cloud",
+  "patchFile": "2026-12-01-kamido-update.patch",
+  "patchSha256": "a38219bfed5c641ee86b6755e8dabe3454daf437312f3bd0718df93f761d9fe6",
+  "blocker": {
+    "source": "GitHub API",
+    "status": 403,
+    "message": "Resource not accessible by integration",
+    "action": "Create a Git tree in the keeper repository"
+  },
+  "deploymentRoute": "Existing keeper-owned Git to Cloudflare Workers Builds connection",
+  "dryRun": {
+    "ok": true,
+    "wrangler": "4.169.1",
+    "rawKiB": 210.75,
+    "gzipKiB": 50.89
+  },
+  "canonicalValidation": {
+    "tests": 698,
+    "syntaxFiles": 1694,
+    "mutationFree": true
+  },
+  "applicationInstructions": [
+    "Use an authorized owner-repository checkout at keeperBase with a clean working tree.",
+    "Run git apply --check on the patch before applying it.",
+    "Apply with git apply --index, review the staged diff, and commit on a dedicated branch.",
+    "Merge through the keeper repository and verify the Cloudflare Workers Builds check for the resulting commit."
+  ],
+  "ownerRecoveryLimitation": "A legacy browser lacking its owner key and pairing code needs an owner-held pairing credential for explicit recovery; shared membership credentials cannot grant owner access."
+}
