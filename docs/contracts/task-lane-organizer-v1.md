@@ -1,0 +1,6 @@
+# Task and learning organizer
+The existing Ready Now Action Board is the owner of local actions. Families can open Organize from that board or from Family safety → Organize my plan. New cards in that view use the local Action Board's capture path. Existing local actions and visible Quest steps can be ordered into Tasks and Learning without rewriting those steps or their status.
+
+Guild tasks → Organize opens the active signed-in member's already loaded **Sent** requests in the selected Guild. Guildkeepers can organize requests they sent, not inspect requests between other members. The organizer closes on lost or changed session. It cannot assign, cancel, report progress, earn rewards, change a guardian relationship, or open any other person's private tasks.
+
+Drag a card's grip within or across the two lanes. Tap the grip for Move up, Move down and Move to the other lane (also works by keyboard). Tap priority to cycle ○ Later, ◆ Soon, and ▲ Now; color and symbols reinforce the labels. Priority does not alter status, permissions, or deadlines. Saving layout stores only card IDs, order, lane and priority in this browser, scoped separately to local profile or Guild origin, Guild and sender. It is not shared with recipients or synced across devices. Nothing is published from this view.

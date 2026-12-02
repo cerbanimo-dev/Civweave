@@ -1,7 +1,8 @@
 import {ACTIONS_KEY,INTENTIONS_KEY,CAMPUS_KEY,VIEWS,normalizeAction,normalizeStore,mergeSavedPlans,projectBoard,selectActions} from './shared/action-board-core-v1.mjs';
+import {openTaskLaneOrganizer} from './shared/task-lane-organizer-v1.mjs';
 import {stagePortableActions} from './shared/worldweaver-portable-reconcile-v1.mjs';
 
-const VERSION='1.0.1-action-board-v1-picture-tools';
+const VERSION='1.0.2-action-board-v1-organize';
 const ID='cw-action-board-v1';
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const labels={inbox:'Inbox',next:'Ready',focus:'Focus',waiting:'Waiting',scheduled:'Scheduled',someday:'Someday',done:'Logbook'};
@@ -77,6 +78,21 @@ function render(){
   filter.querySelector('[name="energy"]').disabled=!['next','focus'].includes(view);
   dialog.querySelector('.cw-ab-count').textContent=actions.filter(x=>x.status==='next').length+' available action(s) · Personal actions are stored on this device';
 }
+function personalLaneSnapshot(){
+  const root=document.documentElement,account=String(root?.dataset.passportAccountId||document.body?.dataset.passportAccountId||'passport:local').trim().slice(0,180);
+  return {scope:'personal:'+account,rows:allActions().filter(row=>row.status!=='done').map(row=>({
+    id:row.key,title:row.title,lane:/^(living.school|learning)$/i.test(row.realm||row.context||'')?'learning':'tasks'
+  }))};
+}
+function addPersonalLaneCard(title,lane){
+  const store=readStore();if(store.actions.length>=1000)return '';
+  const now=new Date().toISOString(),id=globalThis.crypto.randomUUID();
+  store.actions.unshift(normalizeAction({id,title,context:lane==='learning'?'Learning':'',status:'next',createdAt:now,updatedAt:now},now));
+  return writeStore(store)?'personal:'+id:'';
+}
+function organize(launcher){
+  return openTaskLaneOrganizer({kind:'personal',snapshot:personalLaneSnapshot,addCard:addPersonalLaneCard,launcher});
+}
 function create(){
   if(dialog)return dialog;
   dialog=document.createElement('dialog');dialog.id=ID;dialog.setAttribute('aria-labelledby','cw-ab-title');
@@ -90,6 +106,7 @@ function create(){
     '<label>Start date <input type="date" name="startAt"></label><label>Due date <input type="date" name="dueAt"></label>'+
     '<label>Context <input name="context" maxlength="100" placeholder="Place or equipment"></label>'+
     '<label>Notes <input name="notes" maxlength="4000" placeholder="Any useful details"></label></div></details></form>'+
+    '<button type="button" class="cw-ab-primary" data-cw-ab-organize>≡ Organize</button>'+
     '<nav class="cw-ab-tabs" aria-label="Action views"></nav>'+
     '<div class="cw-ab-filter"><select name="time" aria-label="Available time"><option value="">Any duration</option><option value="15">15 minutes</option><option value="30">30 minutes</option><option value="60">60 minutes</option><option value="120">2 hours</option></select>'+
     '<select name="energy" aria-label="Available energy"><option value="">Any energy</option><option value="low">Low energy</option><option value="medium">Medium energy</option><option value="high">High energy</option></select>'+
@@ -97,6 +114,7 @@ function create(){
     '<section class="cw-ab-items" aria-live="polite"></section><p class="cw-ab-status" role="status"></p>'+
     '<p class="cw-ab-muted">Saved Quest beats are read-only here. To complete them or change their status, use their existing Quest workflow. Unestimated actions are excluded by time and energy filters.</p></div></div>';
   document.body.append(dialog);
+  dialog.querySelector('[data-cw-ab-organize]').addEventListener('click',event=>organize(event.currentTarget));
   dialog.querySelector('.cw-ab-close').addEventListener('click',()=>dialog.close());
   dialog.addEventListener('close',()=>{if(returnFocus?.isConnected)try{returnFocus.focus({preventScroll:true})}catch{}returnFocus=null});
   dialog.querySelector('.cw-ab-capture').addEventListener('submit',event=>{
@@ -179,7 +197,13 @@ function installMenuAction(){
     document.querySelector('#cw-working-campus-home-menu-v1 .cw-home-menu-close')?.click();open(button);
   });menu.insertBefore(button,menu.firstChild);
 }
-function boot(){installLauncher();installMenuAction();}
+let linkedOrganizerOpened=false;
+function boot(){
+  installLauncher();installMenuAction();
+  if(!linkedOrganizerOpened&&window===window.top&&location.pathname.startsWith('/app/working-campus-v440')&&new URLSearchParams(location.search).get('source')==='family-organize'){
+    linkedOrganizerOpened=true;organize(document.querySelector('#brand-home'));
+  }
+}
 addEventListener('storage',event=>{if([ACTIONS_KEY,INTENTIONS_KEY,CAMPUS_KEY].includes(event.key)&&dialog?.open)render()});
 addEventListener('civweave:home-menu-opened',boot);
 addEventListener('civweave:working-campus-surface-repaired',boot);

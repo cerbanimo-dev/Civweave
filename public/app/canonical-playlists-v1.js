@@ -2,7 +2,7 @@
 'use strict';
 if(globalThis.CivweaveCanonicalPlaylistsV1)return;
 
-const VERSION='1.1.0';
+const VERSION='1.2.0-community-local-v1';
 const SCHEMA='civweave.canonical-playlists.v1';
 const PROPOSAL_SCHEMA='civweave.canonical-playlist-proposal.v1';
 const TRACK_SCHEMA='civweave.canonical-track.v1';
@@ -208,16 +208,181 @@ async function loadLazyManifest(){const response=await fetch(OPEN_MUSIC_MANIFEST
 async function loadFamilyMusicPolicy(){const response=await fetch(FAMILY_MUSIC_POLICY,{cache:'force-cache'});if(!response.ok)throw new Error(`Cerbanimo family music policy returned ${response.status}.`);const policy=await response.json();if(policy?.schema!==RIGHTS_SCHEMA)throw new Error('Cerbanimo family music policy schema is invalid.');return policy}
 function exportQueue(){return{schema:'civweave.canonical-playlist-sync-queue.v1',exportedAt:now(),events:pendingSync()}}
 function read(){return copy(state)}
+
+/* Local community catalog is intentionally separate from the legacy external playlist archive. */
+const MUSIC_DB='civweave.community-music-v1';
+const LOCAL_PROFILE='passport:local';
+const AUDIO_LIMIT=24*1024*1024;
+const MUSIC_FORMATS=new Set(['audio/wav','audio/x-wav','audio/mpeg','audio/ogg','audio/opus','audio/webm','audio/mp4','audio/flac','audio/x-flac','audio/aac']);
+const DIGEST=/^sha256:([a-f0-9]{64})$/i;
+const LOCAL_TRACK_ID=/^community:[a-f0-9]{64}$/;
+let communityDbPromise=null;
+function accountFromDocument(doc){
+  return clean(doc?.documentElement?.dataset?.passportAccountId||doc?.body?.dataset?.passportAccountId,180);
+}
+function linkedMusicAccount(win){
+  const api=win?.CivweaveHubPassportAccountV1;
+  return api?.identity?.()?.userId?clean(api.current?.()?.accountId,180):'';
+}
+function communityMusicAccount(){
+  try{
+    const current=accountFromDocument(globalThis.document);if(current)return current;
+    const parent=globalThis.parent;
+    if(parent&&parent!==globalThis&&parent.location?.origin===globalThis.location?.origin){
+      const shell=accountFromDocument(parent.document);if(shell)return shell;
+      const parentAccount=linkedMusicAccount(parent);if(parentAccount)return parentAccount;
+    }
+    const localAccount=linkedMusicAccount(globalThis);if(localAccount)return localAccount;
+  }catch{}
+  return LOCAL_PROFILE;
+}
+function openMusicDb(){
+  if(communityDbPromise)return communityDbPromise;
+  communityDbPromise=new Promise((resolve,reject)=>{
+    const dbRequest=globalThis.indexedDB?.open?.(MUSIC_DB,1);
+    if(!dbRequest){reject(new Error('Community music storage is unavailable on this device.'));return}
+    dbRequest.onerror=()=>reject(dbRequest.error||new Error('Could not open community music storage.'));
+    dbRequest.onblocked=()=>reject(new Error('Close other Civweave tabs to open community music storage.'));
+    dbRequest.onupgradeneeded=()=>{
+      const db=dbRequest.result;
+      const tracks=db.createObjectStore('tracks',{keyPath:'id'});
+      tracks.createIndex('createdAt','createdAt');
+      db.createObjectStore('audio',{keyPath:'id'});
+      const votes=db.createObjectStore('votes',{keyPath:['account','id']});
+      votes.createIndex('account','account');
+    };
+    dbRequest.onsuccess=()=>{
+      const db=dbRequest.result;
+      db.onversionchange=()=>{db.close();communityDbPromise=null};
+      resolve(db);
+    };
+  }).catch(error=>{communityDbPromise=null;throw error});
+  return communityDbPromise;
+}
+function finishMusicTx(tx){
+  const settled=new Promise((resolve,reject)=>{
+    tx.oncomplete=resolve;
+    tx.onabort=()=>reject(tx.error||new Error('Could not save community music.'));
+  });
+  // A request may throw before its caller awaits the transaction result.
+  settled.catch(()=>{});
+  return settled;
+}
+function musicRequest(request){
+  return new Promise((resolve,reject)=>{
+    request.onsuccess=()=>resolve(request.result);
+    request.onerror=()=>reject(request.error||new Error('Could not read community music.'));
+  });
+}
+function hasMagic(bytes,type){
+  const ascii=(i,s)=>[...s].every((c,j)=>bytes[i+j]===c.charCodeAt(0));
+  if(type==='audio/wav'||type==='audio/x-wav')return ascii(0,'RIFF')&&ascii(8,'WAVE');
+  if(type==='audio/ogg'||type==='audio/opus')return ascii(0,'OggS');
+  if(type==='audio/mpeg')return ascii(0,'ID3')||(bytes[0]===255&&(bytes[1]&224)===224&&(bytes[1]&6)!==0);
+  if(type==='audio/webm')return bytes[0]===26&&bytes[1]===69&&bytes[2]===223&&bytes[3]===163;
+  if(type==='audio/mp4')return ascii(4,'ftyp');
+  if(type==='audio/flac'||type==='audio/x-flac')return ascii(0,'fLaC');
+  return bytes[0]===255&&(bytes[1]&246)===240;
+}
+async function inspectCommunityAudio(blob){
+  if(typeof globalThis.Blob!=='function'||!(blob instanceof globalThis.Blob)||!MUSIC_FORMATS.has(blob.type)||blob.size<16||blob.size>AUDIO_LIMIT||!globalThis.crypto?.subtle)throw new TypeError('Supply supported local audio up to 24 MB.');
+  const data=await blob.arrayBuffer();
+  if(!hasMagic(new Uint8Array(data,0,16),blob.type))throw new TypeError('The local file is not recognized audio.');
+  return [...new Uint8Array(await globalThis.crypto.subtle.digest('SHA-256',data))].map(n=>n.toString(16).padStart(2,'0')).join('');
+}
+async function verifyCommunityAudio(blob,digest){
+  if(await inspectCommunityAudio(blob)!==digest)throw new TypeError('The audio does not match this Cerbanimo artifact.');
+}
+function communityChanged(){announce('civweave:community-music:changed',{localOnly:true})}
+function isCommunityTrack(row){
+  return LOCAL_TRACK_ID.test(row?.id||'')&&row.origin==='cerbanimo-local-v1'&&row.rights===RIGHTS_SCHEMA&&row.creatorOptIn===true&&MUSIC_FORMATS.has(row.mime)&&Number.isSafeInteger(row.byteLength)&&row.byteLength>=16&&row.byteLength<=AUDIO_LIMIT&&typeof row.title==='string'&&typeof row.artist==='string';
+}
+function musicSummary(row,decision='pending'){
+  return {id:row.id,title:row.title,artist:row.artist,durationSeconds:row.durationSeconds,mime:row.mime,byteLength:row.byteLength,decision};
+}
+async function submitOriginalCommunitySong({audio,title,artist,creatorAttested=false}={}){
+  if(creatorAttested!==true)throw new TypeError('Confirm that you made the recording and have rights to share it here.');
+  const digest=await inspectCommunityAudio(audio);
+  return queueCerbanimoCommunitySong({
+    title,artist,audio,communityOptIn:true,
+    source:{system:'cerbanimo',sourceId:'local-original:'+digest,artifactHash:'sha256:'+digest,firstPartyProvenance:true,rights:cerbanimoFamilyRights()}
+  });
+}
+async function queueCerbanimoCommunitySong(input={}){
+  const source=input.source||{}, meta=input.track||input;
+  const sourceId=clean(source.sourceId||input.sourceId,200);
+  const sha=clean(source.artifactHash||input.artifactHash,72).match(DIGEST)?.[1]?.toLowerCase();
+  // This is an explicit local creator handoff. Neither old registry/provider metadata,
+  // nor an approving mesh vote, can enter the personal playback catalog.
+  if(input.communityOptIn!==true||source.system!=='cerbanimo'||source.firstPartyProvenance!==true||!sourceId||!sha||!trustedCerbanimoSource(source)||source.rights?.storage?.userDevices!==true)throw new TypeError('A consenting local Cerbanimo creation and its family rights are required.');
+  const title=clean(meta.title,240),artist=clean(meta.artist||meta.primaryArtist,240);
+  if(!title||!artist)throw new TypeError('Track title and artist are required.');
+  const blob=input.audio||input.communityAudio;
+  await verifyCommunityAudio(blob,sha);
+  const id='community:'+sha,db=await openMusicDb(),tx=db.transaction(['tracks','audio'],'readwrite'),done=finishMusicTx(tx);
+  const tracks=tx.objectStore('tracks'),audio=tx.objectStore('audio');
+  const previous=await musicRequest(tracks.get(id));
+  const row=previous||{id,title,artist,durationSeconds:integer(meta.durationSeconds,7200),mime:blob.type,byteLength:blob.size,origin:'cerbanimo-local-v1',rights:RIGHTS_SCHEMA,creatorOptIn:true,sourceId,createdAt:now()};
+  if(!previous){tracks.add(row);audio.add({id,blob})}
+  await done;
+  if(!isCommunityTrack(row))throw new Error('This community track is unavailable.');
+  if(!previous)communityChanged();
+  return musicSummary(row);
+}
+async function personalMusicQueue(){
+  const account=communityMusicAccount(),db=await openMusicDb(),tx=db.transaction(['tracks','votes'],'readonly');
+  const [tracks,votes]=await Promise.all([musicRequest(tx.objectStore('tracks').getAll()),musicRequest(tx.objectStore('votes').index('account').getAll(account))]);
+  if(account!==communityMusicAccount())return [];
+  const decisions=new Map(votes.map(vote=>[vote.id,vote.decision]));
+  return tracks.filter(isCommunityTrack).sort((a,b)=>String(b.createdAt).localeCompare(String(a.createdAt))||a.id.localeCompare(b.id)).map(row=>{
+    const d=decisions.get(row.id);
+    return musicSummary(row,d==='add'||d==='veto'?d:'pending');
+  });
+}
+async function personalMusicPlaylist(){return (await personalMusicQueue()).filter(row=>row.decision==='add')}
+async function decidePersonalMusic(id,decision,{expectedAccount=communityMusicAccount()}={}){
+  if(!LOCAL_TRACK_ID.test(id)||!['add','veto'].includes(decision))throw new TypeError('Choose Add or Veto for an available community song.');
+  const db=await openMusicDb();
+  if(expectedAccount!==communityMusicAccount())throw new Error('Your Passport changed. Open the queue again.');
+  const tx=db.transaction(['tracks','votes'],'readwrite'),done=finishMusicTx(tx);
+  const row=await musicRequest(tx.objectStore('tracks').get(id));
+  if(!isCommunityTrack(row)||expectedAccount!==communityMusicAccount()){await done;throw new Error('This song or Passport is no longer active.')}
+  tx.objectStore('votes').put({account:expectedAccount,id,decision,at:now()});
+  await done;communityChanged();
+  return musicSummary(row,decision);
+}
+async function personalMusicAudio(id){
+  if(!LOCAL_TRACK_ID.test(id))return null;
+  const account=communityMusicAccount(),db=await openMusicDb(),tx=db.transaction(['tracks','audio','votes'],'readonly');
+  const [row,file,vote]=await Promise.all([musicRequest(tx.objectStore('tracks').get(id)),musicRequest(tx.objectStore('audio').get(id)),musicRequest(tx.objectStore('votes').get([account,id]))]);
+  if(!isCommunityTrack(row)||vote?.decision!=='add'||file?.blob?.type!==row.mime||file.blob.size!==row.byteLength||account!==communityMusicAccount())return null;
+  try{await verifyCommunityAudio(file.blob,id.slice('community:'.length))}catch{return null}
+  // A veto committed during hashing must prevent playback.
+  const latest=await musicRequest(db.transaction('votes','readonly').objectStore('votes').get([account,id]));
+  return latest?.decision==='add'&&account===communityMusicAccount()?file.blob:null;
+}
+try{
+  if(channel)channel.addEventListener?.('message',event=>{
+    if(event.data?.type==='civweave:community-music:changed')try{globalThis.dispatchEvent?.(new CustomEvent('civweave:community-music:changed',{detail:{localOnly:true}}))}catch{}
+  });
+}catch{}
+
 function handleSuggestionEvent(event){
   const detail=event?.detail&&typeof event.detail==='object'?event.detail:{};
   try{const proposal=suggestTrack(detail,detail.options||{});announce('civweave:canonical-playlist-suggestion-opened',{proposal})}catch(error){announce('civweave:canonical-playlist-suggestion-error',{message:clean(error?.message||error,1000),detail:copy(detail)})}
 }
 function handleCerbanimoCreatedEvent(event){
   const detail=event?.detail&&typeof event.detail==='object'?event.detail:{};
-  try{registerCerbanimoCreatedTrack(detail)}catch(error){announce('civweave:cerbanimo-family-music-rights-error',{message:clean(error?.message||error,1000),detail:copy(detail)})}
+  try{
+    const track=registerCerbanimoCreatedTrack(detail);
+    if(detail.communityOptIn===true&&(detail.audio||detail.communityAudio)){
+      const source={...detail.source,system:'cerbanimo',firstPartyProvenance:true,rights:track.rights};
+      void queueCerbanimoCommunitySong({...detail,track,source}).catch(error=>announce('civweave:community-music:error',{message:clean(error?.message||error,300)}));
+    }
+  }catch(error){announce('civweave:cerbanimo-family-music-rights-error',{message:clean(error?.message||error,1000),detail:copy(detail)})}
 }
 try{globalThis.addEventListener?.('civweave:canonical-playlist-suggest',handleSuggestionEvent);globalThis.addEventListener?.('civweave:playlist-song-suggested',handleSuggestionEvent);globalThis.addEventListener?.('civweave:cerbanimo-song-created',handleCerbanimoCreatedEvent);globalThis.addEventListener?.('civweave:cerbanimo-music-created',handleCerbanimoCreatedEvent)}catch{}
-const api=Object.freeze({version:VERSION,schema:SCHEMA,rightsSchema:RIGHTS_SCHEMA,storeKey:STORE_KEY,playlists:PLAYLISTS,providerKeys:Object.freeze(PROVIDERS.slice()),familyProducts:FAMILY_PRODUCTS,familyMusicPolicyPath:FAMILY_MUSIC_POLICY,allowedOpenLicenses:Object.freeze([...ALLOWED_OPEN_LICENSES]),spotifyTrackId,spotifyTrackUrl,normalizeTrack,normalizeLicense,cerbanimoFamilyRights,validateOpenCandidate,createProposal,suggestTrack,registerCerbanimoCreatedTrack,nominateCerbanimoTrack,setElectorate,castVote,tallyProposal,pendingSync,markSynced,markSyncFailure,attachProviderMapping,ingestOpenMusicBatch,loadOpenMusicBatch,loadLazyManifest,loadFamilyMusicPolicy,exportQueue,read});
+const api=Object.freeze({version:VERSION,schema:SCHEMA,rightsSchema:RIGHTS_SCHEMA,storeKey:STORE_KEY,playlists:PLAYLISTS,providerKeys:Object.freeze(PROVIDERS.slice()),familyProducts:FAMILY_PRODUCTS,familyMusicPolicyPath:FAMILY_MUSIC_POLICY,allowedOpenLicenses:Object.freeze([...ALLOWED_OPEN_LICENSES]),spotifyTrackId,spotifyTrackUrl,normalizeTrack,normalizeLicense,cerbanimoFamilyRights,validateOpenCandidate,createProposal,suggestTrack,registerCerbanimoCreatedTrack,nominateCerbanimoTrack,setElectorate,castVote,tallyProposal,pendingSync,markSynced,markSyncFailure,attachProviderMapping,ingestOpenMusicBatch,loadOpenMusicBatch,loadLazyManifest,loadFamilyMusicPolicy,exportQueue,read,communityMusicAccount,queueCerbanimoCommunitySong,personalMusicQueue,personalMusicPlaylist,decidePersonalMusic,personalMusicAudio,submitOriginalCommunitySong});
 globalThis.CivweaveCanonicalPlaylistsV1=api;
 announce('civweave:canonical-playlists:ready',{version:VERSION,playlists:Object.keys(PLAYLISTS),spotifyRequiredForStandardNominations:true,cerbanimoTrustedCreatorLane:true,cerbanimoFamilyMusicRights:true,streamingPricePolicy:'free',storagePricePolicy:'creator-may-charge',governance:'anarchadia-mesh-wide'});
 })();

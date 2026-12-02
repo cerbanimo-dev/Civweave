@@ -84,3 +84,11 @@
  #cw-arcade-v1[open] { animation: none; }
  #cw-arcade-v1 .cw-arcade-tile { transition: none; }
 }
+
+/* The amount and familiar token artwork are the primary price controls. */
+#cw-arcade-v1 [data-arcade-cost] { display: inline-flex; align-items: center; justify-content: center; gap: 5px; min-width: 78px; min-height: 48px; padding: 3px 7px; border: 1px solid #ffeece60; border-radius: 12px; background: #261f35; color: #fff1cb; }
+#cw-arcade-v1 [data-arcade-cost][aria-pressed="true"] { border: 2px solid #e8c976; background: #362a3d; }
+#cw-arcade-v1 [data-arcade-cost]:disabled { opacity: .48; }
+#cw-arcade-v1 [data-arcade-cost] img { width: clamp(24px, 10vw, 38px); height: clamp(24px, 10vw, 38px); }
+#cw-arcade-v1 [data-arcade-cost] i { width: 12px; color: #e8c976; }
+

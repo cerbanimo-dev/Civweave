@@ -26,10 +26,9 @@ const allowedExperienceSupport=[
   '/app/settings-gateway-v317.js',
   '/app/mobile-ai-hardening-v302.js',
   '/app/experience-orchestrator-v232.js',
-  '/app/system-radio-agent-v233.js',
-  '/app/radio-track-suggestions-v240.js',
   '/app/canonical-playlists-v1.js',
   '/app/radio-playlist-governance-v1.js',
+  '/app/system-radio-agent-v233.js',
   '/app/civweave-systems-mesh-v251.js',
   '/app/host-node-session-v1.js',
   '/app/node-ai-mesh-v1.js',
@@ -106,19 +105,17 @@ assert.equal(api.workingCampusTopbarRevision,'v243-sticky-top-map-launch-contrac
 assert.equal(api.mapLaunchRevision,'v243-register-route-handler-or-open-event');
 assert.equal(api.guideSurfaceOwnershipPolicy,`${canonicalChatRevision}-single-current-surface-five-private-ledgers-handover-only-cross-realm`);
 assert.equal(api.fellowfareGuideBridgeRevision,'v236-native-workbench-shared-thread');
-assert.equal(api.radioTrackSuggestionRevision,'v241-playlist-context-track-links');
+assert.equal(api.radioCommunityPlaybackRevision,'community-only-v1');
 assert.equal(api.campusBackgroundDownloadRevision,'v241-worker-owned-download-bottom-progress-rail');
 assert.equal(api.pwaUpdateRevision,'v250-installed-entry-every-launch');
 assert.equal(api.browserBoundaryRevision,'v228-installed-only-stale-session-chat-escape-install-only-pwa-v1');
 assert.equal(api.browserRuntimePolicy,'installed-display-only');
 assert.equal(api.installedQueryIsAuthorization,false);
 const radioIndex=allowedExperienceSupport.indexOf('/app/system-radio-agent-v233.js');
-const trackIndex=allowedExperienceSupport.indexOf('/app/radio-track-suggestions-v240.js');
 const playlistsIndex=allowedExperienceSupport.indexOf('/app/canonical-playlists-v1.js');
 const governanceIndex=allowedExperienceSupport.indexOf('/app/radio-playlist-governance-v1.js');
 const meshIndex=allowedExperienceSupport.indexOf('/app/civweave-systems-mesh-v251.js');
-assert.equal(trackIndex,radioIndex+1,'Track suggestions must immediately follow radio.');
-assert.equal(playlistsIndex,trackIndex+1,'Canonical playlists must immediately follow track suggestions.');
 assert.equal(governanceIndex,playlistsIndex+1,'Playlist governance must immediately follow canonical playlists.');
-assert.equal(meshIndex,governanceIndex+1,'Systems mesh must immediately follow playlist governance.');
-console.log(JSON.stringify({ok:true,version,revision:api.revision,canonicalSystems:Object.keys(systems),browserRequiresInstalledDisplay:true,emptySessionAuthorized:false,boundaryInstalledAuthorization:true,civweaveGlobalAdditions:0,canonicalExperienceScripts:api.canonicalExperienceScripts,canonicalSubsystemSupportScripts:api.canonicalSubsystemSupportScripts,settingsOwner:'settings-gateway-v317',canonicalChatOwner,mobileAIHardening:'v302',systemsMesh:'v251-five-system-non-privileged-event-contract',nodeAiMesh:'v1-node-owned-service-discovery-routing',questVeil:'v1-mandatory-human-ledger-gate-plus-mesh-batches',retiredCanonicalChat,realmLocalGuideThreads:true,guideWorkspace:`${canonicalChatRevision}-single-current-chat-surface`,workingCampusTopbar:'v243-sticky-map',fellowfareNativeSharedThread:true,radioTrackSuggestions:true,canonicalPlaylists:true,playlistGovernance:true,backgroundCampus:true,hostNodeSession:true,legacyCompatibility:'noncanonical-only'},null,2));
+assert.equal(radioIndex,governanceIndex+1,'The community player must follow the playlist owners.');
+assert.equal(meshIndex,radioIndex+1,'Systems mesh must immediately follow the player.');
+console.log(JSON.stringify({ok:true,version,revision:api.revision,canonicalSystems:Object.keys(systems),browserRequiresInstalledDisplay:true,emptySessionAuthorized:false,boundaryInstalledAuthorization:true,civweaveGlobalAdditions:0,canonicalExperienceScripts:api.canonicalExperienceScripts,canonicalSubsystemSupportScripts:api.canonicalSubsystemSupportScripts,settingsOwner:'settings-gateway-v317',canonicalChatOwner,mobileAIHardening:'v302',systemsMesh:'v251-five-system-non-privileged-event-contract',nodeAiMesh:'v1-node-owned-service-discovery-routing',questVeil:'v1-mandatory-human-ledger-gate-plus-mesh-batches',retiredCanonicalChat,realmLocalGuideThreads:true,guideWorkspace:`${canonicalChatRevision}-single-current-chat-surface`,workingCampusTopbar:'v243-sticky-map',fellowfareNativeSharedThread:true,radioCommunityPlayback:true,canonicalPlaylists:true,playlistGovernance:true,backgroundCampus:true,hostNodeSession:true,legacyCompatibility:'noncanonical-only'},null,2));

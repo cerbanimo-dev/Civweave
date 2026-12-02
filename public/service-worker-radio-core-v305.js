@@ -1,24 +1,13 @@
 ;(() => {
 'use strict';
 
-const V305_REVISION = 'radio-core-shell-v305-direct-audio-v1';
+const V305_REVISION = 'radio-core-shell-v305-community-only-v1';
 const V305_REQUIRED_ASSETS = Object.freeze([
   '/app/install-boundary-v146.js',
   '/app/experience-orchestrator-v232.js',
   '/app/system-radio-agent-v233.js',
-  '/app/radio-safe-stations-v1.js',
-  '/app/radio-track-suggestions-v240.js',
   '/app/canonical-playlists-v1.js',
   '/app/radio-playlist-governance-v1.js',
-  '/app/radio-track-map-v241.json',
-  '/app/shared/guild-radio-schedule-v1.mjs',
-  '/downloads/hub-media/open-music/guild-bundles-v1.json',
-  '/downloads/hub-media/open-music/starter-catalog.json',
-  '/app/radio-directory-v240/civweave.txt',
-  '/app/radio-directory-v240/living-school.txt',
-  '/app/radio-directory-v240/cerbanimo.txt',
-  '/app/radio-directory-v240/fellowfare.txt',
-  '/app/radio-directory-v240/anarchadia.txt'
 ]);
 const V305_STAGING_CACHE = `${SHELL_CACHE}-radio-v305-staging`;
 

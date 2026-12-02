@@ -16,7 +16,7 @@ test('Guild session v1.0.138 is loaded consistently across current local-capacit
     assert.match(src,/host-node-session-v1\.js\?v=1\.0\.138-first-guild-continuation/);
   assert.match(finder,/function inspectOrigin/);
   assert.match(overlay,/v=unified-guild-access-v1/);
-  assert.match(campus,/guild-tab-unified-access-v1/);
+  assert.match(campus,/<script\b[^>]*\s+src="\/app\/guild-owner-management-v1\.js\?v=[^"\s<>]+"/);
   assert.match(session,/function isSignedOut/);
   assert.match(session,/function reconnectLegacyGuildkeeper/);
   assert.match(session,/function deselectGuild/);

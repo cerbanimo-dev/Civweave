@@ -356,9 +356,10 @@
       ]
     },
     "radio": {
-      "capability": "Shared radio station and track suggestions",
+      "capability": "Shared personal community music player",
       "owner": "public/app/system-radio-agent-v233.js",
-      "suggestions": "public/app/radio-track-suggestions-v240.js"
+      "playlistAuthority": "public/app/canonical-playlists-v1.js",
+      "reviewSurface": "public/app/radio-playlist-governance-v1.js"
     },
     "review": {
       "capability": "Shared review surface and review handoffs",

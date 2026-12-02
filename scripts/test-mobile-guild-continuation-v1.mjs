@@ -150,12 +150,12 @@ test('resident admission never re-enrolls a founded Pocket Guild under its logic
 
 const controller=[...installer.matchAll(/<script>\s*([\s\S]*?)\s*<\/script>/g)].map(match=>match[1]).find(source=>source.includes("const card=q('guild-setup-card')"));
 const settle=()=>new Promise(resolve=>setImmediate(resolve));
-function setupDOM(t,{saved=foundingState,api={},path='/app/index.html?manage=1'}={}){
+function setupDOM(t,{saved=foundingState,api={},clipboardWrite=async()=>{},path='/app/index.html?manage=1'}={}){
   const dom=new JSDOM(installer,{url:'https://civweave.example'+path,runScripts:'outside-only'});t.after(()=>dom.window.close());
   const {document,localStorage,location}=dom.window;
   if(saved)localStorage.setItem(stateKey,JSON.stringify(saved));
   let navigated=null;
-  const context={document,localStorage,URL,URLSearchParams,navigator:{clipboard:{writeText:async()=>{}}},addEventListener:dom.window.addEventListener.bind(dom.window),
+  const context={document,localStorage,URL,URLSearchParams,navigator:{clipboard:{writeText:clipboardWrite}},addEventListener:dom.window.addEventListener.bind(dom.window),
     CivweaveMobileGuildCreateV1:{prepareCloudflareEdge:()=>saved,...api},location:{origin:location.origin,search:location.search,hash:location.hash,assign:value=>{navigated=value},replace:value=>{navigated=value}}};
   const gate=[...installer.matchAll(/<script>\s*([\s\S]*?)\s*<\/script>/g)].map(match=>match[1]).find(source=>source.includes("browser-first-threshold-v1"));
   vm.runInNewContext(gate,context);vm.runInNewContext(controller,context);
@@ -204,6 +204,13 @@ test('fresh and local states show only the next action; pairing returns to Enter
   assert.equal(q('mobile-guild-cloud-step').hidden,true);
   q('open-mobile-guild-cloud').click();
   assert.equal(q('mobile-guild-cloud-step').hidden,false);
+  const deploy=q('deploy-mobile-guild-edge');
+  assert.equal(deploy.getAttribute('href'),local.deployUrl);
+  assert.match(deploy.textContent,/Create repo & deploy/);
+  assert.match(q('mobile-guild-deploy-instructions').textContent,/Choose GitHub/i);
+  const fork=q('fork-mobile-guild-edge');
+  assert.equal(fork.href,'https://github.com/cerbanimo-dev/Civweave/fork');
+  assert.equal(fork.closest('details').open,false);
   assert.equal(q('mobile-guild-pairing-code').textContent,'');
   q('back-mobile-guild-cloud').click();
   assert.equal(q('mobile-guild-cloud-step').hidden,true);
@@ -211,6 +218,36 @@ test('fresh and local states show only the next action; pairing returns to Enter
   q('attach-mobile-guild-edge').click();await settle();
   assert.equal(card.dataset.guildState,'paired');assert.equal(q('mobile-guild-cloud-step').hidden,true);
   assert.equal(q('mobile-guild-member-step').hidden,false);
+});
+
+test('Connect highlights the next suggested step without treating a Cloudflare click as a deployment',async t=>{
+  const saved={...foundingState,cloudAttached:false,cloudPairingCode:'only-a-fixture',deployUrl:'https://deploy.example'};
+  const copied=[];let pairAttempts=0;
+  const {q,document,localStorage}=setupDOM(t,{saved,clipboardWrite:async value=>copied.push(value),api:{attachCloudflareEdge:async()=>{pairAttempts++;throw Error('fixture network failure')}}});
+  await settle();
+  const cloud=q('mobile-guild-cloud-step');
+  q('open-mobile-guild-cloud').click();
+  assert.equal(cloud.dataset.cloudNext,'copy');
+  assert.equal(cloud.querySelector('[aria-current="step"]').dataset.cloudStep,'copy');
+  q('copy-mobile-guild-pairing-code').click();await settle();
+  assert.deepEqual(copied,['only-a-fixture']);
+  assert.equal(cloud.dataset.cloudNext,'deploy');
+  const deployment=q('deploy-mobile-guild-edge');
+  deployment.addEventListener('click',event=>event.preventDefault());
+  deployment.click();
+  assert.equal(cloud.dataset.cloudNext,'url');
+  assert.equal(pairAttempts,0);
+  assert.equal(localStorage.getItem(stateKey),JSON.stringify(saved));
+  assert.equal(q('mobile-guild-pairing-code').textContent,'');
+  assert.doesNotMatch(q('guild-connect-next').textContent,/only-a-fixture|paired|online/i);
+  q('mobile-guild-edge-origin').value=origin;
+  q('mobile-guild-edge-origin').dispatchEvent(new document.defaultView.Event('input',{bubbles:true}));
+  assert.equal(cloud.dataset.cloudNext,'url');
+  q('attach-mobile-guild-edge').click();await settle();
+  assert.equal(pairAttempts,1);
+  assert.equal(q('guild-setup-card').dataset.guildState,'local');
+  assert.equal(q('attach-mobile-guild-edge').disabled,false);
+  assert.equal(localStorage.getItem(stateKey),JSON.stringify(saved));
 });
 
 test('an unreadable saved Guild never falls back to a fresh creation form',async t=>{

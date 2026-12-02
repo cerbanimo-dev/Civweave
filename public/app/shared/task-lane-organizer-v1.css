@@ -1,0 +1,30 @@
+.cw-lane-organizer{color-scheme:dark;position:fixed;width:min(calc(100% - 20px),740px);max-width:none;max-height:calc(100% - 20px);margin:auto;box-sizing:border-box;overflow:auto;padding:12px;border-radius:20px;border:1px solid #80e5d475;background:#15182b;color:#faf6ff;font:15px/1.3 system-ui,sans-serif}
+.cw-lane-organizer::backdrop{background:#080817d9}.cw-lane-organizer:focus-visible,.cw-lane-organizer :focus-visible{outline:3px solid #9aeeff;outline-offset:2px}
+.cw-lane-head,.cw-lane-actions,.cw-lane-move-options{display:flex;gap:5px;align-items:center}.cw-lane-head{justify-content:space-between}.cw-lane-head h2,.cw-lane-column h3,.cw-lane-card h4{margin:0}
+.cw-lane-scope,.cw-lane-hint,.cw-lane-live{margin:5px 0;color:#d2d9e9}.cw-lane-hint,.cw-lane-scope{font-size:.82rem}.cw-lane-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:10px}
+.cw-lane-column{min-width:0;min-height:145px;border:1px solid #64879c;border-radius:13px;background:#131f36;padding:5px}.cw-lane-column h3{display:flex;align-items:center;gap:3px;font-size:1rem}.cw-lane-column h3 img{object-fit:contain}
+.cw-lane-card{--cw-priority:#91e1ff;color:#fcf8ff;border:1px solid #8facbe;border-inline-start:4px solid var(--cw-priority);border-radius:11px;padding:5px;margin:6px 0;background:#222d45}.cw-lane-card[data-priority=soon]{--cw-priority:#ffd084}.cw-lane-card[data-priority=now]{--cw-priority:#ff9ab5}
+.cw-lane-card h4{font-size:.85rem;overflow-wrap:anywhere}.cw-lane-organizer button,.cw-lane-organizer input{min-width:0;min-height:44px;box-sizing:border-box;border:1px solid #849aa9;border-radius:9px;background:#241f39;color:#f9f8ff;padding:4px 6px;font:600 .83rem system-ui}.cw-lane-organizer button{cursor:pointer}.cw-lane-organizer button[disabled]{opacity:.4;cursor:default}
+.cw-lane-actions button:first-child{flex:0 0 44px;touch-action:none;cursor:grab;font-size:1.2rem}.cw-lane-actions button[data-control=priority]{flex:1;color:var(--cw-priority);border-color:var(--cw-priority);background:#171a2d;padding:3px}
+.cw-lane-move-options{flex-wrap:wrap;margin-top:4px}.cw-lane-move-options button{flex:1 0 44px}.cw-lane-add{display:grid;gap:4px;margin-top:8px}.cw-lane-empty{font-size:.8rem;color:#a8c5d8}.cw-lane-card[data-dragging]{opacity:.62}
+.cw-lane-column[data-drop],.cw-lane-card[data-drop]{outline:3px solid #8ff3dc;outline-offset:-2px}.cw-lane-live:empty{display:none}
+
+/* A shape and label reinforce each color; motion is never needed to read state. */
+.cw-lane-organizer{border-color:#b9b9eb;background:radial-gradient(ellipse at 0 0,#362951,#17182d 53%);padding:10px}
+.cw-lane-head h2{font-size:1.45rem}.cw-lane-scope,.cw-lane-hint{color:#e1d9ef}
+.cw-lane-key{display:flex;gap:5px;flex-wrap:wrap;margin:8px 0}
+.cw-lane-chip{display:inline-flex;align-items:center;gap:5px;padding:3px 8px;border:1px solid currentColor;border-radius:100px;background:#161a30;color:#a7e8ff;font-weight:750;font-size:.78rem}
+.cw-lane-chip[data-priority=soon]{color:#ffd084}.cw-lane-chip[data-priority=now]{color:#ffacc4}.cw-lane-chip b{font-size:1rem}
+.cw-lane-column{padding:5px;background:#17253d;border-color:#89c0de}.cw-lane-column[data-lane=learning]{background:#28213f;border-color:#bea3ea}
+.cw-lane-column h3{font-size:clamp(.85rem,4.4vw,1.04rem);gap:3px}.cw-lane-column h3 img{width:29px;height:29px;flex:none}
+.cw-lane-count{margin-inline-start:auto;font-size:.72rem;padding:1px 4px;border:1px solid #b7bfd4;border-radius:8px;color:#fff}
+.cw-lane-organizer button,.cw-lane-organizer input{min-height:48px}
+.cw-lane-head button,.cw-lane-add button{background:#ffe0a2;color:#271b30;border-color:#ffe0a2}
+.cw-lane-card{padding:4px}.cw-lane-card h4{margin:2px 1px 5px}
+.cw-lane-actions{gap:4px}.cw-lane-actions button:first-child{flex-basis:48px}
+.cw-lane-actions button[data-control=priority]{min-width:48px;font-size:.82rem;font-weight:800}
+.cw-lane-empty{display:grid;place-items:center;gap:2px;min-height:60px;margin:6px 0;padding:3px;border:1px dashed #a5b6d1;border-radius:10px;color:#e3ecff}.cw-lane-empty b{font-size:1.2rem}
+.cw-lane-move-options button b,.cw-lane-move-options button span{display:block}.cw-lane-move-options button b{font-size:1.13rem}.cw-lane-move-options button:last-child{flex:1 0 100%}
+@media(forced-colors:active){.cw-lane-organizer :focus-visible{outline-color:Highlight}.cw-lane-card[data-drop],.cw-lane-column[data-drop]{outline-color:Highlight}}
+
+.cw-lane-organizer input::placeholder{color:#c8bdd9;opacity:1}
