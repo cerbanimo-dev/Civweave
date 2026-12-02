@@ -167,11 +167,11 @@ async function refreshQuestBoard(guild=activeGuild(),{force=false,append=false}=
   }catch(error){board.status='error';board.error=clean(error?.message||error,1200)}
   renderSurface();resumeRequestedSubmission();
 }
-function taskBoardFor(guild){const board=state.taskBoards.get(guild?.id);return board&&membership(guild)?.userId===board.userId?board:null}
+function taskBoardFor(guild){const board=state.taskBoards.get(guild?.id),session=membership(guild);return board&&session?.userId===board.userId&&session?.origin===board.origin?board:null}
 async function refreshTaskBoard(guild=activeGuild(),{force=false,append=false}={}){
   const session=membership(guild),client=questClient(),prior=taskBoardFor(guild);
   if(!guild||!session||!client?.tasks||prior?.status==='loading'||!force&&prior)return;
-  const epoch=prior?.epoch||0,board={userId:session.userId,tasks:prior?.tasks||[],status:'loading',nextCursor:prior?.nextCursor||null,error:'',epoch};state.taskBoards.set(guild.id,board);renderSurface();
+  const epoch=prior?.epoch||0,board={userId:session.userId,origin:session.origin,tasks:prior?.tasks||[],status:'loading',nextCursor:prior?.nextCursor||null,error:'',epoch};state.taskBoards.set(guild.id,board);renderSurface();
   try{
     const packet=await client.tasks(guild,{cursor:append?board.nextCursor||'':''});
     if(membership(guild)?.userId!==session.userId||board.epoch!==epoch||taskBoardFor(guild)!==board)return;
@@ -182,7 +182,7 @@ async function refreshTaskBoard(guild=activeGuild(),{force=false,append=false}={
 }
 function saveTaskResult(guild,task){
   const session=membership(guild);if(!session||![task.senderUserId,task.recipientUserId].includes(session.userId))return;
-  const board=taskBoardFor(guild)||{userId:session.userId,tasks:[],nextCursor:null};board.epoch=(board.epoch||0)+1;board.tasks=[task,...board.tasks.filter(row=>row.id!==task.id)];board.status='live';board.error='';state.taskBoards.set(guild.id,board);
+  const board=taskBoardFor(guild)||{userId:session.userId,origin:session.origin,tasks:[],nextCursor:null};board.epoch=(board.epoch||0)+1;board.tasks=[task,...board.tasks.filter(row=>row.id!==task.id)];board.status='live';board.error='';state.taskBoards.set(guild.id,board);
 }
 function prepareTask(target){
   if(state.taskBusy)return;
@@ -218,10 +218,25 @@ function taskRow(task,userId){
   const actions=mine?[...(['pending','done'].includes(task.status)?[control('in-progress',task.status==='done'?'Reopen task':'Start task',true)]:[]),...(task.status==='in-progress'?[control('done','Report done',true)]:[]),...(active?[control('declined','Decline task')]:[])]:active?[control('cancelled','Cancel task')]:[];
   return`<article class="cil-task-request cil-picture-task" data-task-request="${esc(task.id)}"><div class="cil-task-picture-head"><img data-task-picture src="${TASK_ART[task.status]||TASK_ART.pending}" alt="${esc(TASK_LABELS[task.status]||task.status)}" width="100" height="100"><h3>${esc(task.title)}</h3><button type="button" class="cil-listen" data-quest-action="listen-task" data-task-id="${esc(task.id)}" aria-label="Read this task aloud">${TASK_SOUND}</button></div><div class="cil-task-progress" role="img" aria-label="${esc(TASK_LABELS[task.status])}"><i class="is-reached"></i><i class="${['in-progress','done'].includes(task.status)?'is-reached':''}"></i><i class="${task.status==='done'?'is-reached':''}"></i></div>${actions.length?`<div class="cil-card-actions">${actions.join('')}</div>`:''}<details class="cil-task-details"><summary>Details</summary><p class="cil-task-state" data-status="${esc(task.status)}">${TASK_LABELS[task.status]}</p><p>${esc(task.questTitle)}${task.pathTitle?' · '+esc(task.pathTitle):''}</p>${task.description?`<p>${esc(task.description)}</p>`:''}${taskMemberMarkup(task,userId)}<p>Updated <time datetime="${esc(task.updatedAt)}">${esc(new Date(task.updatedAt).toLocaleString())}</time></p></details></article>`;
 }
+function sentLaneSnapshot(guild){
+  const current=activeGuild(),session=membership(current);
+  if(!current||current.id!==guild?.id||current.origin!==guild.origin||!session?.userId)return null;
+  return {scope:JSON.stringify(['sent',session.origin||current.origin,current.id,session.userId]),
+    rows:(taskBoardFor(current)?.tasks||[]).filter(task=>task.senderUserId===session.userId&&['pending','in-progress'].includes(task.status)).map(task=>({
+      id:task.id,title:task.title,lane:/\b(learn(?:ing)?|school|lesson)\b/i.test(task.pathTitle||'')?'learning':'tasks'
+    }))};
+}
+async function organizeSentTasks(launcher){
+  const guild=activeGuild();if(!sentLaneSnapshot(guild))return;
+  try{
+    const {openTaskLaneOrganizer}=await import('/app/shared/task-lane-organizer-v1.mjs?v=1');
+    openTaskLaneOrganizer({kind:'guild',snapshot:()=>sentLaneSnapshot(guild),launcher});
+  }catch{state.taskNotice='Organize could not open. Your tasks were not changed.';renderSurface();focusTasks()}
+}
 function tasksPanel(guild){
   const session=membership(guild);if(!session)return'';
   const board=taskBoardFor(guild),all=board?.tasks||[],mine=all.filter(row=>row.recipientUserId===session.userId),sent=all.filter(row=>row.senderUserId===session.userId),rows=state.taskView==='sent'?sent:mine,active=rows.filter(row=>['pending','in-progress'].includes(row.status)),finished=rows.filter(row=>!['pending','in-progress'].includes(row.status));
-  return`<section id="cil-guild-tasks" class="cil-dropcard cil-task-board" data-guild-tasks tabindex="-1" aria-label="Guild tasks"><header class="cil-task-board-head"><h2>${state.taskView==='sent'?'Sent':'Tasks'}</h2><button type="button" class="cil-quiet cil-icon-button" data-quest-action="refresh-tasks" aria-label="Refresh Guild tasks" ${board?.status==='loading'||state.taskBusy?'disabled':''}><span aria-hidden="true">↻</span></button></header>${state.taskNotice?`<p class="cil-publication-notice" role="status">${esc(state.taskNotice)}</p>`:''}${board?.error?`<p class="cil-publication-notice" role="status">${esc(board.error)}${all.length?' Showing the last loaded tasks.':''}</p>`:''}${board?.status==='loading'?'<p role="status">Checking Guild tasks…</p>':''}<div class="cil-task-list">${active.length?active.map(row=>taskRow(row,session.userId)).join(''):board?.status==='live'?`<div class="cil-task-empty"><img src="/app/assets/generated/cerbanimo-icons/state-completed.png" alt="" width="112" height="112"><p>All clear</p><span class="cil-sr-only">${state.taskView==='sent'?'No active tasks sent. Open one of your shared Quest maps, choose a step, then Send task.':'No active tasks for you on this page.'}</span></div>`:''}</div>${finished.length?`<details class="cil-task-finished"><summary>Finished (${finished.length})</summary>${finished.map(row=>taskRow(row,session.userId)).join('')}</details>`:''}${board?.nextCursor?'<button type="button" class="cil-quiet" data-quest-action="more-tasks">More</button>':''}<details class="cil-task-tools"><summary>More</summary><div class="cil-card-actions cil-task-tabs" role="group" aria-label="Choose task list"><button type="button" class="cil-quiet" data-task-view="inbox" aria-pressed="${state.taskView==='inbox'}">Mine (${mine.filter(row=>['pending','in-progress'].includes(row.status)).length})</button><button type="button" class="cil-quiet" data-task-view="sent" aria-pressed="${state.taskView==='sent'}">Sent (${sent.filter(row=>['pending','in-progress'].includes(row.status)).length})</button></div><p>Requests and reported progress are visible to the sender and recipient. Refresh to check for updates.</p><details class="cil-member-id"><summary>Share my member ID</summary><p>Give this ID to someone in ${esc(guild.name)} so they can send you a task.</p><code>${esc(session.userId)}</code><button type="button" class="cil-quiet" data-quest-action="copy-member-id">Copy my member ID</button></details></details></section>`;
+  return`<section id="cil-guild-tasks" class="cil-dropcard cil-task-board" data-guild-tasks tabindex="-1" aria-label="Guild tasks"><header class="cil-task-board-head"><h2>${state.taskView==='sent'?'Sent':'Tasks'}</h2><button type="button" class="cil-quiet" data-quest-action="organize-tasks" aria-label="Organize my sent Guild tasks">≡ Organize</button><button type="button" class="cil-quiet cil-icon-button" data-quest-action="refresh-tasks" aria-label="Refresh Guild tasks" ${board?.status==='loading'||state.taskBusy?'disabled':''}><span aria-hidden="true">↻</span></button></header>${state.taskNotice?`<p class="cil-publication-notice" role="status">${esc(state.taskNotice)}</p>`:''}${board?.error?`<p class="cil-publication-notice" role="status">${esc(board.error)}${all.length?' Showing the last loaded tasks.':''}</p>`:''}${board?.status==='loading'?'<p role="status">Checking Guild tasks…</p>':''}<div class="cil-task-list">${active.length?active.map(row=>taskRow(row,session.userId)).join(''):board?.status==='live'?`<div class="cil-task-empty"><img src="/app/assets/generated/cerbanimo-icons/state-completed.png" alt="" width="112" height="112"><p>All clear</p><span class="cil-sr-only">${state.taskView==='sent'?'No active tasks sent. Open one of your shared Quest maps, choose a step, then Send task.':'No active tasks for you on this page.'}</span></div>`:''}</div>${finished.length?`<details class="cil-task-finished"><summary>Finished (${finished.length})</summary>${finished.map(row=>taskRow(row,session.userId)).join('')}</details>`:''}${board?.nextCursor?'<button type="button" class="cil-quiet" data-quest-action="more-tasks">More</button>':''}<details class="cil-task-tools"><summary>More</summary><div class="cil-card-actions cil-task-tabs" role="group" aria-label="Choose task list"><button type="button" class="cil-quiet" data-task-view="inbox" aria-pressed="${state.taskView==='inbox'}">Mine (${mine.filter(row=>['pending','in-progress'].includes(row.status)).length})</button><button type="button" class="cil-quiet" data-task-view="sent" aria-pressed="${state.taskView==='sent'}">Sent (${sent.filter(row=>['pending','in-progress'].includes(row.status)).length})</button></div><p>Requests and reported progress are visible to the sender and recipient. Refresh to check for updates.</p><details class="cil-member-id"><summary>Share my member ID</summary><p>Give this ID to someone in ${esc(guild.name)} so they can send you a task.</p><code>${esc(session.userId)}</code><button type="button" class="cil-quiet" data-quest-action="copy-member-id">Copy my member ID</button></details></details></section>`;
 }
 
 function taskComposerPanel(quest){
@@ -475,6 +490,7 @@ function requestHouseVote(guildId){const guild=state.guilds.find(x=>x.id===guild
 function onQuestAction(target){
   const action=target.dataset.questAction;
   if(action==='listen-task')void listenToTask(target.dataset.taskId);
+  else if(action==='organize-tasks')void organizeSentTasks(target);
   else if(action==='leave-tasks'){state.taskFocus=false;renderSurface()}
   else if(action==='assign-step')prepareTask(target);
   else if(action==='send-task')void sendTask();

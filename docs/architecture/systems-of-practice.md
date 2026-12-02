@@ -27,6 +27,7 @@ For every cross-cutting change, an agent must perform this sequence before editi
 - Existing Weaveling Quest ledger (`civweave.intentions.v127`) and current-campus fallback are read-only inputs; the canonical Quest owner retains activation, progress, proof, and review authority.
 - The Ready Now button is merely a presentation caller in the active Working Campus, not a second task engine or chat owner.
 - See `docs/contracts/action-board-v1.md` and `scripts/test-action-board-v1.mjs`.
+- Tasks and Learning layout is a shared presentation preference in `public/app/shared/task-lane-organizer-v1.mjs`. The Action Board remains the local capture owner; the Guild task tracker remains the owner of sent requests, which are never changed by layout. See `docs/contracts/task-lane-organizer-v1.md`.
 
 ## Jurisdiction-sensitive financial behavior
 

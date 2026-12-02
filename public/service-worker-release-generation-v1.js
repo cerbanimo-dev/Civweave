@@ -209,6 +209,8 @@ const WARM_PATHS=Object.freeze([
   '/app/action-board-v1.mjs',
   '/app/action-board-v1.css',
   '/app/shared/action-board-core-v1.mjs',
+  '/app/shared/task-lane-organizer-v1.mjs',
+  '/app/shared/task-lane-organizer-v1.css',
   '/app/assets/ai/chat/kamiya-face-v255.webp',
   '/app/assets/ai/chat/merlin-face-v255.webp',
   '/app/assets/ai/chat/moss-face-v255.webp',
