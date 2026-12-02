@@ -1,4 +1,4 @@
-import {createStoryPath,STORY_STATE} from './story-path-core-v1.mjs';
+import {createStoryPath,STORY_STATE,readStorySourceFile} from './story-path-core-v1.mjs';
 import {createWorldweaver} from '../app/shared/worldweaver-core-v1.mjs';
 import {createOpenSim3DPreview} from '../app/shared/worldweaver-3d-preview-v1.mjs';
 import {projectWorld2D,renderWorldMap2D} from '../app/shared/worldweaver-map-2d-v1.mjs';
@@ -13,7 +13,7 @@ const steps=[['source','Pages'],['draft','Script'],['mud','Play'],['world','Worl
 const key=STORY_STATE;
 const button=(label,fn,styles='')=>{const b=document.createElement('button');b.type='button';b.textContent=label;b.className=styles;b.addEventListener('click',fn);return b;};
 const say=message=>$('notice').textContent=message;
-let path,raw=null,step='',room='door',cue=0,viewer,worldOwner,instance;
+let path,raw=null,fileRead=0,step='',room='door',cue=0,viewer,worldOwner,instance;
 const id=()=>crypto.randomUUID();
 function setup(){
  raw=localStorage.getItem(key);
@@ -39,8 +39,8 @@ function render(next,{focus=true,edit=false}={}){
   b.dataset.done=(kind==='source'&&has)||(kind==='draft'&&approved);return b; }));
  for(const [kind] of steps)$(kind).hidden=kind!==next;
  $('reset').hidden=!has;
- if(has){$('title').value=state.project.title;$('title').readOnly=true;$('rights').value=state.project.rights;$('rights').disabled=true;$('manuscript').value=state.sources[0].text;$('manuscript').readOnly=true;$('source-form').querySelector('button').hidden=true;}
- else {$('title').readOnly=false;$('rights').disabled=false;$('manuscript').readOnly=false;$('source-form').reset();$('source-form').querySelector('button').hidden=false;}
+ if(has){$('title').value=state.project.title;$('title').readOnly=true;$('source-file').disabled=true;$('rights').value=state.project.rights;$('rights').disabled=true;$('manuscript').value=state.sources[0].text;$('manuscript').readOnly=true;$('source-form').querySelector('button').hidden=true;}
+ else {$('title').readOnly=false;$('source-file').disabled=false;$('rights').disabled=false;$('manuscript').readOnly=false;$('source-form').reset();$('source-form').querySelector('button').hidden=false;}
  if(next==='draft'){
   $('source-preview').textContent=state.sources[0].text;
   $('draft-form').hidden=(!edit&&Boolean(scene));$('review').hidden=edit||!scene;
@@ -98,6 +98,18 @@ function download(kind){
 try{
  setup();
  for(const [id,to] of [['play-next','mud'],['world-next','world'],['film-next','film']])$(id).addEventListener('click',()=>render(to));
+ $('source-file').addEventListener('change',async()=>{
+   const pick=$('source-file'),file=pick.files?.[0],token=++fileRead,prior=$('manuscript').value;
+   if(!file)return;
+   if(prior&&!confirm('Replace the unsaved text with this file?')){pick.value='';return;}
+   try {
+    const data=await readStorySourceFile(file);
+    if(token!==fileRead||pick.disabled||$('manuscript').value!==prior)return;
+    if(!$('title').value.trim())$('title').value=data.title;
+    $('manuscript').value=data.text;say('File opened here. Save pages when you are ready.');
+   }catch(e){if(token===fileRead)say(e.message);}
+   finally{if(token===fileRead)pick.value='';}
+ });
  $('source-form').addEventListener('submit',e=>{e.preventDefault();tryAction(()=>{
    path.start({title:$('title').value,source:$('manuscript').value,rights:$('rights').value});say('Pages saved here. Your screenplay draft is ready to edit.');render('draft');
  });});

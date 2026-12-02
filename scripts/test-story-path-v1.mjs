@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {createStoryPath} from '../public/creator-suite/story-path-core-v1.mjs';
+import {createStoryPath,readStorySourceFile} from '../public/creator-suite/story-path-core-v1.mjs';
 
 let serial=0;
 const id=()=> 'story-'+(++serial),clock=()=> '2026-12-02T04:00:00Z';
@@ -53,4 +53,12 @@ test('no source revision is recorded for malformed edits or damaged storage',()=
  assert.throws(()=>path.draft({...path.suggest(),lines:'No character name'}),/SPEAKER/);
  assert.equal(path.selected().id,prior.id);
  assert.equal(path.selected().status,'review-required');
+});
+test('plain-text import preserves author text and rejects binary, wrong extension and oversize',async()=>{
+ const fake=(name,input)=>{const bytes=typeof input==='string'?new TextEncoder().encode(input):new Uint8Array(input);return {name,size:bytes.length,arrayBuffer:async()=>bytes.buffer};};
+ assert.deepEqual(await readStorySourceFile(fake('Lantern.fountain','  IONA: The flame.\r\n')), {title:'Lantern',text:'  IONA: The flame.\r\n'});
+ await assert.rejects(readStorySourceFile(fake('story.pdf','Test')),/Choose a/);
+ await assert.rejects(readStorySourceFile(fake('broken.txt',[255,0])),/UTF-8/);
+ await assert.rejects(readStorySourceFile(fake('empty.txt','   ')),/readable/);
+ await assert.rejects(readStorySourceFile(fake('big.md','a'.repeat(12001))),/12,000/);
 });

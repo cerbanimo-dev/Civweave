@@ -63,3 +63,14 @@ export function createStoryPath({id,clock,saved,save}){
  }
  return Object.freeze({start,draft,approve,selected,snapshot,suggest,screenplay,output,rehearsal});
 }
+
+export async function readStorySourceFile(file){
+ const name=trim(file?.name),match=name.match(/\.(txt|md|fountain)$/i);
+ if(!match||typeof file.arrayBuffer!=='function')throw new Error('Choose a .txt, .md, or .fountain file.');
+ if(!Number.isFinite(file.size)||file.size<1||file.size>48004)throw new Error('Choose a text excerpt up to 12,000 characters.');
+ let text;
+ try {text=new TextDecoder('utf-8',{fatal:true}).decode(await file.arrayBuffer());}
+ catch{throw new Error('Could not read this file as UTF-8 text. Choose a plain-text copy.');}
+ if(!text.trim()||text.length>12000||/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/.test(text))throw new Error('Choose a readable text excerpt up to 12,000 characters.');
+ return {title:name.slice(0,-match[0].length).trim().slice(0,140),text};
+}
