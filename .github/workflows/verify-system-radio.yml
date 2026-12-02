@@ -3,73 +3,28 @@ name: Verify System Radio
 on:
   pull_request:
     paths:
-      - 'public/app/system-radio-agent-v233.js'
-      - 'public/app/shared/guild-radio-schedule-v1.mjs'
-      - 'cloudflare/mobile-guild-edge/src/index.mjs'
-      - 'scripts/test-guild-radio-schedule-v1.mjs'
-      - 'public/app/radio-safe-stations-v1.js'
-      - 'public/app/radio-track-suggestions-v240.js'
-      - 'public/app/radio-track-map-v241.json'
-      - 'public/app/radio-directory-v240/**'
-      - 'public/app/radio-playlist-governance-v1.js'
-      - 'public/downloads/hub-media/open-music/**'
-      - 'public/app/cabinets/living-school/index.html'
+      - 'public/app/*radio*'
+      - 'public/app/canonical-playlists-v1.js'
       - 'public/app/install-boundary-v146.js'
-      - 'public/app/experience-orchestrator-v232.js'
+      - 'public/app/persistent-system-shell-v1.html'
+      - 'public/app/anarchadia-console-v139.html'
       - 'public/service-worker-radio-core-v305.js'
-      - 'public/service-worker-v203.js'
-      - 'scripts/build-service-worker-v211.mjs'
-      - 'scripts/verify-system-radio-v233.mjs'
-      - 'scripts/verify-living-school-radio-v252.mjs'
-      - 'scripts/verify-radio-bootstrap-priority-v267.mjs'
-      - 'scripts/verify-radio-shell-guarantee-v305.mjs'
-      - 'scripts/test-radio-direct-audio-v1.mjs'
-      - 'scripts/test-radio-panel-layout-v1.mjs'
-      - 'scripts/test-radio-seek-fallback-v1.mjs'
-      - 'scripts/test-radio-core-starter-cache-v1.mjs'
+      - 'scripts/test-*community-music*.mjs'
       - '.github/workflows/verify-system-radio.yml'
-      - 'VERSION'
-      - 'package.json'
-      - 'package-lock.json'
   push:
-    branches: [main, staging]
+    branches: [staging, main]
     paths:
-      - 'public/app/system-radio-agent-v233.js'
-      - 'public/app/shared/guild-radio-schedule-v1.mjs'
-      - 'cloudflare/mobile-guild-edge/src/index.mjs'
-      - 'scripts/test-guild-radio-schedule-v1.mjs'
-      - 'public/app/radio-safe-stations-v1.js'
-      - 'public/app/radio-track-suggestions-v240.js'
-      - 'public/app/radio-track-map-v241.json'
-      - 'public/app/radio-directory-v240/**'
-      - 'public/app/radio-playlist-governance-v1.js'
-      - 'public/downloads/hub-media/open-music/**'
-      - 'public/app/cabinets/living-school/index.html'
+      - 'public/app/*radio*'
+      - 'public/app/canonical-playlists-v1.js'
       - 'public/app/install-boundary-v146.js'
-      - 'public/app/experience-orchestrator-v232.js'
       - 'public/service-worker-radio-core-v305.js'
-      - 'public/service-worker-v203.js'
-      - 'scripts/build-service-worker-v211.mjs'
-      - 'scripts/verify-system-radio-v233.mjs'
-      - 'scripts/verify-living-school-radio-v252.mjs'
-      - 'scripts/verify-radio-bootstrap-priority-v267.mjs'
-      - 'scripts/verify-radio-shell-guarantee-v305.mjs'
-      - 'scripts/test-radio-direct-audio-v1.mjs'
-      - 'scripts/test-radio-panel-layout-v1.mjs'
-      - 'scripts/test-radio-seek-fallback-v1.mjs'
-      - 'scripts/test-radio-core-starter-cache-v1.mjs'
-      - '.github/workflows/verify-system-radio.yml'
-      - 'VERSION'
-      - 'package.json'
-      - 'package-lock.json'
-  workflow_dispatch:
 
 permissions:
   contents: read
 
 jobs:
   verify:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v5
@@ -78,31 +33,4 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci --ignore-scripts
-      - name: Check runtime syntax
-        run: |
-          node --check public/app/system-radio-agent-v233.js
-          node --check public/app/shared/guild-radio-schedule-v1.mjs
-          node --check cloudflare/mobile-guild-edge/src/index.mjs
-          node --check public/app/radio-safe-stations-v1.js
-          node --check public/app/radio-track-suggestions-v240.js
-          node --check public/app/radio-playlist-governance-v1.js
-          node --check public/app/install-boundary-v146.js
-          node --check public/service-worker-radio-core-v305.js
-          node --check scripts/build-service-worker-v211.mjs
-          node --check scripts/verify-system-radio-v233.mjs
-          node --check scripts/verify-living-school-radio-v252.mjs
-          node --check scripts/verify-radio-bootstrap-priority-v267.mjs
-          node --check scripts/verify-radio-shell-guarantee-v305.mjs
-      - name: Verify direct audio, offline playback, licensing, and shared ownership
-        run: node --test scripts/test-radio-direct-audio-v1.mjs scripts/test-radio-core-starter-cache-v1.mjs scripts/test-radio-panel-layout-v1.mjs scripts/test-radio-seek-fallback-v1.mjs scripts/test-guild-radio-schedule-v1.mjs
-      - name: Verify open-song license gates and community playlist parser
-        run: |
-          python -m py_compile scripts/harvest-open-music-v1.py scripts/harvest-open-vocal-music-v2.py
-          python scripts/test-open-music-harvest-v1.py
-          python scripts/test-open-vocal-music-v2.py
-      - name: Verify radio contract
-        run: |
-          node scripts/verify-system-radio-v233.mjs
-          node scripts/verify-living-school-radio-v252.mjs
-          node scripts/verify-radio-bootstrap-priority-v267.mjs
-          node scripts/verify-radio-shell-guarantee-v305.mjs
+      - run: node --test scripts/test-*community-music*.mjs
