@@ -2,7 +2,7 @@
 The Anarchadia console is the picture-led door for Voting. Voting exposes separate surfaces without promoting any one service to the owner of another:
 - **Guild Council:** opens the authenticated, selected Guild's capacity Worker. The Guild drawer opens the same client even when launched from a different system. Scope changes close the client and discard late replies; they cannot undo a request that was already submitted.
 - **Music votes:** opens in this module, with the same route from My Music. The catalogue stays on the browser profile and Add or Veto belongs to the active Passport. This does not publish a recording, create a Guild-wide vote, or grant permission to share it.
-- **App change ballots:** use Anarchadia's local signed revision, electorate and outcome workflow. Approving a proposal is not the same thing as publishing or merging a code change.
+- **App change ballots:** use Anarchadia's local signed revision, electorate and outcome workflow. Choose a vote, select an eligible local signer by name, and select Record vote to sign. Cancel or Escape does not change a previous vote or the audit. A signed vote does not publish or merge a code change.
 - **Local ideas:** compose an editable request for review or signal support on this device. It casts no Guild ballot and cannot grant authority.
 - **Workbench:** opens the existing local civic workspace, with a stable module import. Its Bundles screen imports and exports records; it performs no financial exchange.
 

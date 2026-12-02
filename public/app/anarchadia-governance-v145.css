@@ -61,3 +61,13 @@ pre { white-space:pre-wrap; overflow:auto; padding:.6rem; background:#0c0a13; bo
   .actions button { flex:1 1 8rem; }
 }
 @media (prefers-reduced-motion: reduce) { *,*::before,*::after { animation:none!important; transition:none!important; } }
+
+/* A choice opens review; only Record vote signs. */
+.ag-vote-review{box-sizing:border-box;width:min(440px,calc(100% - 24px));max-height:calc(100dvh - 24px);padding:17px;border:1px solid #ff9fc8;border-radius:18px;background:#182231;color:#fff4f7;overflow:auto}
+.ag-vote-review::backdrop{background:#070b14d9}.ag-vote-review h2{margin:0}.ag-vote-review p{overflow-wrap:anywhere}
+.ag-vote-choice{display:inline-block;padding:5px 9px;border:1px solid #ff9fc8;border-radius:9px;color:#ffd3eb;font-weight:800}
+.ag-vote-review label{display:grid;gap:5px;margin:9px 0;font-weight:700}
+.ag-vote-review :is(button,select,textarea){min-height:48px;border-radius:10px}
+.ag-vote-review :is(select,textarea){padding:8px;background:#0c1523;color:#fff;border:1px solid #97b6c8;font:inherit}
+.ag-vote-review :is(button,select,textarea):focus-visible{outline:3px solid #ffed9f;outline-offset:2px}
+.ag-vote-status:empty{display:none}

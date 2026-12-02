@@ -13,6 +13,67 @@ const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const by=(list,id)=>list.find(x=>x.id===id);
 const slug=v=>String(v||'change').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,48)||'change';
 const ask=(label,value='')=>prompt(label,value);
+const VOTE_CHOICES=Object.freeze({approve:'✓ Approve',reject:'× Reject',abstain:'○ Abstain','request-amendment':'↻ Request amendment'});
+let voteReview;
+function eligibleSigners(ballot){
+  const local=ballot.kind==='federation'?[state.node]:state.credentials;
+  return local.filter(cred=>cred&&ballot.electorate.some(member=>member.actorId===cred.id));
+}
+function reviewVote(ballotId,choice,launcher){
+  const ballot=by(state.ballots,ballotId);
+  if(voteReview||ballot?.status!=='open'||!Object.hasOwn(VOTE_CHOICES,choice))return;
+  const available=eligibleSigners(ballot),change=by(state.changeSets,ballot.changeSetId);
+  const dialog=document.createElement('dialog');
+  dialog.className='ag-vote-review';
+  dialog.setAttribute('aria-labelledby','ag-vote-title');
+  dialog.innerHTML=`<h2 id="ag-vote-title">Review your vote</h2><p class="ag-vote-choice">${esc(VOTE_CHOICES[choice])}</p><p>${esc(change?.title||'App change ballot')}</p><form><label>Sign as<select name="signer" required><option value="">Choose your name</option>${available.map(cred=>`<option value="${esc(cred.id)}">${esc(cred.label||'Local signer')}</option>`).join('')}</select></label><label>Optional note<textarea name="note" rows="2"></textarea></label><p class="ag-vote-status" role="status">${available.length?'':'No eligible local credential.'}</p><div class="actions"><button type="button" data-cancel-vote>Cancel</button><button type="submit" class="primary" ${available.length?'':'disabled'}>Record vote</button></div></form>`;
+  const status=dialog.querySelector('[role="status"]'),form=dialog.querySelector('form'),submit=form.querySelector('button[type="submit"]');
+  const pending={dialog,ballotId,choice,revision:ballot.revisionHash,busy:false,committing:false};
+  const cancel=dialog.querySelector('[data-cancel-vote]');
+  voteReview=pending;
+  function dismiss(restore=true){
+    if(voteReview!==pending)return;
+    voteReview=null;
+    if(dialog.open)dialog.close();
+    dialog.remove();
+    if(restore)launcher.focus({preventScroll:true});
+  }
+  cancel.addEventListener('click',()=>{if(!pending.committing)dismiss();});
+  dialog.addEventListener('cancel',event=>{event.preventDefault();if(!pending.committing)dismiss();});
+  form.addEventListener('submit',async event=>{
+    event.preventDefault();
+    if(voteReview!==pending||pending.busy)return;
+    const signer=form.elements.signer.value,note=form.elements.note.value;
+    const original=by(state.ballots,ballotId);
+    const current=()=>voteReview===pending&&original&&by(state.ballots,ballotId)===original&&original.status==='open'&&original.revisionHash===pending.revision;
+    if(!current()){status.textContent='This ballot changed. Close and open it again.';return;}
+    const cred=by(eligibleSigners(original),signer);
+    if(!cred){status.textContent='Choose an eligible signer first.';return;}
+    pending.busy=true;submit.disabled=true;
+    try{
+      const key=await getPrivateKey(cred.id);
+      if(!current())return;
+      if(!key)throw new Error('This device does not have the selected signing key.');
+      // Sign into a copy so dismissal during asynchronous signing cannot alter the stored vote.
+      const next=structuredClone(original);
+      await castBallot(next,cred,key,choice,note);
+      if(!current())return;
+      pending.committing=true;cancel.disabled=true;status.textContent='Recording your signed vote…';
+      const updated={...state,ballots:state.ballots.map(item=>item===original?next:item),audit:[...state.audit]};
+      audit(updated,'ballot.cast',{ballotId,actorId:cred.id,choice});
+      await saveGovernanceState(updated);
+      state=updated;
+      dismiss(false);render();app.focus({preventScroll:true});
+    }catch(error){
+      if(voteReview===pending)status.textContent=String(error?.message||'Vote was not recorded.');
+    }finally{
+      if(voteReview===pending){pending.busy=false;pending.committing=false;cancel.disabled=false;submit.disabled=false;}
+    }
+  });
+  document.body.append(dialog);
+  dialog.showModal();
+}
+
 function download(name,value){const u=URL.createObjectURL(new Blob([JSON.stringify(value,null,2)],{type:'application/json'})),a=document.createElement('a');a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),800)}
 async function save(action,detail={}){audit(state,action,detail);await saveGovernanceState(state);render()}
 function tags(value,kind=''){return `<span class="tag ${kind}">${esc(value)}</span>`}
@@ -105,7 +166,7 @@ document.addEventListener('click',async e=>{
     else if(action==='run-rails'){const c=by(state.changeSets,id),r=applyRails(c);await save('rails.checked',{changeSetId:id,blocking:r.blocking.length,review:r.review.length})}
     else if(action==='advance'){const c=by(state.changeSets,id);transitionChangeSet(c,b.dataset.next);await save('change.transitioned',{changeSetId:id,state:c.state})}
     else if(action==='open-ballot'){const c=by(state.changeSets,id),kind=ask('Ballot kind: group or federation','group');let electorate,constituencyId;if(kind==='group'){const g=by(state.groups,ask(`Group ID\n${state.groups.map(x=>`${x.name}: ${x.id}`).join('\n')}`));if(!g)throw new Error('Group not found.');constituencyId=g.id;electorate=state.credentials.filter(x=>g.memberIds.includes(x.id))}else{constituencyId='nodes';electorate=[state.node,...state.trustedNodes].filter(Boolean)}const ballot=await openBallot(c,{kind,constituencyId,electorate,quorum:Number(ask('Quorum 0-1','.5')),threshold:Number(ask('Threshold 0-1','.5'))});state.ballots.unshift(ballot);await save('ballot.opened',{ballotId:ballot.id,changeSetId:id,kind})}
-    else if(action==='vote'){const ballot=by(state.ballots,id),available=ballot.kind==='federation'?[state.node].filter(x=>x&&ballot.electorate.some(e=>e.actorId===x.id)):state.credentials.filter(x=>ballot.electorate.some(e=>e.actorId===x.id));const cred=by(available,ask(`Credential ID\n${available.map(x=>`${x.label}: ${x.id}`).join('\n')}`));if(!cred)throw new Error('No eligible local credential.');const key=await getPrivateKey(cred.id);await castBallot(ballot,cred,key,b.dataset.choice,ask('Optional ballot note',''));await save('ballot.cast',{ballotId:id,actorId:cred.id,choice:b.dataset.choice})}
+    else if(action==='vote')reviewVote(id,b.dataset.choice,b);
     else if(action==='close-ballot'){const ballot=by(state.ballots,id),c=by(state.changeSets,ballot.changeSetId),o=await closeBallot(ballot,c);await save('ballot.closed',{ballotId:id,outcome:o.outcome})}
     else if(action==='consent'){const c=by(state.changeSets,id),cred=by(state.credentials,ask(`Credential ID\n${state.credentials.map(x=>`${x.label}: ${x.id}`).join('\n')}`)),key=await getPrivateKey(cred.id),scope=ask('Exact consent scope');state.consents.push(await recordConsent({changeSetId:id,revisionHash:c.revisionHash,scope,decision:ask('Decision: granted or denied','granted'),conditions:ask('Conditions','')},cred,key));await save('consent.recorded',{changeSetId:id,scope})}
     else if(action==='dissent'){const c=by(state.changeSets,id),credId=ask('Credential ID or blank to withhold',''),cred=credId?by(state.credentials,credId):null,key=cred?await getPrivateKey(cred.id):null;state.dissents.push(await createDissent({changeSetId:id,revisionHash:c.revisionHash,disclosure:ask('Disclosure mode','anonymous-summary'),text:ask('Dissent or objection'),conditions:ask('Conditions',''),blocking:confirm('Is this a declared stop condition?')},cred,key));await save('dissent.preserved',{changeSetId:id})}
