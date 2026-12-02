@@ -34,6 +34,8 @@ const required=[
   'public/app/working-campus-return-guard-v425.js',
   'public/app/document-lifecycle-v221.js',
   'public/app/working-campus-home-declutter-v1.js',
+  'public/app/intent-arena-v1.css',
+  'public/app/intent-arena-v1.js',
   'public/service-worker-boot-recovery-v426.js'
 ];
 for(const relative of required)await readFile(path.join(root,relative),'utf8');
@@ -76,7 +78,7 @@ importScripts('/service-worker-shell-assets-v1.js?v=shell-assets-v1-repair-v452-
 importScripts('/service-worker-installed-launch-v282.js?v=installed-pwa-launch-v295-entry-integrity');
 importScripts('/service-worker-installer-state-v280.js?v=installer-state-machines-v280');
 importScripts('/service-worker-shell-integrity-v281.js?v=shell-integrity-v281');
-importScripts('/service-worker-radio-core-v305.js?v=${version}-radio-core-shell-v305-direct-audio-v1');
+importScripts('/service-worker-radio-core-v305.js?v=${version}-radio-core-shell-v305-community-only-v1');
 importScripts('/service-worker-shell-repair-v293.js?v=installed-shell-repair-v293');
 importScripts('/service-worker-offline-v211-override.js?v=offline-campus-current-graph-v280&policy=resumable-pause-v280&references=current-manifest-only-v282');
 importScripts('/service-worker-offline-low-pressure-v1.js?v=offline-campus-low-pressure-v1');
@@ -185,7 +187,7 @@ console.log(JSON.stringify({
   offlineLowPressure:'v1',
   bootRecovery:'v432-lifecycle-deferred',
   installedLaunch:'installed-pwa-launch-v295-entry-integrity',
-  radioCore:'radio-core-shell-v305-direct-audio-v1',
+  radioCore:'radio-core-shell-v305-community-only-v1',
   radioAssetHandoff:'direct-audio-v1',
   updateActivation:'explicit-waiting-worker-handoff-v427-with-one-shot-staging-recovery',
   standardModeIsolation:true,

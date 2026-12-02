@@ -1,7 +1,7 @@
 ;(()=>{
 'use strict';
 const REVISION='shell-assets-v1-repair-v452-picture-home-clean-urls';
-const OPTIONAL=['/app/guide-voice-runtime-v1.js','/app/arcade-v1.js','/app/arcade-v1.css','/app/clear-signal-v1.html','/app/logos/civweave-branded-heart-192-v449.png','/app/logos/civweave-branded-heart-512-v449.png','/app/logos/civweave-branded-heart-maskable-512-v449.png','/app/action-board-v1.css','/app/action-board-v1.mjs','/app/shared/action-board-core-v1.mjs','/app/shared/quest-pathway-map-v1.js','/app/shared/quest-pathway-map-v1.css','/app/assets/ai/weaveling-review-sprites-v1.png','/app/assets/ai/moss-review-sprites-v1.png','/app/assets/ai/rook-review-sprites-v1.png','/app/assets/ai/merlin-review-sprites-v1.png','/app/installer-repair-only-v2.js','/app/starling-collective-v1.js','/app/starling-collective-v1.css','/app/starling-integration-v1.js','/app/starling-lounge-v1.mjs','/app/shared/starling-collective-turns-v1.mjs','/app/shared/starling-story-pve-v1.mjs','/app/shared/starling-collective-worker-v1.mjs','/app/shared/starling-daily-report-v1.mjs','/app/shared/starling-report-producers-v1.mjs','/app/shared/starling-cloud-report-bridge-v1.mjs','/app/guild-starling-client-v1.js','/app/assets/ai/lari-review-sprites-v1.png','/app/assets/ai/kamiya-review-sprites-v1.png','/app/shared/guide-outcome-scene-v1.js','/app/shared/guide-outcome-scene-v1.css'];
+const OPTIONAL=['/app/guide-voice-runtime-v1.js','/app/arcade-v1.js','/app/arcade-v1.css','/app/clear-signal-v1.html','/app/logos/civweave-branded-heart-192-v449.png','/app/logos/civweave-branded-heart-512-v449.png','/app/logos/civweave-branded-heart-maskable-512-v449.png','/app/action-board-v1.css','/app/action-board-v1.mjs','/app/shared/action-board-core-v1.mjs','/app/shared/task-lane-organizer-v1.mjs','/app/shared/task-lane-organizer-v1.css','/app/shared/quest-pathway-map-v1.js','/app/shared/quest-pathway-map-v1.css','/app/assets/ai/weaveling-review-sprites-v1.png','/app/assets/ai/moss-review-sprites-v1.png','/app/assets/ai/rook-review-sprites-v1.png','/app/assets/ai/merlin-review-sprites-v1.png','/app/installer-repair-only-v2.js','/app/starling-collective-v1.js','/app/starling-collective-v1.css','/app/starling-integration-v1.js','/app/starling-lounge-v1.mjs','/app/shared/starling-collective-turns-v1.mjs','/app/shared/starling-story-pve-v1.mjs','/app/shared/starling-collective-worker-v1.mjs','/app/shared/starling-daily-report-v1.mjs','/app/shared/starling-report-producers-v1.mjs','/app/shared/starling-cloud-report-bridge-v1.mjs','/app/guild-starling-client-v1.js','/app/assets/ai/lari-review-sprites-v1.png','/app/assets/ai/kamiya-review-sprites-v1.png','/app/shared/guide-outcome-scene-v1.js','/app/shared/guide-outcome-scene-v1.css'];
 const REQUIRED_FAMILY_NAV=[
   '/app/persistent-system-shell-v1.html',
   '/app/persistent-system-shell-v1.js',
@@ -57,6 +57,8 @@ const REQUIRED_CIVWEAVE_BOOT=[
   '/app/working-campus-return-guard-v425.js',
   '/app/document-lifecycle-v221.js',
   '/app/working-campus-home-declutter-v1.js',
+  '/app/intent-arena-v1.css',
+  '/app/intent-arena-v1.js',
   '/app/working-campus-home-relocation-v441.js',
   '/app/shared-tools-cleanup-v175.js',
   '/app/local-ai/browser-pack-download-v1.js',

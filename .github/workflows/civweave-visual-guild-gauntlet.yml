@@ -15,8 +15,20 @@ on:
       - 'public/app/*system-nav*'
       - 'public/app/*intention-landscape*'
       - 'public/app/working-campus*'
+      - 'public/app/intent-arena-v1.*'
+      - 'public/app/arcade-v1.*'
+      - 'public/creator-suite/story*'
       - 'public/app/commons-between*'
       - 'scripts/browser-visual-guild-gauntlet-v1.mjs'
+      - 'public/app/shared/task-lane-organizer-v1.*'
+      - 'public/app/action-board-v1.mjs'
+      - 'public/app/family-guardian-v1.html'
+      - 'scripts/browser-task-lane-organizer-v1.mjs'
+      - 'scripts/browser-community-music-v1.mjs'
+      - 'public/app/system-radio-agent-v233.js'
+      - 'public/app/canonical-playlists-v1.js'
+      - 'public/app/radio-playlist-governance-v1.js'
+      - 'scripts/test-task-lane-organizer-v1.mjs'
       - '.github/workflows/civweave-visual-guild-gauntlet.yml'
   workflow_dispatch:
 
@@ -37,4 +49,8 @@ jobs:
           npm install --no-save --package-lock=false --ignore-scripts playwright@1.55.0
           npx playwright install --with-deps chromium
       - name: Exercise picture-first routes with isolated Guild fixtures
-        run: node scripts/browser-visual-guild-gauntlet-v1.mjs
+        run: |
+          node scripts/browser-visual-guild-gauntlet-v1.mjs
+          node --test scripts/test-task-lane-organizer-v1.mjs
+          node scripts/browser-task-lane-organizer-v1.mjs
+          node scripts/browser-community-music-v1.mjs

@@ -134,7 +134,7 @@ async function readAloud(text,{guide=currentSystem()}={}){
 
 function itemFor(system){return SYSTEMS.find(item=>item.id===system)||null}
 function quickFor(system){const actions=QUICK[system]||[];return [
-  {id:'arcade',label:`${itemFor(system)?.character||'Guide'} arcade`,hint:'Slide up to play with Acorns and Buttons'},
+  {id:'arcade',label:`${itemFor(system)?.character||'Guide'} arcade`,hint:'Slide up to play with a Button or Acorns'},
   ...actions.filter(action=>action.id!=='settings'),
   {id:'guild-tasks',label:'Guild tasks',hint:'Send tasks and check progress'},
   {id:'map',label:'Guild map',hint:'Find Guilds on the map'},
@@ -142,7 +142,7 @@ function quickFor(system){const actions=QUICK[system]||[];return [
   {id:'survival',label:'Survival tools',hint:'Open offline practical resources'},
   {id:'collective',label:'Starling Collective',hint:'Open the optional creative tools'}
 ]}
-function href(item){return ROUTES?.urlFor?.(item.id,{version:'1.0.167',source:currentSystem()||'navigation'}).href||item.fallback}
+function href(item){return ROUTES?.urlFor?.(item.id,{version:'1.0.168',source:currentSystem()||'navigation'}).href||item.fallback}
 function clearEmbedded(){
   document.getElementById(NAV_ID)?.remove();
   document.getElementById(MENU_ID)?.remove();
@@ -351,10 +351,10 @@ function loadArcadeScript(path,ready){
 function ensureArcade(){
   if(globalThis.CivweaveArcadeV1?.open)return Promise.resolve(globalThis.CivweaveArcadeV1);
   if(arcadePromise)return arcadePromise;
-  if(!document.querySelector('link[data-cw-arcade-style]')){const style=document.createElement('link');style.rel='stylesheet';style.href='/app/arcade-v1.css?v=1.0.1';style.dataset.cwArcadeStyle='true';document.head.append(style)}
+  if(!document.querySelector('link[data-cw-arcade-style]')){const style=document.createElement('link');style.rel='stylesheet';style.href='/app/arcade-v1.css?v=1.0.2';style.dataset.cwArcadeStyle='true';document.head.append(style)}
   arcadePromise=loadArcadeScript('/app/civweave-ledger-contract-v1.js?v=1.0.1',()=>Boolean(globalThis.CivweaveLedgerContractV1))
     .then(()=>loadArcadeScript('/app/cw-reward-ledger-v2.js?v=2.2.0-atomic-burns',()=>Boolean(globalThis.CivweaveCanonicalRewardsV2?.burnBundle)))
-    .then(()=>loadArcadeScript('/app/arcade-v1.js?v=1.0.1',()=>Boolean(globalThis.CivweaveArcadeV1?.open)))
+    .then(()=>loadArcadeScript('/app/arcade-v1.js?v=1.0.2',()=>Boolean(globalThis.CivweaveArcadeV1?.open)))
     .then(()=>globalThis.CivweaveArcadeV1).finally(()=>{arcadePromise=null});
   return arcadePromise;
 }
@@ -365,7 +365,7 @@ async function openArcade(system=currentSystem()){
   catch(error){if(request===arcadeRequest)navFeedback(String(error?.message||'Arcade could not open. Try again.'));return false}
   finally{link?.removeAttribute('aria-busy')}
 }
-function routeSystem(system,feature=''){const item=itemFor(system);if(!item)return false;ROUTES?.authorize?.();let url;try{url=ROUTES?.urlFor?.(system,{version:'1.0.167',source:currentSystem()||'navigation'})||new URL(item.fallback,location.origin)}catch{url=new URL(item.fallback,location.origin)}if(feature)url.searchParams.set('feature',feature);location.assign(url.href);return true}
+function routeSystem(system,feature=''){const item=itemFor(system);if(!item)return false;ROUTES?.authorize?.();let url;try{url=ROUTES?.urlFor?.(system,{version:'1.0.168',source:currentSystem()||'navigation'})||new URL(item.fallback,location.origin)}catch{url=new URL(item.fallback,location.origin)}if(feature)url.searchParams.set('feature',feature);location.assign(url.href);return true}
 function reveal(target){if(!target)return false;let node=target;if(node.matches?.('details'))node.open=true;for(let parent=node.parentElement;parent;parent=parent.parentElement)if(parent.matches?.('details'))parent.open=true;requestAnimationFrame(()=>{target.scrollIntoView?.({behavior:'smooth',block:'start'});const focusable=target.matches?.('button,a,input,select,textarea,summary,[tabindex]')?target:target.querySelector?.('button,a,input,select,textarea,summary,[tabindex]');focusable?.focus?.({preventScroll:true})});return true}
 function openChat(system){const chat=globalThis.CivweaveGuideChatSurfaceV350||globalThis.CivweavePersistentGuideChatV215;try{return Boolean(chat?.open?.({guide:system,focus:true}))}catch{return false}}
 function openSettings(){const settings=globalThis.CivweaveSettingsV320||globalThis.CivweaveSettingsGatewayV317;try{if(settings?.open){settings.open(linkFor('civweave')||document.activeElement);return true}}catch{}return false}

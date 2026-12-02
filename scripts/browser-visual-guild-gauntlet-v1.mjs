@@ -77,6 +77,9 @@ try{
       await touch(page,'#open-mobile-guild-cloud',44);
       await page.locator('#open-mobile-guild-cloud').click();
       await page.locator('#mobile-guild-cloud-step').waitFor({state:'visible'});
+      assert.equal(await page.locator('#mobile-guild-cloud-step [aria-current="step"]').getAttribute('data-cloud-step'),'copy');
+      await noOverflow(page,'Guild Connect '+width);
+      await snap(page,'guild-connect-'+width);
       assert.equal(await page.locator('#mobile-guild-pairing-code').textContent(),'','pairing code starts concealed');
       const deploy=page.getByRole('link',{name:'Create repo & deploy'});
       await touch(page,'#deploy-mobile-guild-edge',44);
@@ -94,6 +97,8 @@ try{
       assert.equal(await page.locator('#mobile-guild-pairing-code').textContent(),'','pairing code concealed on Back');
       await page.locator('#open-mobile-guild-cloud').click();
       await page.locator('#mobile-guild-edge-origin').fill('https://wrong.invalid');
+      assert.equal(await page.locator('#mobile-guild-cloud-step [aria-current="step"]').getAttribute('data-cloud-step'),'url');
+      assert.match(await page.locator('#guild-connect-next').textContent(),/paste its Worker URL/);
       await page.locator('#attach-mobile-guild-edge').click();
       await page.waitForFunction(()=>document.querySelector('#mobile-guild-cloud-status').dataset.state==='failed');
       await state(page,'local');
@@ -130,6 +135,106 @@ try{
 
       console.log('PASS setup, recovery on pairing/entry error, persisted Guild, reduced motion: '+width+'px');
     }finally{await context.close();}
+  }
+  for(const [width,asset,amount] of [[320,'button',1],[390,'acorn',10]]){
+    const c=await setup(width);
+    try{
+      const p=await c.newPage();p.setDefaultTimeout(10000);
+      const url='/app/persistent-system-shell-v1.html?system=civweave&installed=1';
+      await waitReady(p,url);
+      const launcher=p.locator('[data-cw-nav-direct="arcade"]');
+      await launcher.click();
+      const dialog=p.locator('#cw-arcade-v1');
+      const play=dialog.locator('[data-arcade-action="start"]');
+      await play.waitFor({state:'visible'});
+      assert.equal(await play.isEnabled(),false,'empty synthetic balance must not play');
+      await p.evaluate(async({asset,amount})=>{
+        const accountId=([document.documentElement?.dataset.passportAccountId,document.body?.dataset.passportAccountId].find(Boolean)||'passport:local').trim().slice(0,180);
+        await CivweaveCanonicalRewardsV2.appendEntry({accountId,assetType:asset,amount,sourceSystem:'civweave',sourceKind:'learning',sourceId:'browser-fixture-no-real-value'});
+      },{asset,amount});
+      await p.waitForFunction(()=>!document.querySelector('#cw-arcade-v1 [data-arcade-action="start"]').disabled);
+      assert.equal(await play.getAttribute('data-arcade-currency'),asset);
+      const cost=dialog.locator('[data-arcade-cost="'+asset+'"]');
+      assert.equal(await cost.locator('b').textContent(),String(amount));
+      await noOverflow(p,'arcade '+width);
+      await play.click();
+      const first=dialog.locator('[data-arcade-card="0"]');
+      await first.click();
+      await dialog.locator('[data-arcade-card="0"].is-revealed').waitFor({state:'visible'});
+      const burns=()=>p.evaluate(()=>CivweaveCanonicalRewardsV2.readLedger().entries.filter(entry=>entry.sourceKind==='arcade').map(entry=>[entry.assetType,entry.amount]));
+      assert.deepEqual(await burns(),[[asset,amount]]);
+      await p.reload({waitUntil:'domcontentloaded'});
+      await launcher.click();
+      await dialog.locator('[data-arcade-card="0"].is-revealed').waitFor({state:'visible'});
+      assert.deepEqual(await burns(),[[asset,amount]],'reopening paid round repeated the charge');
+      console.log('PASS real Arcade controls at '+width+'px: '+asset+' only, saved-board resume');
+    }finally{await c.close();}
+  }
+  for(const width of [320,390]){
+    const c=await setup(width);
+    try{
+      const p=await c.newPage();p.setDefaultTimeout(10000);
+      await waitReady(p,'/');
+      const arena=p.getByRole('dialog',{name:'Choose your guide'});
+      await arena.waitFor({state:'visible'});
+      await noOverflow(p,'arena select '+width);
+      await snap(p,'arena-select-'+width);
+      await arena.getByRole('button',{name:'Moss',exact:true}).click();
+      const round=p.getByRole('dialog',{name:'Choose your path'});
+      const tiles=round.locator('[data-cw-intent]');
+      assert.equal(await tiles.count(),6);
+      assert.equal(await round.locator('.cw-arena-player').textContent(),'Moss');
+      assert.equal(await round.locator('.cw-arena-opponent').textContent(),'Lari');
+      for(const tile of await tiles.all()){
+        assert.equal(await tile.isVisible(),true);
+        await tile.locator('img').evaluate(el=>el.decode());
+      }
+      await round.getByRole('button',{name:'Pause',exact:true}).click();
+      let value=await round.locator('[data-arena-clock]').textContent();
+      assert.equal(value,'10');
+      await noOverflow(p,'arena round '+width);
+      await snap(p,'arena-round-'+width);
+      await round.locator('[data-cw-intent="play"]').click();
+      await round.getByRole('button',{name:'Go now'}).click();
+      await round.getByText('Round 1, Go!',{exact:true}).first().waitFor({state:'visible'});
+      const arcade=p.locator('#cw-arcade-v1');
+      await arcade.waitFor({state:'visible'});
+      assert.equal(await arcade.locator('.cw-arcade-eyebrow').textContent(),'Moss');
+      assert.equal(await arcade.locator('[data-arcade-action="start"]').isEnabled(),false,'intro must not pay or seed credits');
+      await p.reload({waitUntil:'domcontentloaded'});
+      assert.equal(await p.locator('.cw-intent-arena[open]').count(),0);
+      const brand=p.locator('#brand-home');await brand.click();
+      assert.equal(await p.locator('#cw-working-campus-home-menu-v1 [data-cw-intent]').count(),6);
+      console.log('PASS Lari intro and Home intent menu at '+width+'px');
+    }finally{await c.close();}
+  }
+  for(const width of [320,390]){
+    const c=await setup(width);
+    try{
+      const p=await c.newPage();p.setDefaultTimeout(10000);
+      await waitReady(p,'/creator-suite/story.html');
+      await p.locator('#title').fill('The Glasswater Lamp');
+      await p.locator('#manuscript').fill('The lantern hums at the edge of the canal.\n\nMOSS: Keep one lantern lit.');
+      await p.locator('#rights').selectOption('owned');
+      await p.getByRole('button',{name:'Save pages'}).click();
+      await p.locator('#setting').fill('Glasswater canal');
+      await p.getByRole('button',{name:'Review draft'}).click();
+      assert.match(await p.locator('#screenplay').textContent(),/Keep one lantern lit/);
+      await p.getByRole('button',{name:'Approve scene'}).click();
+      await p.getByRole('button',{name:'Walk the scene',exact:true}).click();
+      await p.getByRole('button',{name:/Enter stage/}).click();
+      await p.getByRole('button',{name:/Next cue/}).click();
+      assert.match(await p.locator('#room-text').textContent(),/Keep one lantern lit/);
+      await noOverflow(p,'story rehearsal '+width);await snap(p,'story-rehearsal-'+width);
+      await p.getByRole('button',{name:'See the world'}).click();
+      assert.ok(await p.locator('#stage-map').evaluate(n=>n.childElementCount>0),'stage map needs world objects');
+      await p.getByRole('button',{name:'Plan the film'}).click();
+      const pending=p.waitForEvent('download');await p.getByRole('button',{name:/Film plan/}).click();
+      assert.equal((await pending).suggestedFilename(),'film-plan.json');
+      await p.reload({waitUntil:'domcontentloaded'});
+      await p.getByRole('button',{name:'Walk the scene',exact:true}).waitFor({state:'visible'});
+      console.log('PASS Story Path from source to playable scene and film plan at '+width+'px');
+    }finally{await c.close();}
   }
   const walkthrough=await setup(390);
   try{
