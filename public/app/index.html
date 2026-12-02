@@ -21,10 +21,10 @@
   })();
   </script>
   <script src="/app/pwa-install-prompt-v250.js?v=v14-observer-quiescence"></script>
-  <link rel="manifest" href="/app/manifest.webmanifest?v=1.0.167-brand-v449">
+  <link rel="manifest" href="/app/manifest.webmanifest?v=1.0.168-brand-v449">
   <link rel="icon" href="/app/logos/civweave-branded-heart-192-v449.png" type="image/png">
   <link rel="apple-touch-icon" href="/app/logos/civweave-branded-heart-192-v449.png">
-  <link rel="stylesheet" href="/install-v130.css?v=1.0.167-lightweight-shell-v208">
+  <link rel="stylesheet" href="/install-v130.css?v=1.0.168-lightweight-shell-v208">
   <link rel="stylesheet" href="/app/knowledge-school-installer-v1.css?v=knowledge-schools-v2">
   <link rel="stylesheet" href="/app/front-door-prismatic-v301.css?v=1.0.108-prismatic-front-door-v301">
   <link rel="stylesheet" href="/app/installer-quest-threshold-v1.css?v=quest-first-v2">
@@ -80,6 +80,9 @@
 #guild-setup-card .mobile-guild-form label,.gauntlet-cloud-row label{display:flex;align-items:center;gap:.6em}
 #guild-setup-card .gauntlet-cloud-row{padding:10px 12px;border:1px solid #8de5ef55;border-radius:14px;background:#0b192d;margin:7px 0}
 #guild-setup-card .gauntlet-cloud-row :is(a,button,summary){min-height:44px;display:inline-flex;align-items:center;gap:.55em}
+#guild-setup-card .gauntlet-cloud-row[aria-current="step"]{border-color:#f2cf88;box-shadow:inset 3px 0 #f2cf88;background:#182133}
+#guild-setup-card .gauntlet-cloud-row[aria-current="step"] .guild-step-badge{background:#f2cf88;border-color:#f2cf88;color:#271c2f}
+#guild-setup-card .guild-connect-next{margin:.25rem 0;font-size:.875rem;color:#f5ddad}
 #guild-setup-card .gauntlet-cloud-row small{display:block;overflow-wrap:anywhere}
 #guild-setup-card .guild-step-badge{display:inline-grid;place-items:center;min-width:24px;height:24px;border:1px solid currentColor;border-radius:50%;font-weight:850;flex:none}
 #guild-setup-card #deploy-mobile-guild-edge{background:#f2cf88;color:#271c2f;border-color:#ffdeb2}
@@ -120,7 +123,7 @@
   <header class="gateway-header">
     <img src="/app/logos/civweave-branded-heart-512-v449.png" alt="Civweave">
     <div><small>THE THRESHOLD</small><h1>Civweave</h1></div>
-    <span class="version">v1.0.167</span>
+    <span class="version">v1.0.168</span>
     <button class="cw-language-control" type="button" data-cw-en-language-control aria-label="日本語 / Japanese">JP</button>
   </header>
 
@@ -194,18 +197,19 @@
     <section id="mobile-guild-cloud-step" class="mobile-guild-cloud-step" aria-labelledby="mobile-guild-cloud-title" hidden>
       <h3 id="mobile-guild-cloud-title" tabindex="-1"><svg class="gauntlet-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 15l6-6m-8 9-1 1a4 4 0 0 1-6-6l5-5a4 4 0 0 1 6 0m2 1 1-1a4 4 0 0 1 6 6l-5 5a4 4 0 0 1-6 0"/></svg> Connect</h3>
       <button id="back-mobile-guild-cloud" class="gauntlet-link" type="button"><svg class="gauntlet-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M21 12H4m6-6-6 6 6 6"/></svg> Back</button>
-      <div id="mobile-guild-pairing" class="mobile-guild-pairing gauntlet-cloud-row">
+      <p id="guild-connect-next" class="guild-connect-next" role="status" aria-atomic="true"></p>
+      <div id="mobile-guild-pairing" class="mobile-guild-pairing gauntlet-cloud-row" data-cloud-step="copy">
         <button id="copy-mobile-guild-pairing-code" type="button"><svg class="gauntlet-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 7h13v14H7zM4 17H3V3h14v1"/></svg> <span class="guild-step-badge" aria-hidden="true">1</span> Copy code</button>
         <details id="guild-pairing-reveal"><summary>Show code privately</summary><code id="mobile-guild-pairing-code"></code></details>
       </div>
-      <div class="gauntlet-cloud-row"><a id="deploy-mobile-guild-edge" class="guild-host-link" href="#" target="_blank" rel="noopener noreferrer external" aria-describedby="mobile-guild-deploy-instructions"><svg class="gauntlet-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 18a4 4 0 1 1 0-8 6 6 0 0 1 11-2 5 5 0 0 1 0 10z"/></svg> <span class="guild-step-badge" aria-hidden="true">2</span> Create repo &amp; deploy</a>
+      <div class="gauntlet-cloud-row" data-cloud-step="deploy"><a id="deploy-mobile-guild-edge" class="guild-host-link" href="#" target="_blank" rel="noopener noreferrer external" aria-describedby="mobile-guild-deploy-instructions"><svg class="gauntlet-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 18a4 4 0 1 1 0-8 6 6 0 0 1 11-2 5 5 0 0 1 0 10z"/></svg> <span class="guild-step-badge" aria-hidden="true">2</span> Create repo &amp; deploy</a>
       <p id="mobile-guild-deploy-instructions"><small>Choose GitHub in Cloudflare. It creates the repo for you.</small><small>Pause sharing. Paste the code only into the Cloudflare secret <code>CIVWEAVE_GUILD_CLAIM_TOKEN</code>.</small></p></div>
       <details class="gauntlet-cloud-row">
         <summary>Cloudflare didn’t create a repo?</summary>
         <p><a id="fork-mobile-guild-edge" href="https://github.com/cerbanimo-dev/Civweave/fork" target="_blank" rel="noopener external">Create a GitHub copy</a>. Choose your owner and name, include all branches, then select <strong>Create fork</strong>. GitHub forks are public. Never put your pairing code in GitHub.</p>
         <p>In <a href="https://dash.cloudflare.com/" target="_blank" rel="noopener external">Cloudflare</a>, open <strong>Workers &amp; Pages</strong> → <strong>Create application</strong> → <strong>GitHub</strong> and select your fork. Use <code>staging</code> for staging or <code>main</code> for live. Set the root directory to <code>cloudflare/mobile-guild-edge</code>. Use the Worker name from <code>wrangler.jsonc</code> and add <code>CIVWEAVE_GUILD_CLAIM_TOKEN</code> as a Cloudflare secret. After deploying, bring the Worker URL back here.</p>
       </details>
-      <div class="mobile-guild-cloud-actions gauntlet-cloud-row">
+      <div class="mobile-guild-cloud-actions gauntlet-cloud-row" data-cloud-step="url">
         <label for="mobile-guild-edge-origin"><svg class="gauntlet-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 15l6-6m-8 9-1 1a4 4 0 0 1-6-6l5-5a4 4 0 0 1 6 0m2 1 1-1a4 4 0 0 1 6 6l-5 5a4 4 0 0 1-6 0"/></svg> <span class="guild-step-badge" aria-hidden="true">3</span> Worker URL</label>
         <input id="mobile-guild-edge-origin" type="url" inputmode="url" autocomplete="off" placeholder="https://">
         <small>Pairing can publish your approximate location.</small>
@@ -255,7 +259,7 @@
   <p class="quest-footer-note">The installer stays deliberately small. Civweave grows on your device as your Quest asks for more of it.</p>
 </main>
 <script src="/app/civweave-brand.js?v=1.0.163"></script>
-<script src="/install-v130.js?v=1.0.167-lightweight-shell-v208"></script>
+<script src="/install-v130.js?v=1.0.168-lightweight-shell-v208"></script>
 <script src="/app/installer-repair-only-v2.js?v=cache-distinct-freeze-recovery"></script>
 <script src="/app/offline-campus-status-v211.js?v=first-input-safe"></script>
 <script>
@@ -281,6 +285,7 @@
     deploy=q('deploy-mobile-guild-edge'),copy=q('copy-mobile-guild-pairing-code'),
     reveal=q('guild-pairing-reveal'),code=q('mobile-guild-pairing-code'),
     edge=q('mobile-guild-edge-origin'),attach=q('attach-mobile-guild-edge'),cloudStatus=q('mobile-guild-cloud-status'),
+    cloudNext=q('guild-connect-next'),cloudSteps=[...cloud.querySelectorAll('[data-cloud-step]')],
     member=q('mobile-guild-member-step'),enter=q('continue-mobile-guild'),memberStatus=q('mobile-guild-member-status'),
     advanced=q('guild-advanced-details'),seatNote=q('guild-tools-member-note');
   const KEY='civweave.mobile-guild.v1';
@@ -301,10 +306,19 @@
   if(document.documentElement.dataset.guildFocus==='true')focusInstaller();
   addEventListener('hashchange',()=>{if(location.hash==='#mobile-guild-create')focusInstaller()});
   function conceal(){reveal.open=false;code.textContent=''}
+  function guideCloud(step){
+    cloud.dataset.cloudNext=step;
+    for(const row of cloudSteps){
+      if(row.dataset.cloudStep===step)row.setAttribute('aria-current','step');
+      else row.removeAttribute('aria-current');
+    }
+    cloudNext.textContent=({copy:'Next: copy your private code.',deploy:'Next: create a repo in Cloudflare.',url:'After Cloudflare deploys, paste its Worker URL.'})[step];
+  }
   function showCloud(show,{move=false}={}){
     cloud.hidden=!show;openCloud.hidden=show||card.dataset.guildState!=='local';
     openCloud.setAttribute('aria-expanded',String(show));
     if(!show)conceal();
+    if(show)guideCloud(edge.value.trim()?'url':cloud.dataset.cloudNext||(!claimCode?(deploy.hidden?'url':'deploy'):'copy'));
     if(move)focus(show?cloudTitle:openCloud);
   }
   function render(result,{move=false}={}){
@@ -324,6 +338,7 @@
     advanced.hidden=!existing;
     advanced.textContent=existing?[result.guildId,connected?(result.primaryOrigin||result.primaryGateway||''):''].filter(Boolean).join(' · '):'';
     seatNote.hidden=!connected;
+    delete cloud.dataset.cloudNext;cloudNext.textContent='';
     showCloud(false);
     for(const node of [status,cloudStatus,memberStatus])say(node,'','');
     if(move)focus(connected?enter:existing?openCloud:name);
@@ -353,11 +368,15 @@
   backCloud.addEventListener('click',()=>showCloud(false,{move:true}));
   reveal.addEventListener('toggle',()=>{code.textContent=reveal.open?claimCode:''});
   document.addEventListener('visibilitychange',()=>{if(document.hidden)conceal()});
-  deploy.addEventListener('click',conceal);
+  deploy.addEventListener('click',event=>{
+    conceal();if(deploy.hidden||!deploy.getAttribute('href')||deploy.getAttribute('href')==='#'){event.preventDefault();return}
+    guideCloud('url');
+  });
+  edge.addEventListener('input',()=>{if(edge.value.trim())guideCloud('url')});
   copy.addEventListener('click',async()=>{
     if(!claimCode)return;
-    try{await navigator.clipboard.writeText(claimCode);say(cloudStatus,'ready','Code copied.')}
-    catch{say(cloudStatus,'failed','Use Show code privately.')}
+    try{await navigator.clipboard.writeText(claimCode);if(cloud.dataset.cloudNext!=='url'&&!deploy.hidden){guideCloud('deploy');cloudNext.textContent='Code copied. Next: create your repo.'}else{cloudNext.textContent='Code copied. Paste your Worker URL when it’s ready.'}say(cloudStatus,'','')}
+    catch{cloudNext.textContent='Couldn’t copy. Use Show code privately.'}
   });
   attach.addEventListener('click',async()=>{
     if(attach.disabled)return;

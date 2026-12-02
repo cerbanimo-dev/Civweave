@@ -34,6 +34,8 @@ const required=[
   'public/app/working-campus-return-guard-v425.js',
   'public/app/document-lifecycle-v221.js',
   'public/app/working-campus-home-declutter-v1.js',
+  'public/app/intent-arena-v1.css',
+  'public/app/intent-arena-v1.js',
   'public/service-worker-boot-recovery-v426.js'
 ];
 for(const relative of required)await readFile(path.join(root,relative),'utf8');

@@ -57,6 +57,8 @@ const REQUIRED_CIVWEAVE_BOOT=[
   '/app/working-campus-return-guard-v425.js',
   '/app/document-lifecycle-v221.js',
   '/app/working-campus-home-declutter-v1.js',
+  '/app/intent-arena-v1.css',
+  '/app/intent-arena-v1.js',
   '/app/working-campus-home-relocation-v441.js',
   '/app/shared-tools-cleanup-v175.js',
   '/app/local-ai/browser-pack-download-v1.js',

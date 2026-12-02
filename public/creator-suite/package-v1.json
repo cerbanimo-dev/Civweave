@@ -14,7 +14,16 @@
     "/app/local-object-mesh-v146.js",
     "/app/pocket-guild-node-v1.mjs",
     "/app/shared/guild-host-resilience-v1.mjs",
-    "/app/shared/civweave-model-runtime.js"
+    "/app/shared/civweave-model-runtime.js",
+    "/app/shared/worldweaver-performance-studio-v1.mjs",
+    "/app/shared/worldweaver-stagecraft-v1.mjs",
+    "/app/shared/worldweaver-opensim-geometry-v1.mjs",
+    "/app/shared/worldweaver-filmcraft-interchange-v1.mjs",
+    "/app/shared/worldweaver-core-v1.mjs",
+    "/app/shared/worldweaver-avatar-v1.mjs",
+    "/app/shared/worldweaver-screen-v1.mjs",
+    "/app/shared/worldweaver-map-2d-v1.mjs",
+    "/app/shared/worldweaver-3d-preview-v1.mjs"
   ],
   "assets": [
     "/creator-suite/index.html",
@@ -46,6 +55,10 @@
     "/creator-suite/text-editor-v1.js",
     "/creator-suite/document-agent-v1.js",
     "/creator-suite/audio-editor-v1.js",
-    "/creator-suite/video-editor-v1.js"
+    "/creator-suite/video-editor-v1.js",
+    "/creator-suite/story.html",
+    "/creator-suite/story-path-v1.css",
+    "/creator-suite/story-path-v1.mjs",
+    "/creator-suite/story-path-core-v1.mjs"
   ]
 }
