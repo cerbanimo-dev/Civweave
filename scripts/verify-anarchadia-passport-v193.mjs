@@ -18,22 +18,22 @@ new vm.Script(source,{filename:'anarchadia-passport-v193.js'});
 
 for(const token of [
   'ac-passport-expanded','ac-passport-level','ac-passport-wallet-xp','ac-passport-wallet-acorns',
-  'ac-passport-wallet-buttons','ac-passport-wallet-cotokens','ac-passport-skills','ac-passport-paths',
-  'ac-passport-achievements','ac-passport-receipts','ac-passport-ownership-share',
+  'ac-passport-wallet-buttons','ac-passport-skills','ac-passport-paths',
+  'ac-passport-achievements','ac-passport-receipts',
   '/app/anarchadia-passport-v193.css','/app/anarchadia-passport-v193.js'
 ])must(html.includes(token),`Citizen Console is missing visible Passport token: ${token}`);
 
-must(html.indexOf('ac-passport-expanded')<html.indexOf('ac-grid'), 'Expanded Passport must appear before the module grid on the home screen.');
+must(html.indexOf('ac-grid')<html.indexOf('ac-passport-expanded'), 'Primary Voting must precede optional Passport details.');
 must(!/ac-passport-expanded[^>]*hidden/i.test(html),'Expanded Passport must be visible by default.');
 must(html.includes('Passport</b> · display only, never mints'),'The UI must state the Passport ledger boundary.');
-must(html.includes('Share awaits a canonical network supply ledger.'),'Ownership percentage must not be invented without canonical supply.');
+must(!html.includes('ac-passport-ownership-share')&&!html.includes('ac-passport-wallet-cotokens'),'The Passport must not advertise a vesting or trade balance.');
 
 for(const token of ['civweave.rewards.v156','civweave.working-campus.v1','civweave.intentions.v127','civweave:rewards-changed','civweave:proof-progress-synced','writesCanonicalLedgers:false'])must(source.includes(token),`Passport runtime is missing contract token: ${token}`);
 must(!source.includes('localStorage.setItem('),'Passport runtime must not write or mint canonical ledger state.');
 must(source.includes("document.querySelectorAll('[data-passport-refresh]')"),'Every visible Passport refresh control must be bound.');
 must(source.includes("Math.floor(Math.sqrt(total/40))+1"),'Passport must use the canonical level curve.');
 
-for(const token of ['@media(max-width:560px)','@media(prefers-reduced-motion:reduce)','ac-passport-wallet','ac-skill-list','ac-achievement-grid','ac-ownership-strip'])must(css.includes(token),`Passport styling is missing responsive/game UI token: ${token}`);
+for(const token of ['@media(max-width:560px)','@media(prefers-reduced-motion:reduce)','ac-passport-wallet','ac-skill-list','ac-achievement-grid'])must(css.includes(token),`Passport styling is missing responsive/game UI token: ${token}`);
 
 must(legacyWorker.includes("importScripts('/service-worker-v203.js"),'Legacy registrations do not reach the active worker wrapper.');
 must(workerWrapper.includes("importScripts('/service-worker-core-v208.js"),'Active worker wrapper does not load the retained offline core.');
@@ -68,7 +68,7 @@ console.log(JSON.stringify({
   ok:true,
   revision:'anarchadia-passport-expanded-v193',
   visibleByDefault:true,
-  sections:['level','wallet','skills','weave-paths','chronicles','achievements','receipts','ownership'],
+  sections:['level','progress-and-play','skills','weave-paths','chronicles','achievements','receipts'],
   canonicalRewardStore:'civweave.rewards.v156',
   ledgerAuthority:'display-only',
   offlinePackaged:'discovered-from-anarchadia-seed',

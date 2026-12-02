@@ -8,8 +8,8 @@ const [market,operator,service,http,env]=await Promise.all([read('public/app/nod
 assert.ok(market.includes("sessionStorage.setItem(SESSION_KEY"),'node wallet sessions must stay session-scoped');
 assert.ok(!market.includes("localStorage.setItem(SESSION_KEY"),'node wallet session leaked into persistent storage');
 assert.ok(market.includes('/api/ai/node/trial/pair'),'Finder does not redeem pairing tickets');
-assert.ok(market.includes('/api/ai/node/trial/topups'),'Finder lacks sandbox top-up path');
-assert.ok(market.includes('/api/ai/node/trial/history'),'Finder lacks node ledger history');
+assert.ok(!market.includes('/api/ai/node/trial/topups'),'Finder must not expose a sandbox top-up path');
+assert.ok(!market.includes('/api/ai/node/trial/history'),'Finder must not expose a node wallet history panel');
 assert.ok(market.includes('requestCapability')&&market.includes('mesh.invoke'),'Finder trial runner does not use the capability/inference gate');
 assert.ok(market.includes('spendCeilings'),'per-service user spend ceilings are missing');
 assert.ok(market.includes('trustByNode'),'device-owned node trust input is missing');
@@ -27,4 +27,4 @@ assert.ok(service.includes("trialCommerce: { enabled: trialCommerceEnabled, sand
 assert.ok(http.includes('createNodeAiTrialCommerceHandler'),'trial commerce handler is not wired into the canonical wallet HTTP boundary');
 assert.ok(env.includes('NODE_AI_TRIAL_COMMERCE_ENABLED'),'trial commerce environment switch missing');
 assert.ok(env.includes('No payment processor account'),'environment file lost the live-payment boundary');
-console.log(JSON.stringify({ok:true,revision:'node-ai-trial-surface-v1',pairing:true,sandboxTopups:true,spendCeilings:true,healthFailoverSignals:true,receiptHistory:true,operatorWizard:true,privateProviderCost:true,livePaymentRoutesInPublicSurface:false},null,2));
+console.log(JSON.stringify({ok:true,revision:'node-ai-trial-surface-v1',pairing:true,finderSandboxTopups:false,spendCeilings:true,healthFailoverSignals:true,receiptHistory:true,operatorWizard:true,privateProviderCost:true,livePaymentRoutesInPublicSurface:false},null,2));

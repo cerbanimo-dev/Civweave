@@ -26,7 +26,7 @@ function importLegacyThread(thread={}){
   if(duplicate)return duplicate;
   const category=String(thread.category||'').toLowerCase();
   let kind=thread.mode==='need'?'request':thread.mode==='collective'?'collective':/service|work|repair|transport/.test(category)?'service':/learning|teach|tutor/.test(category)?'tutoring':'resource';
-  return api.publishListing({kind,mode:thread.mode==='need'?'need':'offer',title:thread.title||'Imported exchange listing',description:thread.description||'',pricing:{usdMinor:Number(thread.amount)>0?Math.round(Number(thread.amount)*100):0,gift:Array.isArray(thread.methods)&&thread.methods.includes('Gift'),barter:Array.isArray(thread.methods)&&thread.methods.includes('Barter')},fulfillment:{area:thread.area||'',timing:thread.when||'',quantity:thread.quantity||'',partial:Boolean(thread.partial)},source:{system:'fellowfare',sourceId:sourceId||null},ownerId:thread.ownerId||'me'});
+  return api.publishListing({kind,mode:thread.mode==='need'?'need':'offer',title:thread.title||'Imported exchange listing',description:thread.description||'',terms:thread.terms,fulfillment:{area:thread.area||'',timing:thread.when||'',quantity:thread.quantity||'',partial:Boolean(thread.partial)},source:{system:'fellowfare',sourceId:sourceId||null},ownerId:thread.ownerId||'me'});
 }
 function consumeExchangeImport(message){
   const threads=message?.bundle?.entities?.threads;
@@ -49,7 +49,7 @@ function start(){
   const hash=location.hash.slice(1);if(!['market','loom','assemblies','inbox','profile'].includes(hash))history.replaceState(null,'','#market');
   globalThis.CivweaveFellowFareMarketplaceV2?.render?.(location.hash.slice(1)||'market');
   ready=true;
-  const detail={type:'fellowfare:cabinet-ready',version:'2.0.0-live-market',capabilities:['products','services','learning-modules','tutoring','resources','needs','collectives','listings','orders','proposals','agreements','assemblies','canonical-acorns','canonical-buttons','commerce-receipts','usd-money-edge-status','portable-market-data']};
+  const detail={type:'fellowfare:cabinet-ready',version:'2.0.0-live-market',capabilities:['products','services','learning-modules','tutoring','resources','needs','collectives','listings','orders','proposals','agreements','assemblies','text-trade-terms','local-activities','portable-market-data']};
   if(NATIVE)dispatchEvent(new CustomEvent('fellowfare:cabinet-ready',{detail}));else BRIDGE_PEER.postMessage(detail,ORIGIN);
 }
 globalThis.CivweaveFellowFareCabinetBridgeV1=Object.freeze({version:VERSION,native:NATIVE,command,importReviewed:consumeExchangeImport,get ready(){return ready}});

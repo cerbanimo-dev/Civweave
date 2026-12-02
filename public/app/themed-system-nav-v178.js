@@ -1,7 +1,7 @@
 (()=>{
 'use strict';
 
-const VERSION='1.2.1-picture-dock';
+const VERSION='1.2.2-voting-hall';
 const NAV_ID='cw-themed-system-nav';
 const MENU_ID='cw-themed-system-nav-menu';
 const STYLE_ID='cw-themed-system-nav-style';
@@ -71,15 +71,15 @@ const QUICK=Object.freeze({
   ]),
   fellowfare:Object.freeze([
     Object.freeze({id:'market',label:'Market',hint:'Browse the exchange'}),
-    Object.freeze({id:'loom',label:'Sell',hint:'Open the selling desk'}),
-    Object.freeze({id:'assemblies',label:'Orders',hint:'Open active arrangements'}),
-    Object.freeze({id:'inbox',label:'Wallet',hint:'Open balances and exchange state'}),
+    Object.freeze({id:'loom',label:'Post',hint:'Write an offer or a need'}),
+    Object.freeze({id:'assemblies',label:'Arrange',hint:'Open direct trade arrangements'}),
+    Object.freeze({id:'inbox',label:'Activity',hint:'Open local marketplace history'}),
     Object.freeze({id:'profile',label:'You',hint:'Open your FellowFare profile'}),
     Object.freeze({id:'chat',label:'Talk to Rook',hint:'Open the FellowFare guide thread'})
   ]),
   anarchadia:Object.freeze([
     Object.freeze({id:'passport',label:'Passport',hint:'Return to your Passport'}),
-    Object.freeze({id:'proposals',label:'Proposals',hint:'Open civic proposals'}),
+    Object.freeze({id:'proposals',label:'Voting',hint:'Open Guild, music and app change voting'}),
     Object.freeze({id:'ledger',label:'Ledger',hint:'Open public receipts'}),
     Object.freeze({id:'observatory',label:'Observatory',hint:'Open readiness and risk'}),
     Object.freeze({id:'governance',label:'Governance',hint:'Open governed updates and ballots'}),
@@ -116,7 +116,7 @@ const PICTOGRAM=Object.freeze({
  'mission-room':'M12 3l2 6 7 3-7 2-2 7-2-7-7-2 7-3 2-6z','project-workbench':'M4 15h16M5 16v5M19 16v5M9 14l7-9 3 2-7 7',observatory:'M4 12s3-5 8-5 8 5 8 5-3 5-8 5-8-5-8-5zM15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0z',market:'M4 9h16l-2-5H6zM6 9v11h12V9M10 20v-6h4v6',loom:'M5 5h9l6 6-9 9-6-6zM9 9h.1',assemblies:'M5 7l7-4 7 4v10l-7 4-7-4zM5 7l7 4 7-4M12 11v10',inbox:'M4 6h16v13H4zM4 13h5l2 3h2l2-3h5',profile:'M15 8a3 3 0 1 1-6 0 3 3 0 0 1 6 0zM5 20v-2a7 7 0 0 1 14 0v2',passport:'M6 4h12v16H6zM14 10a2 2 0 1 1-4 0 2 2 0 0 1 4 0zM9 16h6',proposals:'M12 3a6 6 0 0 1 3 11v3H9v-3a6 6 0 0 1 3-11zM10 21h4',ledger:'M5 4h14v16H5zM8 8h8M8 12h8M8 16h5',governance:'M12 4v14M5 7h14M5 7l-2 5h4L5 7zM19 7l-2 5h4l-2-5zM8 20h8'
 });
 const featureArt=(id,system)=>PICTURE[id]?'<img src="'+PICTURE[id]+'" alt="" width="64" height="64">':PICTOGRAM[id]?'<svg class="cw-nav-pictogram" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="'+PICTOGRAM[id]+'"/></svg>':'<img src="'+ART[system]+'" alt="" width="64" height="64">';
-const SHORT_LABEL=Object.freeze({arcade:'Play','guild-tasks':'Tasks',quest:'Quest',library:'Saved',reader:'Read',chat:'Talk',settings:'Settings',survival:'Skills',collective:'Create',map:'Map',continue:'Learn',path:'Path',modules:'Lessons',practicum:'Try','mission-room':'Make','project-workbench':'Work',observatory:'Review',market:'Browse',loom:'Sell',assemblies:'Orders',inbox:'Wallet',profile:'You',passport:'You',proposals:'Ideas',ledger:'History',governance:'Agree'});
+const SHORT_LABEL=Object.freeze({arcade:'Play','guild-tasks':'Tasks',quest:'Quest',library:'Saved',reader:'Read',chat:'Talk',settings:'Settings',survival:'Skills',collective:'Create',map:'Map',continue:'Learn',path:'Path',modules:'Lessons',practicum:'Try','mission-room':'Make','project-workbench':'Work',observatory:'Review',market:'Browse',loom:'Post',assemblies:'Arrange',inbox:'Activity',profile:'You',passport:'You',proposals:'Vote',ledger:'History',governance:'Agree'});
 const soundIcon='<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16 8a6 6 0 0 1 0 8M19 5a10 10 0 0 1 0 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
 async function readAloud(text,{guide=currentSystem()}={}){
   const value=String(text||'').trim().slice(0,5000);if(!value)return false;
@@ -142,7 +142,7 @@ function quickFor(system){const actions=QUICK[system]||[];return [
   {id:'survival',label:'Survival tools',hint:'Open offline practical resources'},
   {id:'collective',label:'Starling Collective',hint:'Open the optional creative tools'}
 ]}
-function href(item){return ROUTES?.urlFor?.(item.id,{version:'1.0.168',source:currentSystem()||'navigation'}).href||item.fallback}
+function href(item){return ROUTES?.urlFor?.(item.id,{version:'1.0.169',source:currentSystem()||'navigation'}).href||item.fallback}
 function clearEmbedded(){
   document.getElementById(NAV_ID)?.remove();
   document.getElementById(MENU_ID)?.remove();
@@ -365,18 +365,18 @@ async function openArcade(system=currentSystem()){
   catch(error){if(request===arcadeRequest)navFeedback(String(error?.message||'Arcade could not open. Try again.'));return false}
   finally{link?.removeAttribute('aria-busy')}
 }
-function routeSystem(system,feature=''){const item=itemFor(system);if(!item)return false;ROUTES?.authorize?.();let url;try{url=ROUTES?.urlFor?.(system,{version:'1.0.168',source:currentSystem()||'navigation'})||new URL(item.fallback,location.origin)}catch{url=new URL(item.fallback,location.origin)}if(feature)url.searchParams.set('feature',feature);location.assign(url.href);return true}
+function routeSystem(system,feature=''){const item=itemFor(system);if(!item)return false;ROUTES?.authorize?.();let url;try{url=ROUTES?.urlFor?.(system,{version:'1.0.169',source:currentSystem()||'navigation'})||new URL(item.fallback,location.origin)}catch{url=new URL(item.fallback,location.origin)}if(feature)url.searchParams.set('feature',feature);location.assign(url.href);return true}
 function reveal(target){if(!target)return false;let node=target;if(node.matches?.('details'))node.open=true;for(let parent=node.parentElement;parent;parent=parent.parentElement)if(parent.matches?.('details'))parent.open=true;requestAnimationFrame(()=>{target.scrollIntoView?.({behavior:'smooth',block:'start'});const focusable=target.matches?.('button,a,input,select,textarea,summary,[tabindex]')?target:target.querySelector?.('button,a,input,select,textarea,summary,[tabindex]');focusable?.focus?.({preventScroll:true})});return true}
 function openChat(system){const chat=globalThis.CivweaveGuideChatSurfaceV350||globalThis.CivweavePersistentGuideChatV215;try{return Boolean(chat?.open?.({guide:system,focus:true}))}catch{return false}}
 function openSettings(){const settings=globalThis.CivweaveSettingsV320||globalThis.CivweaveSettingsGatewayV317;try{if(settings?.open){settings.open(linkFor('civweave')||document.activeElement);return true}}catch{}return false}
 function livingTarget(feature){if(feature==='continue')return document.querySelector('.lsc218-lesson')||document.querySelector('.lsc218-module-rail')||document.querySelector('.lsc218-hero');if(feature==='path')return document.querySelector('details[data-cw-pd-id="living-path-setup"]')||[...document.querySelectorAll('.lsc218-panel')].find(panel=>/choose or define the path/i.test(panel.textContent||''));if(feature==='modules')return document.querySelector('.lsc218-module-rail')||document.querySelector('.lsc218-lesson');if(feature==='practicum')return document.querySelector('details[data-cw-pd-id="living-practicum"]')||[...document.querySelectorAll('.lsc218-panel')].find(panel=>/apply learning in the world/i.test(panel.textContent||''));return null}
 function activateLocalFeature(system,feature){
   if(system!==currentSystem())return false;if(feature==='chat')return openChat(system);
-  if(system==='civweave'){if(feature==='settings')return openSettings();const target=feature==='weave'||feature==='progress'?'quest':feature,campus=globalThis.CivweaveWorkingCampusV156;try{if(campus?.openView?.(target))return true}catch{}return false}
+  if(system==='civweave'){if(feature==='guild-council'){const council=globalThis.CivweaveGuildGovernanceV1;if(!council?.open||!globalThis.CivweaveHostNodeSessionV1?.sessionFor)return false;void council.open();return true}if(feature==='settings')return openSettings();const target=feature==='weave'||feature==='progress'?'quest':feature,campus=globalThis.CivweaveWorkingCampusV156;try{if(campus?.openView?.(target))return true}catch{}return false}
   if(system==='living-school')return reveal(livingTarget(feature));
   if(system==='cerbanimo'){const selector=`[data-dashboard-room="${feature}"],[data-room="${feature}"]`,control=document.querySelector(selector);if(control){control.click();return true}return false}
   if(system==='fellowfare'){const control=document.querySelector(`[data-ffc-command="${feature}"]`);if(control){control.click();return true}return false}
-  if(system==='anarchadia'){if(feature==='passport'){document.querySelector('[data-screen-target="home"]')?.click();return reveal(document.querySelector('.ac-passport'))}if(feature==='governance'){const control=document.querySelector('[data-ag145-open]');if(control){control.click();return true}return false}const control=document.querySelector(`[data-screen-target="${feature}"]`);if(control){control.click();return true}return false}
+  if(system==='anarchadia'){if(feature==='community-music')return Boolean(globalThis.AnarchadiaCitizenConsoleV158?.setScreen?.('music',{focus:true}));if(feature==='passport'){document.querySelector('[data-screen-target="home"]')?.click();return reveal(document.querySelector('.ac-passport'))}if(feature==='governance'){const control=document.querySelector('[data-ag145-open]');if(control){control.click();return true}return false}const control=document.querySelector(`[data-screen-target="${feature}"]`);if(control){control.click();return true}return false}
   return false;
 }
 function launchFeature(system,feature){
@@ -392,7 +392,7 @@ function launchFeature(system,feature){
 function clearRequestedFeature(){const url=new URL(location.href);if(!url.searchParams.has('feature'))return;url.searchParams.delete('feature');history.replaceState(history.state,'',`${url.pathname}${url.search}${url.hash}`)}
 function applyRequestedFeature(){const feature=String(new URLSearchParams(location.search).get('feature')||'').trim();if(!feature)return true;const system=currentSystem();if(!system)return false;const request=`${system}:${feature}`;if(EMBEDDED&&consumedFeature===request)return true;if(activateLocalFeature(system,feature)){if(EMBEDDED)consumedFeature=request;else clearRequestedFeature();return true}return false}
 function installRequestedFeatureLifecycle(){
-  for(const name of ['pageshow','popstate','civweave:working-campus-runtime-ready','civweave:living-school-workbench-ready','civweave:realm-console-ready','civweave:guide-chat-ready'])addEventListener(name,applyRequestedFeature);
+  for(const name of ['pageshow','popstate','civweave:working-campus-runtime-ready','civweave:host-node-session-ready','civweave:living-school-workbench-ready','civweave:realm-console-ready','civweave:guide-chat-ready'])addEventListener(name,applyRequestedFeature);
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',applyRequestedFeature,{once:true});else applyRequestedFeature();
 }
 function syncChrome(){syncCurrentSelection();syncUnread();syncOnboarding()}

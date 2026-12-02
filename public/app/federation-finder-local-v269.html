@@ -25,12 +25,12 @@
 <div class="stats"><div class="stat"><strong id="featureCount">0</strong><small>offline contacts</small></div><div class="stat"><strong id="edgeCount">0</strong><small>relationships</small></div><div class="stat"><strong id="nodeCount">0</strong><small>local/live nodes</small></div><div class="stat"><strong id="atlasCount">0</strong><small>staged atlas records</small></div></div>
 <div class="legend"><span><i class="dot" style="background:var(--gold)"></i>Federation / network hubs</span><span><i class="dot" style="background:var(--cyan)"></i>Public organizations</span><span><i class="dot" style="background:var(--pink)"></i>Saved or observed Civweave nodes</span><span><i class="dot" style="background:var(--green)"></i>Your current location</span><span><i class="dot" style="background:var(--violet)"></i>Halo = node advertises AI service</span></div>
 
-<h3>Node AI marketplace</h3><div id="nodeAiServices"><div class="note">Looking for signed AI service adverts… Discovery never purchases compute.</div></div>
-<h3>Live node credits</h3><div id="nodeLiveCredits"><div class="note">Live checkout appears only for paired nodes that explicitly enable real payments.</div></div>
+<h3>Find an AI node</h3><div id="nodeAiServices"><div class="note">Looking for signed AI service adverts… Discovery never purchases compute.</div></div>
+<p class="note">To add compute, go to Civweave <strong>Settings</strong> → <strong>Membership</strong> → Membership &amp; compute. Finder does not handle purchases.</p>
 
 <h3>Location discovery</h3><div class="field"><label for="locationInput">Place or coordinates</label><input id="locationInput" placeholder="Watertown, NY or 43.97,-75.91" autocomplete="off"></div><div class="row"><button id="locate" class="btn primary" type="button">Use device location</button><button id="resolveLocation" class="btn" type="button">Find locally</button></div><p id="locationStatus">Location stays in this Finder session unless you deliberately export a pairing handoff.</p><div id="nearby" class="list"></div>
 
-<h3>Node discovery</h3><div class="field"><label for="nodeEndpoint">Read-only Node Host endpoint</label><input id="nodeEndpoint" placeholder="http://127.0.0.1:8787"></div><div class="row"><button id="syncNode" class="btn" type="button">Discover / sync node</button><button id="openNode" class="btn" type="button">Open node console</button></div><p>Finder reads only <code>/api/finder-status</code>. Pairing, credentials, and privileged writes remain in the node console. AI wallet balances are read only after a node-issued session is supplied for this browser tab.</p>
+<h3>Node discovery</h3><div class="field"><label for="nodeEndpoint">Read-only Node Host endpoint</label><input id="nodeEndpoint" placeholder="http://127.0.0.1:8787"></div><div class="row"><button id="syncNode" class="btn" type="button">Discover / sync node</button><button id="openNode" class="btn" type="button">Open node console</button></div><p>Finder reads only <code>/api/finder-status</code>. Pairing, credentials, and privileged writes remain in the node console. An AI run requires an explicit, node-issued session for this browser tab.</p>
 
 <h3>Selected contact</h3><div id="detail" class="card"><strong>No contact selected</strong><small>Tap a pin, cluster, search result, or nearby contact.</small></div>
 <div id="pairingPanel" class="pairing card"><strong>Connection / pairing handoff</strong><small id="pairingSummary"></small><div id="pairingQr" class="qr"></div><div class="row"><button id="copyPairing" class="btn primary" type="button">Copy handoff</button><button id="openPairing" class="btn" type="button">Open pairing console</button></div><small>This QR is a discovery handoff, not proof of identity. Complete verification and trust decisions in the local node pairing flow.</small></div>
@@ -43,6 +43,5 @@
 <script src="/app/federation-finder-local-v269.js?v=1.0.70-v274"></script>
 <script src="/app/local-object-mesh-v146.js?v=1.0.70-node-ai-marketplace"></script>
 <script src="/app/node-ai-mesh-v1.js?v=1.0.70-node-ai-marketplace"></script>
-<script src="/app/node-ai-marketplace-surface-v1.js?v=1.0.70"></script>
-<script src="/app/node-ai-live-marketplace-v1.js?v=1.0.86"></script>
+<script src="/app/node-ai-marketplace-surface-v1.js?v=discovery-only-checkout-v1"></script>
 </body></html>

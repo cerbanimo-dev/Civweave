@@ -43,3 +43,42 @@ html[data-civweave-system="anarchadia"] .ac-pulse[hidden]{display:none!important
 .ac-civic-footer button{padding:8px 10px}
 @media(max-width:800px){.ac-civic-track{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.ac-civic-scopes{grid-template-columns:1fr;gap:6px;margin-top:16px}.ac-civic-scopes span:last-child{border-left:0;padding-left:0}.ac-civic-node:nth-child(3):after{content:'↓';top:auto;bottom:-12px;right:calc(50% - 4px);z-index:1}.ac-civic-node:nth-child(4) button,.ac-civic-node:nth-child(5) button,.ac-civic-node:nth-child(6) button{border-top-color:var(--pink)}.ac-civic-next{align-items:stretch;flex-direction:column}.ac-civic-next>button{align-self:flex-start}.ac-civic-node small{min-height:47px}.ac-civic-head{flex-wrap:wrap}.ac-civic-head-actions{width:100%}}
 @media(max-width:380px){.ac-civic-flow{padding:10px}.ac-civic-track{gap:7px}.ac-civic-node button{padding:10px 7px}.ac-civic-node-head b{font-size:24px}.ac-civic-node strong{font-size:12px}.ac-civic-node small{font-size:10px}.ac-civic-head-actions button{padding:8px}.ac-civic-node:not(:last-child):after{right:-7px}}
+
+/* Voting Hall: one picture per decision surface, with explicit boundaries. */
+#ac-app .ac-home-tiles{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:14px}
+#ac-app .ac-home-tiles .ac-lead-tile{grid-column:1/-1;background:radial-gradient(ellipse at 18% 25%,#621435,#20132b 62%,#0b1420)}
+#ac-app .ac-module{--tile:#ff9cc6;min-width:0;min-height:76px;gap:9px;padding:11px;clip-path:none;border:1px solid var(--tile);border-radius:14px;text-decoration:none}
+#ac-app .ac-module.is-cyan{--tile:#8aebfa}#ac-app .ac-module.is-gold{--tile:#ffe099}#ac-app .ac-module.is-lime{--tile:#c5f88f}
+#ac-app .ac-module .ac-icon{width:42px;height:42px;border-radius:12px;color:var(--tile);font-size:27px;box-shadow:none;background:#050a13}
+#ac-app .ac-module b{font:800 clamp(.93rem,3.25vw,1.45rem)/1.16 system-ui;letter-spacing:0;overflow-wrap:anywhere}
+#ac-app .ac-module small{font:500 .77rem/1.3 system-ui;margin:4px 0 0;color:#c9d8e4}
+#ac-app .ac-module i{font-size:24px;color:var(--tile)}
+#ac-app .ac-lead-tile b{font-size:clamp(1.35rem,5vw,2.2rem)}
+#ac-app .ac-lead-tile .ac-icon{width:50px;height:50px;background:#ff9cc6;color:#271024}
+#ac-app .ac-vote{min-height:48px;background:#ff9cc6;color:#271024;border-radius:12px;letter-spacing:0;text-transform:none}
+#ac-app button:focus-visible,#ac-app a:focus-visible,#ac-app summary:focus-visible,#ac-app input:focus-visible,#ac-app select:focus-visible,#ac-app textarea:focus-visible{outline:3px solid #ffe49d;outline-offset:3px}
+#ac-app .ac-screen{padding:clamp(12px,2.4vw,25px);min-height:0;border-radius:18px;margin-top:13px;background:radial-gradient(ellipse at 0 0,#302039,#101924 58%,#0b131c)}
+#ac-app .ac-screen-head{gap:12px;align-items:center;border-bottom-color:#875471}
+#ac-app .ac-screen-head h2{margin:1px 0 0;font-size:clamp(1.55rem,5vw,2.55rem);outline:none}
+#ac-app .ac-screen-head h2 span{color:#ffb9d7}
+#ac-app .ac-screen-head button:not(.ac-module),#ac-app .ac-dialog header button{width:48px;height:48px;flex:none;border-radius:12px;border-color:#aaa6c2}
+#ac-app .ac-vote-choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px}
+#ac-app .ac-vote-choices .ac-module{min-height:84px}
+#ac-app .ac-screen :is(.ac-toolbar,.ac-card-actions) button,#ac-app .ac-screen .ac-submit{min-height:48px;border-radius:11px}
+#ac-app .ac-card,#ac-app .ac-pipeline-card,#ac-app .ac-ledger-entry,#ac-app .ac-observe-card{border-color:#486071;border-radius:14px;background:#131f2b;overflow-wrap:anywhere}
+#ac-app .ac-card header,#ac-app .ac-pipeline-card header{flex-wrap:wrap}
+#ac-app .ac-empty{border-radius:12px;color:#e2dced;border-color:#8b7897}
+#ac-app .ac-request-options{display:grid;gap:12px;border:1px solid #8493ab;border-radius:12px;padding:0 10px 6px}
+#ac-app .ac-request-options summary{padding:12px 3px;min-height:48px;cursor:pointer;font-weight:750}
+#ac-app .ac-request-options label{margin:7px 0}
+#ac-app .ac-form :is(input,select,textarea){min-height:48px;border-radius:10px;border-color:#8b98aa}
+#ac-app .ac-screen button.ac-submit{background:#ff9cc6;color:#281024;letter-spacing:0}
+@media(max-width:500px){
+ #ac-app .ac-home-tiles .ac-module:not(.ac-lead-tile){grid-template-columns:auto minmax(0,1fr);padding:8px;gap:6px}
+ #ac-app .ac-home-tiles .ac-module:not(.ac-lead-tile) .ac-icon{width:30px;height:32px;font-size:20px}
+ #ac-app .ac-home-tiles .ac-module:not(.ac-lead-tile) i{display:none}
+ #ac-app .ac-vote-choices{grid-template-columns:1fr}
+ #ac-app .ac-version{display:none}
+}
+@media(prefers-reduced-motion:reduce){#ac-app .ac-module{transition:none}#ac-app .ac-module:hover{transform:none}}
+@media(forced-colors:active){#ac-app :is(a,button,input,textarea,select,summary):focus-visible{outline-color:Highlight}}

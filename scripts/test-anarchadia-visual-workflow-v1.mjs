@@ -63,7 +63,10 @@ test('an unreadable governance vault remains unknown and supports an explicit bo
 
 test('quick controls navigate without approving, generating, voting, or altering requests',async t=>{
   const env=await fixture(t,{proposals:[request('existing')]}),flow=env.flow();
-  flow.querySelector('[data-screen-target="proposals"]').click();await env.flush();assert.equal(env.window.document.querySelector('#ac-app').dataset.screen,'proposals');assert.equal(flow.hidden,true);assert.equal(env.stored(),env.before);
+  env.window.document.querySelector('.ac-lead-tile').click();await env.flush();assert.equal(env.window.document.querySelector('#ac-app').dataset.screen,'proposals');assert.equal(flow.hidden,true);assert.equal(env.stored(),env.before);
+  assert.equal(env.window.document.activeElement.id,'ac-vote-heading');
+  env.window.document.querySelector('#screen-proposals [data-screen-target="requests"]').click();await env.flush();
+  assert.equal(env.window.document.querySelector('#ac-app').dataset.screen,'requests');assert.equal(env.stored(),env.before);
   env.window.AnarchadiaCitizenConsoleV158.setScreen('home');await env.flush();assert.equal(flow.hidden,false);assert.equal(env.loads(),1,'ordinary rendering does not poll the vault');
   flow.querySelector('[data-request-kind="feature"]').click();await env.flush();assert.equal(env.window.document.querySelector('#ac-app').dataset.screen,'request');assert.equal(env.stored(),env.before);
 });

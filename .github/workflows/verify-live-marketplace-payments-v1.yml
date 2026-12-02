@@ -28,6 +28,7 @@ on:
       - 'cloudflare/core/src/origin-entry.mjs'
       - 'scripts/verify-live-marketplace-payments-v1.mjs'
       - 'scripts/verify-fellowfare-direct-commerce-v2.mjs'
+      - 'scripts/test-fellowfare-posts-only-v1.mjs'
       - 'scripts/verify-fellowfare-seller-direct-guardrails-v1.mjs'
       - 'scripts/verify-cerbanimo-commerce-distribution-v1.mjs'
       - 'scripts/verify-territory-stewardship-v1.mjs'
@@ -56,6 +57,8 @@ jobs:
       - uses: actions/setup-node@v5
         with:
           node-version: 22
+      - name: Install pinned worker dependencies
+        run: npm ci --ignore-scripts --prefix cloudflare/core
       - name: Verify FellowFare fulfillment and payment boundaries
         run: |
           node --check cloudflare/core/src/origin-entry.mjs
@@ -76,6 +79,7 @@ jobs:
           node --check scripts/verify-stripe-live-readiness-preflight.mjs
           node --check scripts/verify-fellowfare-seller-direct-guardrails-v1.mjs
           node --check scripts/verify-territory-stewardship-v1.mjs
+          node --test scripts/test-fellowfare-posts-only-v1.mjs
           node scripts/verify-fellowfare-direct-commerce-v2.mjs
           node scripts/verify-live-marketplace-payments-v1.mjs
           node scripts/verify-fellowfare-seller-direct-guardrails-v1.mjs

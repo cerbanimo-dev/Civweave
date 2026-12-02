@@ -54,10 +54,6 @@ assert.match(server, /fellowfare_node_id/);
 assert.match(server, /facilitatingNode\(env, input\?\.nodeId\)/);
 assert.match(server, /required\(price\?\.metadata\?\.fellowfare_node_id/);
 assert.match(server, /The Stripe Price does not match this FellowFare listing/);
-assert.match(frontend, /CivweaveHostNodeSessionV1/);
-assert.match(frontend, /selectedHostNodeId/);
-assert.match(frontend, /nodeId,listingId:listing\.id/);
-assert.match(frontend, /hostNodeId:price\.nodeId/);
 
 // Application-fee proceeds are actually split and recorded. Cerbanimo keeps the
 // remainder in the platform balance; the Host Steward receives a platform transfer.
@@ -81,76 +77,14 @@ assert.match(money, /event\.type === 'application_fee\.created'/);
 assert.match(money, /event\.type === 'application_fee\.refunded'/);
 assert.match(money, /event\.type === 'balance\.available'/);
 assert.match(money, /retryPendingFellowFareServiceFees\(this\)/);
-assert.match(money, /serviceLearningDefaultPlatformFeeBps: FELLOWFARE_DEFAULT_SERVICE_FEE_BPS/);
-assert.match(money, /serviceLearningApplicationFeeSplit: '50-host-steward-50-cerbanimo'/);
-assert.match(money, /serviceLearningHostStewardShareBpsOfFee: FELLOWFARE_SERVICE_FEE_HOST_SHARE_BPS/);
-assert.match(money, /serviceLearningCerbanimoShareBpsOfFee: FELLOWFARE_SERVICE_FEE_CERBANIMO_SHARE_BPS/);
-assert.match(money, /serviceLearningHostSettlement: 'application-fee-event-plus-balance-available-retry'/);
-
-// The new direct rail is production-routed separately. The old platform-charge
-// marketplace API remains intentionally dead.
-assert.match(entry, /handleFellowFareDirectCommerce/);
-assert.match(entry, /\/api\/fellowfare\/direct-commerce\//);
-assert.match(entry, /\/api\/money-edge\/commerce\//);
-assert.match(entry, /marketplace-checkout-disabled/);
-assert.doesNotMatch(entry, /handleCommerceApiRequest/);
-assert.match(money, /serviceLearningUsdMode: 'stripe-connect-direct-charge'/);
-assert.match(money, /serviceLearningMerchantOfRecord: 'connected-provider'/);
-assert.match(money, /serviceLearningPlatformFeeMode: 'application-fee'/);
-assert.match(money, /platformCollectsGrossSellerPayment: false/);
-assert.match(money, /platformRoutesSellerProceeds: false/);
-
-// Fulfillment stays canonical beside cash commerce.
-assert.match(frontend, /REWARD_PER_QUEST=5/);
-assert.match(frontend, /MILESTONE_SIZE=100/);
-assert.match(frontend, /MILESTONE_BONUS=10/);
-assert.match(frontend, /operation:'fulfillment-burn'/);
-assert.match(frontend, /nonTransferable:true/);
-assert.match(frontend, /recipientCredited:false/);
-assert.match(frontend, /TOKEN_KINDS=new Set\(\['service','learning','tutoring'\]\)/);
-assert.match(frontend, /cashMode:cash\?'stripe-connect-direct-charge':'none'/);
-assert.match(frontend, /Offer USD, Acorn\/Button fulfillment, or both/);
-assert.match(frontend, /5% service fee/);
-assert.match(frontend, /Pay \$\{money\(listing\.pricing\.usdMinor\)\} with Stripe/);
-assert.match(frontend, /syncOwnCashListings/);
-assert.match(frontend, /beginMerchantOnboarding/);
-assert.match(frontend, /beginDirectCheckout/);
-
-// Goods keep the hard boundary: no platform/token price and no direct-charge route.
-assert.match(frontend, /GOODS_KINDS=new Set\(\['product','resource'\]\)/);
-assert.match(frontend, /listing\.pricing=\{\.\.\.pricing,usdMinor:0,buttons:0,acorns:0\}/);
-assert.match(frontend, /mode:'seller-direct'/);
-assert.match(frontend, /platformCollectsPayment:false/);
-assert.match(frontend, /platformRoutesPayment:false/);
-assert.match(server, /Direct FellowFare checkout is only available for services, learning, and tutoring/);
-
-// v2 must boot before v1 and install the compatibility alias so the retired v1
-// policy cannot zero service USD pricing after v2 has established the new model.
-assert.ok(cabinet.indexOf('fulfillment-economy-v2.js') < cabinet.indexOf('fulfillment-economy-v1.js'), 'v2 must load before the retained v1 compatibility file');
-assert.match(frontend, /globalThis\.CivweaveFulfillmentEconomyV1=api/);
-assert.match(compat, /if\(globalThis\.CivweaveFulfillmentEconomyV1\)return/);
-
-// Shared listings must describe the two service rails and the separate goods rail.
-assert.match(symbols, /provider Stripe direct checkout/);
-assert.match(symbols, /FellowFare receives only its application fee/);
-assert.match(symbols, /Acorns\/Buttons are fulfilled and burned/);
-assert.match(symbols, /does not collect or route a goods payment/);
-
-console.log(JSON.stringify({
-  ok: true,
-  revision: 'fellowfare-fulfillment-direct-commerce-v2',
-  rules: {
-    goods: 'seller-direct-outside-platform',
-    serviceLearningTokens: 'fulfillment-burn',
-    serviceLearningUsd: 'stripe-connect-direct-charge',
-    merchantOfRecord: 'connected-provider',
-    platformFee: 'application-fee',
-    defaultPlatformFeeBps: 500,
-    applicationFeeSplit: '50-host-steward-50-cerbanimo',
-    hostStewardShareBpsOfFee: 5000,
-    cerbanimoShareBpsOfFee: 5000,
-    hostSettlement: 'application-fee-event-plus-balance-available-retry',
-    platformCollectsGross: false,
-    platformRoutesSellerProceeds: false
-  }
-}, null, 2));
+// Provider code and receipt/refund handling are historical; the active worker
+// refuses both former checkout families before touching payment authority.
+assert.doesNotMatch(entry,/handleFellowFareDirectCommerce|handleCommerceApiRequest/);
+assert.match(entry,/marketplace-checkout-disabled/);
+assert.match(entry,/direct-commerce/);
+assert.match(money,/marketplaceCheckout: false/);
+assert.match(frontend,/REWARD_PER_QUEST=5/);
+assert.doesNotMatch(frontend,/operation:'fulfillment-burn'|fetch\s*\(/);
+assert.match(frontend,/globalThis\.CivweaveFulfillmentEconomyV1=api/);
+assert.ok(!cabinet.includes('fulfillment-economy-v1.js'));
+console.log('Historical FellowFare fee lifecycle remains intact; new marketplace charges and token settlement are disabled.');

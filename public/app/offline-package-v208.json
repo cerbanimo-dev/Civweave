@@ -75,7 +75,6 @@
     "/app/host-node-session-v1.js",
     "/app/shared/civweave-node-ai-routing-v1.mjs",
     "/app/node-ai-marketplace-surface-v1.js",
-    "/app/node-ai-live-marketplace-v1.js",
     "/app/node-ai-operator-v1.html",
     "/app/node-ai-operator-local-session-v1.js",
     "/app/node-ai-operator-v1.js",
@@ -313,11 +312,11 @@
   "maxDepth": 8,
   "preflight": {
     "revision": "campus-storage-budget-v281",
-    "estimatedBytes": 14265006,
+    "estimatedBytes": 14231335,
     "safetyBytes": 67108864,
-    "requiredFreeBytes": 81373870,
-    "candidateAssetCount": 995,
-    "estimatedAssetCount": 995,
+    "requiredFreeBytes": 81340199,
+    "candidateAssetCount": 994,
+    "estimatedAssetCount": 994,
     "conservativeUpperBound": true
   }
 }

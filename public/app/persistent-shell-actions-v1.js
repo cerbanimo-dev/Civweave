@@ -1,6 +1,6 @@
 (()=>{
 'use strict';
-const VERSION='1.3.0-picture-guild-action';
+const VERSION='1.3.1-guild-council-tools';
 const NAV_ID='cw-themed-system-nav';
 const ACTIONS_ID='cw-persistent-shell-actions-v1';
 const STYLE_ID='cw-persistent-shell-actions-v1-style';
@@ -13,7 +13,7 @@ const RETIRED_PATHS=Object.freeze({
   '/app/fullscreen-family-v104.html':'civweave',
   '/app/persistent-family-shell-v1.html':'civweave'
 });
-const GUILD_RUNTIME_SRC='/app/guild-symbol-v1.js?v=guild-symbol-v1.9-picture-guild-drawer';
+const GUILD_RUNTIME_SRC='/app/guild-symbol-v1.js?v=guild-symbol-v1.10-council-tools';
 let guildRuntimePromise=null;
 let legacyRouteBound=false;
 let observedNav=null;

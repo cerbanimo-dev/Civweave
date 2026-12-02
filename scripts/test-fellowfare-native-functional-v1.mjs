@@ -11,7 +11,7 @@ import {Worker,isMainThread,parentPort,workerData} from 'node:worker_threads';
 const root=fileURLToPath(new URL('../public/',import.meta.url));
 const origin='https://civweave.test';
 const read=file=>readFileSync(path.join(root,file),'utf8');
-const routes=[['market','The market that is actually here.'],['loom','Turn real work into a real listing.'],['assemblies','From listing to fulfilled exchange.'],['inbox','Only balances and rails we can actually verify.'],['profile','Portable where it is real. Empty where it is not.']];
+const routes=[['market','Offers & needs'],['loom','Make an offer or ask for help'],['assemblies','Your arrangements'],['inbox','Daily activities'],['profile','Portable where it is real. Empty where it is not.']];
 const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 
 async function nativeFixture({counterparty=false,pending=false}={}){
@@ -56,12 +56,15 @@ async function runNativeRoutes(){
     assert.equal(document.querySelectorAll('[data-ffc-command][aria-current]').length,1);
   }
   document.querySelector('[data-ffc-command="market"]').click();
-  document.querySelector('[data-route-jump="inbox"]').click();await sleep(25);
+  document.querySelector('[data-ffc-command="inbox"]').click();await sleep(25);
   assert.equal(document.body.dataset.ffRoute,'inbox');
   assert.equal(document.querySelector('[data-ffc-command="inbox"]').getAttribute('aria-current'),'page','Internal canonical routing must keep the visible native tab current');
   assert.equal(document.querySelector('[data-ffc-loading]').hidden,true);
   assert.equal(document.querySelector('#ffc144-workbench').contentWindow,undefined,'A native div must not pretend to be an iframe');
   assert.equal(requests.some(url=>url.includes('/api/chat')),false,'Ordinary marketplace navigation must not start inference');
+  assert.equal(requests.some(url=>/money-edge|direct-commerce|stripe/i.test(url)),false,'Browsing every marketplace tab starts no payment requests');
+  assert.equal(document.querySelector('#ffv2ComposerForm [name=usd],#ffv2ComposerForm [name=buttons],#ffv2ComposerForm [name=acorns]'),null);
+  assert.equal(document.querySelector('[data-ff-cash-checkout],[data-ff-copy-wallet],[data-ff-merchant-connect]'),null);
 }
 
 async function runNativeActions(){
@@ -105,14 +108,14 @@ async function runNativeManifest(){
   document.querySelector('#main [data-ff-need-shortcut]').click();await sleep(30);
   const form=document.querySelector('#ffv2ComposerForm');assert.equal(form.closest('dialog').open,true);assert.equal(form.elements.namedItem('mode').value,'need');
   for(const [name,value] of Object.entries({kind:'request',title:'QA local paper need',description:'Fictional native UI test only.',area:'QA fixture',timing:'No physical exchange',quantity:'1 page'}))form.elements.namedItem(name).value=value;
-  form.elements.namedItem('gift').checked=true;
+  form.elements.namedItem('terms').value='A direct swap for a spare pencil';
   form.dispatchEvent(new window.Event('submit',{bubbles:true,cancelable:true}));await sleep(40);
-  const listing=market().listings.find(row=>row.title==='QA local paper need');assert.ok(listing);assert.equal(listing.mode,'need');assert.equal(listing.pricing.gift,true);assert.equal(listing.status,'open');
+  const listing=market().listings.find(row=>row.title==='QA local paper need');assert.ok(listing);assert.equal(listing.mode,'need');assert.equal(listing.terms,'A direct swap for a spare pencil');assert.equal(listing.pricing,undefined);assert.equal(listing.status,'open');
   assert.equal(form.closest('dialog').open,false);
   document.querySelector('[data-ffc-command="market"]').click();await sleep(30);
   const search=document.querySelector('#ffv2Search');search.value='QA local paper';search.dispatchEvent(new window.Event('input',{bubbles:true}));
   assert.equal(document.querySelectorAll('.ffv2-listing').length,1);assert.equal(document.querySelector('.ffv2-listing h3').textContent,listing.title);
-  document.querySelector(`[data-view-listing="${listing.id}"]`).click();assert.equal(document.querySelector('#ffv2Detail').open,true);assert.match(document.querySelector('#ffv2DetailBody').textContent,/1 page/);
+  document.querySelector(`[data-view-listing="${listing.id}"]`).click();assert.equal(document.querySelector('#ffv2Detail').open,true);assert.match(document.querySelector('#ffv2DetailBody').textContent,/1 page/);assert.match(document.querySelector('#ffv2DetailBody').textContent,/A direct swap for a spare pencil/);
   document.querySelector('[data-close-detail]').click();
   document.querySelector(`[data-close-listing="${listing.id}"]`).click();await sleep(30);
   assert.equal(market().listings.find(row=>row.id===listing.id).status,'closed');
