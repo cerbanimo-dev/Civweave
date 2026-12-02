@@ -1,0 +1,9 @@
+# Picture-first Creator Story Path
+
+Enter at `/creator-suite/` → **Story Path**. The guided route is `/creator-suite/story.html`.
+The five illustrated stages are Pages, Script, Play, World, and Film. This first pass handles one scene in one explicitly saved, local browser-profile workspace. It has no cloud calls and does not send or share the manuscript. Text and media in the existing Creator Suite are unchanged. Cross-device synchronization and automatic sharing are out of scope.
+
+- Pages requires a rights choice and a bounded author excerpt/outline. A deterministic first draft offers explicitly formatted source dialogue or a local narrator excerpt. The author edits the title, setting, action and dialogue before the review click. No creative authorship or model inference is implied.
+- Source rights and proposal/approval use the canonical Performance Studio. The local approval does not confer authenticated Guild authority. A failed local save keeps the previous snapshot. If another tab changes the same story, the later tab must reload rather than quietly overwriting. No manuscript is included in the film interchange beyond the author's approved scene content.
+- Approved scenes unlock a two-room text rehearsal, stage/map preview (3D when supported), plain screenplay, VTT captions, canonical stage JSON, and FilmCraft interchange JSON. The MUD rehearsal cues and film timing use the same approved Performance Score; the 2D and optional 3D preview share canonical Stagecraft geometry. These are real local previews and planning files, not a multiplayer simulator or rendered film. Finished media and an editor import mapping remain separate.
+- App entry, Studio tools and Guild setup remain accessible. An existing advanced Stage / Film Studio link remains available, but no sharing or remote-model handoff occurs automatically.
