@@ -31,7 +31,7 @@ assert.match(migration,/held-pending-onboarding/);
 assert.match(migration,/pending-signature/);
 assert.match(migration,/UNIQUE\(source_kind,source_id\)/);
 
-assert.match(money,/sourceBoundary:\s*'existing-cerbanimo-share-only'/);
+assert.match(money,/sourceBoundary:\s*'existing-cerbanimo-share-(?:only|after-charterkeeper)'/);
 assert.match(money,/hostNodeStewardCutChanged:\s*false/);
 assert.match(money,/settleTerritoryForTopup/);
 assert.match(money,/settleTerritoryForMembership/);

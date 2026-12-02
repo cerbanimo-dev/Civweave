@@ -52,7 +52,7 @@ function installedStart(){
 function workingCampus(){
   const target=new URL('/app/working-campus-v440.html',location.origin);
   copyParams(target,new Set(['install','installrequired','next','rescue_stay','installed']));
-  if(!target.searchParams.has('version'))target.searchParams.set('version','1.0.168');
+  if(!target.searchParams.has('version'))target.searchParams.set('version','1.0.169');
   if(!target.searchParams.has('source'))target.searchParams.set('source','web-root-browser-first-v1');
   return target;
 }

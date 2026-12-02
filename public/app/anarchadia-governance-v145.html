@@ -4,13 +4,23 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#09070d">
-  <title>Anarchadia Governance Kernel</title>
-  <link rel="stylesheet" href="/app/anarchadia-governance-v145.css">
+  <title>Anarchadia · Governed Changes</title>
+  <link rel="stylesheet" href="/app/anarchadia-governance-v145.css?v=picture-ballots-r1">
 </head>
 <body>
-<header class="ag-top"><div><small>ANARCHADIA · GOVERNED SELF-UPDATE</small><h1>Consent, ballots, federation, release</h1></div><button data-action="back">Citizen Console</button></header>
-<nav><button data-view="overview">Overview</button><button data-view="identity">People & nodes</button><button data-view="changes">Changes</button><button data-view="ballots">Ballots</button><button data-view="federation">Federation</button><button data-view="execution">Execution</button></nav>
-<main id="app"></main>
-<script type="module" src="/app/anarchadia-governance-v145.js?v=native-tabs-r2"></script>
+<header class="ag-top">
+  <div class="ag-brand"><span class="ag-emblem" aria-hidden="true">⚖</span><div><small>Anarchadia · On this device</small><h1>Governed changes</h1></div></div>
+  <button data-action="back"><span aria-hidden="true">←</span> Citizen Console</button>
+</header>
+<nav class="ag-nav" aria-label="Governed change tools">
+  <button data-view="overview"><span aria-hidden="true">⌂</span>Overview</button>
+  <button data-view="identity"><span aria-hidden="true">♙</span>People</button>
+  <button data-view="changes"><span aria-hidden="true">✎</span>Changes</button>
+  <button data-view="ballots"><span aria-hidden="true">☑</span>Ballots</button>
+  <button data-view="federation"><span aria-hidden="true">⬡</span>Federation</button>
+  <button data-view="execution"><span aria-hidden="true">▣</span>Packets</button>
+</nav>
+<main id="app" tabindex="-1"></main>
+<script type="module" src="/app/anarchadia-governance-v145.js?v=picture-ballots-r1"></script>
 </body>
 </html>

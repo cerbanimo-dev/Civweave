@@ -175,7 +175,7 @@ function syncAnarchadia(){
   if(rank&&weave&&weave.parentNode!==passport)rank.after(weave);
   const wallet=q('.ac-passport-wallet',passport),deck=q('.ac-passport-deck',passport),lower=q('.ac-passport-lower',passport),ownership=q('.ac-ownership-strip',passport),legend=q('.ac-passport-legend',passport);
   group([wallet,deck,lower,ownership,legend],{id:'anarchadia-passport-details',kicker:'Reference & receipts',label:'Passport details',open:false});
-  const grid=q('.ac-grid');
+  const grid=q('.ac-grid:not(.ac-home-tiles)');
   if(grid&&!q('.cw-pd-civic-primary')){
     const proposal=q('[data-screen-target="proposals"]',grid),governed=q('[data-ag145-open]',grid);
     if(proposal||governed){const primary=document.createElement('div');primary.className='cw-pd-civic-primary';grid.parentNode.insertBefore(primary,grid);if(proposal)primary.append(proposal);if(governed&&governed!==proposal)primary.append(governed)}

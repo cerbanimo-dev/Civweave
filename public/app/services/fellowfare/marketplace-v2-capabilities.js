@@ -23,12 +23,8 @@ function download(name,payload){
 }
 function listingById(id){return api()?.listings?.().find(row=>row.id===id)||null}
 function listingShareText(listing){
- const pricing=listing?.pricing||{},terms=[];
- if(Number(pricing.usdMinor)>0)terms.push(`$${(Number(pricing.usdMinor)/100).toFixed(2)}`);
- if(Number(pricing.buttons)>0)terms.push(`${Number(pricing.buttons)} Buttons`);
- if(Number(pricing.acorns)>0)terms.push(`${Number(pricing.acorns)} Acorns`);
- if(pricing.barter)terms.push('barter');if(pricing.gift)terms.push('gift/free');
- return [listing?.title,listing?.description,listing?.fulfillment?.area&&`Area: ${listing.fulfillment.area}`,listing?.fulfillment?.timing&&`Timing: ${listing.fulfillment.timing}`,terms.length&&`Terms: ${terms.join(' · ')}`].filter(Boolean).join('\n');
+ const terms=clean(listing?.terms,800);
+ return [listing?.title,listing?.description,listing?.fulfillment?.area&&`Area: ${listing.fulfillment.area}`,listing?.fulfillment?.timing&&`Timing: ${listing.fulfillment.timing}`,terms&&`Trade terms: ${terms}`,'Arrange directly. No FellowFare checkout.'].filter(Boolean).join('\n');
 }
 async function shareListing(id){
  const listing=listingById(id);if(!listing){notify('That listing is no longer available.');return}
@@ -77,11 +73,6 @@ function rewardSnapshot(){
  let projection=null;try{projection=globalThis.CivweaveCanonicalRewardsV2?.project?.()||null}catch{}
  return{projection,ledger:parse(localStorage.getItem(REWARD_KEY),{}),commerceReceipts:parse(localStorage.getItem(RECEIPT_KEY),{}),marketplace:marketState(),exportedAt:now()};
 }
-function enhanceWallet(){
- if((document.body.dataset.ffRoute||location.hash.slice(1))!=='inbox')return;
- const panel=document.querySelector('.ffv2-money-panel');if(!panel||panel.querySelector('[data-ff-export-wallet]'))return;
- const actions=document.createElement('div');actions.className='ffv2-live-wallet-actions';actions.innerHTML='<button type="button" data-ff-export-wallet>Download ledger snapshot</button><button type="button" data-ff-copy-wallet>Copy balance diagnostics</button>';panel.append(actions);
-}
 function profileShareText(){
  const state=marketState(),p=state.profile||{},stats={listings:(state.listings||[]).length,open:(state.listings||[]).filter(row=>!['closed','completed','cancelled'].includes(clean(row?.status,60).toLowerCase())).length};
  return [p.name||'FellowFare profile',p.bio,p.area&&`Area: ${p.area}`,`${stats.open} open listing${stats.open===1?'':'s'}`].filter(Boolean).join('\n');
@@ -91,15 +82,13 @@ function enhanceProfile(){
  const form=document.querySelector('#ffv2ProfileForm .ffv2-form-actions');if(!form||form.querySelector('[data-ff-share-profile]'))return;
  const button=document.createElement('button');button.type='button';button.dataset.ffShareProfile='true';button.textContent='Share profile summary';form.append(button);
 }
-function enhance(){enhanceHeaders();enhanceListings();enhanceOrders();enhanceWallet();enhanceProfile()}
+function enhance(){enhanceHeaders();enhanceListings();enhanceOrders();enhanceProfile()}
 async function copyOrder(id){const order=(marketState().orders||[]).find(row=>row?.id===id);if(!order)return notify('Arrangement not found.');const text=[order.title,`Status: ${order.status||'pending'}`,order.note,`Created: ${order.createdAt||''}`].filter(Boolean).join('\n');notify(await copyText(text)?'Arrangement copied.':'Could not copy this arrangement.');}
 async function handleClick(event){
  const share=event.target.closest?.('[data-ff-cap-share]');if(share){event.preventDefault();await shareListing(share.dataset.ffCapShare);return}
  if(event.target.closest?.('[data-ff-need-shortcut]')){event.preventDefault();api()?.openComposer?.('need');return}
  const action=event.target.closest?.('[data-ff-order-action]');if(action){event.preventDefault();updateOrder(action.dataset.ffOrderId,action.dataset.ffOrderAction);return}
  const copy=event.target.closest?.('[data-ff-order-copy]');if(copy){event.preventDefault();await copyOrder(copy.dataset.ffOrderCopy);return}
- if(event.target.closest?.('[data-ff-export-wallet]')){event.preventDefault();download(`fellowfare-ledger-${new Date().toISOString().slice(0,10)}.json`,rewardSnapshot());return}
- if(event.target.closest?.('[data-ff-copy-wallet]')){event.preventDefault();const snap=rewardSnapshot(),p=snap.projection||{};const text=`FellowFare balances\nButtons: ${Number(p.buttons||0)}\nAcorns: ${Number(p.acorns||0)}\nSkill XP: ${Number(p.skillXp||0)}\nCommerce receipts: ${Array.isArray(snap.commerceReceipts)?snap.commerceReceipts.length:Array.isArray(snap.commerceReceipts?.receipts)?snap.commerceReceipts.receipts.length:0}`;notify(await copyText(text)?'Balance diagnostics copied.':'Could not copy diagnostics.');return}
  if(event.target.closest?.('[data-ff-share-profile]')){event.preventDefault();const text=profileShareText();if(navigator.share){try{await navigator.share({title:'FellowFare profile',text});return}catch(error){if(error?.name==='AbortError')return}}notify(await copyText(text)?'Profile summary copied.':'Could not copy profile summary.');}
 }
 const observer=new MutationObserver(()=>requestAnimationFrame(enhance));

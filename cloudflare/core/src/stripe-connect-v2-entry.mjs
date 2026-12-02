@@ -5,7 +5,6 @@ import {
   sharedDomainHostingReadiness
 } from './shared-domain-billing.mjs';
 import { handleStripeConnectV2Sample } from './stripe-connect-v2-sample.mjs';
-import { handleFellowFareDirectCommerce } from './fellowfare-direct-commerce-v1.mjs';
 import { handleStripeSnapshotWebhook, STRIPE_SNAPSHOT_WEBHOOK_PATHS } from './stripe-snapshot-webhook.mjs';
 import {
   handleStripeRecipientThinWebhook,
@@ -13,13 +12,8 @@ import {
   STRIPE_RECIPIENT_THIN_WEBHOOK_PATH
 } from './stripe-recipient-thin-webhook.mjs';
 
-// FellowFare has two deliberately different USD boundaries:
-// 1. physical/community goods never enter a Civweave seller-payment rail;
-// 2. services, learning, and tutoring may use Stripe Connect direct charges where
-//    the connected provider is merchant of record and FellowFare receives only an
-//    application fee. Civweave never collects the gross and then transfers proceeds.
-// Existing legacy marketplace settlement remains reachable only through webhook
-// recovery so already-started historical payments can finish/refund safely.
+// No new FellowFare transactions. Keep historical Stripe webhooks available
+// for already-started charges and refunds without reopening checkout.
 export * from './live-entry.mjs';
 export * from './stripe-connect-v2-sample.mjs';
 export * from './fellowfare-direct-commerce-v1.mjs';
@@ -35,11 +29,16 @@ const marketplacePaymentsDisabled = () => new Response(JSON.stringify({
   schema: 'civweave.fellowfare-payment-boundary.v2',
   ok: false,
   code: 'marketplace-checkout-disabled',
-  message: 'FellowFare does not collect or route physical-goods seller payments. Services, learning, and tutoring use fulfillment burn and/or connected-merchant Stripe direct charges.'
+  message: 'FellowFare uses text posts for direct trade. There is no marketplace checkout or payment routing.'
 }, null, 2), {
   status: 410,
   headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' }
 });
+
+export function fellowfareCheckoutBoundary(pathname) {
+  return /^\/api\/(?:fellowfare\/direct-commerce|money-edge\/commerce)(?:\/|$)/.test(pathname)
+    ? marketplacePaymentsDisabled() : null;
+}
 
 export default {
   async fetch(request, env, ctx) {
@@ -102,16 +101,8 @@ export default {
       }
     }
 
-    if (url.pathname.startsWith('/api/fellowfare/direct-commerce/')) {
-      const direct = await handleFellowFareDirectCommerce(request, env);
-      if (direct) return direct;
-    }
-
-    // The retired platform-charge/separate-transfer marketplace route remains dead.
-    // Do not use this path for the new direct-charge service/learning rail.
-    if (url.pathname.startsWith('/api/money-edge/commerce/')) {
-      return marketplacePaymentsDisabled();
-    }
+    const retiredMarket = fellowfareCheckoutBoundary(url.pathname);
+    if (retiredMarket) return retiredMarket;
 
     // Route the connected-account snapshot payment webhook through the hardened
     // receipt state machine so failed processing can be retried safely instead of
@@ -132,8 +123,7 @@ export default {
     }
 
     // Everything interactive in the old generic sample stays sealed unless a
-    // sandbox opts in explicitly. FellowFare's direct-commerce endpoints above are
-    // the production integration and retain their own live-money gate.
+    // sandbox opts in explicitly. It cannot reopen a retired marketplace route.
     if (enabled(env?.STRIPE_CONNECT_SAMPLE_ENABLED)) {
       const sample = await handleStripeConnectV2Sample(request, env);
       if (sample) return sample;

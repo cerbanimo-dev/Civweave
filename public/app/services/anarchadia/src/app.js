@@ -43,11 +43,15 @@ const VISUAL_HOST_FOR_ROUTE = {
   workbench:'hall', overview:'observatory', charter:'hub-commons', proposals:'proposal-commons',
   safeguards:'rails', exchange:'federation', ai:'forge', readiness:'observatory', constitution:'ledger'
 };
-const rawRoute = () => (location.hash || '#hall').slice(1).split('?')[0];
-const route = () => VISUAL_ROUTES.has(rawRoute()) ? rawRoute() : (VISUAL_HOST_FOR_ROUTE[rawRoute()] || 'hall');
-const visualRequested = true;
-const legacyMode = () => false;
-try{localStorage.setItem('anarchadia.interface-mode','visual');}catch{}
+const workbenchEntry = document.documentElement.dataset.cabinetWorkbench === 'v144';
+const cabinetWorkbench = workbenchEntry && new URLSearchParams(location.search).get('cabinet') === '1';
+const rawRoute = () => (location.hash || (cabinetWorkbench ? '#overview' : '#hall')).slice(1).split('?')[0];
+const route = () => cabinetWorkbench
+  ? (CLASSIC_ROUTES.has(rawRoute()) ? rawRoute() : 'overview')
+  : (VISUAL_ROUTES.has(rawRoute()) ? rawRoute() : (VISUAL_HOST_FOR_ROUTE[rawRoute()] || 'hall'));
+const visualRequested = !cabinetWorkbench;
+const legacyMode = () => cabinetWorkbench;
+if(!cabinetWorkbench){try{localStorage.setItem('anarchadia.interface-mode','visual');}catch{}}
 const find = (collection, id) => state[collection]?.find(item => item.id === id);
 
 function formatBytes(bytes = 0) {
@@ -765,9 +769,11 @@ function render() {
 function openModal(title, bodyHtml, { onSubmit, submitLabel = 'Save', wide = false } = {}) {
   closeModal();
   const backdrop = document.createElement('div');
-  backdrop.className = 'modal-backdrop cardinal-projection';
-  const sceneAsset=VISUAL_ASSETS[route()]||VISUAL_ASSETS.hall;
-  backdrop.style.setProperty('--projection-scene',`url("assets/screens/${sceneAsset}-landscape.webp")`);
+  backdrop.className = cabinetWorkbench ? 'modal-backdrop cabinet-workbench-modal' : 'modal-backdrop cardinal-projection';
+  if(!cabinetWorkbench){
+    const sceneAsset=VISUAL_ASSETS[route()]||VISUAL_ASSETS.hall;
+    backdrop.style.setProperty('--projection-scene',`url("assets/screens/${sceneAsset}-landscape.webp")`);
+  }
   backdrop.innerHTML = `<section class="modal ${wide?'wide':''}" role="dialog" aria-modal="true" aria-labelledby="modal-title"><header class="modal-head"><h2 id="modal-title">${esc(title)}</h2><button class="btn small ghost" data-close-modal aria-label="Close projection">×</button></header><div class="modal-body">${onSubmit ? `<form id="modal-form">${bodyHtml}<div class="form-actions"><button class="btn primary" type="submit">${esc(submitLabel)}</button><button class="btn" type="button" data-close-modal>Cancel</button></div></form>` : bodyHtml}</div></section>`;
   document.body.append(backdrop);
   const close = event => { if (event.target === backdrop || event.target.closest('[data-close-modal]')) closeModal(); };
@@ -1748,7 +1754,7 @@ async function init(){
     location.hash='#hall';
   }
 
-  if('serviceWorker' in navigator){try{await navigator.serviceWorker.register('./service-worker.js');}catch(error){console.warn('Service worker registration failed',error);}}
+  if(!workbenchEntry && 'serviceWorker' in navigator){try{await navigator.serviceWorker.register('./service-worker.js');}catch(error){console.warn('Service worker registration failed',error);}}
   render();
   if(state){
     const estimate=await storageEstimate();

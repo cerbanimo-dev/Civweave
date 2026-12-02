@@ -49,10 +49,10 @@ const TEMPLATES=Object.freeze({
     {id:'certification',label:'Certification / exam preparation',values:{title:'Prepare for [exam or certification]',purpose:'Build the knowledge, practice, and test-taking readiness needed for [exam or certification].',steps:'Map the official objectives or domains\nAssess current strengths and gaps\nStudy the highest-priority weak areas\nPractice representative questions or tasks\nReview errors and update notes\nComplete a timed practice assessment\nTarget the remaining gaps and retest',completionCriteria:'Meet the target score or performance threshold on representative practice while being able to explain why missed answers were wrong.',evidence:'Objective checklist\nPractice results over time\nError log\nFinal timed practice result'}}
   ],
   'resource-manifest':[
-    {id:'offer-material',label:'Offer an item or material',values:{resourceMode:'offer',title:'[Resource] available',description:'I have [resource] available for [use]. Condition/details: [details].',area:'[pickup / delivery area]',timing:'[when available]',quantity:'[amount or quantity]',gift:false,barter:false,partial:false}},
-    {id:'request-material',label:'Request an item or material',values:{resourceMode:'need',title:'Looking for [resource]',description:'I need [resource] for [project or purpose]. Useful alternatives: [alternatives].',area:'[where it is needed]',timing:'[needed by / flexible timing]',quantity:'[amount needed]',gift:false,barter:true,partial:true}},
-    {id:'lend-tool',label:'Lend or borrow a reusable tool',values:{resourceMode:'offer',title:'Loan: [tool]',description:'Reusable [tool] available to borrow. Condition, accessories, or use notes: [details].',area:'[pickup / return area]',timing:'[availability window]',quantity:'1 tool / [included accessories]',gift:false,barter:false,partial:false}},
-    {id:'community-supplies',label:'Community / shared supplies',values:{resourceMode:'offer',title:'Shared [supplies]',description:'Shared supply of [items] for [community use]. Please take what you need and note any important replenishment needs.',area:'[shared location / delivery area]',timing:'[availability]',quantity:'[current amount / limits]',gift:true,barter:false,partial:true}}
+    {id:'offer-material',label:'Offer an item or material',values:{resourceMode:'offer',title:'[Resource] available',description:'I have [resource] available for [use]. Condition/details: [details].',area:'[pickup / delivery area]',timing:'[when available]',quantity:'[amount or quantity]',terms:'Discuss details directly.',partial:false}},
+    {id:'request-material',label:'Request an item or material',values:{resourceMode:'need',title:'Looking for [resource]',description:'I need [resource] for [project or purpose]. Useful alternatives: [alternatives].',area:'[where it is needed]',timing:'[needed by / flexible timing]',quantity:'[amount needed]',terms:'Open to direct trade.',partial:true}},
+    {id:'lend-tool',label:'Lend or borrow a reusable tool',values:{resourceMode:'offer',title:'Loan: [tool]',description:'Reusable [tool] available to borrow. Condition, accessories, or use notes: [details].',area:'[pickup / return area]',timing:'[availability window]',quantity:'1 tool / [included accessories]',terms:'Discuss details directly.',partial:false}},
+    {id:'community-supplies',label:'Community / shared supplies',values:{resourceMode:'offer',title:'Shared [supplies]',description:'Shared supply of [items] for [community use]. Please take what you need and note any important replenishment needs.',area:'[shared location / delivery area]',timing:'[availability]',quantity:'[current amount / limits]',terms:'Free to share.',partial:true}}
   ],
   'skill-manifest':[
     {id:'practical',label:'Practical / repair skill',values:{label:'[Practical skill]',aliases:'[Other common name]\n[Related trade term]',capability:'Can safely complete [real-world task] using [tools or method], verify the result, and handle common problems.',level:'beginner',proof:'Complete [representative task] to the stated safety and quality checks, with a photo, artifact, observation, or verification note.'}},
@@ -87,7 +87,7 @@ function canonicalRecords(){
 }
 function records(){return[...canonicalRecords(),...localRecords()]}
 function draftBase(record,kind,title,description){
-  return{schema:'fellowfare.listing-draft.v1',draftId:uid('human-draft'),kind,mode:'offer',title:clean(title,180),description:clean(description,2400),pricing:{usdMinor:0,buttons:0,acorns:0,gift:false,barter:false},fulfillment:{area:'',timing:'',quantity:'',partial:false},sourceSystem:'lud-mode',sourceId:record.id,marketplaceDraft:true,readyForMarket:true,metadata:clone(record.metadata),createdAt:now()}
+  return{schema:'fellowfare.listing-draft.v1',draftId:uid('human-draft'),kind,mode:'offer',title:clean(title,180),description:clean(description,2400),terms:'',fulfillment:{area:'',timing:'',quantity:'',partial:false},sourceSystem:'lud-mode',sourceId:record.id,marketplaceDraft:true,readyForMarket:true,metadata:clone(record.metadata),createdAt:now()}
 }
 function enqueueMarketDraft(record){
   const rows=readRows(MARKET_DRAFT_KEY);let draft;
@@ -116,7 +116,7 @@ async function createRecord(input={}){
     return localRecord(kind,input,payload,{title:payload.title,description:payload.purpose,details:[...payload.steps,...payload.evidence].join('\n')})
   }
   if(kind==='resource-manifest'){
-    const payload={kind:'resource',mode:input.resourceMode==='need'?'need':'offer',title:clean(input.title,180),description:clean(input.description,2400),pricing:{usdMinor:Math.round(number(input.usd)*100),buttons:number(input.buttons),acorns:number(input.acorns),gift:Boolean(input.gift),barter:Boolean(input.barter)},fulfillment:{area:clean(input.area,160),timing:clean(input.timing,160),quantity:clean(input.quantity,160),partial:Boolean(input.partial)}};
+    const payload={kind:'resource',mode:input.resourceMode==='need'?'need':'offer',title:clean(input.title,180),description:clean(input.description,2400),terms:clean(input.terms,800),fulfillment:{area:clean(input.area,160),timing:clean(input.timing,160),quantity:clean(input.quantity,160),partial:Boolean(input.partial)}};
     return localRecord(kind,input,payload,{title:payload.title,description:payload.description,details:[payload.fulfillment.quantity,payload.fulfillment.area,payload.fulfillment.timing].filter(Boolean).join(' · ')})
   }
   if(kind==='skill-manifest'){
@@ -211,13 +211,13 @@ function learningProgramForm(){
   `,'Save learning program',marketToggle('Also create a human-authored FellowFare learning draft for this program.'))
 }
 function resourceManifestForm(){
-  return formShell('resource-manifest','Match FellowFare’s resource composer directly: offer or need, description, prices, location/timing, quantity, and fulfillment flexibility.',`
+  return formShell('resource-manifest','Match FellowFare’s resource composer directly: offer or need, description, plain-text trade terms, location/timing, quantity, and fulfillment flexibility.',`
     <div class="author-grid-2"><label><span>Side</span><select name="resourceMode"><option value="offer">I offer this</option><option value="need">I need this</option></select></label><label><span>Resource title</span><input name="title" maxlength="180" required></label></div>
     <label><span>Description</span><textarea name="description" rows="4" maxlength="2400"></textarea></label>
-    <div class="author-grid-3"><label><span>USD price</span><input name="usd" type="number" min="0" step="0.01" placeholder="0.00"></label><label><span>Buttons</span><input name="buttons" type="number" min="0" step="0.01"></label><label><span>Acorns</span><input name="acorns" type="number" min="0" step="0.01"></label></div>
+    <label><span>Trade terms (optional)</span><textarea name="terms" maxlength="800" rows="2"></textarea></label>
     <div class="author-grid-2"><label><span>Area / delivery</span><input name="area" maxlength="160"></label><label><span>Timing</span><input name="timing" maxlength="160"></label></div>
     <label><span>Quantity / scope</span><input name="quantity" maxlength="160"></label>
-    <fieldset><legend>Terms</legend><div class="author-choice-list"><label class="check"><input type="checkbox" name="gift"><span>Gift / free</span></label><label class="check"><input type="checkbox" name="barter"><span>Barter welcome</span></label><label class="check"><input type="checkbox" name="partial"><span>Partial fulfillment helps</span></label></div></fieldset>
+    <fieldset><legend>Terms</legend><div class="author-choice-list"><label class="check"><input type="checkbox" name="partial"><span>Partial fulfillment helps</span></label></div></fieldset>
   `,'Save resource manifest',marketToggle('Also queue this human-authored resource as a FellowFare listing draft.'))
 }
 function skillManifestForm(){
@@ -258,7 +258,7 @@ function inputFromForm(form){
   if(kind==='task')return{...base,questId:fd.get('questId'),title:fd.get('title'),description:fd.get('description'),owner:fd.get('owner'),dependencies:fd.getAll('dependencies'),acceptanceCriteria:fd.get('acceptanceCriteria'),proofRequired:fd.get('proofRequired')==='on'};
   if(kind==='learning-module')return{...base,schoolId:fd.get('schoolId'),title:fd.get('title'),summary:fd.get('summary'),objective:fd.get('objective'),relevance:fd.get('relevance'),estimatedEffort:fd.get('estimatedEffort'),artifact:fd.get('artifact'),prerequisites:fd.get('prerequisites'),learningObjectives:fd.get('learningObjectives'),lessonBlocks:fd.get('lessonBlocks'),practicePrompt:fd.get('practicePrompt'),practiceSteps:fd.get('practiceSteps'),completionCriteria:fd.get('completionCriteria'),sources:fd.get('sources')};
   if(kind==='learning-program')return{...base,title:fd.get('title'),purpose:fd.get('purpose'),steps:fd.get('steps'),completionCriteria:fd.get('completionCriteria'),evidence:fd.get('evidence')};
-  if(kind==='resource-manifest')return{...base,resourceMode:fd.get('resourceMode'),title:fd.get('title'),description:fd.get('description'),usd:fd.get('usd'),buttons:fd.get('buttons'),acorns:fd.get('acorns'),area:fd.get('area'),timing:fd.get('timing'),quantity:fd.get('quantity'),gift:fd.get('gift')==='on',barter:fd.get('barter')==='on',partial:fd.get('partial')==='on'};
+  if(kind==='resource-manifest')return{...base,resourceMode:fd.get('resourceMode'),title:fd.get('title'),description:fd.get('description'),terms:fd.get('terms'),area:fd.get('area'),timing:fd.get('timing'),quantity:fd.get('quantity'),partial:fd.get('partial')==='on'};
   if(kind==='skill-manifest')return{...base,label:fd.get('label'),skillId:fd.get('skillId'),aliases:fd.get('aliases'),capability:fd.get('capability'),level:fd.get('level'),proof:fd.get('proof')};
   return base
 }

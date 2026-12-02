@@ -10,6 +10,10 @@ on:
       - 'public/app/usability-progressive-disclosure-v1.js'
       - 'public/app/node-ai-operator-v1.html'
       - 'public/app/*guild*'
+      - 'public/app/anarchadia*'
+      - 'public/app/services/anarchadia/**'
+      - 'scripts/test-guild-council-session-ui-v1.mjs'
+      - 'scripts/browser-anarchadia-governance-visual-v1.mjs'
       - 'public/app/*hub*'
       - 'public/app/*system-shell*'
       - 'public/app/*system-nav*'
@@ -51,6 +55,7 @@ jobs:
       - name: Exercise picture-first routes with isolated Guild fixtures
         run: |
           node scripts/browser-visual-guild-gauntlet-v1.mjs
-          node --test scripts/test-task-lane-organizer-v1.mjs
+          node --test scripts/test-task-lane-organizer-v1.mjs scripts/test-guild-council-session-ui-v1.mjs
           node scripts/browser-task-lane-organizer-v1.mjs
           node scripts/browser-community-music-v1.mjs
+          node scripts/browser-anarchadia-governance-visual-v1.mjs

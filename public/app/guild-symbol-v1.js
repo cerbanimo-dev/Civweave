@@ -1,7 +1,7 @@
 (()=>{
 'use strict';
 
-const VERSION='guild-symbol-v1.9-source-owned-artwork';
+const VERSION='guild-symbol-v1.10-council-tools';
 const SRC='/app/assets/guild-symbol.png';
 const MAP_SRC='/app/assets/map-symbol-v1.png';
 const CHAT_SRC='/app/assets/chat-symbol-v1.png';
@@ -11,6 +11,31 @@ const GUILD_OVERLAY_ID='cw-nearby-guilds-overlay-v1';
 const GUILD_CARD_ID='cw-nearby-guilds-card-v1';
 const GUILD_MOUNT_ID='cw-nearby-guilds-mount-v1';
 let guildFinderPromise=null;
+const guildTools=Object.freeze({
+  council:['/app/guild-democratic-governance-v1.js?v=1.4.0-scoped-council','CivweaveGuildGovernanceV1'],
+  verify:['/app/guild-node-community-check-v1.js?v=1.0.0','CivweaveGuildNodeCommunityCheckV1'],
+  manage:['/app/guild-owner-management-v1.js?v=picture-guildkeeper-control-v1','CivweaveGuildOwnerManagementV1']
+});
+const loadingTools=new Map();
+function hasLocalGuild(){try{return Boolean(localStorage.getItem('civweave.mobile-guild.v1'))}catch{return false}}
+function loadGuildTool(kind){
+  const [source,owner]=guildTools[kind];
+  if(globalThis[owner]?.open)return Promise.resolve(globalThis[owner]);
+  if(loadingTools.has(kind))return loadingTools.get(kind);
+  const loading=new Promise((resolve,reject)=>{
+    const script=document.createElement('script');
+    const timeout=setTimeout(()=>finish(false),6500);
+    function finish(loaded){
+      clearTimeout(timeout);script.onload=script.onerror=null;
+      if(loaded&&globalThis[owner]?.open)resolve(globalThis[owner]);
+      else{script.remove();reject(new Error('Guild tool did not load. Try again.'));}
+    }
+    script.src=source;script.onload=()=>finish(true);script.onerror=()=>finish(false);
+    document.head.append(script);
+  }).finally(()=>loadingTools.delete(kind));
+  loadingTools.set(kind,loading);return loading;
+}
+
 let discoveryExpanded=true;
 let guildPanelBusy=false;
 let activeGuildStatus=null;
@@ -330,8 +355,9 @@ async function guildAction(action,control){
       guildFeedback(guild.localFederated?'Local Guild selected. Admission and Guildkeeper tools remain with this local host; no remote HTTPS login is attempted.':action==='join'?'Review live seats and choose Join & log in below.':'Citizen and Patron choices are managed by the Guild admission and membership services below.');
     }else if(action==='council'){
       if(!session)throw new Error('Sign in to your selected Guild to participate in Council.');
-      const council=globalThis.CivweaveGuildGovernanceV1;
-      if(!council?.open)throw new Error('Guild Council is not loaded by this campus.');
+      const council=await loadGuildTool('council');
+      const active=currentGuildSession(currentGuild());
+      if(!active||active.token!==session.token||active.origin!==session.origin||active.nodeId!==session.nodeId)throw new Error('The selected Guild changed. Open Council again.');
       closeNearbyGuilds('open-guild-council');
       await council.open();
     }else if(action==='chat'){
@@ -343,9 +369,11 @@ async function guildAction(action,control){
       closeNearbyGuilds('open-guild-chat');
       await chat.open('guild:'+session.nodeId);
     }else if(action==='verify'){
+      const proof=await loadGuildTool('verify');
+      const active=currentGuildSession(currentGuild());
+      if(!session||!active||active.token!==session.token||active.origin!==session.origin||active.nodeId!==session.nodeId)throw new Error('The selected Guild changed. Open verification again.');
       closeNearbyGuilds('verify-physical-node');
-      if(!globalThis.CivweaveGuildNodeCommunityCheckV1?.open)throw new Error('Physical node verification is not available.');
-      await globalThis.CivweaveGuildNodeCommunityCheckV1.open();
+      await proof.open();
     }
   }catch(error){guildFeedback('Guild action unavailable: '+String(error?.message||error))}
   finally{guildPanelBusy=false}
@@ -372,6 +400,10 @@ async function openNearbyGuilds(){
     renderGuildTab();
     requestAnimationFrame(()=>{const guild=currentGuild(),focus=guild?overlay.querySelector('[data-guild-ui-action="discover"]'):document.getElementById('cw-host-node-search-run');focus?.focus?.({preventScroll:true})});
     void refreshGuildAccess();
+    // Load the existing owner check so only a verified keeper sees management.
+    if(currentGuildSession(currentGuild())?.seatClass==='guildkeeper'||hasLocalGuild()){
+      void loadGuildTool('manage').then(()=>{if(!overlay.hidden)renderGuildTab()}).catch(()=>{});
+    }
     try{dispatchEvent(new CustomEvent('civweave:nearby-guilds-opened',{detail:{source:'working-campus-nav',surface:'standalone-guild-search-card'}}))}catch{}
     return true;
   }catch(error){
@@ -390,8 +422,11 @@ function syncGuildAccess(event){
     lastGuildNotice='';
   }
   renderGuildTab();
-  if(event?.type==='civweave:host-node-selected'||event?.type==='civweave:host-node-logged-in')
+  if(event?.type==='civweave:host-node-selected'||event?.type==='civweave:host-node-logged-in'){
     void refreshGuildAccess();
+    if(currentGuildSession(currentGuild())?.seatClass==='guildkeeper'&&!globalThis.CivweaveGuildOwnerManagementV1)
+      void loadGuildTool('manage').then(()=>{if(!overlay.hidden)renderGuildTab()}).catch(()=>{});
+  }
 }
 addEventListener('civweave:guild-council-notices',event=>{
   councilUnreadCount=Math.max(0,Math.floor(Number(event.detail?.unreadCount)||0));

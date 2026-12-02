@@ -64,13 +64,12 @@ assert(innerHtml.indexOf('live-data-preflight-v3.js')<innerHtml.indexOf('marketp
 for(const token of [
   'data-fellowfare-renderer="marketplace-v2-live-capabilities"',
   '/app/cw-reward-ledger-v2.js',
-  '/app/cerbanimo-commerce-distribution-v1.js',
   '/app/civweave-live-data.js',
   'live-data-preflight-v3.js?v=live-data-r1',
-  'marketplace-v2.js?v=native-v209-owner-state',
-  'marketplace-v2-capabilities.js?v=native-v209-owner-state',
+  'marketplace-v2.js?v=posts-only-v1',
+  'marketplace-v2-capabilities.js?v=posts-only-v1',
   'cabinet-bridge.js?v=native-v209-owner-state',
-  '>Sell<','>Orders<','>Wallet<span'
+  '>Post<','>Arrange<','>Activity<span'
 ])assert(innerHtml.includes(token),`Active FellowFare marketplace shell is missing ${token}`);
 assert(!innerHtml.includes('src="app.js"'),'The retired FellowFare runtime is still active in the current cabinet.');
 for(const token of [
@@ -80,17 +79,15 @@ for(const token of ['--ff-amber:#e5a231','--ff-copper:#a95e2d','--ff-green:#1f5a
 for(const token of [
   "const SCHEMA='fellowfare.marketplace.v2'",
   "const KINDS=['product','service','learning','tutoring','resource','request','collective']",
-  "const MONEY_EDGE='https://civweave-core.cerbanimo.workers.dev'",
   "listings:[],orders:[]",
-  'No live comparables are loaded for this type. Rook will not invent a market price.',
-  'serviceOriginRoyaltyBps:kind===\'service\'?1000:0',
-  'splitFeeBps:100'
+  'There is no wallet, checkout, or share taken from a trade.',
+  'Trade terms (optional)'
 ])assert(marketplaceJs.includes(token),`Marketplace v2 runtime is missing ${token}`);
 for(const token of ['Pickup truck and hauling help','Reclaimed windows for greenhouse build','Flyer and one-page web design','market.listings=filterRows','legacy.threads=filterRows'])assert(preflight.includes(token),`Live-data preflight is missing ${token}`);
-for(const token of ['data-ff-cap-share','data-ff-need-shortcut','data-ff-order-action','Download ledger snapshot','Share profile summary'])assert(capabilities.includes(token),`Live FellowFare capability layer is missing ${token}`);
+for(const token of ['data-ff-cap-share','data-ff-need-shortcut','data-ff-order-action','Share profile summary'])assert(capabilities.includes(token),`Live FellowFare capability layer is missing ${token}`);
 assert(legacyShim.includes("import './live-data-preflight-v3.js'"),'Old cached FellowFare cabinets do not scrub retired demo state.');
-assert(legacyShim.includes("import './marketplace-v2.js'"),'Old cached FellowFare cabinets do not recover into marketplace v2.');
-assert(legacyShim.includes("import './marketplace-v2-capabilities.js'"),'Old cached FellowFare cabinets do not gain current page capabilities.');
+assert(legacyShim.includes("import './marketplace-v2.js?v=posts-only-v1'"),'Old cached FellowFare cabinets do not recover into marketplace v2.');
+assert(legacyShim.includes("import './marketplace-v2-capabilities.js?v=posts-only-v1'"),'Old cached FellowFare cabinets do not gain current page capabilities.');
 for(const retired of ['starterState','Friday bread circle','North Country maker room'])assert(!legacyShim.includes(retired),`Legacy FellowFare app shim still contains retired demo state: ${retired}`);
 assert(bridge.includes("version:'2.0.0-live-market'"),'Cabinet bridge is not announcing marketplace v2.');
 assert(bridge.includes('civweave:exchange-import'),'Reviewed exchange imports no longer reach marketplace v2.');
@@ -124,7 +121,7 @@ for(const token of [
   '/app/fellowfare-native-scroll-v208.js',
   '/app/fellowfare-native-host-v207.js'
 ])assert(outerHtml.includes(token),`FellowFare seed cannot discover ${token}`);
-assert(outerHtml.includes('/app/services/fellowfare/marketplace-v2.js?v=native-v209-owner-state'),'FellowFare seed cannot discover its native marketplace runtime.');
+assert(outerHtml.includes('/app/services/fellowfare/marketplace-v2.js?v=posts-only-v1'),'FellowFare seed cannot discover its native marketplace runtime.');
 
 assert(critical.includes("const VERSION='fellowfare-active-v203-parent-mobile-v205-cerbanimo-boundary-v204-memory-bridge-v205'"),'Compatibility coordinator lost the current parent/mobile or memory-bridge revision.');
 assert(critical.includes("const CRITICAL_CACHE='cwboot-critical-fellowfare-active-v203-parent-mobile-v205-cerbanimo-boundary-v204-memory-bridge-v205'"),'Compatibility cache identity changed unexpectedly.');
@@ -145,4 +142,4 @@ for(const [name,source] of [['marketplace v2',marketplaceJs],['live-data preflig
 }
 for(const [name,source] of [['outer CSS',outerCss],['parent theme CSS',parentTheme],['marketplace v2 CSS',marketplaceCss],['marketplace contrast CSS',contrastCss],['legacy embed CSS',embedCss]])assert((source.match(/{/g)||[]).length===(source.match(/}/g)||[]).length,`${name} has unbalanced braces.`);
 
-console.log('FellowFare v2 verification passed: the parent cabinet remains responsive and offline-discoverable, retired demo records are scrubbed before render, market/sell/orders/wallet/profile controls operate on real state, and FellowFare now leads with saffron, copper, parchment, and ink blue.');
+console.log('FellowFare v2 verification passed: the parent cabinet remains responsive and offline-discoverable, retired demo records are scrubbed before render, market/post/arrangements/activity/profile controls operate on real state, and FellowFare now leads with saffron, copper, parchment, and ink blue.');

@@ -31,7 +31,7 @@ for(const width of [320,390,760])test(`all five native FellowFare tabs share the
   const app=fixture(width);
   try{
     const {window,bar}=app,style=window.getComputedStyle(bar),buttons=[...bar.querySelectorAll('button')];
-    assert.deepEqual(buttons.map(button=>button.textContent.trim()),['Market','Sell','Orders','Wallet','You']);
+    assert.deepEqual(buttons.map(button=>button.textContent.trim()),['Market','Post','Arrange','Activity','You']);
     assert.equal(style.display,'grid','Shared mobile presentation must not turn the native tabs into an 84px-per-tab flex scroller');
     assert.match(style.gridTemplateColumns,/^repeat\(5,\s*minmax\(0(?:px)?,\s*1fr\)\)$/);
     assert.equal(style.overflowX,'visible','The native bar should expose its five buttons directly');

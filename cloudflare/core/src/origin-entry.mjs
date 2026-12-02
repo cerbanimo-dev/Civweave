@@ -1,5 +1,6 @@
 import {handleGuildPeerDirectoryRoute} from './guild-peer-reports-v1.mjs';
 import core, { CivweaveCoreIdentity, launchTopology as baseLaunchTopology } from './charterkeeper-entry-v1.mjs';
+import { fellowfareCheckoutBoundary } from './stripe-connect-v2-entry.mjs';
 import { registerPublicGuildEdge } from './guild-directory.mjs';
 
 export { CivweaveCoreIdentity };
@@ -27,7 +28,7 @@ function retiredCommerceHostFee() {
     schema: 'civweave.fellowfare-payment-boundary.v1',
     ok: false,
     code: 'commerce-host-fee-retired',
-    message: 'FellowFare no longer charges or distributes a marketplace commerce host fee. Goods use seller-direct payment; services and learning use Acorn/Button fulfillment.'
+    message: 'FellowFare uses text posts for direct trade; it does not charge or distribute a marketplace host fee.'
   }, 410);
 }
 
@@ -45,6 +46,8 @@ async function publicGuildDirectoryRoute(request, env) {
 export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
+    const retiredMarket = fellowfareCheckoutBoundary(url.pathname);
+    if (retiredMarket) return retiredMarket;
     if (request.method === 'GET' && url.pathname === '/api/launch-topology') {
       return json(launchTopologyFor(env));
     }

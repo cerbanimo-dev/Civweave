@@ -41,11 +41,6 @@ import {
   retryPendingFellowFareServiceFees
 } from './fellowfare-service-fee-v1.mjs';
 import {
-  FELLOWFARE_DEFAULT_SERVICE_FEE_BPS,
-  FELLOWFARE_SERVICE_FEE_HOST_SHARE_BPS,
-  FELLOWFARE_SERVICE_FEE_CERBANIMO_SHARE_BPS
-} from './fellowfare-direct-commerce-v1.mjs';
-import {
   TERRITORY_STEWARDSHIP_SCHEMA,
   TERRITORY_SETTLEMENT_SCHEMA,
   TERRITORY_STEWARDSHIP_POLICY,
@@ -103,25 +98,18 @@ export class CloudflareMoneyEdge extends BaseMoneyEdge {
         payoutBehavior: 'accrue-to-office-hold-until-agreement-and-payout-onboarding'
       }),
       commerce: Object.freeze({
-        mode: 'fellowfare-split-boundary-v2',
+        mode: 'fellowfare-text-posts-v1',
         legacyMarketplaceCheckoutEnabled: false,
         legacyMarketplaceRecipientOnboardingEnabled: false,
-        goodsPaymentMode: 'seller-direct-outside-platform',
-        serviceLearningTokenMode: 'acorn-button-fulfillment-burn',
-        serviceLearningUsdMode: 'stripe-connect-direct-charge',
-        serviceLearningMerchantOfRecord: 'connected-provider',
-        serviceLearningPlatformFeeMode: 'application-fee',
-        serviceLearningDefaultPlatformFeeBps: FELLOWFARE_DEFAULT_SERVICE_FEE_BPS,
-        serviceLearningApplicationFeeSplit: '50-host-steward-50-cerbanimo',
-        serviceLearningHostStewardShareBpsOfFee: FELLOWFARE_SERVICE_FEE_HOST_SHARE_BPS,
-        serviceLearningCerbanimoShareBpsOfFee: FELLOWFARE_SERVICE_FEE_CERBANIMO_SHARE_BPS,
-        serviceLearningCerbanimoSecondStageSplit: 'charterkeeper-if-active-then-50-cerbanimo-global-50-territory-stewardship',
-        serviceLearningHostSettlement: 'application-fee-event-plus-balance-available-retry',
+        marketplaceMode: 'text-posts-direct-trade',
+        marketplaceCheckout: false,
+        marketplaceFee: false,
+        serviceLearningHistoricalReceipts: true,
         territorySettlement: 'office-linked-transfer-or-territory-reserve',
         platformCollectsGrossSellerPayment: false,
         platformRoutesSellerProceeds: false,
         legacyLifecycleHandling: true,
-        note: 'Physical goods remain seller-direct. Services, learning, and tutoring may use fulfillment burn and/or provider-owned Stripe direct charges. The 5% FellowFare fee still gives half to the facilitating Host Steward. An active one-hop Charterkeeper may share only the pre-existing Cerbanimo half; Territory Stewardship then operates on the remaining Cerbanimo amount.'
+        note: 'FellowFare uses text posts for direct trade and does not take payment or a share of a trade. Historical charge records and reversal handling remain available. Membership and top-up fee handling lives outside the marketplace.'
       })
     });
   }

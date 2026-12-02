@@ -1,6 +1,6 @@
 (()=>{
 'use strict';
-const VERSION='1.0.7-anarchadia-passport-v193';
+const VERSION='1.0.8-anarchadia-passport-v193';
 if(globalThis.AnarchadiaPassportV193?.version===VERSION)return;
 const KEYS={
   console:'civweave.anarchadia.citizen-console.v139',
@@ -85,7 +85,6 @@ function renderWallet(data){
   setText('ac-passport-wallet-xp',fmt.format(data.wallet.xp));
   setText('ac-passport-wallet-acorns',fmt.format(data.wallet.acorns));
   setText('ac-passport-wallet-buttons',fmt.format(data.wallet.buttons));
-  setText('ac-passport-wallet-cotokens',fmt.format(data.wallet.cotokens));
 }
 function renderSkills(data){
   const host=document.getElementById('ac-passport-skills');if(!host)return;
@@ -117,8 +116,7 @@ function achievementRows(data){
     {glyph:'Ⓐ',title:'Passport Awakened',text:'Citizen identity is active.',unlocked:Boolean(data.consoleState?.passportId)},
     {glyph:'✦',title:'First Skill Thread',text:'Earn any Skill XP.',unlocked:data.wallet.xp>0},
     {glyph:'●',title:'Living Knowledge',text:'Earn an Acorn from learning or validation.',unlocked:data.wallet.acorns>0},
-    {glyph:'⊙',title:'Value in Motion',text:'Earn or settle a Button receipt.',unlocked:data.wallet.buttons>0},
-    {glyph:'⬡',title:'Vested Builder',text:'Cross the peer-validation Cotoken threshold.',unlocked:data.wallet.cotokens>0},
+    {glyph:'⊙',title:'Value in Motion',text:'Earn a Button for play.',unlocked:data.wallet.buttons>0},
     {glyph:'↯',title:'Pathbreaker',text:'Complete an evidence-backed weave path.',unlocked:completed>0}
   ];
 }
@@ -136,15 +134,6 @@ function renderReceipts(data){
   if(!rows.length){host.innerHTML='<div class="ac-empty-passport">No reward receipts yet. The Passport will mirror canonical ledger events here without minting or rewriting them.</div>';return;}
   host.innerHTML=rows.map(row=>{const meta=currencyMeta(row.currency),skill=row.skill?` · ${row.skill}`:'';return `<article class="ac-receipt"><span class="ac-receipt-glyph">${meta.glyph}</span><span><b>${esc(sourceLabel(row.system))} ${esc(meta.label)}</b><small>${esc(when(row.createdAt))}${esc(skill)} · ${esc(row.phase||row.sourceId||'verified receipt')}</small></span><strong>+${fmt.format(row.amount)}</strong></article>`}).join('');
 }
-function explicitSupply(data){
-  const candidates=[data.domain?.passport?.ownership?.totalCotokenSupply,data.domain?.passport?.ownership?.totalSupply,data.domain?.cotokenSupply,data.cerbanimo?.ownership?.totalCotokenSupply,data.cerbanimo?.ownership?.totalSupply];
-  return candidates.map(number).find(value=>value>0)||0;
-}
-function renderOwnership(data){
-  const supply=explicitSupply(data),share=supply>0?clamp((data.wallet.cotokens/supply)*100,0,100):null;
-  setText('ac-passport-cotoken-count',`${fmt.format(data.wallet.cotokens)} vested`);
-  setText('ac-passport-ownership-share',share==null?'Share awaits a canonical network supply ledger.':`${fmt.format(share)}% of canonical supply (${fmt.format(supply)} total)`);
-}
 function renderIdentity(data){
   const id=data.consoleState?.passportId||'AC-LOCAL';
   setText('ac-passport-id',id);
@@ -153,7 +142,7 @@ function renderIdentity(data){
 function render(){
   const root=document.querySelector('.ac-passport-expanded');if(!root)return null;
   const data=snapshot();
-  renderIdentity(data);renderRank(data);renderWallet(data);renderSkills(data);renderPaths(data);renderChronicles(data);renderReceipts(data);renderOwnership(data);
+  renderIdentity(data);renderRank(data);renderWallet(data);renderSkills(data);renderPaths(data);renderChronicles(data);renderReceipts(data);
   root.dataset.passportReady='true';
   try{dispatchEvent(new CustomEvent('anarchadia:passport-rendered',{detail:{version:VERSION,level:data.level.level,balances:data.wallet,receiptCount:data.events.length}}))}catch{}
   return data;

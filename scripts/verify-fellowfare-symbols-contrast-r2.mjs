@@ -9,7 +9,7 @@ const [cabinet,contrast,symbols]=await Promise.all([
 ]);
 
 assert.doesNotThrow(()=>new Function(symbols),'FellowFare currency-symbol runtime has invalid JavaScript.');
-assert.ok(cabinet.includes('marketplace-v2-symbols.js?v=currency-symbols-r1'),'Active FellowFare cabinet does not load the currency-symbol helper.');
+assert.ok(!cabinet.includes('marketplace-v2-symbols.js'),'Active marketplace must not load historical currency tools.');
 assert.ok(cabinet.includes('marketplace-v2-contrast.css?v=contrast-live-r3'),'Active FellowFare cabinet is not cache-busted onto contrast r3.');
 assert.match(symbols,/button:'🔘'/,'Button symbol is missing.');
 assert.match(symbols,/acorn:'🌰'/,'Acorn symbol is missing.');

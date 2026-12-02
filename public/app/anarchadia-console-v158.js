@@ -1,6 +1,6 @@
 (()=>{
 'use strict';
-const VERSION='1.0.10-civic-work-map';
+const VERSION='1.0.11-voting-hall';
 const STORAGE_KEY='civweave.anarchadia.citizen-console.v139';
 const CHAT_KEY='civweave.guide-chat.anarchadia.v153';
 const HUB_PROPOSALS='/lite/?system=anarchadia&room=anarchadia.proposals#proposals';
@@ -41,17 +41,30 @@ function queueRender(){if(renderQueued)return;renderQueued=true;frame(()=>{rende
 function save(kind,detail,proposalId=null,{render=true}={}){if(kind)state.ledger.unshift({id:uid('evt'),time:now(),kind,detail,proposalId});state.ledger=state.ledger.slice(0,250);persist();if(render)queueRender()}
 function proposal(id){return state.proposals.find(item=>item.id===id)}
 function currentScreen(){return $('#ac-app')?.dataset.screen||'home'}
-function setScreen(name){const app=$('#ac-app');if(!app)return;app.dataset.screen=name;$$('.ac-screen').forEach(node=>node.hidden=node.dataset.screen!==name);const home=name==='home';$$('.ac-passport,.ac-grid,.ac-pulse').forEach(node=>node.hidden=!home);queueRender();window.scrollTo({top:0,behavior:'auto'})}
+function setScreen(name,{focus=false}={}){
+  const app=$('#ac-app'),panel=$$('.ac-screen').find(node=>node.dataset.screen===name);
+  if(!app||name!=='home'&&!panel)return false;
+  app.dataset.screen=name;$$('.ac-screen').forEach(node=>node.hidden=node!==panel);
+  $$('.ac-passport,.ac-grid,.ac-pulse').forEach(node=>node.hidden=name!=='home');
+  queueRender();window.scrollTo({top:0,behavior:'auto'});
+  if(focus){
+    const heading=panel?.querySelector('h2');
+    if(heading){heading.tabIndex=-1;heading.focus({preventScroll:true});}
+    else $('.ac-lead-tile')?.focus({preventScroll:true});
+  }
+  dispatchEvent(new CustomEvent('anarchadia:screen-changed',{detail:{screen:name}}));
+  return true;
+}
 function toast(message){const node=$('#ac-toast');if(!node)return;node.textContent=message;node.hidden=false;clearTimeout(node._timer);node._timer=setTimeout(()=>node.hidden=true,2600)}
 function badge(p){const blocked=p.status==='blocked'||p.status==='failed';const ready=p.stage==='preview-ready';return `<span class="ac-badge ${blocked?'is-blocked':ready?'is-ready':'is-working'}">${esc(blocked?p.status:ready?'preview ready':p.stage)}</span>`}
 function stageIndex(p){return Math.max(0,STAGES.indexOf(p.stage))}
 function stageTrack(p){const active=stageIndex(p);return `<div class="ac-pipeline-track">${STAGES.map((stage,index)=>`<span class="ac-stage ${p.failedStage===stage?'is-failed':index<active||p.stage==='preview-ready'?'is-done':index===active?'is-active':''}">${esc(stage.replaceAll('-',' '))}</span>`).join('')}</div>`}
 function railMarkup(p){return `<div class="ac-rail-list">${(p.rails||[]).map(item=>`<div class="ac-rail ${item.pass?'is-pass':'is-fail'}"><b>${item.pass?'✓':'!'}</b><span><strong>${esc(item.label)}</strong>${item.note?`<br><small>${esc(item.note)}</small>`:''}</span></div>`).join('')}</div>`}
-function proposalCard(p){const busy=runningPipelines.has(p.id);return `<article class="ac-card"><header><div><small>${esc(p.kind)} · ${esc(p.area)}</small><h3>${esc(p.title)}</h3></div>${badge(p)}</header><p>${esc(p.problem)}</p>${stageTrack(p)}<div class="ac-card-actions"><button type="button" data-open-pipeline="${p.id}">PIPELINE</button>${p.preview?.srcdoc?`<button type="button" data-preview="${p.id}">PREVIEW</button>`:''}<button type="button" data-signal-vote="${p.id}">${p.voteSignal?'SUPPORT SIGNALLED':'VOTE!'}</button><button type="button" data-rerun="${p.id}" ${busy?'disabled':''}>${busy?'RUNNING…':'RUN AGAIN'}</button></div></article>`}
-function renderProposals(){const node=$('#ac-proposal-list');if(!node)return;const rows=state.proposals.slice(0,80);node.innerHTML=rows.length?rows.map(proposalCard).join(''):'<div class="ac-empty">No proposals yet. Submit a bugfix or feature request to wake the pipeline.</div>'}
+function proposalCard(p){const busy=runningPipelines.has(p.id);return `<article class="ac-card"><header><div><small>${esc(p.kind)} · ${esc(p.area)}</small><h3>${esc(p.title)}</h3></div>${badge(p)}</header><p>${esc(p.problem)}</p>${stageTrack(p)}<div class="ac-card-actions"><button type="button" data-open-pipeline="${p.id}">PIPELINE</button>${p.preview?.srcdoc?`<button type="button" data-preview="${p.id}">PREVIEW</button>`:''}<button type="button" data-signal-vote="${p.id}">${p.voteSignal?'Supported here':'Support here'}</button><button type="button" data-rerun="${p.id}" ${busy?'disabled':''}>${busy?'RUNNING…':'RUN AGAIN'}</button></div></article>`}
+function renderProposals(){const node=$('#ac-proposal-list');if(!node)return;const rows=state.proposals.slice(0,80);node.innerHTML=rows.length?rows.map(proposalCard).join(''):'<div class="ac-empty">No local ideas yet.</div>'}
 function renderLedger(){const node=$('#ac-ledger');if(!node)return;const rows=state.ledger.slice(0,120);node.innerHTML=rows.length?rows.map(item=>`<article class="ac-ledger-entry"><time>${esc(new Date(item.time).toLocaleString())}</time><div><b>${esc(item.kind)}</b><p>${esc(item.detail)}</p></div></article>`).join(''):'<div class="ac-empty">No receipts yet.</div>'}
-function pipelineCard(p){const busy=runningPipelines.has(p.id),notes=(p.pipeline||[]).slice(-40).reverse().map(item=>`<li><b>${esc(item.stage)}</b> · ${esc(item.note)}</li>`).join('');return `<article class="ac-pipeline-card"><header><div><small>${esc(p.kind)} · ${esc(p.id)}</small><h3>${esc(p.title)}</h3></div>${badge(p)}</header>${stageTrack(p)}${railMarkup(p)}<p>${esc(p.semanticReview||'Semantic review has not run yet.')}</p><ul>${notes}</ul><div class="ac-card-actions"><button type="button" data-rerun="${p.id}" ${busy?'disabled':''}>${busy?'RUNNING…':'RUN PIPELINE'}</button>${p.preview?.srcdoc?`<button type="button" data-preview="${p.id}">OPEN PREVIEW</button>`:''}<button type="button" data-signal-vote="${p.id}">VOTE!</button></div></article>`}
-function renderPipelines(){const node=$('#ac-pipeline-list');if(!node)return;const rows=state.proposals.slice(0,80);node.innerHTML=rows.length?rows.map(pipelineCard).join(''):'<div class="ac-empty">The pipeline is waiting for a request.</div>'}
+function pipelineCard(p){const busy=runningPipelines.has(p.id),notes=(p.pipeline||[]).slice(-40).reverse().map(item=>`<li><b>${esc(item.stage)}</b> · ${esc(item.note)}</li>`).join('');return `<article class="ac-pipeline-card"><header><div><small>${esc(p.kind)} · ${esc(p.id)}</small><h3>${esc(p.title)}</h3></div>${badge(p)}</header>${stageTrack(p)}${railMarkup(p)}<p>${esc(p.semanticReview||'Semantic review has not run yet.')}</p><ul>${notes}</ul><div class="ac-card-actions"><button type="button" data-rerun="${p.id}" ${busy?'disabled':''}>${busy?'RUNNING…':'RUN PIPELINE'}</button>${p.preview?.srcdoc?`<button type="button" data-preview="${p.id}">OPEN PREVIEW</button>`:''}<button type="button" data-signal-vote="${p.id}">Support here</button></div></article>`}
+function renderPipelines(){const node=$('#ac-pipeline-list');if(!node)return;const rows=state.proposals.slice(0,80);node.innerHTML=rows.length?rows.map(pipelineCard).join(''):'<div class="ac-empty">No changes in progress.</div>'}
 function renderObservatory(){
   const node=$('#ac-observatory');if(!node)return;
   const total=state.proposals.length,ready=state.proposals.filter(p=>p.stage==='preview-ready').length,blocked=state.proposals.filter(p=>['blocked','failed'].includes(p.status)).length,votes=state.proposals.filter(p=>p.voteSignal).length,readiness=total?Math.round((ready/total)*100):100;
@@ -99,7 +112,7 @@ function renderCivicFlow(){
   const latest=rows.slice().sort((a,b)=>(Date.parse(b.updatedAt||b.createdAt)||0)-(Date.parse(a.updatedAt||a.createdAt)||0))[0];
   const decisionNote=known?`${closed.filter(b=>b.outcome?.outcome==='adopted').length} adopted · ${closed.filter(b=>b.outcome?.outcome==='not-adopted').length} not adopted · ${closed.filter(b=>b.outcome?.outcome==='no-quorum').length} no quorum`:'Read the governance vault to inspect decisions';
   const stages=[
-    {id:'requests',label:'Requests',count:rows.length,note:rows.length?'Saved on this device':'No requests yet',icon:'✎',control:'data-screen-target="proposals"'},
+    {id:'requests',label:'Requests',count:rows.length,note:rows.length?'Saved on this device':'No requests yet',icon:'✎',control:'data-screen-target="requests"'},
     {id:'review',label:'Review',count:needsReview.length,note:blocked.length?`${blocked.length} blocked or failed · inspect reasons`:'Explicit approval before generation',icon:'◇',control:'data-screen-target="automation"',tone:blocked.length?'is-blocked':''},
     {id:'previews',label:'Previews',count:previews.length,note:`${kept.length} kept · ${working.length} generating`,icon:'▣',control:'data-screen-target="automation"'},
     {id:'ballots',label:'Open ballots',count:known?open.length:unknown,note:known?(open.length?'Frozen revision · review before voting':'No ballots open'):'Governance vault not yet read',icon:'⚖',control:'data-ag145-open data-ag145-view="ballots"',tone:known?'':'is-unknown'},
@@ -116,7 +129,7 @@ function renderCivicFlow(){
   node.replaceChildren(...next.childNodes);
 }
 function renderPulse(){const passport=$('#ac-passport-id');if(passport)passport.textContent=state.passportId;if(currentScreen()==='home')renderCivicFlow()}
-function renderAll(){renderPulse();renderCivicOutcome();const screen=currentScreen();if(screen==='proposals')renderProposals();if(screen==='ledger')renderLedger();if(screen==='automation')renderPipelines();if(screen==='observatory')renderObservatory()}
+function renderAll(){renderPulse();renderCivicOutcome();const screen=currentScreen();if(screen==='requests')renderProposals();if(screen==='ledger')renderLedger();if(screen==='automation')renderPipelines();if(screen==='observatory')renderObservatory()}
 function record(p,stage,note){p.stage=stage;p.pipeline=p.pipeline||[];p.pipeline.push({time:now(),stage,note});p.updatedAt=now();save(`pipeline:${stage}`,`${p.title}: ${note}`,p.id)}
 function railCheck(p){const results=RAILS.map(rail=>{const pass=Boolean(rail.check(p));return{id:rail.id,label:rail.label,pass,note:pass?'Pass':'Needs revision before automation may continue.'}});p.rails=results;return results.every(item=>item.pass)}
 async function semanticReview(p){
@@ -182,7 +195,7 @@ async function runPipeline(id){
 function openPreview(id){const p=proposal(id);if(!p?.preview?.srcdoc)return;$('#ac-preview-title').textContent=p.title;$('#ac-preview-frame').srcdoc=p.preview.srcdoc;const dialog=$('#ac-preview-dialog');if(dialog&&!dialog.open)dialog.showModal?.()}
 function signalVote(id){const p=proposal(id);if(!p)return;p.voteSignal=!p.voteSignal;save('vote-signal',`${p.title}: local non-binding support signal ${p.voteSignal?'recorded':'removed'}.`,p.id)}
 function openHub(){save('hub-vote-opened','Navigating to the Anarchadia proposal hub.',null,{render:false});try{if(window.parent&&window.parent!==window)window.parent.location.href=HUB_PROPOSALS;else location.href=HUB_PROPOSALS}catch{location.href=HUB_PROPOSALS}}
-function startRequest(kind){requestKind=kind;const form=$('#ac-request-form');form.reset();const kindField=form.elements.namedItem('kind');if(kindField)kindField.value=kind;$('#ac-request-kicker').textContent=kind==='bugfix'?'BUGFIX INTAKE':'FEATURE INTAKE';$('#ac-request-title').textContent=kind==='bugfix'?'Report a bugfix':'Request a feature';setScreen('request')}
+function startRequest(kind){requestKind=kind;const form=$('#ac-request-form');form.reset();const kindField=form.elements.namedItem('kind');if(kindField)kindField.value=kind;$('#ac-request-kicker').textContent=kind==='bugfix'?'BUGFIX INTAKE':'FEATURE INTAKE';$('#ac-request-title').textContent=kind==='bugfix'?'Report a bugfix':'Request a feature';setScreen('request',{focus:true})}
 function submitRequest(event){event.preventDefault();const data=new FormData(event.currentTarget),acceptance=String(data.get('acceptance')||'').split(/\n+/).map(v=>v.trim()).filter(Boolean),p={id:uid('proposal'),kind:String(data.get('kind')||requestKind),title:String(data.get('title')||'').trim(),problem:String(data.get('problem')||'').trim(),expected:String(data.get('expected')||'').trim(),area:String(data.get('area')||'Civweave'),acceptance,risk:String(data.get('risk')||'').trim(),evidence:String(data.get('evidence')||'').trim(),status:'draft',stage:'intake',pipeline:[],createdAt:now(),updatedAt:now(),voteSignal:false};state.proposals.unshift(p);save('proposal-created',`${p.kind}: ${p.title}`,p.id);setScreen('automation');if(data.get('autoRun'))runPipeline(p.id)}
 
 function readChat(){const rows=parse(localStorage.getItem(CHAT_KEY),[]);return Array.isArray(rows)?rows:[]}
@@ -191,13 +204,15 @@ function initialChat(){return{role:'assistant',text:'I’m Merlin, Anarchadia’
 function renderMerlinChat(){const log=$('#ac-merlin-log'),button=$('#ac-merlin-send'),status=$('#ac-merlin-status');if(!log)return;const rows=readChat(),list=rows.length?rows:[initialChat()];log.innerHTML=list.slice(-40).map(row=>`<article class="ac-merlin-message ${row.role==='user'?'is-user':'is-merlin'}${row.pending?' is-pending':''}${row.error?' is-error':''}"><p>${esc(row.text)}</p>${row.provider?`<small>${esc(row.provider)}${row.model?` · ${esc(row.model)}`:''}</small>`:''}</article>`).join('');log.scrollTop=log.scrollHeight;if(button){button.disabled=merlinBusy;button.textContent=merlinBusy?'THINKING…':'SEND'}if(status)status.textContent=merlinBusy?'Merlin is checking rails, assumptions, and next actions.':'Local history · shared model settings'}
 async function sendMerlin(event){event.preventDefault();if(merlinBusy)return;const input=$('#ac-merlin-input'),text=String(input?.value||'').trim().slice(0,8000);if(!text)return;const rows=readChat(),pendingId=uid('merlin');rows.push({role:'user',text},{role:'assistant',id:pendingId,text:'Merlin is translating the request into plain mechanics and accountable next actions…',pending:true});writeChat(rows);input.value='';merlinBusy=true;renderMerlinChat();try{await globalThis.CivweaveFamilyAILoaderV105?.ensure?.();const api=globalThis.CivweaveGuideChatV153;if(!api?.ask)throw new Error('The shared guide runtime did not become ready.');const reply=await api.ask('anarchadia',text,rows),latest=readChat(),index=latest.findIndex(row=>row.id===pendingId);if(index>=0)latest[index]=reply;else latest.push(reply);writeChat(latest)}catch(error){const latest=readChat(),index=latest.findIndex(row=>row.id===pendingId),reply={role:'assistant',text:`Merlin could not complete this call: ${error.message}`,error:true};if(index>=0)latest[index]=reply;else latest.push(reply);writeChat(latest)}finally{merlinBusy=false;renderMerlinChat();input?.focus()}}
 async function openFullMerlin(){try{await globalThis.CivweaveFamilyAILoaderV105?.ensure?.();globalThis.CivweaveGuideChatV153?.open?.('anarchadia')}catch(error){toast(error.message)}}
-function click(event){const target=event.target.closest('button,[data-action]');if(!target)return;if(target.hasAttribute('data-civic-refresh')){void refreshCivicVault();return}if(target.dataset.screenTarget){setScreen(target.dataset.screenTarget);return}if(target.dataset.requestKind){startRequest(target.dataset.requestKind);return}if(target.dataset.action==='vote-hub'){openHub();return}if(target.dataset.action==='open-merlin-guide'){openFullMerlin();return}if(target.dataset.preview){openPreview(target.dataset.preview);return}if(target.dataset.rerun){runPipeline(target.dataset.rerun);return}if(target.dataset.openPipeline){setScreen('automation');return}if(target.dataset.signalVote){signalVote(target.dataset.signalVote);return}if(target.matches('[data-close-preview]')){$('#ac-preview-dialog')?.close();return}}
+function click(event){const target=event.target.closest('button,[data-action],[data-ac-guild-council]');if(!target)return;if(target.matches('[data-ac-guild-council]')&&!(event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)){
+  try{const shell=window.parent!==window&&window.parent.CivweavePersistentSystemShellV1;if(shell?.navigate?.('civweave',{feature:'guild-council',source:'anarchadia-voting'})){event.preventDefault();return;}}catch{}
+}if(target.hasAttribute('data-civic-refresh')){void refreshCivicVault();return}if(target.dataset.screenTarget){setScreen(target.dataset.screenTarget,{focus:true});return}if(target.dataset.requestKind){startRequest(target.dataset.requestKind);return}if(target.dataset.action==='vote-hub'){openHub();return}if(target.dataset.action==='open-merlin-guide'){openFullMerlin();return}if(target.dataset.preview){openPreview(target.dataset.preview);return}if(target.dataset.rerun){runPipeline(target.dataset.rerun);return}if(target.dataset.openPipeline){setScreen('automation');return}if(target.dataset.signalVote){signalVote(target.dataset.signalVote);return}if(target.matches('[data-close-preview]')){$('#ac-preview-dialog')?.close();return}}
 
 document.addEventListener('click',click);
 $('#ac-request-form').addEventListener('submit',submitRequest);
 $('#ac-preview-dialog').addEventListener('click',event=>{if(event.target===$('#ac-preview-dialog'))event.target.close()});
 $('#ac-merlin-form').addEventListener('submit',sendMerlin);
 addEventListener('storage',event=>{if(event.key===CHAT_KEY)renderMerlinChat();if(event.key===STORAGE_KEY&&event.newValue){state=parse(event.newValue,state);queueRender()}});
-renderAll();setScreen('home');renderMerlinChat();
 globalThis.AnarchadiaCitizenConsoleV158={version:VERSION,setScreen,runPipeline,render:queueRender,openMerlin:openFullMerlin};
+renderAll();setScreen('home');renderMerlinChat();
 })();

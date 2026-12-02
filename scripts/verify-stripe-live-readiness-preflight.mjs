@@ -45,9 +45,9 @@ const sourceContract = Object.freeze({
     && browserCommerceSource.includes('stripeTransferInstructions:disabled'),
   fulfillmentBoundaryAdvertised: providerEventSource.includes('legacyMarketplaceCheckoutEnabled: false')
     && providerEventSource.includes('legacyMarketplaceRecipientOnboardingEnabled: false')
-    && providerEventSource.includes("goodsPaymentMode: 'seller-direct-outside-platform'")
-    && providerEventSource.includes("serviceLearningTokenMode: 'acorn-button-fulfillment-burn'")
-    && providerEventSource.includes("serviceLearningUsdMode: 'stripe-connect-direct-charge'")
+    && providerEventSource.includes("marketplaceMode: 'text-posts-direct-trade'")
+    && providerEventSource.includes('marketplaceCheckout: false')
+    && providerEventSource.includes('marketplaceFee: false')
     && providerEventSource.includes('platformCollectsGrossSellerPayment: false')
     && providerEventSource.includes('platformRoutesSellerProceeds: false'),
   fellowFareServiceFeeSplit: directCommerceSource.includes('FELLOWFARE_DEFAULT_SERVICE_FEE_BPS = 500')
@@ -135,13 +135,9 @@ const report = {
   },
   fellowFare: {
     marketplaceCheckoutEnabled: false,
-    goodsPaymentMode: 'seller-direct-outside-platform',
-    serviceLearningTokenMode: 'acorn-button-fulfillment-burn',
-    serviceLearningUsdMode: 'stripe-connect-direct-charge',
-    merchantOfRecord: 'connected-provider',
-    serviceFeeBps: 500,
-    serviceFeeSplit: '50-host-steward-50-cerbanimo',
-    hostSettlement: 'application-fee-event-plus-balance-available-retry',
+    tradeMode: 'text-posts-direct-trade',
+    marketplaceFee: false,
+    historicalServiceFeeLifecycle: true,
     platformCollectsGrossSellerPayment: false,
     platformRoutesSellerProceeds: false,
     publicCommerceRouteExpectedStatus: 410,

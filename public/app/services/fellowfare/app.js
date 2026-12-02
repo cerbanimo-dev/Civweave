@@ -5,20 +5,9 @@
 import './live-data-preflight-v3.js';
 import '../../cw-reward-ledger-v2.js?v=2.2.0-atomic-burns';
 import '../../civweave-live-data.js';
-import './marketplace-v2.js?v=2.1.0-visual-workflow';
-import './marketplace-v2-capabilities.js?v=1.0.2-stable-order-target-visual-workflow';
+import './marketplace-v2.js?v=posts-only-v1';
+import './marketplace-v2-capabilities.js?v=posts-only-v1';
 import './fulfillment-economy-v2.js';
-import './goods-fulfillment-v1.js';
-import './jurisdiction-policy-v1.js';
-import './seller-method-types-v1.js';
-import './seller-methods-v1.js';
-import './seller-direct-transactions-v1.js';
-import './tax-records-v1.js';
-import './tax-record-bridge-v1.js';
-// Retained only for cached references/verifiers. v2 installs the compatibility
-// global first, so v1 returns without booting its retired cash-disabled policy.
-import './fulfillment-economy-v1.js';
-
 function ensureStyle(href, marker) {
   if (document.querySelector(`link[${marker}]`)) return;
   const link = document.createElement('link');

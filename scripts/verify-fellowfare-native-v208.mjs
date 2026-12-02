@@ -14,8 +14,8 @@ const [html,css,scroll,parent,bridge,host,fulfillment,valueGuide]=await Promise.
 assert(html.includes('data-build="fellowfare-native-market-v208"'),'native FellowFare v208 build marker missing');
 assert(!html.includes('<iframe id="ffc144-workbench"'),'nested marketplace iframe is active again');
 assert(!html.includes('<script src="/app/fellowfare-mobile-flow-v205.js'),'retired cross-document height observer is active again');
-for(const token of ['/app/fellowfare-native-v208.css?v=native-v208-mobile-tabs-r2','/app/fellowfare-native-scroll-v208.js?v=native-v208','/app/services/fellowfare/marketplace-v2.js?v=native-v209-owner-state'])assert(html.includes(token),`native v208 surface missing ${token}`);
-assert(html.indexOf('/app/fellowfare-cabinet-v144.js?v=native-v209-owner-state')<html.indexOf('/app/fellowfare-native-scroll-v208.js?v=native-v208'),'scroll-owner correction must load after the retained compatibility controller');
+for(const token of ['/app/fellowfare-native-v208.css?v=native-v208-mobile-tabs-r2','/app/fellowfare-native-scroll-v208.js?v=native-v208','/app/services/fellowfare/marketplace-v2.js?v=posts-only-v1'])assert(html.includes(token),`native v208 surface missing ${token}`);
+assert(html.indexOf('/app/fellowfare-cabinet-v144.js?v=posts-only-v1')<html.indexOf('/app/fellowfare-native-scroll-v208.js?v=native-v208'),'scroll-owner correction must load after the retained compatibility controller');
 for(const token of ['overflow-y:auto!important','overflow-y:visible!important','.ff-fulfillment-quest-grid strong','.ffv2-trust-empty h2','.ffv2-profile-card small'])assert(css.includes(token),`native v208 CSS missing ${token}`);
 assert(scroll.includes("set(root,'overflow-y','auto')"),'document root is not the declared scroll owner');
 assert(scroll.includes("set(body,'overflow-y','visible')"),'body can still become a competing scroll owner');
@@ -27,7 +27,7 @@ assert(bridge.includes('if(!NATIVE)addEventListener(\'message\''),'only the reta
 assert(bridge.includes('const BRIDGE_PEER=parent;')&&bridge.includes('event.source!==BRIDGE_PEER'),'retained iframe commands must authenticate their actual parent');
 assert(bridge.includes("if(NATIVE)dispatchEvent(new CustomEvent('fellowfare:cabinet-ready'"),'native FellowFare must deliver readiness locally without a self-message round trip');
 assert(!host.includes('contentWindow')&&!host.includes('contentDocument'),'a native host must not impersonate an iframe');
-assert(fulfillment.includes("SELF_MUTATION_SELECTOR='#ffFulfillmentDaily,#ffDirectMerchant,.ffv2-money-panel,.ffv2-policy-note'"),'fulfillment self-mutation guard missing');
+assert(fulfillment.includes("SELF_MUTATION_SELECTOR='#ffFulfillmentDaily'"),'fulfillment self-mutation guard missing');
 new Function(bridge);
 new Function(valueGuide);
 assert(!/new MutationObserver\(enhance\)\.observe\([^;]+\{childList:true,subtree:true\}\)/.test(valueGuide),'value guide must not watch the entire marketplace subtree; its own decoration writes can create a main-thread feedback loop');
