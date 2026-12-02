@@ -154,7 +154,7 @@ test('either token is enough; Acorns-only spends 10 and Buttons-only spends one'
   assert.equal(play.disabled,false);assert.equal(play.dataset.arcadeCurrency,currency);
   await app.click('[data-arcade-action="start"]');
   const burns=app.ledger.readLedger().entries.filter(row=>row.sourceKind==='arcade');
-  assert.deepEqual(burns.map(row=>[row.assetType,row.amount]),[[currency,amount]]);
+  assert.deepEqual(Array.from(burns,row=>[row.assetType,row.amount]),[[currency,amount]]);
   assert.equal(app.api.snapshot('civweave').status,'playing');
  }
 });
