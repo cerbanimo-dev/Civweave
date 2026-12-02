@@ -63,7 +63,7 @@ function button(label){
 }
 function stylesheet(){
  if(document.getElementById('cw-lane-organizer-style'))return;
- const link=document.createElement('link');link.id='cw-lane-organizer-style';link.rel='stylesheet';link.href='/app/shared/task-lane-organizer-v1.css?v=1';
+ const link=document.createElement('link');link.id='cw-lane-organizer-style';link.rel='stylesheet';link.href='/app/shared/task-lane-organizer-v1.css?v=2';
  document.head.append(link);
 }
 export function openTaskLaneOrganizer({snapshot,addCard,kind,launcher=document.activeElement}){
@@ -87,10 +87,16 @@ export function openTaskLaneOrganizer({snapshot,addCard,kind,launcher=document.a
  const head=element('header','','cw-lane-head'),title=element('h2','Organize'),close=button('Done');
  title.id='cw-lane-organizer-title';head.append(title,close);
  const intro=element('p',kind==='guild'?'Sent tasks · layout stays on this device':'My plan · stays on this device','cw-lane-scope');
- const hint=element('p','Drag ≡ to move. Tap priority to change it.','cw-lane-hint');
+ const hint=element('p','Drag or tap the grip to move. Tap a priority to change it.','cw-lane-hint');
+ const keyLegend=element('div','','cw-lane-key');keyLegend.setAttribute('aria-label','Priority key');
+ for(const {id,label,mark} of PRIORITIES){
+  const chip=element('span','','cw-lane-chip');chip.dataset.priority=id;
+  const glyph=element('b',mark);glyph.setAttribute('aria-hidden','true');
+  chip.append(glyph,element('span',label));keyLegend.append(chip);
+ }
  grid=element('div','','cw-lane-grid');
  live=element('p','','cw-lane-live');live.setAttribute('role','status');live.setAttribute('aria-atomic','true');
- node.append(head,intro,hint,grid,live);
+ node.append(head,intro,hint,keyLegend,grid,live);
  document.body.append(node);active=node;
  close.addEventListener('click',()=>node.close());
  node.addEventListener('close',()=>{
@@ -163,8 +169,9 @@ export function openTaskLaneOrganizer({snapshot,addCard,kind,launcher=document.a
    const col=element('section','','cw-lane-column'),name=lane==='learning'?'Learning':'Tasks';
    col.dataset.lane=lane;col.setAttribute('aria-label',name);
    const heading=element('h3'),pic=element('img');pic.alt='';pic.src=ART[lane];pic.width=34;pic.height=34;
-   heading.append(pic,document.createTextNode(name));col.append(heading);
    const peers=all.filter(x=>x.lane===lane);
+   const count=element('span',String(peers.length),'cw-lane-count');count.setAttribute('aria-hidden','true');
+   heading.append(pic,document.createTextNode(name),count);col.append(heading);
    for(const [i,item] of peers.entries()){
     const card=element('article','','cw-lane-card');card.dataset.item=item.id;card.dataset.priority=item.priority;
     const h=element('h4',item.title),actions=element('div','','cw-lane-actions'),move=button('≡');
@@ -182,13 +189,17 @@ export function openTaskLaneOrganizer({snapshot,addCard,kind,launcher=document.a
      const options=element('div','','cw-lane-move-options'),other=lane==='tasks'?'learning':'tasks';
      const opts=[['↑','Move up',lane,peers[i-1]?.id,!i],['↓','Move down',lane,peers[i+2]?.id??null,i===peers.length-1],['↔',other==='learning'?'Move to Learning':'Move to Tasks',other,null,false]];
      for(const [symbol,label,to,before,disabled] of opts){
-      const b=button(symbol);b.setAttribute('aria-label',label+' · '+item.title);b.title=label;b.disabled=disabled;
+      const b=button(''),glyph=element('b',symbol);glyph.setAttribute('aria-hidden','true');
+      b.append(glyph,element('span',to===lane?(symbol==='↑'?'Up':'Down'):to==='learning'?'Learning':'Tasks'));b.setAttribute('aria-label',label+' · '+item.title);b.title=label;b.disabled=disabled;
       b.addEventListener('click',()=>put({type:'move',id:item.id,lane:to,before},'move'));options.append(b);
      }card.append(options);
     }
     col.append(card);
    }
-   if(!peers.length)col.append(element('p','Drop here','cw-lane-empty'));
+   if(!peers.length){
+    const empty=element('p','','cw-lane-empty'),glyph=element('b','↓');glyph.setAttribute('aria-hidden','true');
+    empty.append(glyph,element('span','Drop here'));col.append(empty);
+   }
    if(addCard){
     const form=element('form','','cw-lane-add'),input=element('input'),submit=button('+ Add');
     submit.type='submit';input.required=true;input.maxLength=140;input.placeholder='Add '+(lane==='learning'?'learning':'task');

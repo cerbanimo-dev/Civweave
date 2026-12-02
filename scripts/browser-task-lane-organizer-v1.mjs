@@ -42,6 +42,8 @@ try{
    await p.goto(origin+'/app/family-guardian-v1.html');
    await p.getByRole('link',{name:'Organize my plan'}).click();
    await modal.waitFor();
+   for(const state of ['Later','Soon','Now'])await modal.locator('.cw-lane-key').getByText(state,{exact:true}).waitFor();
+   assert.equal(await modal.locator('[data-lane=tasks] .cw-lane-count').textContent(),'0');
    await modal.getByRole('textbox',{name:'Add task',exact:true}).fill('Pack bag');
    await modal.locator('[data-lane=tasks]').getByRole('button',{name:'+ Add'}).click();
    await modal.getByRole('textbox',{name:'Add learning',exact:true}).fill('Read five pages');
@@ -50,6 +52,8 @@ try{
    await task.getByRole('button',{name:/Later priority/}).tap();
    await task.getByRole('button',{name:/Soon priority/}).tap();
    assert.equal(await task.getAttribute('data-priority'),'now');
+   const priority=await task.getByRole('button',{name:/Now priority/}).boundingBox();
+   assert.ok(priority.width>=48&&priority.height>=48);
    const grab=task.getByRole('button',{name:'Move Pack bag'}),target=modal.getByRole('region',{name:'Learning'}).getByRole('heading',{name:'Learning',exact:true});
    const a=await grab.boundingBox(),b=await target.boundingBox();
    assert.ok(a&&b);
@@ -71,7 +75,9 @@ try{
    assert.equal(await modal.getByText('Incoming task',{exact:true}).count(),0,'incoming request is outside the Sent organizer');
    assert.equal(await modal.locator('[data-lane=learning]').getByRole('heading',{name:'Read the map'}).count(),1);
    await modal.getByRole('button',{name:'Move Pack a lantern'}).tap();
-   await modal.getByRole('button',{name:/Move to Learning.*Pack a lantern/}).press('Enter');
+   const moveTo=modal.getByRole('button',{name:/Move to Learning.*Pack a lantern/});
+   await moveTo.getByText('Learning',{exact:true}).waitFor();
+   await moveTo.press('Enter');
    await modal.locator('[data-lane=learning]').getByRole('heading',{name:'Pack a lantern'}).waitFor();
    assert.deepEqual(writes,[],'editing the layout must not send Guild writes');
    await p.evaluate(()=>{sessionStorage.setItem('test-signout','1');dispatchEvent(new Event('civweave:capacity-session-cleared'));});

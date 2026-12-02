@@ -1,6 +1,6 @@
 (()=>{
 'use strict';
-const VERSION='1.2.0-personal-community-v1';
+const VERSION='1.2.1-personal-community-v1';
 if(globalThis.CivweaveRadioPlaylistGovernanceV1?.version===VERSION)return;
 
 const PANEL_ID='cw-playlist-governance-panel-v1';
@@ -27,20 +27,50 @@ function installStyle(){
   if(document.querySelector('#cwPlaylistGovernanceStyleV1'))return;
   const style=document.createElement('style');style.id='cwPlaylistGovernanceStyleV1';
   style.textContent=`
-.cw-playlist-panel-v1{width:min(500px,calc(100vw - 24px));max-height:min(82dvh,680px);overflow:auto;padding:16px;box-sizing:border-box;border:1px solid #eac88490;border-radius:18px;background:#19172a;color:#fff2cd;box-shadow:0 18px 60px #000a}
-.cw-playlist-panel-v1::backdrop{background:#0b0b18d9}.cw-playlist-panel-v1 header,.cw-playlist-proposal-v1{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.cw-playlist-panel-v1 h3{margin:0;font-size:21px}.cw-playlist-panel-v1 button{min-height:44px;min-width:44px;padding:6px 10px;border:1px solid #d8bc7d70;border-radius:9px;background:#292339;color:#fff4d5}.cw-playlist-panel-v1 button:focus-visible{outline:2px solid #8dede5;outline-offset:2px}.cw-playlist-proposal-v1{padding:10px 0;border-top:1px solid #ffffff25}.cw-playlist-proposal-v1 strong{overflow-wrap:anywhere}.cw-playlist-proposal-v1 small{display:block;color:#cbc2d3}.cw-playlist-votes-v1{display:flex;gap:6px}.cw-playlist-panel-v1 button[aria-pressed="true"]{background:#334546;border-color:#99dccc}.cw-playlist-panel-v1 button[aria-pressed="true"][data-music-decision="veto"]{background:#492d40;border-color:#eb9baa}.cw-playlist-local-v1{margin:.35rem 0 .8rem;color:#c5b9d3;font-size:.78rem}.cw-playlist-feedback-v1:empty{display:none}.cw-playlist-submit-v1{margin-top:10px;padding:8px 0;border-top:1px solid #ffffff25}.cw-playlist-submit-v1 summary{padding:.65rem 0;min-height:44px;box-sizing:border-box;cursor:pointer}.cw-playlist-submit-v1 form{display:grid;gap:8px}.cw-playlist-submit-v1 label{display:grid;gap:4px}.cw-playlist-submit-v1 input{min-width:0;max-width:100%;font:inherit}.cw-playlist-submit-v1 input:not([type="checkbox"]){padding:7px;min-height:36px;box-sizing:border-box}.cw-playlist-submit-v1 label:has(input[type="checkbox"]){display:flex;align-items:start;gap:8px}
+.cw-playlist-panel-v1{color-scheme:dark;width:min(500px,calc(100vw - 20px));max-height:min(88dvh,700px);overflow:auto;padding:14px;box-sizing:border-box;border:1px solid #f5cf8b;border-radius:20px;background:radial-gradient(ellipse at 0 0,#383052,#19172a 55%);color:#fff7e9;box-shadow:0 18px 60px #000a;font:16px/1.4 system-ui}
+.cw-playlist-panel-v1::backdrop{background:#0b0b18e0}
+.cw-playlist-panel-v1 header{display:flex;align-items:center;gap:9px}
+.cw-playlist-panel-v1 header button{margin-inline-start:auto}
+.cw-playlist-panel-v1 h3{margin:0;font-size:clamp(1.15rem,5.2vw,1.45rem)}
+.cw-playlist-glyph-v1{display:grid;place-items:center;flex:none;width:42px;height:42px;border-radius:13px;background:#ffe0a2;color:#271b30;font-size:25px}
+.cw-playlist-local-v1{margin:.55rem 0 .9rem;color:#e1d7ef;font-size:.9rem}
+.cw-playlist-panel-v1 button{min-height:48px;min-width:48px;padding:6px 9px;border:1px solid #bbaaca;border-radius:12px;background:#322944;color:#fff7ed;cursor:pointer;font:700 .95rem system-ui}
+.cw-playlist-panel-v1 :focus-visible{outline:3px solid #9af3ef;outline-offset:3px}
+.cw-playlist-proposal-v1{display:grid;gap:10px;margin:8px 0;padding:12px;border:1px solid #9583b5;border-radius:15px;background:#222039}
+.cw-playlist-proposal-v1 strong{display:block;overflow-wrap:anywhere}
+.cw-playlist-proposal-v1 small{display:block;color:#ddd0e9;overflow-wrap:anywhere}
+.cw-playlist-state-v1{justify-self:start;display:inline-flex;gap:7px;align-items:center;margin:0;padding:4px 9px;border-radius:100px;background:#392e46;color:#ffe4ac;font-size:.8rem;font-weight:750}
+[data-vote-state="add"] .cw-playlist-state-v1{background:#163f3c;color:#c6ffde}
+[data-vote-state="veto"] .cw-playlist-state-v1{background:#512a42;color:#ffd4e2}
+.cw-playlist-votes-v1{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.cw-playlist-votes-v1 span{font-size:1.3em}
+.cw-playlist-panel-v1 [data-music-decision="add"]{color:#bfffdc}
+.cw-playlist-panel-v1 [data-music-decision="veto"]{color:#ffd4e2}
+.cw-playlist-panel-v1 button[aria-pressed="true"]{background:#20514c;border:2px solid #aaf5cc;box-shadow:inset 0 0 0 1px #18272d}
+.cw-playlist-panel-v1 button[aria-pressed="true"][data-music-decision="veto"]{background:#552d47;border-color:#ffbfd8}
+.cw-playlist-empty-v1{text-align:center;padding:17px 9px;margin:0;color:#f6e6fa;border:1px dashed #b7a4ce;border-radius:14px}
+.cw-playlist-empty-v1 span{display:block;color:#ffe0a2;font-size:2rem}
+.cw-playlist-feedback-v1:empty{display:none}
+.cw-playlist-submit-v1{margin-top:10px;border-top:1px solid #9583b5}
+.cw-playlist-submit-v1 summary{padding:.65rem 0;min-height:48px;box-sizing:border-box;cursor:pointer;color:#ffe0a2;font-weight:700}
+.cw-playlist-submit-v1 form,.cw-playlist-submit-v1 label{display:grid;gap:8px}
+.cw-playlist-submit-v1 input{min-width:0;max-width:100%;font:inherit}
+.cw-playlist-submit-v1 input:not([type="checkbox"]){padding:7px;min-height:48px;box-sizing:border-box}
+.cw-playlist-submit-v1 label:has(input[type="checkbox"]){min-height:48px;display:flex;align-items:center;gap:10px}
+.cw-playlist-submit-v1 input[type="checkbox"]{width:22px;height:22px;flex:none;accent-color:#ffe0a2}
 `;
   document.head.append(style);
 }
 function markup(row){
-  return `<article class="cw-playlist-proposal-v1" data-community-song="${esc(row.id)}"><div><strong>${esc(row.title)}</strong><small>${esc(row.artist)}</small></div><div class="cw-playlist-votes-v1"><button type="button" data-music-decision="add" aria-pressed="${row.decision==='add'}" aria-label="Add ${esc(row.title)} to my playlist"><span aria-hidden="true">＋</span> Add</button><button type="button" data-music-decision="veto" aria-pressed="${row.decision==='veto'}" aria-label="Veto ${esc(row.title)} for my playlist"><span aria-hidden="true">⊘</span> Veto</button></div></article>`;
+  const state=row.decision==='add'?['add','✓','In your playlist']:row.decision==='veto'?['veto','⊘','Kept off your playlist']:['pending','○','Ready to vote'];
+  return `<article class="cw-playlist-proposal-v1" data-community-song="${esc(row.id)}" data-vote-state="${state[0]}"><div><strong>${esc(row.title)}</strong><small>${esc(row.artist)}</small></div><p class="cw-playlist-state-v1"><b aria-hidden="true">${state[1]}</b><span>${state[2]}</span></p><div class="cw-playlist-votes-v1"><button type="button" data-music-decision="add" aria-pressed="${row.decision==='add'}" aria-label="Add ${esc(row.title)} to my playlist"><span aria-hidden="true">＋</span> Add</button><button type="button" data-music-decision="veto" aria-pressed="${row.decision==='veto'}" aria-label="Veto ${esc(row.title)} for my playlist"><span aria-hidden="true">⊘</span> Veto</button></div></article>`;
 }
 function ensurePanel(){
   let panel=document.getElementById(PANEL_ID);
   if(panel)return panel;
   panel=document.createElement('dialog');panel.id=PANEL_ID;panel.className='cw-playlist-panel-v1';
   panel.setAttribute('aria-labelledby','cw-playlist-personal-title');
-  panel.innerHTML='<header><h3 id="cw-playlist-personal-title">♫ Community songs</h3><button type="button" data-playlist-panel-close aria-label="Close personal song queue">×</button></header><p class="cw-playlist-local-v1">Your playlist · this device</p><p class="cw-playlist-feedback-v1" data-community-feedback role="status"></p><div data-community-rows></div><details class="cw-playlist-submit-v1"><summary>＋ Submit original</summary><form data-original-music-form><label>Song title<input name="title" maxlength="140" required></label><label>Artist<input name="artist" maxlength="140" required></label><label>Audio file<input type="file" name="audio" accept="audio/*" required></label><label><input type="checkbox" name="consent" required> I made this recording, have rights to share it, and want it queued on this device.</label><button type="submit">Queue song</button></form></details>';
+  panel.innerHTML='<header><span class="cw-playlist-glyph-v1" aria-hidden="true">♫</span><h3 id="cw-playlist-personal-title">Community songs</h3><button type="button" data-playlist-panel-close aria-label="Close personal song queue">×</button></header><p class="cw-playlist-local-v1">Your playlist · this device</p><p class="cw-playlist-feedback-v1" data-community-feedback role="status"></p><div data-community-rows></div><details class="cw-playlist-submit-v1"><summary>＋ Submit original</summary><form data-original-music-form><label>Song title<input name="title" maxlength="140" required></label><label>Artist<input name="artist" maxlength="140" required></label><label>Audio file<input type="file" name="audio" accept="audio/*" required></label><label><input type="checkbox" name="consent" required> I made this recording, have rights to share it, and want it queued on this device.</label><button type="submit">Queue song</button></form></details>';
   document.body.append(panel);
   panel.addEventListener('close',()=>{returnFocus?.focus?.({preventScroll:true});returnFocus=null;});
   panel.querySelector('[data-original-music-form]').addEventListener('submit',async event=>{
@@ -83,7 +113,7 @@ async function draw(panel,focus){
     panel.dataset.musicAccount=account===core.communityMusicAccount()?account:'';
     if(!panel.dataset.musicAccount){void draw(panel);return false}
     const arranged=[...rows.filter(row=>row.decision==='pending'),...rows.filter(row=>row.decision!=='pending')];
-    rowsNode.innerHTML=arranged.length?arranged.map(markup).join(''):'<p>No community songs yet.</p>';
+    rowsNode.innerHTML=arranged.length?arranged.map(markup).join(''):'<p class="cw-playlist-empty-v1"><span aria-hidden="true">♫</span>No community songs yet.</p>';
     if(focus)rowsNode.querySelector(`[data-community-song="${focus.id}"] [data-music-decision="${focus.decision}"]`)?.focus({preventScroll:true});
     return true;
   }catch(error){if(count===renderCounter&&panel.open)rowsNode.textContent=clean(error?.message||'Community music is not available on this device.',300);return false}

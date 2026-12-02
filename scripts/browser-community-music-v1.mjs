@@ -46,8 +46,15 @@ try{
    await q.getByRole('checkbox').check();
    await q.getByRole('button',{name:'Queue song'}).click();
    const add=q.getByRole('button',{name:'Add Synthetic Lantern to my playlist'});
+   await q.getByText('Ready to vote',{exact:true}).waitFor();
    await add.waitFor();assert.equal(await add.getAttribute('aria-pressed'),'false');
    await add.click();await q.getByText('Added to your playlist.').waitFor();
+   await q.getByText('In your playlist',{exact:true}).waitFor();
+   assert.equal(await add.getAttribute('aria-pressed'),'true');
+   for(const vote of [add,q.getByRole('button',{name:'Veto Synthetic Lantern for my playlist'})]){
+    const rect=await vote.boundingBox();assert.ok(rect.width>=48&&rect.height>=48);
+   }
+   if(process.env.CIVWEAVE_VISUAL_SCREENSHOTS)await page.screenshot({path:process.env.CIVWEAVE_VISUAL_SCREENSHOTS+'/music-'+width+'.png'});
    assert.equal(await q.evaluate(d=>d.getBoundingClientRect().width<=innerWidth),true);
    await q.getByRole('button',{name:'Close personal song queue'}).click();
    await launcher.click();
@@ -61,7 +68,9 @@ try{
    const childVeto=f.getByRole('button',{name:vetoName});
    const loc=await parentVeto.isVisible()?parentVeto:await childVeto.isVisible()?childVeto:null;
    if(loc){
-    await loc.click();const close=loc===parentVeto?page.getByRole('button',{name:'Close personal song queue'}):q.getByRole('button',{name:'Close personal song queue'});await close.click();
+    await loc.click();
+    await (loc===parentVeto?page:q).getByText('Kept off your playlist',{exact:true}).waitFor();
+    const close=loc===parentVeto?page.getByRole('button',{name:'Close personal song queue'}):q.getByRole('button',{name:'Close personal song queue'});await close.click();
    }else{
     await parentVeto.waitFor();
     await parentVeto.click();await page.getByRole('button',{name:'Close personal song queue'}).click();

@@ -1,6 +1,6 @@
 (()=>{
 'use strict';
-const VERSION='2.0.0-community-only-v1',PREFS='civweave.radio.preferences.v1';
+const VERSION='2.0.1-community-only-v1',PREFS='civweave.radio.preferences.v1';
 const LAUNCHER_ID='cw-radio-station-launcher-v1',PANEL_ID='cw-radio-station-panel-v1';
 const ALLOWED_AUDIO=new Set(['audio/wav','audio/x-wav','audio/ogg','audio/mpeg','audio/mp4','audio/webm','audio/aac','audio/flac','audio/x-flac','audio/opus']);
 try{
@@ -46,9 +46,10 @@ function stop(){
 function style(){
  if(document.getElementById('cw-radio-community-style-v1'))return;
  const css=make('style');css.id='cw-radio-community-style-v1';css.textContent=`
- #${LAUNCHER_ID}{position:fixed;z-index:2147483608;left:max(12px,env(safe-area-inset-left));bottom:calc(var(--cw-themed-nav-height,100px) + env(safe-area-inset-bottom) + 12px);display:grid;place-items:center;width:48px;height:48px;border-radius:15px;border:1px solid #adabd4;background:#221d3e;color:#f7e6ff;font-size:24px;cursor:pointer;box-shadow:0 6px 18px #030421b0}
- #${PANEL_ID}{width:min(calc(100% - 24px),465px);max-height:calc(100% - 24px);box-sizing:border-box;padding:14px;border-radius:20px;border:1px solid #85d8d4;background:#17182c;color:#fff0ff;font:16px/1.4 system-ui,sans-serif}
- #${LAUNCHER_ID}[hidden]{display:none}#${PANEL_ID}::backdrop{background:#060914bc}#${PANEL_ID} header{display:flex;align-items:center;justify-content:space-between;gap:8px}#${PANEL_ID} h2{margin:0}#${PANEL_ID} button{min-height:44px;padding:5px 12px;border-radius:10px;border:1px solid #b0bdca;background:#262a48;color:#fff;cursor:pointer;font:650 1rem system-ui}#${PANEL_ID} button:focus-visible,#${LAUNCHER_ID}:focus-visible{outline:3px solid #ffcf84;outline-offset:2px}#${PANEL_ID} [data-radio-review]{background:#f5cf8b;color:#231d36}
+ #${LAUNCHER_ID}{position:fixed;z-index:2147483608;left:max(12px,env(safe-area-inset-left));bottom:calc(var(--cw-themed-nav-height,100px) + env(safe-area-inset-bottom) + 12px);display:grid;place-items:center;width:50px;height:50px;border-radius:16px;border:1px solid #ffe0a2;background:#ffe0a2;color:#271b30;font-size:24px;cursor:pointer;box-shadow:0 6px 18px #030421b0}
+ #${PANEL_ID}{width:min(calc(100% - 24px),465px);max-height:calc(100% - 24px);box-sizing:border-box;padding:14px;border-radius:20px;border:1px solid #f5cf8b;background:radial-gradient(ellipse at 0 0,#383052,#19172a 55%);color:#fff7ed;font:16px/1.4 system-ui,sans-serif}
+ #${LAUNCHER_ID}[hidden]{display:none}#${PANEL_ID}::backdrop{background:#060914bc}#${PANEL_ID} header{display:flex;align-items:center;justify-content:space-between;gap:8px}#${PANEL_ID} h2{margin:0}#${PANEL_ID} button{min-height:48px;min-width:48px;padding:5px 12px;border-radius:10px;border:1px solid #b0bdca;background:#262a48;color:#fff;cursor:pointer;font:650 1rem system-ui}#${PANEL_ID} button:focus-visible,#${LAUNCHER_ID}:focus-visible{outline:3px solid #ffcf84;outline-offset:2px}#${PANEL_ID} [data-radio-review]{background:#f5cf8b;color:#231d36}
+ #${PANEL_ID} header h2{margin-inline-end:auto}#${PANEL_ID} [data-music-glyph]{display:grid;place-items:center;width:42px;height:42px;flex:none;border-radius:13px;background:#ffe0a2;color:#271b30;font-size:25px}#${PANEL_ID} [data-radio-review]{width:100%}#${PANEL_ID} li[data-radio-empty]{display:grid;justify-content:center;justify-items:center;text-align:center;padding:18px 10px;border:1px dashed #b7a4ce;color:#f6e6fa}#${PANEL_ID} [data-radio-empty] span[aria-hidden]{color:#ffe0a2;font-size:2rem}
  #${PANEL_ID} audio{width:100%}#${PANEL_ID} ul{list-style:none;padding:0}#${PANEL_ID} li{display:flex;gap:8px;justify-content:space-between;align-items:center;margin:5px 0;border:1px solid #a7acd86b;border-radius:10px;padding:5px 8px}#${PANEL_ID} span{overflow-wrap:anywhere}#${PANEL_ID} p:empty{display:none}
  `;document.head.append(css);
 }
@@ -62,7 +63,8 @@ function ensure(){
  if(!panel?.isConnected){
   panel=make('dialog');panel.id=PANEL_ID;panel.setAttribute('aria-labelledby','cw-radio-community-title');
   const header=make('header'),title=make('h2','My music');title.id='cw-radio-community-title';
-  header.append(title,button('Close',()=>close()));
+  const glyph=make('span','♫');glyph.dataset.musicGlyph='';glyph.setAttribute('aria-hidden','true');
+  header.append(glyph,title,button('Close',()=>close()));
   const explanation=make('p','Only community songs you add in Anarchadia appear here.');
   link=button('Review in Anarchadia',()=>{
    close(false);publish('civweave:playlist-governance-open',{mode:'personal-community'});
@@ -81,7 +83,11 @@ function ensure(){
 }
 function render(){
  if(!list)return;list.replaceChildren();
- if(!rows.length){list.append(make('li',safeModeEnabled()?'No S.A.F.E.-reviewed songs yet.':'Your playlist is empty.'));return;}
+ if(!rows.length){
+  const empty=make('li');empty.dataset.radioEmpty='';
+  const glyph=make('span','♫');glyph.setAttribute('aria-hidden','true');
+  empty.append(glyph,make('span',safeModeEnabled()?'No S.A.F.E.-reviewed songs yet.':'Your playlist is empty.'));list.append(empty);return;
+ }
  for(const row of rows){
   const item=make('li'),label=make('span',row.title+' · '+row.artist);
   const play=button('Play',()=>void playTrack(row.id));play.dataset.radioTrackPlay=row.id;play.setAttribute('aria-label','Play '+row.title);

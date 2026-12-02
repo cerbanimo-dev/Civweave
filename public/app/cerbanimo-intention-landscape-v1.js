@@ -229,7 +229,7 @@ function sentLaneSnapshot(guild){
 async function organizeSentTasks(launcher){
   const guild=activeGuild();if(!sentLaneSnapshot(guild))return;
   try{
-    const {openTaskLaneOrganizer}=await import('/app/shared/task-lane-organizer-v1.mjs?v=1');
+    const {openTaskLaneOrganizer}=await import('/app/shared/task-lane-organizer-v1.mjs?v=2');
     openTaskLaneOrganizer({kind:'guild',snapshot:()=>sentLaneSnapshot(guild),launcher});
   }catch{state.taskNotice='Organize could not open. Your tasks were not changed.';renderSurface();focusTasks()}
 }
