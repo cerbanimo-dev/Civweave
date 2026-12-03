@@ -52,7 +52,7 @@ export function installStoryGuildGuide({scene,back,solo,unlock}){
   function showReceipt({focus=true}={}){
     if(task?.feedback&&task.status==='done'){
       $('guild-return-text').textContent=task.feedback.text;
-      $('guild-return-author').textContent=(task.recipientLabel?task.recipientLabel+' · ':'From member ')+task.feedback.authorUserId;
+      $('guild-return-author').textContent='From member '+task.feedback.authorUserId;
       stage('reply','Your feedback is here','state-completed.png',3,{focus});return;
     }
     const ended=['declined','cancelled'].includes(task?.status);
@@ -107,7 +107,7 @@ export function installStoryGuildGuide({scene,back,solo,unlock}){
   function start(){
     const beat=scene();if(!beat?.id||beat.status!=='approved')return;
     epoch++;open=true;busy=false;scope=null;receipt=null;task=null;review=null;guildId='';
-    form.reset();$('guild-excerpt').value=beat.synopsis?.length<=1200?beat.synopsis:'';
+    form.reset();$('guild-review-title').value=$('guild-review-title').defaultValue;$('guild-excerpt').value=beat.synopsis?.length<=1200?beat.synopsis:'';
     guide.hidden=false;status();setBusy(false);
     const s=selection();$('guild-selected').textContent=s?s.name:'No Guild selected';
     $('guild-login-link').hidden=Boolean(s);
@@ -122,10 +122,10 @@ export function installStoryGuildGuide({scene,back,solo,unlock}){
     if(!same(scope,selection()))return resetScope();
     const recipientUserId=$('guild-recipient').value.trim(), excerpt=$('guild-excerpt').value.trim(),prompt=$('guild-prompt').value.trim();
     if(!ID.test(recipientUserId)||recipientUserId===scope.userId||!excerpt||!prompt){status('Enter a different member’s ID, an excerpt, and one question.');return}
-    review={recipientUserId,recipientLabel:$('guild-recipient-label').value.trim(),sceneTitle:scene().title,prompt,excerpt};
+    review={recipientUserId,prompt,excerpt};
     $('guild-review-content').textContent=review.excerpt;
     $('guild-review-question').textContent=review.prompt;
-    $('guild-review-recipient').textContent=[review.recipientLabel,recipientUserId].filter(Boolean).join(' · ');
+    $('guild-review-recipient').textContent=recipientUserId;
     $('guild-review-scope').textContent=scope.name;
     status();stage('review','Check what you’ll share','state-new-task.png',1);
   });
@@ -133,7 +133,9 @@ export function installStoryGuildGuide({scene,back,solo,unlock}){
   $('guild-send').addEventListener('click',async()=>{
     if(busy||!review)return;
     if(!same(scope,selection()))return resetScope();
-    const t=epoch,s=scope,beat=scene(),body=review,hadReceipt=Boolean(receipt);setBusy(true);status('Sending to your Guild…');
+    const field=$('guild-review-title'),sceneTitle=field.value.trim();
+    if(!sceneTitle||sceneTitle.length>140){status('Enter a shared title (up to 140 characters).');field.focus();return}
+    const t=epoch,s=scope,beat=scene(),body={...review,sceneTitle},hadReceipt=Boolean(receipt);setBusy(true);status('Sending to your Guild…');
     try{
       if(!receipt){
         // Stable initial ID per scene keeps simultaneous tabs idempotent. A new

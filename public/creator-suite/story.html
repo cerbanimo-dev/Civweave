@@ -31,7 +31,6 @@
   <form id="guild-request-form">
    <label>Member ID <input id="guild-recipient" required maxlength="180" autocomplete="off" autocapitalize="none" spellcheck="false"></label>
    <small>Ask them to copy their ID from Guild tasks → Share my member ID.</small>
-   <label>Name to remember (optional) <input id="guild-recipient-label" maxlength="60" autocomplete="off"></label>
    <label>Excerpt to share <textarea id="guild-excerpt" required maxlength="1200" rows="3"></textarea></label>
    <label>One feedback question <input id="guild-prompt" required maxlength="280"></label>
    <button class="primary">Review request →</button>
@@ -39,6 +38,7 @@
  </div>
  <div data-guide-stage="review" hidden>
   <dl class="guide-review"><div><dt>Who can open it</dt><dd>You and <span id="guild-review-recipient"></span></dd></div><div><dt>Guild</dt><dd id="guild-review-scope"></dd></div></dl>
+  <label for="guild-review-title">Shared title</label><input id="guild-review-title" value="Scene feedback" maxlength="140" required autocomplete="off" aria-describedby="guild-title-note"><small id="guild-title-note">This title goes to your collaborator. Your scene title stays here.</small>
   <blockquote id="guild-review-content" class="preserve"></blockquote>
   <p id="guild-review-question"></p>
   <p class="guide-small">Feedback only. Nothing is published or sent to AI. This excerpt is stored on your Guild’s server.</p>

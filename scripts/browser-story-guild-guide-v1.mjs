@@ -18,6 +18,8 @@ const guildOrigin='https://lantern-guild.test',nodeId='lantern-fixture',name='La
 const guild={id:nodeId,nodeId,name,displayName:name,origin:guildOrigin,publicOrigin:guildOrigin};
 const author='lantern-author',reader='lantern-guest',outsider='lantern-other';
 const story='A stair has collapsed inside a lantern tower. A blue cloth tied to a railing marks a way around it.\n\nHOST: Find the blue cloth before the lantern goes out.\nGUEST: I can see the cloth from the doorway.\nPRIVATE SOURCE NOTE';
+const privateTitle='The Lantern Tower: the Keeper is a mirror';
+const sharedTitle='Lantern Tower scene';
 const excerpt='A blue cloth tied to a railing marks a way around the stairs.';
 const prompt='Write one sentence that makes the safe path visible from the doorway.';
 const feedback='The cloth hangs at eye level where the intact path turns left.';
@@ -53,7 +55,7 @@ async function device(width,userId,service,{unsupported=false}={}){
 }
 async function approve(page){
  await page.goto(origin+'/creator-suite/story.html');
- await page.locator('#title').fill('The Lantern Tower');
+ await page.locator('#title').fill(privateTitle);
  await page.locator('#manuscript').fill(story);await page.locator('#rights').selectOption('owned');
  await page.getByRole('button',{name:'Save pages'}).tap();await page.locator('#setting').fill('Lantern Tower');
  await page.getByRole('button',{name:'Review draft'}).tap();await page.getByRole('button',{name:'Approve scene'}).tap();
@@ -68,9 +70,15 @@ try{
   try{
    const p=a.page,q=b.page,u=o.page;
    await approve(p);await p.locator('#guild-guide-connect').tap();
-   await p.locator('#guild-recipient').fill(reader);await p.locator('#guild-recipient-label').fill('Partner');
+   await p.locator('#guild-recipient').fill(reader);
    await p.locator('#guild-excerpt').fill(excerpt);await p.locator('#guild-prompt').fill(prompt);
    await p.getByRole('button',{name:/Review request/}).tap();
+   const review=p.locator('[data-guide-stage="review"]'), title=review.getByLabel('Shared title',{exact:true});
+   assert.equal(await title.inputValue(),'Scene feedback');
+   assert.doesNotMatch(await review.innerText(),/Keeper is a mirror/);
+   assert.equal(await p.locator('#guild-recipient-label').count(),0);
+   await title.fill(sharedTitle);
+   assert.equal(await title.inputValue(),sharedTitle);
    assert.equal(await p.locator('#guild-review-content').textContent(),excerpt);
    assert.match(await p.locator('#guild-review-recipient').textContent(),new RegExp(reader));
    assert.equal(await p.locator('#guild-review-scope').textContent(),name);
@@ -79,12 +87,17 @@ try{
    assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
    await p.locator('#guild-send').tap();await p.getByRole('heading',{name:'Waiting for feedback'}).waitFor();
    assert.equal(service.writes.length,1);
-   assert.doesNotMatch(JSON.stringify(service.writes),/PRIVATE SOURCE NOTE|Find the blue cloth before/);
+   assert.equal(service.writes[0].body.sceneTitle,sharedTitle);
+   assert.equal(Object.hasOwn(service.writes[0].body,'recipientLabel'),false);
+   assert.doesNotMatch(JSON.stringify(service.writes),/PRIVATE SOURCE NOTE|Find the blue cloth before|Keeper is a mirror/);
+   assert.match(await p.evaluate(()=>localStorage.getItem('civweave.story-path.v1')),/Keeper is a mirror/);
    assert.equal((await service.execute(author,'list',{})).quests.length,0);
    const inbox=origin+'/app/civweave-guild-quest-v1.html?tasks=1&guild='+nodeId;
    await u.goto(inbox);await u.getByText('All clear',{exact:true}).waitFor();
    assert.equal(await u.getByText(excerpt,{exact:true}).count(),0);
    await q.goto(inbox);await q.getByText(excerpt,{exact:true}).waitFor();
+   await q.getByText('Scene feedback · '+sharedTitle,{exact:true}).waitFor();
+   assert.doesNotMatch(await q.locator('[data-guild-tasks]').innerText(),/Keeper is a mirror/);
    await q.getByRole('button',{name:/Write feedback/}).tap();
    await q.getByRole('button',{name:'Send feedback',exact:true}).tap();
    await q.getByText('Write one line of feedback first.',{exact:true}).waitFor();
