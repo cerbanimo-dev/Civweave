@@ -1,6 +1,6 @@
 (()=>{
 'use strict';
-const VERSION='1.0.4-guild-cast-and-chat-copies';
+const VERSION='1.0.5-chat-copies-and-delivery';
 if(globalThis.CivweaveHumanChatGuildContextV1?.version===VERSION)return;
 let extensionsStarted=false;
 let standaloneStarted=false;

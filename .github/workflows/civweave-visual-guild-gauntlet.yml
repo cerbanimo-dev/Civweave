@@ -21,6 +21,7 @@ on:
       - 'public/app/commons-between*'
       - 'scripts/browser-visual-guild-gauntlet-v1.mjs'
       - 'scripts/browser-mobile-chat-buddies-v1.mjs'
+      - 'scripts/test-guide-chat-reading-position-v1.mjs'
       - 'public/app/*chat*'
       - 'public/app/server-ai-router-v301.js'
       - 'public/app/shared/task-lane-organizer-v1.*'
@@ -55,6 +56,7 @@ jobs:
         run: |
           node scripts/browser-visual-guild-gauntlet-v1.mjs
           node scripts/browser-mobile-chat-buddies-v1.mjs
+          node scripts/test-guide-chat-reading-position-v1.mjs
           node --test scripts/test-task-lane-organizer-v1.mjs
           node scripts/browser-task-lane-organizer-v1.mjs
           node scripts/browser-community-music-v1.mjs

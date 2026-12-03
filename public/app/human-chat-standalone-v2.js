@@ -1,7 +1,7 @@
 (()=>{
 'use strict';
 
-const VERSION='1.0.3-human-chat-standalone-v2-private-chat-copy';
+const VERSION='1.0.4-human-chat-standalone-v2-honest-delivery';
 const BUBBLE_ID='cw-human-message-launcher-v1';
 const SHELL_ID='cw-human-chat-standalone-v1';
 const SURFACE_ID='cw-human-chat-standalone-surface-v2';
@@ -173,6 +173,7 @@ function installStyle(){if(document.getElementById(STYLE_ID))return;const style=
 #${SURFACE_ID} .cwh2-ask-launch{position:sticky;top:0;z-index:1;align-self:flex-start;align-items:center;gap:7px;display:inline-flex;background:#2d2147;color:#f6e6ff;border-color:#aa87e9;margin-bottom:4px;white-space:nowrap}
 #${SURFACE_ID} .cwh2-buddy{flex:none;width:30px;height:30px;object-fit:cover;border-radius:10px;background:#52416b}
 #${SURFACE_ID} .cwh2-status{grid-column:1/-1;margin:0;color:#cfdbeb;font-size:12px}
+#${SURFACE_ID} .cwh2-delivery{display:block;margin-top:4px;color:#d4c5e8;font-size:.74rem}
 #${SURFACE_ID} .cwh2-status:empty{display:none}
 #${SURFACE_ID} [data-cwh2-send]{background:#c3f6df;color:#122d2b;border-color:#d0fff0}
 #${SURFACE_ID} button:disabled{opacity:.55}
@@ -237,7 +238,7 @@ function transcriptMarkup(descriptor,messages){
   if(!descriptor)return empty('Say hello','Open Contacts to find someone.');
   const launcher=descriptor.kind==='guild'&&allowedGuild(descriptor.id)?`<button class="cwh2-ask-launch" type="button" data-cwh2-ask aria-label="Ask Guild AI">${face()} <span>Ask Guild AI</span></button>`:'';
   if(!rows.length)return launcher+empty(label(descriptor),descriptor.kind==='guild'?'Say hello to the people in this chat.':'Start with a hello.',mark(descriptor));
-  return launcher+rows.map(row=>`<article class="cwh2-message" data-direction="${row.direction==='out'?'out':'in'}"><header>${icon(row.direction==='out'?'person':mark(descriptor))} ${esc(row.direction==='out'?'You':row.sender||'Member')} · ${esc(new Date(row.at||Date.now()).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}))}</header>${sharedChatMarkup(descriptor,row)}</article>`).join('');
+  return launcher+rows.map(row=>`<article class="cwh2-message" data-direction="${row.direction==='out'?'out':'in'}"><header>${icon(row.direction==='out'?'person':mark(descriptor))} ${esc(row.direction==='out'?'You':row.sender||'Member')} · ${esc(new Date(row.at||Date.now()).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}))}</header>${sharedChatMarkup(descriptor,row)}${row.direction==='out'&&row.raw?.pendingOnline===true?'<small class="cwh2-delivery">◷ Relay pending</small>':''}</article>`).join('');
 }
 function drawerMarkup(descriptor,contacts){
   const group=memberEditor&&descriptor&&['group','guild'].includes(descriptor.kind),members=new Set(descriptor?.members||groupsStore().groups?.[descriptor?.id]?.members||[]);
@@ -263,7 +264,7 @@ async function render(preferred='',exact=false,prepared=null){
   selectedId=chosen;saveUi();
   if(ask&&!resolveAsk())stopAsk();
   const descriptor=threads.find(row=>row.id===selectedId)||null,key=scope(selectedId),busy=sending.has(key);
-  const markup=`<header class="cwh2-toolbar"><span class="cwh2-avatar">${icon(mark(descriptor))}</span><div class="cwh2-title"><strong>${esc(descriptor?label(descriptor):'People')}</strong><small>${esc(audience(descriptor))}</small></div>${tool('data-cwh2-contacts','Contacts and groups','users')}${tool('data-cwh2-close','Close human chats','close')}</header><nav class="cwh2-tabs" aria-label="Human conversations">${threads.map(row=>`<button type="button" data-cwh2-tab="${esc(row.id)}" aria-pressed="${row.id===selectedId}">${icon(mark(row))}<span>${esc(label(row))}</span></button>`).join('')}</nav><div class="cwh2-main"><div class="cwh2-transcript" data-cwh2-transcript aria-label="Messages">${transcriptMarkup(descriptor,messages)}</div>${drawerMarkup(descriptor,contacts)}${askMarkup()}</div><form class="cwh2-compose" data-cwh2-compose data-cwh2-thread="${esc(selectedId)}" data-cwh2-draft-key="${esc(key)}"><p class="cwh2-status" role="status">${esc(notice)}</p><textarea name="message" rows="1" maxlength="${MAX_MESSAGE_CHARS}" aria-label="Message to ${esc(audience(descriptor))}" placeholder="${descriptor?'Write a message':'Choose a chat'}" ${descriptor&&!busy?'':'disabled'}></textarea><button class="cwh2-glyph" type="submit" data-cwh2-send aria-label="Send to ${esc(audience(descriptor))}" title="Send" ${descriptor&&!busy?'':'disabled'}>${icon('send')}</button></form>`;
+  const markup=`<header class="cwh2-toolbar"><span class="cwh2-avatar">${icon(mark(descriptor))}</span><div class="cwh2-title"><strong>${esc(descriptor?label(descriptor):'People')}</strong><small>${esc(audience(descriptor))}</small></div>${tool('data-cwh2-contacts','Contacts and groups','users')}${tool('data-cwh2-close','Close human chats','close')}</header><nav class="cwh2-tabs" aria-label="Human conversations">${threads.map(row=>`<button type="button" data-cwh2-tab="${esc(row.id)}" aria-pressed="${row.id===selectedId}">${icon(mark(row))}<span>${esc(label(row))}</span></button>`).join('')}</nav><div class="cwh2-main"><div class="cwh2-transcript" data-cwh2-transcript aria-label="Messages">${transcriptMarkup(descriptor,messages)}</div>${drawerMarkup(descriptor,contacts)}${askMarkup()}</div><form class="cwh2-compose" data-cwh2-compose data-cwh2-thread="${esc(selectedId)}" data-cwh2-draft-key="${esc(key)}"><p class="cwh2-status" role="status" aria-atomic="true">${esc(notice)}</p><textarea name="message" rows="1" maxlength="${MAX_MESSAGE_CHARS}" aria-label="Message to ${esc(audience(descriptor))}" placeholder="${descriptor?'Write a message':'Choose a chat'}" ${descriptor&&!busy?'':'disabled'}></textarea><button class="cwh2-glyph" type="submit" data-cwh2-send aria-label="Send to ${esc(audience(descriptor))}" title="Send" ${descriptor&&!busy?'':'disabled'}>${icon('send')}</button></form>`;
   if(renderedMarkup!==markup||!surface.querySelector('[data-cwh2-compose]')){
     const focus=document.activeElement,previous=surface.querySelector('[data-cwh2-transcript]'),oldKey=surface.querySelector('[data-cwh2-compose]')?.dataset.cwh2DraftKey;
     const oldTop=previous?.scrollTop||0,atBottom=!previous||previous.scrollHeight-previous.clientHeight-oldTop<32;
@@ -349,8 +350,13 @@ async function onSurfaceSubmit(event){
     if(!openState||id!==selectedId||key!==scope(id)||revision!==selectionEpoch||!descriptor)throw new Error('Chat changed. Your draft was kept.');
     if(typeof state.api?.send!=='function')throw new Error('Messaging is not available yet.');
     const result=await state.api.send?.(descriptor,text);
+    if(!result?.sent)throw new Error('Could not send. Your draft was kept.');
     drafts.delete(key);
-    if(id===selectedId&&key===scope(id))notice=result?.failed?`Sent to ${result.sent}. ${result.failed} not reached.`:'Sent.';
+    if(id===selectedId&&key===scope(id)){
+      const routed=(result.meshed||0)+(result.relayed||0)>0;
+      notice=result.failed?`${result.sent} accepted. ${result.failed} not reached.`:
+        descriptor.kind==='party'?'Posted to Party chat.':routed?'Sent · delivery not confirmed.':'Queued on this device.';
+    }
   }catch(error){if(id===selectedId&&key===scope(id))notice=clean(error?.message||'Could not send. Your draft was kept.',180)}
   finally{sending.delete(key);if(openState)await render(selectedId)}
 }

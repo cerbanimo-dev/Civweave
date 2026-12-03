@@ -12,7 +12,7 @@ try{
   }
 }catch{}
 
-const VERSION='1.0.203-guild-cast-private-chat-copies';
+const VERSION='1.0.204-chat-reading-position';
 const ROOT_ID='cw-persistent-guide-chat-v215';
 const LAUNCHER_ID='cwp215-launcher';
 const STYLE_ID='cw-guide-chat-surface-v350-style';
@@ -48,6 +48,10 @@ let busy=false;
 let nativeAbortController=null;
 let seen={};
 let root=null;
+const READING_LIMIT=80, TAIL_GAP=24;
+const readingPositions=new Map();
+let readingKey='', readingReady=false;
+let readingResize=null;
 let launcher=null;
 let voicePromise=null;
 let voiceStatus='';
@@ -495,6 +499,12 @@ body:has(#${ROOT_ID}:not([hidden])) #${LAUNCHER_ID},body:has(#${ROOT_ID}:not([hi
 #${ROOT_ID} [data-handoff] b{color:var(--guide-accent);font-size:19px;vertical-align:middle;margin-right:4px}
 #${ROOT_ID} button:focus-visible{outline:2px solid #fff;outline-offset:-3px}
 #${ROOT_ID} [data-log]:empty::before{content:none}
+#${ROOT_ID} [data-log]:focus-visible{outline:2px solid var(--guide-accent);outline-offset:-2px}
+#${ROOT_ID} [data-persistent-form]{position:relative}
+#${ROOT_ID} [data-guide-latest]{position:absolute;z-index:4;bottom:calc(100% + 8px);inset-inline-end:max(12px,env(safe-area-inset-right));min-width:44px;min-height:44px;display:flex;align-items:center;gap:6px;padding:6px 12px;border:1px solid var(--guide-accent);border-radius:999px;background:#152235;color:#fff;font:800 13px/1 system-ui;box-shadow:0 4px 14px #0009}
+#${ROOT_ID} [data-guide-latest][hidden]{display:none!important}
+#${ROOT_ID} [data-guide-latest] svg{width:19px;height:19px}
+#${ROOT_ID}.cw295-manager-open [data-guide-latest],#${ROOT_ID}:has([data-handoff-tray]:not([hidden])) [data-guide-latest]{visibility:hidden}
 #${ROOT_ID} [data-log]>.cw350-buddy-empty{margin:auto;display:grid;justify-items:center;text-align:center;gap:6px;color:#eef6ff}
 #${ROOT_ID} .cw350-buddy-empty img{width:84px;height:84px;object-fit:contain;border-radius:24px;border:1px solid color-mix(in srgb,var(--guide-accent) 74%,transparent)}
 #${ROOT_ID} .cw350-buddy-empty small{color:#c4ccdb}
@@ -529,8 +539,9 @@ function switcherMarkup(){return SYSTEMS.map(system=>{const item=GUIDE[system];r
 function ensureRoot(){
   if(root?.isConnected)return root;
   root=document.getElementById(ROOT_ID)||document.createElement('section');root.id=ROOT_ID;root.dataset.buddyChat='';root.hidden=true;root.setAttribute('role','dialog');root.setAttribute('aria-modal','true');root.setAttribute('aria-label','Civweave guide chat');
-  root.innerHTML=`<header><img data-guide-avatar alt=""><div><strong data-guide-name></strong><span data-guide-role></span></div><button data-browser type="button" aria-label="Open connected web browser" title="Web">${CHAT_ICON.globe}</button><button data-close type="button" aria-label="Close chat" title="Close">${CHAT_ICON.close}</button></header><nav class="cw242-window-switcher" aria-label="Guide chats">${switcherMarkup()}</nav><div class="cw350-context" data-context><span data-context-note role="status"></span><button data-handoff type="button" aria-expanded="false" aria-controls="cw-guide-handoff"><b aria-hidden="true">@</b> People</button></div><div data-log role="log" aria-live="polite"></div><form data-persistent-form><textarea rows="2" maxlength="12000" aria-label="Message your helper" required></textarea><button data-voice type="button" aria-label="Start offline voice" title="Start offline voice">◉</button><button data-send type="submit">Send</button></form><section id="cw-guide-handoff" data-handoff-tray aria-label="Share a draft to human chat" hidden></section>`;
+  root.innerHTML=`<header><img data-guide-avatar alt=""><div><strong data-guide-name></strong><span data-guide-role></span></div><button data-browser type="button" aria-label="Open connected web browser" title="Web">${CHAT_ICON.globe}</button><button data-close type="button" aria-label="Close chat" title="Close">${CHAT_ICON.close}</button></header><nav class="cw242-window-switcher" aria-label="Guide chats">${switcherMarkup()}</nav><div class="cw350-context" data-context><span data-context-note role="status"></span><button data-handoff type="button" aria-expanded="false" aria-controls="cw-guide-handoff"><b aria-hidden="true">@</b> People</button></div><div id="cw-guide-transcript" data-log role="log" aria-label="Chat messages" aria-live="polite" tabindex="0"></div><form data-persistent-form><textarea rows="2" maxlength="12000" aria-label="Message your helper" required></textarea><button data-voice type="button" aria-label="Start offline voice" title="Start offline voice">◉</button><button data-send type="submit">Send</button><button data-guide-latest type="button" aria-controls="cw-guide-transcript" aria-label="Jump to latest message" hidden><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v13m-5-5 5 5 5-5M5 21h14"/></svg> Latest</button></form><section id="cw-guide-handoff" data-handoff-tray aria-label="Share a draft to human chat" hidden></section>`;
   root.querySelector('[data-close]').addEventListener('click',close);
+  bindReadingControls(root.querySelector('[data-log]'));
   root.querySelector('[data-handoff]').addEventListener('click',()=>{if(!root.querySelector('[data-handoff-tray]').hidden){cancelHandoff();return}void openHandoff(root.querySelector('textarea').value)});
   root.querySelector('[data-browser]').addEventListener('click',()=>{
     const browser=globalThis.CivweaveBrowserConnectionV1;
@@ -699,8 +710,69 @@ function syncClippedQuestCapture(article,row,messages,index){
     }finally{captureQuestBusy=false;button.disabled=false;if(!row.capturedQuestId)button.textContent='Capture as structured Quest'}
   };
 }
+function currentReadingKey(){
+  let threadId='default';
+  try{threadId=clean(globalThis.CivweaveSavedChatStoreV295?.ensure?.(activeSystem)?.state?.activeId,120)||threadId}catch{}
+  return `${activeSystem}:${threadId}`;
+}
+function atTail(log){return log.scrollHeight-log.clientHeight-log.scrollTop<=TAIL_GAP}
+function setReadingPosition(key,value){
+  if(readingPositions.has(key))readingPositions.delete(key);
+  readingPositions.set(key,value);
+  if(readingPositions.size>READING_LIMIT)readingPositions.delete(readingPositions.keys().next().value);
+}
+function snapshotReading(log,anchored=false){
+  const follow=atTail(log),top=log.scrollTop,snapshot={follow,top};
+  if(anchored&&!follow){
+    const upper=log.getBoundingClientRect().top;
+    for(const node of log.children){
+      if(!node.dataset.messageId)continue;
+      const bounds=node.getBoundingClientRect();
+      if(bounds.bottom>upper){snapshot.id=node.dataset.messageId;snapshot.offset=bounds.top-upper;break}
+    }
+  }
+  return snapshot;
+}
+function syncLatestButton(log){
+  const button=root.querySelector('[data-guide-latest]');
+  const hide=!readingReady||!openState||!log.clientHeight||atTail(log);
+  if(button.hidden===hide)return;
+  if(hide&&document.activeElement===button)log.focus({preventScroll:true});
+  button.hidden=hide;
+}
+function restoreReading(log,state){
+  if(!state||state.follow){log.scrollTop=log.scrollHeight;return}
+  const anchor=state.id&&[...log.children].find(node=>node.dataset.messageId===state.id);
+  log.scrollTop=anchor?log.scrollTop+(anchor.getBoundingClientRect().top-log.getBoundingClientRect().top)-state.offset:state.top;
+}
+function bindReadingControls(log){
+  const button=root.querySelector('[data-guide-latest]');
+  log.addEventListener('scroll',()=>{
+    if(!readingReady||!openState||!log.clientHeight)return;
+    setReadingPosition(readingKey,snapshotReading(log));
+    syncLatestButton(log);
+  },{passive:true});
+  button.addEventListener('click',()=>{
+    if(!readingReady)return;
+    log.scrollTop=log.scrollHeight;
+    setReadingPosition(readingKey,snapshotReading(log));
+    log.focus({preventScroll:true});syncLatestButton(log);
+  });
+  if(typeof ResizeObserver==='function'){
+    readingResize?.disconnect();
+    readingResize=new ResizeObserver(()=>{
+      if(!readingReady||!openState||!log.clientHeight)return;
+      if(readingPositions.get(readingKey)?.follow!==false)log.scrollTop=log.scrollHeight;
+      syncLatestButton(log);
+    });
+    readingResize.observe(log);
+  }
+}
 function render(){
-  if(!root)return false;syncChrome();const log=root.querySelector('[data-log]');if(!log)return false;
+  if(!root)return false;const log=root.querySelector('[data-log]');if(!log)return false;
+  if(readingReady&&openState&&log.clientHeight)setReadingPosition(readingKey,snapshotReading(log,true));
+  const view=currentReadingKey(), position=readingPositions.get(view);
+  readingReady=false;syncChrome();
   const thread=readThread(activeSystem),messages=Array.isArray(thread.messages)?thread.messages:[];
   log.querySelector('.cw350-buddy-empty')?.remove();
   const existing=new Map([...log.children].map(article=>[article.dataset.messageId,article]));
@@ -740,19 +812,28 @@ function render(){
     empty.className='cw350-buddy-empty';image.src=current.avatar;image.alt='';title.textContent='Hi, I’m '+current.name;hint.textContent='Type a message or tap the mic.';empty.append(image,title,hint);log.append(empty);
   }
   if(openState)markSeen(activeSystem);syncSwitcher();
-  requestAnimationFrame(()=>{try{log.scrollTop=log.scrollHeight}catch{}});
   globalThis.CivweaveSavedChatUIV295?.render?.(activeSystem);
+  readingKey=view;
+  if(openState&&log.clientHeight){restoreReading(log,position);readingReady=true;setReadingPosition(readingKey,snapshotReading(log))}
+  syncLatestButton(log);
   return true;
 }
 function paintNativeStream(system,messageId,text){
   // Update only the pending bubble. Rebuilding the entire thread on each
   // token caused excessive main-thread work on Android.
   if(activeSystem!==system||!root||!openState)return;
-  const rows=root.querySelectorAll('[data-log] article[data-pending="true"]');
+  const log=root.querySelector('[data-log]');if(!log)return;
+  const rows=log.querySelectorAll('article[data-pending="true"]');
   for(const article of rows){
     if(article.dataset.messageId!==messageId)continue;
     const bubble=article.querySelector('.cw350-bubble');
-    if(bubble&&bubble.textContent!==text)bubble.textContent=text;
+    if(bubble&&bubble.textContent!==text){
+      const follow=atTail(log);
+      bubble.textContent=text;
+      if(follow)log.scrollTop=log.scrollHeight;
+      if(readingReady)setReadingPosition(readingKey,snapshotReading(log));
+      syncLatestButton(log);
+    }
     break;
   }
 }
@@ -895,7 +976,7 @@ function open(options={}){
   const target=SYSTEMS.includes(options.guide)?options.guide:activeSystem;if(!openState)guideReturnFocus=document.activeElement;if(activeSystem!==target)cancelHandoff();activeSystem=target;ensureRoot();openState=true;minimized=false;root.hidden=false;
   if(options.prefill){const input=root.querySelector('textarea');if(input)input.value=clean(options.prefill)}markSeen(target);syncChrome();render();if(options.focus!==false)queueMicrotask(()=>root.querySelector('textarea')?.focus?.({preventScroll:true}));saveState();emitState();emitOpened();return true;
 }
-function close({restoreFocus=true}={}){if(!root)return false;cancelHandoff();markSeen(activeSystem);openState=false;minimized=false;root.hidden=true;if(restoreFocus&&guideReturnFocus?.isConnected)guideReturnFocus.focus?.({preventScroll:true});guideReturnFocus=null;saveState();emitState();return true}
+function close({restoreFocus=true}={}){if(!root)return false;cancelHandoff();markSeen(activeSystem);const log=root.querySelector('[data-log]');if(readingReady&&log?.clientHeight)setReadingPosition(readingKey,snapshotReading(log,true));readingReady=false;openState=false;minimized=false;root.hidden=true;if(restoreFocus&&guideReturnFocus?.isConnected)guideReturnFocus.focus?.({preventScroll:true});guideReturnFocus=null;saveState();emitState();return true}
 function minimize(){return close()}
 function openWindow(system,options={}){return open({guide:system,...options})}
 function closeWorkspace(){return close()}

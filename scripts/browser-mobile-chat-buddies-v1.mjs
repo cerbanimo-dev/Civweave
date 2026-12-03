@@ -50,7 +50,7 @@ try{
       const direct={kind:'direct',id:'direct:iona:remi',title:'Remi',username:'remi',members:['iona','remi']};
       const guild={kind:'guild',id:'guild:'+guildId,title:'Lantern Guild',members:['iona','remi']};
       window.sends=[];window.humanInbox=[];
-      globalThis.CivweaveHumanChatNetworkV1={guardedDirectSend:true,contacts:()=>[{username:'remi',alias:'Remi'}],threads:async()=>[guild,direct],messages:async()=>window.humanInbox,send:async(destination,text,options)=>{if(options&&!options.stillCurrent())throw Error('changed scope');window.sends.push({id:destination.id,text});return{sent:1,meshed:1}}};
+      globalThis.CivweaveHumanChatNetworkV1={guardedDirectSend:true,contacts:()=>[{username:'remi',alias:'Remi'}],threads:async()=>[guild,direct],messages:async()=>window.humanInbox,send:async(destination,text,options)=>{if(options&&!options.stillCurrent())throw Error('changed scope');if(window.failSend)throw Error('Could not send. Your draft was kept.');window.sends.push({id:destination.id,text});return{sent:1,meshed:window.queueSend?0:1}}};
       document.addEventListener('DOMContentLoaded',()=>{Object.assign(document.documentElement.dataset,{civweaveNodeId:guildId,civweaveGuildOrigin:guildOrigin})},{once:true});
     },{guildId,guildOrigin});
     const page=await context.newPage();
@@ -170,6 +170,17 @@ try{
     await page.locator(guide+' [data-close]').click();
     await page.evaluate(async id=>{await CivweaveHumanChatStandaloneV2.open('guild:'+id)},guildId);
     assert.equal(await page.locator(human+' .cwh2-chat-copy').count(),0,'Guild threads must not parse private chat copies');
+    await page.evaluate(()=>{window.failSend=true;return CivweaveHumanChatStandaloneV2.open('direct:iona:remi')});
+    const draft=page.locator(human+' textarea[name="message"]');
+    await draft.fill('Try again later.');
+    await page.locator(human+' [data-cwh2-send]').click();
+    assert.equal(await draft.inputValue(),'Try again later.');
+    await page.getByText('Could not send. Your draft was kept.',{exact:true}).waitFor();
+    await page.evaluate(()=>{window.failSend=false;window.queueSend=true});
+    await page.locator(human+' [data-cwh2-send]').click();
+    await page.getByText('Queued on this device.',{exact:true}).waitFor();
+    assert.equal(await draft.inputValue(),'');
+
 
     await context.close();
     console.log(width+'px: top-right Close, composer viewport, confirmed recipient draft, all five addressed helpers, S.A.F.E., recipient-only chat copy and local continuation');
