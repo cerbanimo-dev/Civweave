@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
+import { createHash, webcrypto } from 'node:crypto';
 import { createServer } from 'node:http';
 import { extname, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -48,8 +49,8 @@ try{
       globalThis.CivweaveSafeModeV1={read:()=>({enabled:Boolean(window.safeModeFixture)}),deterministicSafetyCheck:text=>({decision:text.includes('blocked-fixture')?'block':'allow'})};
       const direct={kind:'direct',id:'direct:iona:remi',title:'Remi',username:'remi',members:['iona','remi']};
       const guild={kind:'guild',id:'guild:'+guildId,title:'Lantern Guild',members:['iona','remi']};
-      window.sends=[];
-      globalThis.CivweaveHumanChatNetworkV1={contacts:()=>[{username:'remi',alias:'Remi'}],threads:async()=>[guild,direct],messages:async()=>[],send:async(destination,text)=>{window.sends.push({id:destination.id,text});return{sent:1,meshed:1}}};
+      window.sends=[];window.humanInbox=[];
+      globalThis.CivweaveHumanChatNetworkV1={guardedDirectSend:true,contacts:()=>[{username:'remi',alias:'Remi'}],threads:async()=>[guild,direct],messages:async()=>window.humanInbox,send:async(destination,text,options)=>{if(options&&!options.stillCurrent())throw Error('changed scope');window.sends.push({id:destination.id,text});return{sent:1,meshed:1}}};
       document.addEventListener('DOMContentLoaded',()=>{Object.assign(document.documentElement.dataset,{civweaveNodeId:guildId,civweaveGuildOrigin:guildOrigin})},{once:true});
     },{guildId,guildOrigin});
     const page=await context.newPage();
@@ -95,7 +96,13 @@ try{
     await page.locator(human+' [data-cwh2-tab="guild:'+guildId+'"]').click();
     assert.equal(await page.locator(human+' textarea[name="message"]').inputValue(),'','switching rooms must not copy text');
     await page.locator(human+' [data-cwh2-ask]').click();
-    await page.locator(human+' [data-cwh2-question]').fill('What should the tower have?');
+    for(const name of ['Weaveling','Moss','Kamiya','Rook','Merlin']){
+      const choice=page.getByRole('button',{name:'@'+name,exact:true});
+      assert.ok((await choice.boundingBox()).height>=44);
+      await choice.click();
+      assert.equal(await choice.getAttribute('aria-pressed'),'true');
+    }
+    await page.locator(human+' [data-cwh2-question]').fill('@Moss What should the tower have?');
     assert.equal(outbound.length,0,'opening helper and typing must not send');
     await page.locator(human+' [data-cwh2-ask-form] button[type=submit]').click();
     await page.getByText('Try a second door.',{exact:true}).waitFor();
@@ -104,6 +111,7 @@ try{
     assert.equal(outbound.length,1);
     assert.deepEqual(outbound[0].messages.map(m=>m.role),['system','user']);
     assert.equal(outbound[0].messages[1].content,'What should the tower have?');
+    assert.match(outbound[0].messages[0].content,/You are Moss/);
     assert.equal(outbound[0].allowLifetimeCredits,false);
     assert.deepEqual(await page.evaluate(()=>window.sends),[],'AI reply must not post itself');
     await page.evaluate(()=>window.safeModeFixture=true);
@@ -120,8 +128,51 @@ try{
     if(process.env.CIVWEAVE_VISUAL_SCREENSHOTS){
       await page.screenshot({path:process.env.CIVWEAVE_VISUAL_SCREENSHOTS+'/guild-chat-'+width+'.png'});
     }
+    await page.locator(human+' [data-cwh2-close]').click();
+    await page.evaluate(()=>{
+      localStorage.setItem('civweave.guide-thread.v350.civweave',JSON.stringify({system:'civweave',messages:[
+        {role:'user',id:'left-out',text:'Do not share this private part.'},
+        {role:'assistant',id:'approved',text:'A lantern hangs outside the tower.'}
+      ]}));
+      CivweaveGuideChatSurfaceV350.open({guide:'civweave',focus:false});
+    });
+    await page.locator(guide+' [data-handoff]').click();
+    await page.locator(guide+' [data-handoff-tray] select').selectOption('copy');
+    assert.equal(await page.locator(guide+' [data-send-chat-copy]').isEnabled(),false);
+    await page.getByLabel('A lantern hangs outside the tower.',{exact:false}).check();
+    await page.locator(guide+' [data-handoff-tray] button').filter({hasText:'Remi',visible:true}).first().click();
+    assert.deepEqual(await page.evaluate(()=>window.sends),[],'selecting a contact must not send a private copy');
+    await page.locator(guide+' [data-send-chat-copy]').click();
+    await page.getByText('Chat copy sent to @remi',{exact:true}).waitFor();
+    const copies=await page.evaluate(()=>window.sends);
+    assert.equal(copies.length,1);
+    assert.equal(copies[0].id,'direct:iona:remi');
+    assert.match(copies[0].text,/A lantern hangs outside the tower/);
+    assert.doesNotMatch(copies[0].text,/Do not share this private part|Only this draft goes to Remi/);
+    await page.locator(guide+' [data-close]').click();
+    await page.evaluate(({wire,guildId})=>{
+      const at=new Date().toISOString();
+      window.humanInbox=[
+        {id:'copy-in',threadId:'direct:iona:remi',direction:'in',sender:'remi',raw:{from:'remi'},text:wire,at},
+        {id:'copy-guild',threadId:'guild:'+guildId,direction:'in',sender:'remi',raw:{from:'remi'},text:wire,at}
+      ];
+      document.querySelector('#cw-persistent-guide-chat-v215 textarea').value='';
+      return CivweaveHumanChatStandaloneV2.open('direct:iona:remi');
+    },{wire:copies[0].text,guildId});
+    await page.locator(human+' .cwh2-chat-copy summary').click();
+    await page.locator(human).getByText('A lantern hangs outside the tower.',{exact:true}).waitFor();
+    await page.getByRole('button',{name:'Start my own chat'}).click();
+    await page.locator(guide+' textarea').waitFor();
+    assert.match(await page.locator(guide+' textarea').inputValue(),/A lantern hangs outside the tower/);
+    assert.doesNotMatch(await page.locator(guide+' textarea').inputValue(),/Do not share this private part/);
+    assert.equal(outbound.length,1,'opening a received copy must not call a model');
+    assert.equal((await page.evaluate(()=>window.sends)).length,1,'opening a received copy must not send a message');
+    await page.locator(guide+' [data-close]').click();
+    await page.evaluate(async id=>{await CivweaveHumanChatStandaloneV2.open('guild:'+id)},guildId);
+    assert.equal(await page.locator(human+' .cwh2-chat-copy').count(),0,'Guild threads must not parse private chat copies');
+
     await context.close();
-    console.log(width+'px: top-right Close, composer viewport, confirmed recipient draft, question-only Guild AI, S.A.F.E. and changed-Guild rejection');
+    console.log(width+'px: top-right Close, composer viewport, confirmed recipient draft, all five addressed helpers, S.A.F.E., recipient-only chat copy and local continuation');
   }
   const integrated=await browser.newContext({viewport:{width:390,height:740},isMobile:true,hasTouch:true,reducedMotion:'reduce',serviceWorkers:'block'});
   await integrated.route('**/*',route=>route.request().url().startsWith(origin+'/')?route.continue():route.abort());
@@ -135,4 +186,58 @@ try{
   await app.locator('#cw-persistent-guide-chat-v215').waitFor({state:'hidden'});
   await integrated.close();
   console.log('Installed-family shell: real launcher → guide tray → top-right Close');
+  const people=await Promise.all(['iona','remi','bryn'].map(async username=>{
+    const pair=await webcrypto.subtle.generateKey({name:'ECDH',namedCurve:'P-256'},true,['deriveBits']);
+    const jwk=await webcrypto.subtle.exportKey('jwk',pair.publicKey);
+    const publicKey={kty:'EC',crv:'P-256',x:jwk.x,y:jwk.y,ext:true,key_ops:[]};
+    const fingerprint=createHash('sha256').update('civweave.pm-key.v1\n'+JSON.stringify(publicKey)).digest('hex');
+    return {username,publicKey,fingerprint,privateJwk:await webcrypto.subtle.exportKey('jwk',pair.privateKey)};
+  }));
+  async function mailPage(person,contacts=[]){
+    const context=await browser.newContext({serviceWorkers:'block'});
+    await context.route('**/*',route=>route.request().url().startsWith(origin+'/')?route.continue():route.abort());
+    await context.addInitScript(()=>{
+      Object.defineProperty(navigator,'onLine',{get:()=>false});
+      window.CivweaveLocalMeshV146={createObject:async()=>true,listObjects:async()=>[],subscribe:()=>{}};
+    });
+    const page=await context.newPage();
+    await page.goto(origin+'/fixture');
+    await page.addScriptTag({url:origin+'/app/civweave-private-messaging-v1.js'});
+    await page.evaluate(async ({person,contacts})=>{
+      const {privateJwk,...identity}=person;
+      identity.privateKey=await crypto.subtle.importKey('jwk',privateJwk,{name:'ECDH',namedCurve:'P-256'},false,['deriveBits']);
+      const db=await new Promise((ok,fail)=>{const req=indexedDB.open('civweave-private-messaging-v1',1);req.onsuccess=()=>ok(req.result);req.onerror=()=>fail(req.error)});
+      await new Promise((ok,fail)=>{
+        const tx=db.transaction('kv','readwrite'),kv=tx.objectStore('kv');
+        kv.put(identity,'identity');
+        for(const {username,publicKey,fingerprint} of contacts)kv.put({username,publicKey,fingerprint,verifiedAt:new Date().toISOString()},'contact:'+username);
+        tx.oncomplete=ok;tx.onerror=()=>fail(tx.error);
+      });
+      db.close();
+    },{person,contacts});
+    return {context,page};
+  }
+  const [iona,remi,bryn]=people;
+  const wire='CW_GUIDE_CHAT_COPY_V1:'+JSON.stringify({guide:'living-school',turns:[{role:'assistant',text:'Read a page together.'}]});
+  const sender=await mailPage(iona,[remi]);
+  const envelope=await sender.page.evaluate(async ({remi,iona,wire})=>{
+    const api=CivweavePrivateMessagingV1,guard={expectedSender:iona.username,expectedSenderFingerprint:iona.fingerprint,expectedRecipientFingerprint:remi.fingerprint};
+    let rejected=false;
+    try{await api.send(remi.username,wire,{...guard,stillCurrent:()=>false})}catch{rejected=true}
+    if(!rejected||(await api.conversations()).length!==0)throw Error('Canceled private copy entered outbox');
+    await api.send(remi.username,wire,{...guard,stillCurrent:()=>true});
+    return (await api.conversations())[0].envelope;
+  },{remi,iona,wire});
+  assert.equal(envelope.recipientFingerprint,remi.fingerprint);
+  assert.ok(!JSON.stringify(envelope).includes('Read a page together.'));
+  await sender.context.close();
+  const other=await mailPage(bryn);
+  assert.equal(await other.page.evaluate(envelope=>CivweavePrivateMessagingV1.acceptEnvelope(envelope),envelope),false);
+  await other.context.close();
+  const recipient=await mailPage(remi,[iona]);
+  assert.equal(await recipient.page.evaluate(envelope=>CivweavePrivateMessagingV1.acceptEnvelope(envelope),envelope),true);
+  assert.equal(await recipient.page.evaluate(async()=>(await CivweavePrivateMessagingV1.conversations())[0].body),wire);
+  await recipient.context.close();
+  console.log('Encrypted chat copy: canceled writes nothing; only the selected synthetic device can open the envelope.');
+
 }finally{await browser?.close();await new Promise(ok=>server.close(ok))}

@@ -43,7 +43,7 @@ check('support runtime failures cannot return the workbench to the startup card'
 const bubbleVersion=bubble.match(/const VERSION='([^']+)'/)?.[1];
 check('persistent shell directly owns the stable human message launcher',bubbleVersion==='1.1.1-human-message-chat-icon'&&shell.includes(`/app/human-message-bubble-v1.js?v=${bubbleVersion}`));
 check('shared guide loads the current human owner with matching readiness',sharedGuide.includes(`/app/human-message-bubble-v1.js?v=${bubbleVersion}`)&&sharedGuide.includes(`CivweaveHumanMessageBubbleV1?.version==='${bubbleVersion}'`));
-check('persistent shell directly owns human chat transport',shell.includes('/app/human-chat-network-v1.js?v=1.0.0-human-chat-network-v1'));
+check('persistent shell directly owns human chat transport',shell.includes('/app/human-chat-network-v1.js?v=1.0.1-human-chat-network-v1-guarded-chat-copies'));
 check('persistent shell directly owns guild chat context',shell.includes('/app/human-chat-guild-context-v1.js?v=1.0.2-human-chat-standalone-v2'));
 check('standalone human chat runtime remains available',standalone.includes("const VERSION='1.0.0-human-chat-standalone-v2'"));
 

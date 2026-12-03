@@ -1,7 +1,7 @@
 (()=>{
 'use strict';
 
-const VERSION='1.0.1-human-chat-standalone-v2-picture-first';
+const VERSION='1.0.3-human-chat-standalone-v2-private-chat-copy';
 const BUBBLE_ID='cw-human-message-launcher-v1';
 const SHELL_ID='cw-human-chat-standalone-v1';
 const SURFACE_ID='cw-human-chat-standalone-surface-v2';
@@ -43,7 +43,58 @@ const icons={
   sparkle:'M12 2c0 7 3 10 10 10-7 0-10 3-10 10 0-7-3-10-10-10 7 0 10-3 10-10Z',
 };
 const icon=name=>`<svg class="cwh2-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${icons[name]||icons.bubble}"/></svg>`;
-const face=()=>'<img class="cwh2-buddy" src="/app/assets/ai/chat/kamiya-face-v255.webp" alt="" width="36" height="36">';
+const DEFAULT_GUIDE='cerbanimo';
+const GUIDE_CAST=Object.freeze([
+  ['civweave','Weaveling','weaveling'],['living-school','Moss','moss'],['cerbanimo','Kamiya','kamiya'],
+  ['fellowfare','Rook','rook'],['anarchadia','Merlin','merlin']
+].map(row=>Object.freeze(row)));
+function guideDetails(system=DEFAULT_GUIDE){
+  const [id,name,asset]=GUIDE_CAST.find(row=>row[0]===system)||GUIDE_CAST[2];
+  const canonical=globalThis.CivweaveGuideChatSurfaceV350?.guideFor?.(id);
+  const avatar=canonical?.avatar===`/app/assets/ai/chat/${asset}-face-v255.webp`?canonical.avatar:`/app/assets/ai/chat/${asset}-face-v255.webp`;
+  return {id,name:canonical?.name===name?canonical.name:name,avatar};
+}
+const face=(system=DEFAULT_GUIDE)=>`<img class="cwh2-buddy" src="${esc(guideDetails(system).avatar)}" alt="" width="36" height="36">`;
+// Only the Ask composer uses this address. Historical messages and the human composer are never inspected.
+function addressedQuestion(question,selected=DEFAULT_GUIDE){
+  const value=clean(question,2000);
+  if(!value.startsWith('@'))return {system:selected,text:value,addressed:false};
+  const hit=/^@([a-z]+)(?=$|[\s,:;!?]|\.(?![a-z0-9]))/i.exec(value);
+  const guide=hit&&GUIDE_CAST.find(([,name])=>name.toLowerCase()===hit[1].toLowerCase());
+  if(!guide)return {system:selected,text:value,addressed:false,error:'Choose one of the five guides, or remove the @ address.'};
+  return {system:guide[0],text:value.slice(hit[0].length).replace(/^[\s,:;.!?]+/,''),addressed:true};
+}
+function syncCast(field){
+  const a=resolveAsk(),tray=field.closest('.cwh2-ask');if(!a||!tray)return;
+  const recipient=guideDetails(addressedQuestion(field.value,a.guide).system);
+  if(a.reply&&a.reply.system!==recipient.id){a.reply=null;tray.querySelector('.cwh2-ai-reply')?.remove()}
+  tray.querySelectorAll('[data-cwh2-pick-guide]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.cwh2PickGuide===recipient.id)));
+  const label=tray.querySelector('[data-cwh2-to-guide]');if(label)label.textContent=`To @${recipient.name}`;
+}
+function castMarkup(system){
+  return `<div class="cwh2-cast" role="group" aria-label="Choose a Guild AI guide">${GUIDE_CAST.map(([id],i)=>{
+    const {name}=guideDetails(id);
+    return `<button type="button" data-cwh2-pick-guide="${id}" aria-pressed="${id===system}" aria-label="@${esc(name)}" aria-keyshortcuts="${i+1}">${face(id)}<span>${esc(name)}</span></button>`;
+  }).join('')}</div>`;
+}
+async function chooseGuide(system){
+  const a=resolveAsk();if(!a||!GUIDE_CAST.some(([id])=>id===system))return;
+  const address=addressedQuestion(a.question,a.guide);
+  a.controller?.abort();a.controller=null;a.guide=system;a.reply=null;a.error='';
+  if(address.addressed)a.question=address.text;
+  await render(a.id,true);
+  if(resolveAsk()===a)document.querySelector(`#${SURFACE_ID} [data-cwh2-pick-guide="${system}"]`)?.focus({preventScroll:true});
+}
+function castKeys(event){
+  const button=event.target?.closest?.('[data-cwh2-pick-guide]');if(!button||event.ctrlKey||event.metaKey||event.altKey)return;
+  const index=GUIDE_CAST.findIndex(([id])=>id===button.dataset.cwh2PickGuide);
+  if(index<0)return;
+  const count=GUIDE_CAST.length, key=event.key;
+  const next=/^[1-5]$/.test(key)?Number(key)-1:key==='Home'?0:key==='End'?count-1:
+    ['ArrowLeft','ArrowUp'].includes(key)?(index+count-1)%count:['ArrowRight','ArrowDown'].includes(key)?(index+1)%count:-1;
+  if(next<0)return;
+  event.preventDefault();void chooseGuide(GUIDE_CAST[next][0]);
+}
 const account=()=>clean(document.documentElement.dataset.passportAccountId||document.body?.dataset.passportAccountId||'passport:local',180);
 function activeGuild(){
   try{
@@ -64,7 +115,7 @@ function rememberField(event){
   if(key&&key===scope(selectedId)&&!sending.has(key)){
     if(field.value)drafts.set(key,field.value.slice(0,MAX_MESSAGE_CHARS));else drafts.delete(key);
   }
-  if(field.matches('[data-cwh2-question]')&&resolveAsk()&&!ask.controller)ask.question=field.value.slice(0,2000);
+  if(field.matches('[data-cwh2-question]')&&resolveAsk()&&!ask.controller){ask.question=field.value.slice(0,2000);syncCast(field)}
 }
 function network(){return globalThis.CivweaveHumanChatNetworkV1||null}
 function uiState(){try{return parse(localStorage.getItem(UI_KEY),{})}catch{return{}}}
@@ -127,12 +178,25 @@ function installStyle(){if(document.getElementById(STYLE_ID))return;const style=
 #${SURFACE_ID} button:disabled{opacity:.55}
 #${SURFACE_ID} .cwh2-ask{position:absolute;inset:0;z-index:5;overflow:auto;overscroll-behavior:contain;padding:10px;background:#11192b;color:#f7f3ff}
 #${SURFACE_ID} .cwh2-ask>header{display:grid;grid-template-columns:36px minmax(0,1fr) 44px;align-items:center;gap:8px}
-#${SURFACE_ID} .cwh2-ask-form{display:grid;gap:8px;margin:8px 0}
+#${SURFACE_ID} .cwh2-ask-form{display:grid;gap:7px;margin:8px 0}
+#${SURFACE_ID} .cwh2-cast{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;margin-top:7px}
+#${SURFACE_ID} .cwh2-cast button{position:relative;display:grid;justify-items:center;align-content:center;gap:3px;min-width:0;min-height:58px;padding:4px 1px;border-radius:11px;overflow:hidden;background:#20263d;font-size:clamp(9px,2.7vw,12px);line-height:1.2}
+#${SURFACE_ID} .cwh2-cast button span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#${SURFACE_ID} .cwh2-cast button[aria-pressed="true"]{border-color:#f1cdff;background:#382854;box-shadow:inset 0 0 0 1px #f1cdff}
+#${SURFACE_ID} .cwh2-cast button[aria-pressed="true"]::after{content:"✓";position:absolute;top:2px;right:2px;display:grid;place-items:center;width:14px;height:14px;border-radius:50%;background:#f1cdff;color:#301a43;font:900 10px/1 system-ui}
+#${SURFACE_ID} [data-cwh2-to-guide]{color:#f1cdff}
 #${SURFACE_ID} .cwh2-ask-form p{margin:0;color:#e1cdec}
 #${SURFACE_ID} .cwh2-ask-form textarea{min-height:56px;max-height:90px;resize:none;padding:8px;border:1px solid #b39ad7;border-radius:11px;color:#fff;background:#211c35;font-size:16px}
 #${SURFACE_ID} .cwh2-ask-form button{justify-self:start;background:#e9ccff;color:#301a43}
 #${SURFACE_ID} .cwh2-ai-reply{border:1px solid #b39ad7;border-radius:14px;padding:9px;background:#291e41}
 #${SURFACE_ID} .cwh2-ai-reply p{overflow-wrap:anywhere;white-space:pre-wrap}
+#${SURFACE_ID} .cwh2-chat-copy summary{display:flex;align-items:center;gap:7px;min-height:44px;cursor:pointer}
+#${SURFACE_ID} .cwh2-chat-copy summary small{color:#bdd2e8}
+#${SURFACE_ID} .cwh2-chat-copy summary::after{content:"▸";margin-inline-start:auto}
+#${SURFACE_ID} .cwh2-chat-copy[open] summary::after{content:"▾"}
+#${SURFACE_ID} .cwh2-chat-copy[open] summary{border-bottom:1px solid #ffffff35}
+#${SURFACE_ID} .cwh2-chat-copy ol{display:grid;gap:6px;padding-inline-start:20px}
+#${SURFACE_ID} .cwh2-chat-copy li span{display:block;overflow-wrap:anywhere;white-space:pre-wrap}
 @media(max-width:720px){
 #${SHELL_ID}{left:var(--cwh2-v-left,0px)!important;right:auto!important;top:var(--cwh2-v-top,0px)!important;bottom:auto!important;width:var(--cwh2-v-width,100vw)!important;height:var(--cwh2-v-height,100dvh)!important;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)!important;box-sizing:border-box!important;border-radius:0!important;border:0!important}
 #${SURFACE_ID} .cwh2-toolbar{gap:6px;padding:7px}
@@ -142,7 +206,7 @@ function installStyle(){if(document.getElementById(STYLE_ID))return;const style=
 }
 
 `;document.head?.append(style)}
-function ensureShell(){installStyle();let shell=document.getElementById(SHELL_ID);if(!shell){shell=document.createElement('section');shell.id=SHELL_ID;document.body?.append(shell)}shell.setAttribute('aria-label','Human chats');shell.dataset.chatKind='human';shell.dataset.presentation='standalone-v2';let surface=document.getElementById(SURFACE_ID);if(!surface){surface=document.createElement('section');surface.id=SURFACE_ID;surface.addEventListener('click',onSurfaceClick);surface.addEventListener('submit',onSurfaceSubmit);surface.addEventListener('input',rememberField);shell.append(surface)}else if(surface.parentElement!==shell)shell.append(surface);return{shell,surface}}
+function ensureShell(){installStyle();let shell=document.getElementById(SHELL_ID);if(!shell){shell=document.createElement('section');shell.id=SHELL_ID;document.body?.append(shell)}shell.setAttribute('aria-label','Human chats');shell.dataset.chatKind='human';shell.dataset.presentation='standalone-v2';let surface=document.getElementById(SURFACE_ID);if(!surface){surface=document.createElement('section');surface.id=SURFACE_ID;surface.addEventListener('click',onSurfaceClick);surface.addEventListener('submit',onSurfaceSubmit);surface.addEventListener('input',rememberField);surface.addEventListener('keydown',castKeys);shell.append(surface)}else if(surface.parentElement!==shell)shell.append(surface);return{shell,surface}}
 function hideLegacyNetwork(){try{network()?.hide?.()}catch{}const legacy=document.getElementById('cw-human-chat-network-v1');if(legacy)legacy.hidden=true;document.getElementById('cw-persistent-guide-chat-v215')?.classList.remove('cwhuman-mode')}
 function close(){openEpoch++;selectionEpoch++;stopAsk();openState=false;contactsOpen=false;memberEditor=false;renderedMarkup='';saveUi();const shell=document.getElementById(SHELL_ID);if(shell)shell.hidden=true;return true}
 
@@ -160,12 +224,20 @@ const mark=row=>row?.kind==='guild'?'shield':row?.kind==='direct'?'person':row?'
 const audience=row=>row?.kind==='direct'&&row.username?`@${row.username}`:row?.kind==='guild'?'People in this Guild chat':row?.kind==='party'?'People in this Party chat':row?'People in this group chat':'Choose a chat';
 const tool=(attribute,name,glyph)=>`<button class="cwh2-glyph" type="button" ${attribute} aria-label="${esc(name)}" title="${esc(name)}">${icon(glyph)}</button>`;
 function empty(title,hint,glyph='bubble'){return `<div class="cwh2-empty"><span class="cwh2-empty-art">${icon(glyph)}</span><strong>${esc(title)}</strong>${esc(hint)}</div>`}
+function sharedChatMarkup(descriptor,row){
+  if(typeof row.text!=='string'||!row.text.startsWith('CW_GUIDE_CHAT_COPY_V1:'))return esc(row.text);
+  const senderMatches=row.direction==='out'||row.raw?.from===descriptor.username;
+  const copy=descriptor.kind==='direct'&&senderMatches?globalThis.CivweaveGuideChatSurfaceV350?.readChatCopy?.(row.text):null;
+  if(!copy)return 'Chat copy unavailable in this conversation.';
+  const name=guideDetails(copy.guide).name;
+  return `<details class="cwh2-chat-copy"><summary>${face(copy.guide)} <strong>${esc(name)} chat copy</strong><small>${copy.turns.length} messages</small></summary><p>Selected messages only. Future turns are private.</p><ol>${copy.turns.map(turn=>`<li><strong>${turn.role==='user'?'Original participant':'Original helper'}</strong><span>${esc(turn.text)}</span></li>`).join('')}</ol>${row.direction==='in'?`<button type="button" data-cwh2-continue-copy="${esc(row.id)}">${icon('sparkle')} Start my own chat</button>`:''}</details>`;
+}
 function transcriptMarkup(descriptor,messages){
   const rows=messagesFor(descriptor,messages);
   if(!descriptor)return empty('Say hello','Open Contacts to find someone.');
   const launcher=descriptor.kind==='guild'&&allowedGuild(descriptor.id)?`<button class="cwh2-ask-launch" type="button" data-cwh2-ask aria-label="Ask Guild AI">${face()} <span>Ask Guild AI</span></button>`:'';
   if(!rows.length)return launcher+empty(label(descriptor),descriptor.kind==='guild'?'Say hello to the people in this chat.':'Start with a hello.',mark(descriptor));
-  return launcher+rows.map(row=>`<article class="cwh2-message" data-direction="${row.direction==='out'?'out':'in'}"><header>${icon(row.direction==='out'?'person':mark(descriptor))} ${esc(row.direction==='out'?'You':row.sender||'Member')} · ${esc(new Date(row.at||Date.now()).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}))}</header>${esc(row.text)}</article>`).join('');
+  return launcher+rows.map(row=>`<article class="cwh2-message" data-direction="${row.direction==='out'?'out':'in'}"><header>${icon(row.direction==='out'?'person':mark(descriptor))} ${esc(row.direction==='out'?'You':row.sender||'Member')} · ${esc(new Date(row.at||Date.now()).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}))}</header>${sharedChatMarkup(descriptor,row)}</article>`).join('');
 }
 function drawerMarkup(descriptor,contacts){
   const group=memberEditor&&descriptor&&['group','guild'].includes(descriptor.kind),members=new Set(descriptor?.members||groupsStore().groups?.[descriptor?.id]?.members||[]);
@@ -173,7 +245,8 @@ function drawerMarkup(descriptor,contacts){
 }
 function askMarkup(){
   const a=resolveAsk();if(!a)return'';
-  return `<section class="cwh2-ask" aria-label="Ask Guild AI"><header>${face()}<strong>Guild AI · only you see this reply</strong>${tool('data-cwh2-close-ask','Close Guild AI','close')}</header><form class="cwh2-ask-form" data-cwh2-ask-form><p id="cwh2-ai-consent">Only this question goes to this Guild’s AI. It may use compute credits.</p><textarea data-cwh2-question rows="2" maxlength="2000" aria-label="Question for Guild AI" aria-describedby="cwh2-ai-consent" required ${a.controller?'disabled':''}>${esc(a.question)}</textarea><button type="submit" ${a.controller?'disabled':''}>${icon('sparkle')} ${a.controller?'Thinking…':'Ask this Guild AI'}</button></form>${a.error?`<p role="status">${esc(a.error)}</p>`:''}${a.reply?`<div class="cwh2-ai-reply"><strong>${icon('sparkle')} AI reply · not posted</strong><p>${esc(a.reply.text)}</p><button type="button" data-cwh2-use-reply>${icon('bubble')} Use AI reply as draft</button></div>`:''}</section>`;
+  const recipient=guideDetails(addressedQuestion(a.question,a.guide).system);
+  return `<section class="cwh2-ask" aria-label="Ask Guild AI"><header>${icon('sparkle')}<strong>Guild AI · private reply</strong>${tool('data-cwh2-close-ask','Close Guild AI','close')}</header>${castMarkup(recipient.id)}<form class="cwh2-ask-form" data-cwh2-ask-form><strong data-cwh2-to-guide>To @${esc(recipient.name)}</strong><p id="cwh2-ai-consent">Only this question goes to this Guild’s AI. It may use compute credits.</p><textarea data-cwh2-question rows="2" maxlength="2000" aria-label="Question for Guild AI" aria-describedby="cwh2-ai-consent" placeholder="Ask a question or type @Guide" required ${a.controller?'disabled':''}>${esc(a.question)}</textarea><button type="submit" ${a.controller?'disabled':''}>${icon('sparkle')} ${a.controller?'Thinking…':'Ask this Guild AI'}</button></form>${a.error?`<p role="status">${esc(a.error)}</p>`:''}${a.reply?`<div class="cwh2-ai-reply"><strong>${face(a.reply.system)} ${esc(a.reply.guide)} · AI reply · not posted</strong><p>${esc(a.reply.text)}</p><button type="button" data-cwh2-use-reply>${icon('bubble')} Use AI reply as draft</button></div>`:''}</section>`;
 }
 function renderViewport(){
   const shell=document.getElementById(SHELL_ID),vp=globalThis.visualViewport;if(!shell||!vp)return;
@@ -236,20 +309,22 @@ async function openDraft(threadId,text,stillCurrent=()=>true){
 async function askGuild(form){
   const a=resolveAsk(),service=globalThis.CivweaveGuideChatSurfaceV350;
   if(!a||a.controller)return;
-  const question=clean(form.querySelector('textarea')?.value,2000);
-  if(!question)return;
+  const address=addressedQuestion(form.querySelector('textarea')?.value,a.guide);
+  if(address.error||!address.text){a.error=address.error||'Add a question after your guide’s name.';await render(a.id,true);return}
+  const {system,text:question}=address;
+  a.guide=system;
   if(typeof service?.answerGuild!=='function'){a.error='Guild AI is not ready. Try again in a moment.';await render(selectedId);return}
   const guild=activeGuild();
   if(!guild||scope(a.id,guild)!==a.key)return;
   const controller=new AbortController();a.controller=controller;a.error='';a.reply=null;void render(a.id);
   try{
-    const result=await service.answerGuild(question,{nodeId:guild.nodeId,signal:controller.signal});
-    if(resolveAsk()!==a||controller.signal.aborted)return;
+    const result=await service.answerGuild(question,{nodeId:guild.nodeId,signal:controller.signal,guide:system});
+    if(resolveAsk()!==a||a.controller!==controller||controller.signal.aborted)return;
     const response=clean(result?.text,MAX_MESSAGE_CHARS-30);
     if(!response)throw new Error('Guild AI returned no reply.');
-    a.reply={text:response};
+    a.reply={text:response,system,guide:guideDetails(system).name};
   }catch(error){if(resolveAsk()===a&&!controller.signal.aborted)a.error=clean(error?.message||'Guild AI could not answer.',200)}
-  finally{if(resolveAsk()===a&&!controller.signal.aborted){a.controller=null;await render(a.id)}}
+  finally{if(resolveAsk()===a&&a.controller===controller&&!controller.signal.aborted){a.controller=null;await render(a.id)}}
 }
 async function onSurfaceSubmit(event){
   const form=event.target;if(!(form instanceof HTMLFormElement))return;
@@ -282,17 +357,34 @@ async function onSurfaceSubmit(event){
 async function onSurfaceClick(event){
   const target=event.target instanceof Element?event.target:null;if(!target)return;
   if(target.closest('[data-cwh2-close]')){close();return}
+  const copyButton=target.closest('[data-cwh2-continue-copy]');
+  if(copyButton){
+    const id=selectedId,revision=selectionEpoch,key=scope(id);
+    const sameRoom=()=>openState&&selectedId===id&&selectionEpoch===revision&&scope(id)===key;
+    copyButton.disabled=true;
+    try{
+      const state=await data(),descriptor=state.threads.find(row=>row.id===id&&row.kind==='direct');
+      const row=descriptor&&state.messages.find(message=>message.id===copyButton.dataset.cwh2ContinueCopy&&message.threadId===id&&message.direction==='in'&&message.raw?.from===descriptor.username);
+      if(!sameRoom()||!row)return;
+      const ready=await globalThis.CivweaveGuideChatSurfaceV350?.continueChatCopy?.(row.text,sameRoom);
+      if(ready&&sameRoom())close();
+      else if(sameRoom()){notice='Could not open a new AI chat. Finish your current AI draft or free a saved chat slot.';await render(id,true)}
+    }catch{if(sameRoom()){notice='The chat copy could not be opened. Try again.';await render(id,true)}}
+    finally{copyButton.disabled=false}
+    return;
+  }
   const tab=target.closest('[data-cwh2-tab]');
   if(tab){selectionEpoch++;notice='';stopAsk();selectedId=clean(tab.getAttribute('data-cwh2-tab'),180);contactsOpen=false;memberEditor=false;saveUi();await render(selectedId,true);return}
   if(target.closest('[data-cwh2-ask]')){
     if(!allowedGuild(selectedId))return;
-    contactsOpen=false;memberEditor=false;stopAsk();ask={id:selectedId,key:scope(selectedId),question:'',reply:null,error:'',controller:null};await render(selectedId,true);return
+    contactsOpen=false;memberEditor=false;stopAsk();ask={id:selectedId,key:scope(selectedId),guide:DEFAULT_GUIDE,question:'',reply:null,error:'',controller:null};await render(selectedId,true);return
   }
+  const guideButton=target.closest('[data-cwh2-pick-guide]');if(guideButton){await chooseGuide(guideButton.dataset.cwh2PickGuide);return}
   if(target.closest('[data-cwh2-close-ask]')){stopAsk();await render(selectedId,true);document.querySelector(`#${SURFACE_ID} [data-cwh2-ask]`)?.focus();return}
   if(target.closest('[data-cwh2-use-reply]')){
     const a=resolveAsk();if(!a?.reply)return;
     if(drafts.get(a.key)?.trim()){a.error='Keep or clear your current draft before using this reply.';await render(a.id,true);return}
-    drafts.set(a.key,`[Guild AI] ${a.reply.text}`);notice='AI reply in your draft. Nothing sent.';stopAsk();await render(selectedId,true);return
+    drafts.set(a.key,`[${a.reply.guide} · Guild AI] ${a.reply.text}`);notice='AI reply in your draft. Nothing sent.';stopAsk();await render(selectedId,true);return
   }
   if(target.closest('[data-cwh2-contacts]')){stopAsk();contactsOpen=!contactsOpen;memberEditor=false;saveUi();await render(selectedId);return}
   if(target.closest('[data-cwh2-manage]')){contactsOpen=true;memberEditor=true;saveUi();await render(selectedId);return}
