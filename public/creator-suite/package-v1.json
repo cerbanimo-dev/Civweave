@@ -57,6 +57,11 @@
     "/creator-suite/audio-editor-v1.js",
     "/creator-suite/video-editor-v1.js",
     "/creator-suite/story.html",
+    "/creator-suite/story-guild-guide-v1.mjs",
+    "/app/guild-quest-client-v1.js",
+    "/app/assets/generated/cerbanimo-icons/state-ready-build.png",
+    "/app/assets/generated/cerbanimo-icons/state-new-task.png",
+    "/app/assets/generated/cerbanimo-icons/state-completed.png",
     "/creator-suite/story-path-v1.css",
     "/creator-suite/story-path-v1.mjs",
     "/creator-suite/story-path-core-v1.mjs"

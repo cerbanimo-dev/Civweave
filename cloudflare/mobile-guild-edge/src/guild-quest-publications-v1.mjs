@@ -105,7 +105,9 @@ async function authorizedInternal(request, env) {
 }
 export function guildQuestAction(request) {
   const url = new URL(request.url), tail = url.pathname.slice(GUILD_QUEST_ROUTE.length);
-  if (tail === '/tasks' && request.method === 'GET') return { action: 'tasks', input: { cursor: url.searchParams.get('cursor') || '', limit: url.searchParams.get('limit') || 40 } };
+  if (tail === '/tasks/creative' && request.method === 'GET') return { action: 'creative-capability' };
+  if (tail === '/tasks/creative' && request.method === 'POST') return { action: 'assign-creative' };
+  if (tail === '/tasks' && request.method === 'GET') return { action: 'tasks', input: { includeCreative: url.searchParams.get('creative') === '1', cursor: url.searchParams.get('cursor') || '', limit: url.searchParams.get('limit') || 40 } };
   if (tail === '/tasks' && request.method === 'POST') return { action: 'assign' };
   const taskRoute = tail.match(/^\/tasks\/([^/]+)(\/progress)?$/);
   if (taskRoute && ((!taskRoute[2] && request.method === 'GET') || (taskRoute[2] && request.method === 'POST'))) {
@@ -125,7 +127,7 @@ export function guildQuestAction(request) {
 
 export async function executeGuildQuestAction(storage, member, action, input = {}, authority = {}) {
   const nodeId = identifier(member?.nodeId), guildId = identifier(member?.guildId || nodeId), userId = identifier(member?.userId);
-  if (['tasks', 'assign', 'read-task', 'task-progress'].includes(action)) return executeTaskAction(storage, { nodeId, guildId, userId }, action, input, authority);
+  if (['tasks', 'assign', 'read-task', 'task-progress', 'creative-capability', 'assign-creative'].includes(action)) return executeTaskAction(storage, { nodeId, guildId, userId }, action, input, authority);
   const prefix = `guild-quest:record:${guildId}:`, activePrefix = `guild-quest:active:${guildId}:`;
   if (action === 'list') {
     const limit = Math.max(1, Math.min(100, Math.floor(Number(input.limit) || 40))), cursor = clean(input.cursor, 260);
@@ -170,16 +172,24 @@ export async function executeGuildQuestAction(storage, member, action, input = {
 async function executeTaskAction(storage, member, action, input, authority) {
   const { nodeId, guildId, userId } = member;
   const prefix = `guild-quest:task:${guildId}:`;
-  const memberPrefix = async id => `guild-quest:task-member:${await digest(`${guildId}\n${id}`)}:`;
+  const memberPrefix = async (id, creative = false) => `guild-quest:${creative ? 'creative-task-member' : 'task-member'}:${await digest(`${guildId}\n${id}`)}:`;
   const packet = task => ({ ok: true, nodeId, guildId, task });
   const participant = task => task && task.guildId === guildId && [task.senderUserId, task.recipientUserId].includes(userId);
   const group = status => ['pending', 'in-progress'].includes(status) ? '0:' : '1:';
+  if (action === 'creative-capability') return { ok: true, nodeId, guildId, creativeReview: 1 };
   if (action === 'tasks') {
     const cursor = clean(input.cursor), limit = Math.max(1, Math.min(100, Math.floor(Number(input.limit) || 40))), index = await memberPrefix(userId);
     if (cursor && !/^[01]:guild-task:[a-f0-9]{64}$/.test(cursor)) fail('Invalid task page cursor.');
-    const entries = [...await storage.list({ prefix: index, ...(cursor ? { startAfter: index + cursor } : {}), limit: limit + 1 })], rows = entries.map(([, row]) => row);
+    const readIndex = async prefix => [...await storage.list({ prefix, ...(cursor ? { startAfter: prefix + cursor } : {}), limit: limit + 1 })]
+      .map(([key, row]) => [key.slice(prefix.length), row]).filter(([key]) => /^[01]:guild-task:/.test(key));
+    // Bound the legacy scan so the separate creative index never displaces older clients' rows.
+    const legacy = await readIndex(index);
+    const entries = input.includeCreative === true
+      ? [...legacy, ...await readIndex(await memberPrefix(userId, true))].sort(([a], [b]) => a < b ? -1 : a > b ? 1 : 0)
+      : legacy;
+    const rows = entries.map(([, row]) => row);
     const tasks = rows.slice(0, limit).filter(participant);
-    return { ok: true, schema: 'civweave.guild-quest-task-list.v1', nodeId, guildId, tasks, nextCursor: rows.length > limit ? entries[limit - 1][0].slice(index.length) : null };
+    return { ok: true, schema: 'civweave.guild-quest-task-list.v1', nodeId, guildId, tasks, nextCursor: rows.length > limit ? entries[limit - 1][0] : null };
   }
   if (action === 'read-task') {
     const task = await storage.get(prefix + identifier(input.id));
@@ -189,10 +199,41 @@ async function executeTaskAction(storage, member, action, input, authority) {
   async function save(tx, task, priorStatus = task.status) {
     await tx.put(prefix + task.id, task);
     for (const id of [task.senderUserId, task.recipientUserId]) {
-      const index = await memberPrefix(id);
+      const index = await memberPrefix(id, task.kind === 'creative-review');
       if (group(priorStatus) !== group(task.status)) await tx.delete(index + group(priorStatus) + task.id);
       await tx.put(index + group(task.status) + task.id, task);
     }
+  }
+  if (action === 'assign-creative') {
+    const requestId = identifier(input.requestId), recipientUserId = identifier(input.recipientUserId);
+    const text = (value, max, label) => {
+      if (typeof value !== 'string' || !value.trim() || value.trim().length > max) fail(`Enter ${label} (up to ${max} characters).`);
+      return value.trim();
+    };
+    const questTitle = text(input.sceneTitle, 140, 'a scene title'), title = text(input.prompt, 280, 'a feedback question');
+    const description = text(input.excerpt, 1200, 'the excerpt to share'), recipientLabel = clean(input.recipientLabel, 60);
+    if (recipientUserId === userId) fail('Choose another Guild member for this request.');
+    if (typeof authority.isCurrentMember !== 'function') fail('Guild recipient verification is unavailable.', 503);
+    if (!await authority.isCurrentMember(recipientUserId)) fail('Choose a current member of this Guild.', 404);
+    const id = `guild-task:${await digest(`${guildId}\n${userId}\ncreative-review\n${requestId}`)}`;
+    return storage.transaction(async tx => {
+      const prior = await tx.get(prefix + id);
+      if (prior) {
+        if (prior.kind !== 'creative-review' || prior.senderUserId !== userId || prior.recipientUserId !== recipientUserId ||
+          prior.recipientLabel !== recipientLabel || prior.questTitle !== questTitle || prior.title !== title || prior.description !== description) {
+          fail('This request already has different details. Check the original request.', 409);
+        }
+        return { ...packet(prior), idempotent: true, created: false };
+      }
+      const countKey = `guild-quest:task-count:${guildId}`, senderKey = `guild-quest:task-sent-count:${await digest(`${guildId}\n${userId}`)}`;
+      const total = Number(await tx.get(countKey) || 0), sent = Number(await tx.get(senderKey) || 0);
+      if (total >= 2000 || sent >= 500) fail('This Guild task allowance is full.', 409);
+      const at = new Date().toISOString();
+      const task = { schema: GUILD_QUEST_TASK_SCHEMA, kind: 'creative-review', id, guildId, nodeId, senderUserId: userId,
+        recipientUserId, recipientLabel, questTitle, title, description, status: 'pending', revision: 1, createdAt: at, updatedAt: at, updatedBy: userId };
+      await save(tx, task); await tx.put(countKey, total + 1); await tx.put(senderKey, sent + 1);
+      return { ...packet(task), idempotent: false, created: true };
+    });
   }
   if (action === 'assign') {
     const requestId = identifier(input.requestId), recipientUserId = identifier(input.recipientUserId), publicationId = identifier(input.publicationId);
@@ -230,11 +271,16 @@ async function executeTaskAction(storage, member, action, input, authority) {
     if (!Number.isSafeInteger(expected) || expected < 1) fail('expectedRevision must be a positive integer.');
     if (!['in-progress', 'done', 'declined', 'cancelled'].includes(status)) fail('Choose a supported task status.');
     if (status === 'cancelled' ? task.senderUserId !== userId : task.recipientUserId !== userId) fail('Only the recipient may report progress; only the sender may cancel.', 403);
-    if (task.status === status && task.updatedBy === userId && [task.revision, task.revision - 1].includes(expected)) return { ...packet(task), idempotent: true };
+    const creative = task.kind === 'creative-review';
+    const feedback = typeof input.feedback === 'string' ? input.feedback.trim() : '';
+    if (creative && status === 'done' && (!feedback || feedback.length > 600)) fail('Write your feedback (up to 600 characters) before sending.');
+    if (task.status === status && task.updatedBy === userId && [task.revision, task.revision - 1].includes(expected) &&
+      (!creative || status !== 'done' || feedback === task.feedback?.text)) return { ...packet(task), idempotent: true };
     if (task.revision !== expected) fail('This task changed. Refresh before updating it.', 409);
-    const allowed = status === 'cancelled' ? ['pending', 'in-progress'] : status === 'in-progress' ? ['pending', 'done'] : status === 'done' ? ['in-progress'] : ['pending', 'in-progress'];
+    const allowed = status === 'cancelled' ? ['pending', 'in-progress'] : status === 'in-progress' ? (creative ? ['pending'] : ['pending', 'done']) : status === 'done' ? (creative ? ['pending', 'in-progress'] : ['in-progress']) : ['pending', 'in-progress'];
     if (!allowed.includes(task.status)) fail('This task cannot move to that status. Refresh to see its current progress.', 409);
     const next = { ...task, status, revision: task.revision + 1, updatedAt: new Date().toISOString(), updatedBy: userId };
+    if (creative && status === 'done') next.feedback = { text: feedback, authorUserId: userId, submittedAt: next.updatedAt };
     await save(tx, next, task.status); return { ...packet(next), idempotent: false };
   });
 }
