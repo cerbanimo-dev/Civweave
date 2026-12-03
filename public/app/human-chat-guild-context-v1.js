@@ -1,6 +1,6 @@
 (()=>{
 'use strict';
-const VERSION='1.0.2-human-chat-standalone-v2';
+const VERSION='1.0.3-human-chat-buddy-tray';
 if(globalThis.CivweaveHumanChatGuildContextV1?.version===VERSION)return;
 let extensionsStarted=false;
 let standaloneStarted=false;
