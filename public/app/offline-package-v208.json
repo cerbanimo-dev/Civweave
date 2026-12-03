@@ -313,9 +313,9 @@
   "maxDepth": 8,
   "preflight": {
     "revision": "campus-storage-budget-v281",
-    "estimatedBytes": 14316516,
+    "estimatedBytes": 14323097,
     "safetyBytes": 67108864,
-    "requiredFreeBytes": 81425380,
+    "requiredFreeBytes": 81431961,
     "candidateAssetCount": 995,
     "estimatedAssetCount": 995,
     "conservativeUpperBound": true

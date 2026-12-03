@@ -69,12 +69,16 @@ function validPublication(row,guildId=''){
 }
 function validTask(row,session,guildId=''){
   const id=value=>typeof value==='string'&&/^[A-Za-z0-9:_-]{1,180}$/.test(value);
-  return row?.schema==='civweave.guild-quest-task.v1'&&/^guild-task:[a-f0-9]{64}$/.test(row.id)&&id(row.guildId)&&id(row.nodeId)&&id(row.senderUserId)&&id(row.recipientUserId)&&[row.senderUserId,row.recipientUserId].includes(session.userId)&&(!guildId||row.guildId===guildId)&&/^guild-quest:[a-f0-9]{64}$/.test(row.publicationId)&&Number.isSafeInteger(row.revision)&&row.revision>0&&Number.isSafeInteger(row.sourceRevision)&&row.sourceRevision>0&&['pending','in-progress','done','declined','cancelled'].includes(row.status)&&typeof row.title==='string'&&row.title.length>0&&row.title.length<=2000&&typeof row.questTitle==='string'&&row.questTitle.length<=240&&Number.isFinite(Date.parse(row.updatedAt));
+  const source=row?.kind==='creative-review'
+    ? typeof row.description==='string'&&row.description.length>0&&row.description.length<=1200&&
+      (row.status==='done'?row.feedback?.authorUserId===row.recipientUserId&&typeof row.feedback.text==='string'&&row.feedback.text.length>0&&row.feedback.text.length<=600&&Number.isFinite(Date.parse(row.feedback.submittedAt)):row.feedback==null)
+    : /^guild-quest:[a-f0-9]{64}$/.test(row?.publicationId)&&Number.isSafeInteger(row?.sourceRevision)&&row.sourceRevision>0;
+  return source&&row?.schema==='civweave.guild-quest-task.v1'&&/^guild-task:[a-f0-9]{64}$/.test(row.id)&&id(row.guildId)&&id(row.nodeId)&&id(row.senderUserId)&&id(row.recipientUserId)&&[row.senderUserId,row.recipientUserId].includes(session.userId)&&(!guildId||row.guildId===guildId)&&Number.isSafeInteger(row.revision)&&row.revision>0&&['pending','in-progress','done','declined','cancelled'].includes(row.status)&&typeof row.title==='string'&&row.title.length>0&&row.title.length<=2000&&typeof row.questTitle==='string'&&row.questTitle.length<=240&&Number.isFinite(Date.parse(row.updatedAt));
 }
-async function request(guild,path,{method='GET',body=null,cursor=''}={}){
+async function request(guild,path,{method='GET',body=null,cursor='',creative=false}={}){
   const session=sessionForGuild(guild);if(!session)throw new Error('Log in to this Guild to view or submit its Quests.');
   if(navigator.onLine===false)throw new Error('Reconnect to load or send Guild work. Your local Quests remain on this device.');
-  const url=new URL(path,session.origin);url.searchParams.set('nodeId',session.nodeId);if(cursor)url.searchParams.set('cursor',clean(cursor,2000));
+  const url=new URL(path,session.origin);url.searchParams.set('nodeId',session.nodeId);if(cursor)url.searchParams.set('cursor',clean(cursor,2000));if(creative)url.searchParams.set('creative','1');
   const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),15000);
   try{
     const response=await fetch(url,{method,cache:'no-store',credentials:'omit',signal:controller.signal,headers:{accept:'application/json',authorization:`Bearer ${session.token}`,'x-civweave-node-id':session.nodeId,...(body?{'content-type':'application/json'}:{})},...(body?{body:JSON.stringify(body)}:{})});
@@ -85,6 +89,10 @@ async function request(guild,path,{method='GET',body=null,cursor=''}={}){
     if(path==='/api/node/quests'&&(payload.nodeId!==session.nodeId||!payload.guildId||!Array.isArray(payload.quests)||payload.quests.length>100||payload.quests.some(row=>!validPublication(row,payload.guildId)||row.status!=='published')))throw new Error('The Guild returned an invalid shared Quest board.');
     if(payload.publication&&!validPublication(payload.publication))throw new Error('The Guild returned an invalid Quest publication.');
     if(path==='/api/node/quests/tasks'&&method==='GET'&&(payload.nodeId!==session.nodeId||!payload.guildId||!Array.isArray(payload.tasks)||payload.tasks.length>100||payload.tasks.some(row=>!validTask(row,session,payload.guildId))))throw new Error('The Guild returned an invalid task list.');
+    if(path==='/api/node/quests/tasks/creative'&&method==='GET'){
+      if(payload.nodeId!==session.nodeId||payload.creativeReview!==1||!payload.guildId)throw new Error('This Guild server needs the creative review update. Nothing was sent.');
+      return payload;
+    }
     if(path.startsWith('/api/node/quests/tasks')&&!(path==='/api/node/quests/tasks'&&method==='GET')&&(!payload.guildId||payload.nodeId!==session.nodeId||!validTask(payload.task,session,payload.guildId)))throw new Error('The Guild did not confirm this task.');
     return payload;
   }catch(error){if(error.name==='AbortError')throw new Error('The Guild did not respond. Retry when it is available.');throw error}finally{clearTimeout(timeout)}
@@ -106,6 +114,15 @@ async function ownPublication(guild,quest,{guildId}={}){
   const bytes=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(`${guildId}\n${session.userId}\n${quest.id}`)),id='guild-quest:'+Array.from(new Uint8Array(bytes),byte=>byte.toString(16).padStart(2,'0')).join('');
   try{const packet=await request(guild,`/api/node/quests/${encodeURIComponent(id)}`),row=packet.publication;if(!row||row.id!==id||row.guildId!==guildId||row.authorUserId!==session.userId)throw new Error('The Guild returned a different author’s Quest.');return row}catch(error){if(error.status===404)return null;throw error}
 }
-const api=Object.freeze({version:VERSION,preview,read,sessionForGuild,ownPublication,restoreSelected:()=>sessionOwner()?.ensureSelected?.()||Promise.resolve(null),list:(guild,{cursor=''}={})=>request(guild,'/api/node/quests',{cursor}),publish,withdraw:(guild,publication)=>request(guild,`/api/node/quests/${encodeURIComponent(publication.id)}/withdraw`,{method:'POST',body:{expectedRevision:publication.revision}}),tasks:(guild,{cursor=''}={})=>request(guild,'/api/node/quests/tasks',{cursor}),assign:(guild,input)=>request(guild,'/api/node/quests/tasks',{method:'POST',body:{requestId:nodeIdentifier(input.requestId),publicationId:nodeIdentifier(input.publicationId),expectedPublicationRevision:input.expectedPublicationRevision,pathIndex:input.pathIndex,stepIndex:input.stepIndex,recipientUserId:nodeIdentifier(input.recipientUserId),recipientLabel:field(input.recipientLabel,60)}}),reportTask:(guild,task,status)=>request(guild,`/api/node/quests/tasks/${encodeURIComponent(task.id)}/progress`,{method:'POST',body:{status,expectedRevision:task.revision}})});
+const api=Object.freeze({version:VERSION,preview,read,sessionForGuild,ownPublication,restoreSelected:()=>sessionOwner()?.ensureSelected?.()||Promise.resolve(null),list:(guild,{cursor=''}={})=>request(guild,'/api/node/quests',{cursor}),publish,withdraw:(guild,publication)=>request(guild,`/api/node/quests/${encodeURIComponent(publication.id)}/withdraw`,{method:'POST',body:{expectedRevision:publication.revision}}),tasks:(guild,{cursor='',creative=false}={})=>request(guild,'/api/node/quests/tasks',{cursor,creative}),creativeCapability:guild=>request(guild,'/api/node/quests/tasks/creative'),async requestCreative(guild,input){
+  const session=sessionForGuild(guild),packet=await request(guild,'/api/node/quests/tasks/creative',{method:'POST',body:input}), task=packet.task;
+  if(task?.kind!=='creative-review'||task.senderUserId!==session?.userId||task.recipientUserId!==input.recipientUserId||task.title!==input.prompt||task.description!==input.excerpt||task.questTitle!==input.sceneTitle)throw new Error('The Guild did not confirm this exact request.');
+  return packet;
+}, async readTask(guild,id){
+  if(!/^guild-task:[a-f0-9]{64}$/.test(id))throw new Error('Invalid task.');
+  const packet=await request(guild,`/api/node/quests/tasks/${encodeURIComponent(id)}`);
+  if(packet.task.id!==id)throw new Error('The Guild returned a different request.');
+  return packet;
+},assign:(guild,input)=>request(guild,'/api/node/quests/tasks',{method:'POST',body:{requestId:nodeIdentifier(input.requestId),publicationId:nodeIdentifier(input.publicationId),expectedPublicationRevision:input.expectedPublicationRevision,pathIndex:input.pathIndex,stepIndex:input.stepIndex,recipientUserId:nodeIdentifier(input.recipientUserId),recipientLabel:field(input.recipientLabel,60)}}),reportTask:(guild,task,status,{feedback}={})=>request(guild,`/api/node/quests/tasks/${encodeURIComponent(task.id)}/progress`,{method:'POST',body:{status,expectedRevision:task.revision,...(feedback===undefined?{}:{feedback})}})});
 globalThis.CivweaveGuildQuestsV1=api;
 })();

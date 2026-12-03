@@ -261,3 +261,46 @@ test('ownership registry and both deployment adapters point to the single portab
   assert.match(await read('cloudflare/node-cloud/src/index.mjs'), /handleGuildQuestInternal\(request, this\)/);
   assert.match(await read('.github/workflows/deploy-staging-guild-server.yml'), /cloudflare\/mobile-guild-edge\/src\/guild-quest-publications-v1\.mjs/);
 });
+
+test('a private creative request is never public; only the invited member can return credited text', async () => {
+  const h = harness(), other = 'fictional-third-member';
+  h.members.add(other);
+  const creative = '/tasks/creative';
+  assert.equal((await h.call(creative)).data.creativeReview, 1);
+  const body = { requestId:'lantern-review', recipientUserId:reader, sceneTitle:'Lantern Tower',
+    excerpt:'A cloth hangs over the intact path.', prompt:'What should we show at the doorway?', recipientLabel:'Lantern player' };
+  assert.equal((await h.call(creative,{method:'POST',body:{...body,recipientUserId:'not-a-member'}})).status,404);
+  assert.equal((await h.call(creative,{method:'POST',body:{...body,excerpt:'x'.repeat(1201)}})).status,400);
+  const created = await h.call(creative,{method:'POST',body:{...body, privateManuscript:'not requested', senderUserId:other}});
+  assert.equal(created.status,201);
+  const task = created.data.task, path = '/tasks/'+encodeURIComponent(task.id);
+  assert.equal(task.senderUserId,author);
+  assert.equal(task.recipientUserId,reader);
+  assert.doesNotMatch(JSON.stringify(task),/privateManuscript|not requested/);
+  assert.deepEqual((await h.call('',{userId:reader})).data.quests,[]);
+  assert.deepEqual((await h.call('/tasks',{userId:reader})).data.tasks,[],'legacy client does not see new row type');
+  // Exercise both opt-in member listing and pagination on the real HTTP adapter.
+  const opted = async (userId, tail='') => {
+    const target = new Request('https://guild-worker.example.test/api/node/quests/tasks?nodeId=fictional-guild&creative=1'+tail,{
+      headers:{authorization:'Bearer '+session(userId),'x-civweave-node-id':'fictional-guild'},
+    });
+    return (await worker.fetch(target,h.env,{})).json();
+  };
+  assert.equal((await opted(reader)).tasks[0].id,task.id);
+  assert.deepEqual((await opted(other)).tasks,[]);
+  assert.equal((await opted(reader,'&limit=1')).nextCursor,null);
+  assert.equal((await h.call(path,{userId:other})).status,404);
+  assert.equal((await h.call(path,{userId:author,nodeId:'another-guild'})).status,404);
+  const reply={status:'done',expectedRevision:1,feedback:'Hang the cloth at eye level.',authorUserId:other};
+  assert.equal((await h.call(path+'/progress',{method:'POST',body:reply})).status,403);
+  assert.equal((await h.call(path+'/progress',{method:'POST',userId:reader,body:{...reply,feedback:' '}})).status,400);
+  const returned=await h.call(path+'/progress',{method:'POST',userId:reader,body:reply});
+  assert.equal(returned.status,200);
+  assert.equal(returned.data.task.feedback.authorUserId,reader);
+  assert.equal((await h.call(path)).data.task.feedback.text,reply.feedback);
+  assert.equal((await h.call(path+'/progress',{method:'POST',userId:reader,body:reply})).data.idempotent,true);
+  assert.equal((await h.call(path+'/progress',{method:'POST',userId:reader,body:{...reply,feedback:'Different'}})).status,409);
+  assert.equal((await h.call(creative,{method:'POST',body})).data.task.id,task.id);
+  assert.equal((await h.call(creative,{method:'POST',body:{...body,excerpt:'Different'}})).status,409);
+  assert.equal((await h.call(path+'/progress',{method:'POST',userId:reader,body:{status:'in-progress',expectedRevision:2}})).status,409);
+});

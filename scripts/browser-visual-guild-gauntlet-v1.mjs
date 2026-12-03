@@ -226,7 +226,7 @@ try{
       await p.getByRole('button',{name:/Next cue/}).click();
       assert.match(await p.locator('#room-text').textContent(),/Keep one lantern lit/);
       await noOverflow(p,'story rehearsal '+width);await snap(p,'story-rehearsal-'+width);
-      await p.getByRole('button',{name:'See the world'}).click();
+      await p.getByRole('button',{name:'Continue solo'}).click();
       assert.ok(await p.locator('#stage-map').evaluate(n=>n.childElementCount>0),'stage map needs world objects');
       await p.getByRole('button',{name:'Plan the film'}).click();
       const pending=p.waitForEvent('download');await p.getByRole('button',{name:/Film plan/}).click();

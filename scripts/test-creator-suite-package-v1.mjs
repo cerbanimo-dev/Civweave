@@ -37,13 +37,13 @@ assert.match(serviceWorker, /content-provenance-v1\.js/);
 assert.doesNotMatch(serviceWorker, /working-campus-v156|realm-console-v140|fellowfare-cabinet-v144|anarchadia-console-v139/);
 
 const storyCache = JSON.parse(serviceWorker.match(/const STORY_CORE=(\[[^;]+\]);/)?.[1]??'null');
-const storyAssets = ["/creator-suite/story.html","/creator-suite/story-path-v1.css","/creator-suite/story-path-v1.mjs","/creator-suite/story-path-core-v1.mjs"];
+const storyAssets = ["/creator-suite/story.html","/creator-suite/story-path-v1.css","/creator-suite/story-path-v1.mjs","/creator-suite/story-path-core-v1.mjs","/creator-suite/story-guild-guide-v1.mjs","/app/guild-quest-client-v1.js","/app/assets/generated/cerbanimo-icons/state-ready-build.png","/app/assets/generated/cerbanimo-icons/state-new-task.png","/app/assets/generated/cerbanimo-icons/state-completed.png"];
 assert.ok(Array.isArray(storyCache));
 for(const asset of [...storyAssets,...creator.sharedDependencies.filter(x=>x.includes('/worldweaver-'))]) {
   assert.ok(storyCache.includes(asset),'Story Path offline asset not cached: '+asset);
   assert.ok(creator.assets.includes(asset)||creator.sharedDependencies.includes(asset),'Story Path offline asset not packaged: '+asset);
 }
-assert.match(serviceWorker,/creator-suite-v16-story-path/);
+assert.match(serviceWorker,/creator-suite-v17-story-guild-guide/);
 assert.match(serviceWorker,/url\.pathname===['"]\/creator-suite\/story['"]/);
 
 console.log('Creator Suite package isolation contract passed');

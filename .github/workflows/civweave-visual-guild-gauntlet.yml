@@ -20,6 +20,7 @@ on:
       - 'public/creator-suite/story*'
       - 'public/app/commons-between*'
       - 'scripts/browser-visual-guild-gauntlet-v1.mjs'
+      - 'scripts/browser-story-guild-guide-v1.mjs'
       - 'scripts/browser-mobile-chat-buddies-v1.mjs'
       - 'scripts/test-guide-chat-reading-position-v1.mjs'
       - 'public/app/*chat*'
@@ -55,6 +56,7 @@ jobs:
       - name: Exercise picture-first routes with isolated Guild fixtures
         run: |
           node scripts/browser-visual-guild-gauntlet-v1.mjs
+          node scripts/browser-story-guild-guide-v1.mjs
           node scripts/browser-mobile-chat-buddies-v1.mjs
           node scripts/test-guide-chat-reading-position-v1.mjs
           node --test scripts/test-task-lane-organizer-v1.mjs

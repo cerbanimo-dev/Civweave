@@ -1,3 +1,4 @@
+import {installStoryGuildGuide} from './story-guild-guide-v1.mjs';
 import {createStoryPath,STORY_STATE,readStorySourceFile} from './story-path-core-v1.mjs';
 import {createWorldweaver} from '../app/shared/worldweaver-core-v1.mjs';
 import {createOpenSim3DPreview} from '../app/shared/worldweaver-3d-preview-v1.mjs';
@@ -13,7 +14,7 @@ const steps=[['source','Pages'],['draft','Script'],['mud','Play'],['world','Worl
 const key=STORY_STATE;
 const button=(label,fn,styles='')=>{const b=document.createElement('button');b.type='button';b.textContent=label;b.className=styles;b.addEventListener('click',fn);return b;};
 const say=message=>$('notice').textContent=message;
-let path,raw=null,fileRead=0,step='',room='door',cue=0,viewer,worldOwner,instance;
+let path,raw=null,fileRead=0,step='',room='door',cue=0,viewer,worldOwner,instance,guildGuide,solo=false;
 const id=()=>crypto.randomUUID();
 function setup(){
  raw=localStorage.getItem(key);
@@ -29,12 +30,15 @@ function updateForm(){
 function render(next,{focus=true,edit=false}={}){
  if(viewer){viewer.close();viewer=null;}
  step=next;
+ $('guild-guide').hidden=true;$('steps').hidden=false;$('studio-tools').hidden=false;
  const state=path.snapshot(),scene=path.selected(),has=Boolean(state.project),approved=scene?.status==='approved';
- const texts={source:has?'Saved':'Start',draft:approved?'Approved':has?'Draft':'Locked',mud:approved?'Open':'Locked',world:approved?'Open':'Locked',film:approved?'Open':'Locked'};
+ const canExplore=solo||guildGuide?.complete();
+ $('studio-advanced').hidden=!canExplore;
+ const texts={source:has?'Saved':'Start',draft:approved?'Approved':has?'Draft':'Locked',mud:approved?'Open':'Locked',world:approved&&canExplore?'Open':'Locked',film:approved&&canExplore?'Open':'Locked'};
  $('steps').replaceChildren(...steps.map(([kind,label])=>{
   const b=button(label,()=>render(kind),'step');
   b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+icon[kind]+'"/></svg><span>'+label+'</span><span class="stage-status">'+texts[kind]+'</span>';
-  b.disabled=kind==='draft'?!has:!['source','draft'].includes(kind)&&!approved;
+  b.disabled=kind==='draft'?!has:!['source','draft'].includes(kind)&&(!approved||['world','film'].includes(kind)&&!solo&&!guildGuide?.complete());
   if(next===kind)b.setAttribute('aria-current','step');
   b.dataset.done=(kind==='source'&&has)||(kind==='draft'&&approved);return b; }));
  for(const [kind] of steps)$(kind).hidden=kind!==next;
@@ -46,6 +50,7 @@ function render(next,{focus=true,edit=false}={}){
   $('draft-form').hidden=(!edit&&Boolean(scene));$('review').hidden=edit||!scene;
   $('screenplay').textContent=path.screenplay();$('approve').hidden=approved;$('revise').hidden=approved;
   $('script-exports').hidden=!approved;
+  $('guild-resume').hidden=!approved||!guildGuide?.canResume();
   if(!$('draft-form').hidden)updateForm();
  }
  if(next==='mud')showMUD();
@@ -67,10 +72,15 @@ function showMUD(){
  $('room-text').textContent=stage?(last?last.character.toUpperCase()+': '+last.text:sample.action):'The scene is just through the door.';
  const choices=stage?[button('← Backstage',()=>{room='door';showMUD();$('mud-actions').firstElementChild.focus();}),
   button(cue===sample.cues.length?'Replay cues':'Next cue →',()=>{
-   cue=cue===sample.cues.length?0:cue+1;showMUD();$('mud-actions').lastElementChild.focus();},'primary')]
+   const first=cue===0;cue=cue===sample.cues.length?0:cue+1;showMUD();
+   if(first&&!$('guild-start').hidden&&!guildGuide?.complete())$('guild-start').focus();else $('mud-actions').lastElementChild.focus();},'primary')]
   :[button('Enter stage →',()=>{room='stage';showMUD();$('mud-actions').lastElementChild.focus();},'primary')];
  $('mud-actions').replaceChildren(...choices);
  $('mud-status').textContent=stage?'Cue '+cue+' / '+sample.cues.length:'';
+ $('guild-start').hidden=!stage||cue<1;
+ $('world-next').textContent=solo||guildGuide?.complete()?'See the world':'Continue solo';
+ $('world-next').hidden=!stage;
+ $('mud-actions').lastElementChild.classList.toggle('primary',!stage||cue<1);
 }
 function readStage(){return JSON.parse(path.output('stage').body);}
 function showWorld(){
@@ -97,7 +107,12 @@ function download(kind){
 }
 try{
  setup();
- for(const [id,to] of [['play-next','mud'],['world-next','world'],['film-next','film']])$(id).addEventListener('click',()=>render(to));
+ guildGuide=installStoryGuildGuide({scene:()=>path.selected(),back:()=>render('mud'),solo:()=>{solo=true;render('world')},unlock:()=>{say('Guided Guild run complete. The studio tools are open.');render('world')}});
+ const toGuide=(resume=false)=>{for(const [kind] of steps)$(kind).hidden=true;$('steps').hidden=true;$('studio-tools').hidden=true;say('');guildGuide.start();if(resume)guildGuide.reconnect()};
+ $('guild-start').addEventListener('click',()=>toGuide());
+ $('guild-resume').addEventListener('click',()=>toGuide(true));
+ $('world-next').addEventListener('click',()=>{solo=true;render('world')});
+ for(const [id,to] of [['play-next','mud'],['film-next','film']])$(id).addEventListener('click',()=>render(to));
  $('source-file').addEventListener('change',async()=>{
    const pick=$('source-file'),file=pick.files?.[0],token=++fileRead,prior=$('manuscript').value;
    if(!file)return;
@@ -122,7 +137,7 @@ try{
  $('reset').addEventListener('click',()=>tryAction(()=>{
    if(!confirm('Clear this story from this browser? Existing downloads are kept.'))return;
    if(localStorage.getItem(key)!==raw)throw new Error('Another tab changed this story. Reload before clearing.');
-   localStorage.removeItem(key);setup();cue=0;room='door';say('Saved story cleared.');render('source');
+   localStorage.removeItem(key);setup();cue=0;room='door';solo=false;say('Saved story cleared.');render('source');
  }));
  const saved=path.snapshot().project;
  render(saved?'draft':'source',{focus:false});

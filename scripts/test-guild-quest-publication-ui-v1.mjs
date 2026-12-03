@@ -141,7 +141,7 @@ test('a shared step sends a private task that another member starts and reports 
     assert.equal(sender.requests.some(row=>row.options.method==='POST'),false,'opening the form cannot send');
     const field=sender.win.document.querySelector('[data-task-recipient]');field.value='fictional-second-member';field.dispatchEvent(new sender.win.Event('input',{bubbles:true}));
     await sender.click('[data-quest-action="send-task"]');
-    assert.match(sender.win.document.querySelector('[data-guild-tasks]').textContent,/Inspect the fictional joint/);
+    await waitForText(sender,'[data-guild-tasks]',/Inspect the fictional joint/);
     const post=sender.requests.find(row=>row.options.method==='POST');assert.equal(post.url.pathname,'/api/node/quests/tasks');
     assert.doesNotMatch(post.options.body,/private original wish|private conversation|private proof/);
     recipient=await browser({service,userId:'fictional-second-member',drafts:[],nodeId:'fictional-starter-b',startupQuery:'?tasks=1'});
@@ -149,10 +149,10 @@ test('a shared step sends a private task that another member starts and reports 
     assert.match(recipient.win.document.querySelector('[data-guild-tasks]').textContent,/Inspect the fictional joint/);
     await recipient.click('[data-task-status="in-progress"]');
     await sender.click('[data-quest-action="refresh-tasks"]');
-    assert.match(sender.win.document.querySelector('[data-guild-tasks]').textContent,/In progress/);
+    await waitForText(sender,'[data-guild-tasks]',/In progress/);
     await recipient.click('[data-task-status="done"]');
     await sender.click('[data-quest-action="refresh-tasks"]');
-    assert.match(sender.win.document.querySelector('[data-guild-tasks]').textContent,/Reported done/);
+    await waitForText(sender,'[data-guild-tasks]',/Reported done/);
     other=await browser({service,userId:'fictional-third-member',drafts:[]});
     assert.doesNotMatch(other.win.document.querySelector('[data-guild-tasks]').textContent,/Inspect the fictional joint/);
     assert.equal(JSON.parse(recipient.win.localStorage.getItem('civweave.intentions.v127')).length,0);

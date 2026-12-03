@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#171425"><title>Story Path · Civweave</title><link rel="stylesheet" href="./story-path-v1.css"><script type="module" src="./story-path-v1.mjs"></script></head>
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#171425"><title>Story Path · Civweave</title><link rel="stylesheet" href="./story-path-v1.css"><script defer src="/app/host-node-session-v1.js"></script><script defer src="/app/guild-quest-client-v1.js"></script><script type="module" src="./story-path-v1.mjs"></script></head>
 <body>
 <main>
 <header><a href="./">‹ Creator Suite</a><p class="kicker">CIVWEAVE • CREATOR SUITE</p><h1>Story Path</h1><p>Write a scene. Then walk into it.</p></header>
@@ -18,10 +18,42 @@
 <details><summary>Read your source</summary><p class="preserve" id="source-preview"></p></details>
 <form id="draft-form"><p>Start with a local draft. Change anything before review.</p><label>Scene title <input id="scene-title" required maxlength="140"></label><label>Setting <input id="setting" required maxlength="100"></label><label>Action <textarea id="action" required maxlength="1100" rows="3"></textarea></label><label>Script lines (SPEAKER: words) <textarea id="lines" required maxlength="16000" rows="6"></textarea></label><button class="primary">Review draft</button></form>
 <div id="review" hidden><pre id="screenplay" aria-label="Screenplay preview"></pre><div class="actions"><button id="approve" class="primary">Approve scene</button><button id="revise">Edit draft</button></div></div>
-<div id="script-exports" class="actions" hidden><button data-download="screenplay">↓ Screenplay</button><button data-download="captions">↓ Captions</button><button id="play-next" class="primary">Walk the scene</button></div></section>
-<section id="mud" aria-labelledby="mud-title" hidden><h2 id="mud-title" tabindex="-1">Walk the scene</h2><p>A playable text rehearsal using your approved scene.</p><pre class="mud" id="mud-hud" aria-hidden="true"></pre><h3 id="room-title"></h3><p id="room-text" aria-live="polite"></p><div id="mud-actions" class="actions"></div><p id="mud-status" role="status"></p><button id="world-next" class="primary">See the world</button></section>
+<div id="script-exports" class="actions" hidden><button data-download="screenplay">↓ Screenplay</button><button data-download="captions">↓ Captions</button><button id="play-next" class="primary">Walk the scene</button><button id="guild-resume" type="button" hidden>✉ Check Guild request</button></div></section>
+<section id="mud" aria-labelledby="mud-title" hidden><h2 id="mud-title" tabindex="-1">Walk the scene</h2><p>A playable text rehearsal using your approved scene.</p><pre class="mud" id="mud-hud" aria-hidden="true"></pre><h3 id="room-title"></h3><p id="room-text" aria-live="polite"></p><div id="mud-actions" class="actions"></div><p id="mud-status" role="status"></p><div class="actions"><button id="guild-start" class="primary" hidden>✉ Ask my Guild</button><button id="world-next" type="button">See the world</button></div></section>
 <section id="world" aria-labelledby="world-title" hidden><h2 id="world-title" tabindex="-1">World preview</h2><p>Explore your scene’s stage and its stand-ins. Solo preview, not a shared world.</p><figure><canvas id="stage-view" aria-label="3D stage preview"></canvas><figcaption id="world-status"></figcaption></figure><div id="stage-map"></div><div class="actions"><button data-download="stage">↓ Stage file</button><button id="film-next" class="primary">Plan the film</button></div></section>
 <section id="film" aria-labelledby="film-title" hidden><h2 id="film-title" tabindex="-1">Film handoff</h2><p>Take your scene, captions and timed edit plan to production. The movie still needs footage, voices and rendering.</p><ul id="film-plan"></ul><div class="actions"><button data-download="film" class="primary">↓ Film plan</button><button data-download="captions">↓ Captions</button></div></section>
-<details class="tools"><summary>Studio tools</summary><p><a href="/app/tools/worldweaver-performance-lab.html">Advanced Stage / Film Studio</a> · <a href="/app/?manage=1#mobile-guild-create">Guild setup</a></p><p>Drafts are private to this browser profile. Exports contain the approved scene; they are not shared or published automatically.</p><button id="reset" hidden>Clear saved story</button></details>
+<section id="guild-guide" class="guild-guide" aria-labelledby="guild-guide-title" hidden>
+ <div class="guide-heading"><img id="guild-guide-picture" width="74" height="74" alt=""><div><p class="kicker" id="guild-guide-step"></p><h2 id="guild-guide-title" tabindex="-1"></h2></div></div>
+ <ol id="guild-guide-progress" aria-label="Guild guide progress"></ol>
+ <p id="guild-guide-status" role="status"></p>
+ <div data-guide-stage="connect" hidden><p id="guild-selected"></p><div class="guide-actions"><button id="guild-guide-connect" class="primary">Continue →</button><a id="guild-login-link" href="/app/?manage=1#mobile-guild-create" target="_blank" rel="noopener" hidden>Open Guild setup in a new tab</a></div></div>
+ <div data-guide-stage="edit" hidden>
+  <form id="guild-request-form">
+   <label>Member ID <input id="guild-recipient" required maxlength="180" autocomplete="off" autocapitalize="none" spellcheck="false"></label>
+   <small>Ask them to copy their ID from Guild tasks → Share my member ID.</small>
+   <label>Name to remember (optional) <input id="guild-recipient-label" maxlength="60" autocomplete="off"></label>
+   <label>Excerpt to share <textarea id="guild-excerpt" required maxlength="1200" rows="3"></textarea></label>
+   <label>One feedback question <input id="guild-prompt" required maxlength="280"></label>
+   <button class="primary">Review request →</button>
+  </form>
+ </div>
+ <div data-guide-stage="review" hidden>
+  <dl class="guide-review"><div><dt>Who can open it</dt><dd>You and <span id="guild-review-recipient"></span></dd></div><div><dt>Guild</dt><dd id="guild-review-scope"></dd></div></dl>
+  <blockquote id="guild-review-content" class="preserve"></blockquote>
+  <p id="guild-review-question"></p>
+  <p class="guide-small">Feedback only. Nothing is published or sent to AI. This excerpt is stored on your Guild’s server.</p>
+  <div class="guide-actions"><button id="guild-send" type="button" class="primary">Send request</button><button id="guild-review-back" type="button">← Edit</button></div>
+ </div>
+ <div data-guide-stage="wait" hidden>
+  <p id="guild-wait-note"></p>
+  <div class="guide-actions"><button id="guild-check" type="button" class="primary">↻ Check for feedback</button><button id="guild-retry-draft" type="button" hidden>Reopen draft</button><button id="guild-start-over" type="button" hidden>New request</button></div>
+ </div>
+ <div data-guide-stage="reply" hidden>
+  <blockquote id="guild-return-text" class="preserve"></blockquote><p id="guild-return-author" class="guide-small"></p>
+  <button id="guild-read-done" type="button" class="primary">✓ Finish guided run</button>
+ </div>
+ <div class="guide-exits"><button id="guild-guide-back" type="button" data-guide-exit>← Scene</button><button id="guild-guide-solo" type="button" data-guide-exit>Continue solo</button></div>
+</section>
+<details class="tools" id="studio-tools"><summary>Studio tools</summary><p id="studio-advanced"><a href="/app/tools/worldweaver-performance-lab.html">Advanced Stage / Film Studio</a> · <a href="/app/?manage=1#mobile-guild-create">Guild setup</a></p><p>Drafts are private to this browser profile. Exports contain the approved scene; they are not shared or published automatically.</p><button id="reset" hidden>Clear saved story</button></details>
 </main>
 </body></html>
