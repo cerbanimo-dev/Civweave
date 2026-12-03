@@ -2,7 +2,7 @@
 'use strict';
 const VERSION='1.0.158-local-chat-owner-v303-submit-only',REVISION='live-thread-render-v351',SYSTEMS=['civweave','living-school','cerbanimo','fellowfare','anarchadia'],GUIDE={civweave:['Weaveling','central mirror and orchestrator'],'living-school':['Moss','learning guide'],cerbanimo:['Kamiya','questwright and skilled-work guide'],fellowfare:['Rook','quartermaster and exchange guide'],anarchadia:['Merlin','civic and automation guide']};
 if(globalThis.CivweaveLocalChatOwnerV295?.version===VERSION&&globalThis.CivweaveLocalChatOwnerV295?.revision===REVISION&&globalThis.CivweaveLocalChatOwnerV295?.generativePrewarmDisabled===true&&globalThis.CivweaveLocalChatOwnerV295?.serverAutoFailover===true)return;
-const PROFILE_KEY='civweave-model-profiles-v1',UNIVERSAL_AI_KEY='civweave.universal-ai.v127',SERVER_ROUTER='/app/server-ai-router-v301.js?v=1.0.125-guild-scope-cancellation';
+const PROFILE_KEY='civweave-model-profiles-v1',UNIVERSAL_AI_KEY='civweave.universal-ai.v127',SERVER_ROUTER='/app/server-ai-router-v301.js?v=1.0.126-guild-chat-private-question';
 const clean=(v,n=12000)=>String(v??'').trim().slice(0,n),now=()=>new Date().toISOString(),uid=p=>`${p}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2,7)}`,queues=new Map(),running=new Set(),api=()=>globalThis.CivweaveRealmSessionIntegrityV237,runtime=()=>globalThis.CivweaveLocalChatRuntimeV295;
 let renderQueued=false,renderSystem='',serverRouterPromise=null;
 function parse(v,d){try{return JSON.parse(v)??d}catch{return d}}

@@ -22,7 +22,7 @@ const VALUE_MODEL=[
   ['/app/civweave-basic-value-systems-v1.js?v=1.2.0-explicit-subject-review',()=>globalThis.CivweaveBasicValueSystemsV1?.explicitSubjectDemand===true]
 ];
 const FAST_RUNTIME=['/app/fast-interactive-runtime-v192.js?v=1.0.118-http-stream',()=>globalThis.CivweaveFastInteractiveV192];
-const SERVER_AI_ROUTER=['/app/server-ai-router-v301.js?v=1.0.125-guild-scope-cancellation',()=>globalThis.CivweaveServerAIRouterV301?.status?.().registered===true];
+const SERVER_AI_ROUTER=['/app/server-ai-router-v301.js?v=1.0.126-guild-chat-private-question',()=>globalThis.CivweaveServerAIRouterV301?.status?.().registered===true];
 const RESPONSE_ROUTER=['/app/minilm-response-router-v347.js?v=1.3.2-bounded-classification',()=>globalThis.CivweaveResponseRouterV347];
 const LOCAL_BOOTSTRAP=['/app/local-ai/bootstrap-v266.js?v=1.0.132-structured-transport-readiness',()=>globalThis.CivweaveLocalAIBootstrapV266];
 const LOCAL_CHAT_RUNTIME=['/app/local-chat-runtime-v295.js?v=1.0.134-cancellable-structured-generation',()=>typeof globalThis.CivweaveLocalChatRuntimeV295?.generate==='function'&&globalThis.CivweaveLocalChatRuntimeV295?.abortSignalGeneration===true];

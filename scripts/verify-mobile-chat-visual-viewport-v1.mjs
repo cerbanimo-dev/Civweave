@@ -68,9 +68,9 @@ for(const required of [
   '>.cw295-saved-chats',
   '[data-persistent-form]',
   'grid-template-columns:minmax(0,1fr) 86px!important',
-  'grid-template-rows:38px 38px!important',
+  'grid-template-rows:44px 44px!important',
   'grid-row:1 / span 2!important',
-  'height:84px!important',
+  'height:94px!important',
   '[data-voice]{grid-row:1!important}',
   '[data-send]{grid-row:2!important}',
   'html[data-civweave-mobile-ai-hardening="v302"]'

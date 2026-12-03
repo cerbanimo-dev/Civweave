@@ -1,7 +1,7 @@
 (()=>{
 'use strict';
 
-const VERSION='1.0.2-mobile-chat-visual-viewport-v1-stacked-compact-composer';
+const VERSION='1.0.3-mobile-chat-visual-viewport-v1-buddy-composer';
 const ROOT_ID='cw-persistent-guide-chat-v215';
 const STYLE_ID='cw-mobile-chat-visual-viewport-v1-style';
 if(globalThis.CivweaveMobileChatVisualViewportV1?.version===VERSION)return;
@@ -70,6 +70,15 @@ html body #${ROOT_ID}:not([hidden]):not(.is-minimized){
   align-items:stretch!important;
   contain:layout paint style!important;
 }
+html[data-civweave-mobile-ai-hardening="v302"] body #${ROOT_ID}[data-buddy-chat]:not([hidden]):not(.is-minimized)>header,
+html body #${ROOT_ID}[data-buddy-chat]:not([hidden]):not(.is-minimized)>header{
+  display:flex!important;
+  align-items:center!important;
+  padding:calc(4px + env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) 4px max(8px,env(safe-area-inset-left))!important;
+}
+html body #${ROOT_ID}[data-buddy-chat]:not([hidden]):not(.is-minimized)>header [data-close]{
+  flex:0 0 44px!important; width:44px!important; height:44px!important; order:20!important;
+}
 html body #${ROOT_ID}:not([hidden]):not(.is-minimized)>header,
 html body #${ROOT_ID}:not([hidden]):not(.is-minimized)>.cw242-window-switcher,
 html body #${ROOT_ID}:not([hidden]):not(.is-minimized)>.cw350-context,
@@ -95,8 +104,8 @@ html body #${ROOT_ID}:not([hidden]):not(.is-minimized) [data-persistent-form]{
   z-index:2!important;
   display:grid!important;
   grid-template-columns:minmax(0,1fr) 86px!important;
-  grid-template-rows:38px 38px!important;
-  gap:8px!important;
+  grid-template-rows:44px 44px!important;
+  gap:6px!important;
   align-items:stretch!important;
   flex:none!important;
   min-height:0!important;
@@ -106,18 +115,18 @@ html body #${ROOT_ID}:not([hidden]):not(.is-minimized) [data-persistent-form]{
 html body #${ROOT_ID}:not([hidden]):not(.is-minimized) [data-persistent-form] textarea{
   grid-column:1!important;
   grid-row:1 / span 2!important;
-  height:84px!important;
-  min-height:84px!important;
-  max-height:84px!important;
+  height:94px!important;
+  min-height:94px!important;
+  max-height:94px!important;
 }
 html body #${ROOT_ID}:not([hidden]):not(.is-minimized) [data-persistent-form] [data-voice],
 html body #${ROOT_ID}:not([hidden]):not(.is-minimized) [data-persistent-form] [data-send]{
   grid-column:2!important;
   width:100%!important;
   min-width:0!important;
-  height:38px!important;
-  min-height:38px!important;
-  max-height:38px!important;
+  height:44px!important;
+  min-height:44px!important;
+  max-height:44px!important;
   padding-top:0!important;
   padding-bottom:0!important;
 }

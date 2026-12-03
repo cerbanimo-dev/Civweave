@@ -3,7 +3,7 @@
 
 const VERSION='1.2.2-guide-forward-failure-hardening-v1-http-capabilities';
 const SYSTEMS=['civweave','living-school','cerbanimo','fellowfare','anarchadia'];
-const SERVER_ROUTER='/app/server-ai-router-v301.js?v=1.0.125-guild-scope-cancellation';
+const SERVER_ROUTER='/app/server-ai-router-v301.js?v=1.0.126-guild-chat-private-question';
 const LOCAL_ROUTES=new Set(['downloaded-local','device-local']);
 const REPAIRABLE_PROVIDERS=new Set(['deterministic','deterministic-local','local-contract','guild-handoff-ready']);
 let serverRouterPromise=null,patchedAssistant=null,clickBound=false,threadBound=false,submitBound=false,installTimer=0;

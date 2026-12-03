@@ -1,6 +1,6 @@
 (()=>{
 'use strict';
-const VERSION='1.0.125-server-ai-router-v301-guild-scope-cancellation';
+const VERSION='1.0.126-server-ai-router-v301-guild-chat-private-question';
 const MIDDLEWARE_ID='server-auto-v301';
 const MARKET_SESSION_KEY='civweave.node-ai-marketplace.sessions.v1';
 const CAPACITY_SESSION_KEY='civweave.host-capacity.sessions.v1';
@@ -302,7 +302,7 @@ async function cloudflare(request,trace){
   if(!generateUrl)headers['x-civweave-node-id']=session.nodeId;
   let response,body;
   try{
-    ({response,body}=await fetchJsonWithTimeout(endpointUrl,{method:'POST',headers,signal:request.signal,body:JSON.stringify({...payload,allowLifetimeCredits:!starlingCloud&&(request.allowLifetimeCredits===true||request?.config?.allowLifetimeCredits===true)})},requestTimeoutMs(request),{code:'SERVER_AI_CLOUDFLARE_TIMEOUT',label:'Cloudflare Workers AI'}));
+    ({response,body}=await fetchJsonWithTimeout(endpointUrl,{method:'POST',...(request?.config?.guildNodeId?{redirect:'error'}:{}),headers,signal:request.signal,body:JSON.stringify({...payload,allowLifetimeCredits:!starlingCloud&&(request.allowLifetimeCredits===true||request?.config?.allowLifetimeCredits===true)})},requestTimeoutMs(request),{code:'SERVER_AI_CLOUDFLARE_TIMEOUT',label:'Cloudflare Workers AI'}));
   }catch(error){
     trace.push({route:'cloudflare-workers-ai',status:'failed',nodeId:session.nodeId,source:session.source||'capacity-session',model:payload.model,code:clean(error?.code,160)||null,reason:clean(error?.message||error,1000)});
     throw error;
@@ -378,5 +378,5 @@ function register(){
 }
 function status(){const mobile=mobileGuildCapacitySession(),telemetry=guildTelemetry(mobile?.guildId||mobile?.nodeId||'');return{version:VERSION,registered,selectedRoute:selectedRoute({}),routeMode:routeMode({}),acceptedRoutes:[ROUTE,...WORKERS_AI_ROUTES],directWorkersAi:true,marketSessions:Object.keys(marketSessions()).length,capacitySessions:Object.keys(capacitySessions()).length,mobileGuildCapacity:Boolean(mobile),mobileGuildCapacitySource:mobile?.source||null,guildTelemetry:telemetry,defaultWorkersAiModel:DEFAULT_WORKERS_AI_MODEL,cloudflareRequestTimeoutMs:CLOUDFLARE_REQUEST_TIMEOUT_MS,maxExplicitRequestTimeoutMs:MAX_EXPLICIT_REQUEST_TIMEOUT_MS,order:['device-local','server-local','guild-owned-cloudflare','cloudflare-workers-ai'],guildOnly:true}}
 addEventListener('civweave:runtime-spine-ready',register);addEventListener('civweave:model-runtime-ready',register);addEventListener('civweave:local-model-bridge-installed',register);addEventListener('civweave:mobile-guild-attached',register);addEventListener('civweave:mobile-guild-fabric-refreshed',register);addEventListener('pageshow',register);register();
-globalThis.CivweaveServerAIRouterV301=Object.freeze({version:VERSION,route:ROUTE,workersAiRoutes:Object.freeze([...WORKERS_AI_ROUTES]),register,status,selectedRoute,routeMode,isServerAuto,isDirectWorkersAI,handle,mobileGuildCapacitySession,guildTelemetry,workersAiModel,modelEvent,defaultWorkersAiModel:DEFAULT_WORKERS_AI_MODEL,cloudflareRequestTimeoutMs:CLOUDFLARE_REQUEST_TIMEOUT_MS,maxExplicitRequestTimeoutMs:MAX_EXPLICIT_REQUEST_TIMEOUT_MS,order:Object.freeze(['device-local','server-local','guild-owned-cloudflare','cloudflare-workers-ai']),directWorkersAi:true,guildOnly:true});
+globalThis.CivweaveServerAIRouterV301=Object.freeze({version:VERSION,route:ROUTE,workersAiRoutes:Object.freeze([...WORKERS_AI_ROUTES]),register,status,scopedGuildRedirectsBlocked:true,selectedRoute,routeMode,isServerAuto,isDirectWorkersAI,handle,mobileGuildCapacitySession,guildTelemetry,workersAiModel,modelEvent,defaultWorkersAiModel:DEFAULT_WORKERS_AI_MODEL,cloudflareRequestTimeoutMs:CLOUDFLARE_REQUEST_TIMEOUT_MS,maxExplicitRequestTimeoutMs:MAX_EXPLICIT_REQUEST_TIMEOUT_MS,order:Object.freeze(['device-local','server-local','guild-owned-cloudflare','cloudflare-workers-ai']),directWorkersAi:true,guildOnly:true});
 })();
