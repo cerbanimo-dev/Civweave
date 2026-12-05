@@ -47,7 +47,7 @@ assert.ok(shellAssetsRevision,'The shell asset owner must declare its current re
 for(const source of [worker,workerSource])assert.ok(source.includes(`importScripts('/service-worker-shell-assets-v1.js?v=${shellAssetsRevision}');`),'The generated worker and its builder must load the current shell asset owner that includes Clear Signal.');
 
 for (const source of [campus, installed]) {
-  assert.match(source, /href="\/app\/clear-signal-v1\.html"/);
-  assert.match(source, /aria-label="Open Clear Signal grounding tools"/);
+  assert.doesNotMatch(source, /href="\/app\/clear-signal-v1\.html"/, 'Guild launch and management must not promote the optional grounding tool.');
+  assert.doesNotMatch(source, /aria-label="Open Clear Signal grounding tools"/);
 }
-console.log('Clear Signal: safe manual offline caching, app shell precache, offline manifest and campus links PASS');
+console.log('Clear Signal: safe manual offline caching, app shell precache, offline manifest and no default campus promotion PASS');

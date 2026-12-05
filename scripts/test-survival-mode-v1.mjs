@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
+import vm from 'node:vm';
 import {planAssessment,normalizeReferenceCards,buildReferenceQuery,buildFieldPacket,verificationChecklist,normalizeLocalVisionResult,buildVisionLookupDraft} from '../public/app/survival/survival-mode.mjs';
 
 test('unassessed conditions are unknown, never declared safe',()=>{
@@ -56,12 +57,17 @@ test('reference search terms are based on user reports, not image inference',()=
   assert.match(buildReferenceQuery({concerns:['plant'],photoAttached:true}),/plant|botan/i);
   assert.match(buildReferenceQuery({concerns:['pipe']}),/plumb|water/i);
 });
-test('active entry exposes Survival Mode and keeps it in offline package',async()=>{
+test('Survival Mode remains an explicit optional capability and offline resource without a default Guild shortcut',async()=>{
   const read=async path=>readFile(new URL('../'+path,import.meta.url),'utf8');
   const actions=await read('public/app/persistent-shell-actions-v1.js');
   const pack=JSON.parse(await read('public/app/offline-package-v208.json'));
   const ownership=JSON.parse(await read('config/system-ownership.json'));
-  assert.match(actions,/data-cw-persistent-action="survival"/);
+  assert.doesNotMatch(actions,/data-cw-persistent-action="survival"/,'The default Guild dock must stay focused on Guild management.');
+  const opened=[],context={document:{readyState:'loading',addEventListener(){}},location:{assign:path=>opened.push(path)},addEventListener(){},MutationObserver:class{observe(){}disconnect(){}}};
+  vm.runInNewContext(actions,context,{filename:'persistent-shell-actions-v1.js'});
+  assert.deepEqual(opened,[],'Loading the shared action owner must not launch Survival Mode.');
+  assert.equal(context.CivweavePersistentShellActionsV1.openSurvival(),true);
+  assert.deepEqual(opened,['/app/survival/index.html'],'An explicit request must still delegate to the existing Survival Mode page.');
   assert.ok(pack.seeds.includes('/app/survival/index.html'));
   assert.ok(pack.assets.includes('/app/survival/app.mjs'));
   assert.equal(ownership.systems['survival-assessment']?.owner,'public/app/survival/survival-mode.mjs');

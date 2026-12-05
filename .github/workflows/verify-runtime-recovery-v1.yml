@@ -1,9 +1,9 @@
 name: Runtime recovery contracts
 on:
   push:
-    paths: ['public/app/**', 'scripts/test-runtime-recovery-v1.mjs', '.github/workflows/verify-runtime-recovery-v1.yml']
+    paths: ['public/app/**', 'scripts/test-runtime-recovery-v1.mjs', 'package.json', 'package-lock.json', '.github/workflows/verify-runtime-recovery-v1.yml']
   pull_request:
-    paths: ['public/app/**', 'scripts/test-runtime-recovery-v1.mjs', '.github/workflows/verify-runtime-recovery-v1.yml']
+    paths: ['public/app/**', 'scripts/test-runtime-recovery-v1.mjs', 'package.json', 'package-lock.json', '.github/workflows/verify-runtime-recovery-v1.yml']
 jobs:
   recovery:
     runs-on: ubuntu-latest
@@ -12,6 +12,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+          cache: npm
+      - run: npm ci --ignore-scripts
       - run: node --test scripts/test-runtime-recovery-v1.mjs
       - run: node scripts/verify-local-selection-authority-v1.mjs
       - run: node scripts/verify-settings-open-inert-v321.mjs

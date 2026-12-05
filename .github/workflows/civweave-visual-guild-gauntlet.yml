@@ -47,7 +47,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     env:
-      CIVWEAVE_VISUAL_SCREENSHOTS: ${{ runner.temp }}/civweave-guild-workflows
+      CIVWEAVE_VISUAL_SCREENSHOTS: ${{ github.workspace }}/guild-workflow-screenshots
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
