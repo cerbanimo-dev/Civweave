@@ -1,7 +1,7 @@
 (()=>{
 'use strict';
 
-const VERSION='1.0.7-map-focus-review';
+const VERSION='1.0.8-exact-task-step';
 const REVISION='shared-review-surface-v234';
 const STYLE_ID='cw-shared-review-style-v234';
 const SURFACE_ID='cw-shared-review-surface-v234';
@@ -102,7 +102,9 @@ function mapRealm(path){
 }
 function questPathwayMarkup(plan){return globalThis.CivweaveQuestPathwayMapV1?.render?.(plan,{actions:['inspect','edit','open-native','submit-guild'],scope:'Saved Quest · private on this device'})||'<p class="cwsr234-warning">The Quest map is unavailable. Full saved path details are below.</p>'}
 function focusPath(surface,detail){
-  const target=detail.governance?surface?.querySelector('[data-review-governance]'):surface?.querySelector(`[data-review-path="${detail.pathIndex}"]`);
+  const path=detail.governance?surface?.querySelector('[data-review-governance]'):surface?.querySelector(`[data-review-path="${detail.pathIndex}"]`);
+  const target=!detail.governance&&Number.isInteger(detail.stepIndex)?path?.querySelector(`[data-review-step="${detail.stepIndex}"]`):path;
+  if(target)target.dataset.selectedTask='true';
   target?.focus({preventScroll:true});target?.scrollIntoView?.({block:'nearest',behavior:'auto'});return Boolean(target);
 }
 function navigateMap(system,options){
@@ -112,11 +114,22 @@ function navigateMap(system,options){
   if(!options.nativePage&&globalThis.CivweaveSystemRoutesV227?.navigate)return globalThis.CivweaveSystemRoutesV227.navigate(system,options);
   const target=new URL('/app/persistent-system-shell-v1.html',location.origin);target.searchParams.set('system',system);target.searchParams.set('installed','1');for(const [key,value]of Object.entries(options))if(value)target.searchParams.set(key,String(value));location.assign(target.href);return true;
 }
+function selectTaskContext(plan,detail){
+  const order=globalThis.CivweaveQuestPathwayMapV1?.taskOrder?.(plan,{pathIndex:detail.pathIndex,stepIndex:detail.stepIndex??null});if(!order)return;
+  let owner=globalThis.CivweaveFamilyNavigationV178;
+  try{if(parent!==globalThis&&parent.location.origin===location.origin&&parent.document.getElementById('cw-persistent-system-stage')?.contentWindow===globalThis)owner=parent.CivweaveFamilyNavigationV178}catch{}
+  owner?.setTaskContext?.({kind:'quest',id:plan.id,systems:order.systems,paths:order.paths,weave:plan.id,path:order.pathId});
+}
 function handleMapAction(detail={},options={}){
   const id=String(detail.questId||'');if(!id||id.length>180)return false;const item=findPlanItem(id),plan=item?.plan;if(!plan)return false;
   const path=Number.isInteger(detail.pathIndex)?plan.paths?.[detail.pathIndex]:null;
   if(['inspect','open-native'].includes(detail.action)&&!detail.governance&&(!path||String(path.id||'')!==String(detail.pathId||'')))return false;
-  if(detail.action==='inspect')return focusPath(openPlan(item.id||plan.id,{source:options.source}),detail);
+  if(['inspect','open-native'].includes(detail.action)&&!detail.governance&&detail.stepIndex!=null){
+    if(!Number.isInteger(detail.stepIndex)||detail.stepIndex<0)return false;
+    const step=pathSteps(path)[detail.stepIndex];
+    if(step==null||!stepTitle(step)||String(typeof step==='object'?step.id||step.taskId||'':'')!==String(detail.stepId||''))return false;
+  }
+  if(detail.action==='inspect'){const opened=focusPath(openPlan(item.id||plan.id,{source:options.source}),detail);if(opened&&!detail.governance)selectTaskContext({...plan,state:item.state||plan.state},detail);return opened}
   if(detail.action==='edit'){
     const surface=openPlan(item.id||plan.id,{source:options.source}),section=surface?.querySelector('.cwsr234-change-request'),input=section?.querySelector('[name="revisionNote"]');if(section)section.open=true;input?.focus();input?.scrollIntoView?.({block:'nearest',behavior:'auto'});return Boolean(input);
   }
@@ -126,6 +139,7 @@ function handleMapAction(detail={},options={}){
     const evaluator=globalThis.CivweaveQuestPathwayMapV1?.canOpenPath;
     if(typeof evaluator==='function'){try{if(evaluator(plan,path.id)!==true)return false}catch{return false}}
     else if((Array.isArray(plan.paths)?plan.paths:[]).some(record=>[record,...(Array.isArray(record.steps)?record.steps:[])].some(node=>node&&typeof node==='object'&&['dependsOn','dependencies','dependencyIds'].some(key=>Object.hasOwn(node,key)))))return false;
+    selectTaskContext({...plan,state:item.state||plan.state},detail);
     return navigateMap(system,{...(system==='anarchadia'?{nativePage:'workbench',nativeRoute:'overview'}:{}),weave:plan.id,path:path.id,source:'quest-pathway-map'});
   }
   return false;
@@ -193,7 +207,7 @@ function renderPlan(item,source=null){
     <div class="cwsr234-summary">${plan.wish?`<p><strong>Quest goal:</strong> ${esc(plan.wish)}</p>`:''}${plan.outcome?`<p>${esc(plan.outcome)}</p>`:''}</div>
     ${planReviewScene(item)}
     <details class="cwsr234-change-request"><summary>Request changes to this plan</summary><form data-review-revision-form><label for="cwsr234-revision-note">What needs to change?</label><textarea id="cwsr234-revision-note" name="revisionNote" required maxlength="2000" rows="3">${esc(plan.reviewDecision?.decision==='revision'?clean(plan.reviewDecision.note,2000):'')}</textarea><p>Saving returns this plan to review and keeps its existing work records. Continue with Weaveling when you are ready.</p><button type="button" data-review-command="request-plan-changes" data-id="${esc(item.id||plan.id)}">Save revision request</button></form></details><p class="cwsr234-warning" role="alert" data-review-decision-status hidden></p>
-    ${paths.map((path,index)=>`<section class="cwsr234-block" data-review-path="${index}" tabindex="-1"><small>${esc(`${index+1} · ${mapRealm(path).label} · ${path.status||'ready'}`)}</small><h3>${esc(path.title||'Untitled path')}</h3>${path.purpose?`<p>${esc(path.purpose)}</p>`:''}${listMarkup('STEPS',pathSteps(path).map(stepTitle))}${path.completionCriteria?`<p><strong>Completion:</strong> ${esc(path.completionCriteria)}</p>`:''}</section>`).join('')}
+    ${paths.map((path,index)=>`<section class="cwsr234-block" data-review-path="${index}" tabindex="-1"><small>${esc(`${index+1} · ${mapRealm(path).label} · ${path.status||'ready'}`)}</small><h3>${esc(path.title||'Untitled path')}</h3>${path.purpose?`<p>${esc(path.purpose)}</p>`:''}<ol aria-label="Tasks">${pathSteps(path).map((step,stepIndex)=>`<li data-review-step="${stepIndex}" tabindex="-1">${esc(stepTitle(step))}</li>`).join('')}</ol>${path.completionCriteria?`<p><strong>Completion:</strong> ${esc(path.completionCriteria)}</p>`:''}</section>`).join('')}
     ${listMarkup('ASSUMPTIONS',plan.assumptions)}
     ${governance?`<section class="cwsr234-block" data-review-governance tabindex="-1"><small>ANARCHADIA · PASSPORT AND CONSENT</small><h3>${esc(governance.title||'Governance layer')}</h3>${governance.purpose?`<p>${esc(governance.purpose)}</p>`:''}${Array.isArray(governance.agreements)&&governance.agreements.length?`<ul>${governance.agreements.map(item=>`<li>${esc(item)}</li>`).join('')}</ul>`:''}${governance.reviewQuestion?`<p><strong>Review:</strong> ${esc(governance.reviewQuestion)}</p>`:''}</section>`:''}
     <div class="cwsr234-actions"><button type="button" data-review-command="close">${String(item.state||plan.state||'review')==='review'?'Keep under review':'Close review'}</button>${plan.reviewDecision?.decision==='revision'?'<button type="button" data-review-command="focus-chat">Continue with Weaveling</button>':''}${String(item.state||plan.state||'review')==='review'?`<button type="button" class="primary" data-review-command="activate-plan" data-id="${esc(item.id||plan.id)}">Activate Quest</button>`:''}</div>`;

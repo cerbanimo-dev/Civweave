@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import vm from 'node:vm';
 import test from 'node:test';
+import {JSDOM} from 'jsdom';
 
 const read = file => readFileSync(new URL(`../public/app/${file}`, import.meta.url), 'utf8');
 // Execute the real pure boundary functions without downloading multi-GB models.
@@ -161,15 +162,45 @@ test('persistent shell accepts Pages clean URLs but rejects stale or foreign fra
   assert.equal(matches(host(school.replace('index.html','').replace('cabinet=1','cabinet=2')),school),false,'directory aliases must not accept stale query state');
 });
 
-test('every system exposes Settings through its existing shortcuts menu',()=>{
-  const quick=boundary('themed-system-nav-v178.js','function quickFor(', 'function clearEmbedded(',{QUICK:{cerbanimo:[{id:'chat'}],civweave:[{id:'settings'}]},itemFor:system=>({character:system})});
-  assert.equal(quick('cerbanimo').filter(x=>x.id==='settings').length,1);
-  assert.equal(quick('civweave').filter(x=>x.id==='settings').length,1);
+test('every system exposes an accessible direct Settings picture through the shared Settings owner',async()=>{
   const source=read('themed-system-nav-v178.js');
-  assert.match(source,/tools\.innerHTML=`<img src="\$\{PICTURE\.settings\}"[^`]*<span>More<\/span>/,'The shared shortcut control must retain its recognizable Settings picture.');
-  assert.match(source,/tools\.setAttribute\('aria-label','More pictures and tools'\)/,'The picture control must expose its full accessible purpose.');
-  assert.match(source,/tools\.setAttribute\('aria-controls',MENU_ID\)/,'The picture control must identify the shared menu.');
-  assert.match(source,/tools\.addEventListener\('click',\(\)=>openQuickMenu\(currentSystem\(\),\{focus:true\}\)\)/,'Every system must open the same keyboard-focused shortcut menu.');
+  for(const system of ['civweave','living-school','cerbanimo','fellowfare','anarchadia']){
+    const {window}=new JSDOM(`<!doctype html><html data-civweave-system="${system}"><head></head><body></body></html>`,{url:`https://civweave.test/app/index.html?system=${system}`,runScripts:'outside-only'});
+    try{
+      Object.defineProperty(window.document,'readyState',{value:'complete'});
+      window.setTimeout=()=>0;
+      window.CivweaveSubsystemAvatarStateV347={all:()=>({})};
+      const opened=[];
+      window.CivweaveSettingsV320={open:trigger=>{opened.push(trigger);return true}};
+      window.eval(source);
+      await Promise.resolve();
+      const api=window.CivweaveFamilyNavigationV178;
+      assert.equal(api.currentSystem(),system);
+      assert.equal(api.quickActions(system).filter(action=>action.id==='settings').length,1,'Guide shortcuts must retain one shared Settings entry.');
+      const controls=window.document.querySelectorAll('#cw-themed-system-nav .cw-nav-utilities [data-cw-nav-direct="settings"]');
+      assert.equal(controls.length,1,`${system} must expose one permanent Settings control.`);
+      const control=controls[0];
+      assert.equal(control.tagName,'BUTTON');
+      assert.equal(control.type,'button');
+      assert.equal(control.textContent.trim(),'Settings');
+      assert.match(control.getAttribute('aria-label'),/^Settings:.*app.*connection.*preferences/i);
+      assert.equal(control.querySelector('img')?.getAttribute('src'),'/app/assets/generated/cerbanimo-icons-and-nav-tray/settings.png','Settings must retain its recognizable picture.');
+      assert.equal(control.querySelector('img')?.getAttribute('alt'),'','The button label supplies the accessible name.');
+      assert.equal(control.disabled,false);
+      assert.equal(control.hidden,false);
+      assert.equal(control.tabIndex,0);
+      control.focus();
+      assert.equal(window.document.activeElement,control,'Settings must be reachable in the keyboard focus order.');
+      control.click();
+      assert.equal(opened.length,1,'The direct control must call the existing Settings owner once.');
+      assert.equal(opened[0]?.isConnected,true,'The shared owner receives a live focus-return target.');
+      assert.equal(window.document.getElementById('cw-themed-system-nav-menu').hidden,true,'Opening Settings must not require opening the guide shortcuts first.');
+      delete window.CivweaveSettingsV320;
+      window.CivweaveSettingsGatewayV317={open:trigger=>{opened.push(trigger);return true}};
+      control.click();
+      assert.equal(opened.length,2,'The same control must preserve the existing Settings gateway fallback.');
+    }finally{window.close()}
+  }
 });
 
 

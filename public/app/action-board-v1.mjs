@@ -1,8 +1,8 @@
-import {ACTIONS_KEY,INTENTIONS_KEY,CAMPUS_KEY,VIEWS,normalizeAction,normalizeStore,mergeSavedPlans,projectBoard,selectActions} from './shared/action-board-core-v1.mjs';
-import {openTaskLaneOrganizer} from './shared/task-lane-organizer-v1.mjs';
+import {ACTIONS_KEY,INTENTIONS_KEY,CAMPUS_KEY,VIEWS,normalizeAction,normalizeStore,mergeSavedPlans,projectBoard,selectActions,questActionSelection} from './shared/action-board-core-v1.mjs?v=2-exact-task-selection';
+import {openTaskLaneOrganizer,readTaskLaneLayout,orderTaskRows,PRIORITIES} from './shared/task-lane-organizer-v1.mjs?v=3-task-board-order';
 import {stagePortableActions} from './shared/worldweaver-portable-reconcile-v1.mjs';
 
-const VERSION='1.0.2-action-board-v1-organize';
+const VERSION='1.0.3-exact-task-selection';
 const ID='cw-action-board-v1';
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const labels={inbox:'Inbox',next:'Ready',focus:'Focus',waiting:'Waiting',scheduled:'Scheduled',someday:'Someday',done:'Logbook'};
@@ -35,6 +35,21 @@ function importPortableActions(bundle,approvedIds,verifiedScope){
 function allActions(){
   return projectBoard(readStore(),mergeSavedPlans(readKey(INTENTIONS_KEY,[]),readKey(CAMPUS_KEY,{})));
 }
+function personalLaneScope(){const root=document.documentElement;return 'personal:'+String(root?.dataset.passportAccountId||document.body?.dataset.passportAccountId||'passport:local').trim().slice(0,180)}
+function selectionOwners(){
+  try{if(parent!==globalThis&&parent.location.origin===location.origin&&parent.document.getElementById('cw-persistent-system-stage')?.contentWindow===globalThis)return parent}catch{}
+  return globalThis;
+}
+function openSelectedQuest(key,source){
+  const plans=mergeSavedPlans(readKey(INTENTIONS_KEY,[]),readKey(CAMPUS_KEY,{})),selected=questActionSelection(plans,key);
+  if(!selected){warning='That task changed or is no longer available. Choose it again from the refreshed board.';render();return false}
+  const owners=selectionOwners(),review=owners.CivweaveSharedReviewSurfaceV234;
+  if(typeof review?.handleMapAction!=='function'){warning='Task review is unavailable. Reopen the app and retry.';render();return false}
+  const launcher=returnFocus;returnFocus=null;dialog.close();
+  let opened=false;try{opened=review.handleMapAction({action:'inspect',...selected},{source})}catch{}
+  if(!opened){warning='This exact task could not be opened. Refresh the board and retry.';returnFocus=launcher;dialog.showModal();render();return false}
+  return true;
+}
 function itemMeta(a){
   const meta=[];
   if(a.source==='quest')meta.push(a.questTitle||'Quest',a.realm||'Unassigned realm');
@@ -49,13 +64,14 @@ function row(a){
   const focus='<button type="button" data-cw-ab-action="focus" data-key="'+esc(a.key)+'" aria-pressed="'+Boolean(a.focus)+'">'+(a.focus?'Unfocus':'Focus')+'</button>';
   let actions='';
   if(a.source==='quest'){
-    actions=focus+'<button type="button" data-cw-ab-action="open-quest" data-key="'+esc(a.key)+'">View Quests</button>';
+    actions=focus+'<button type="button" data-cw-ab-action="open-quest" data-key="'+esc(a.key)+'">Open task</button>';
   }else{
     const options=['inbox','next','waiting','scheduled','someday','done'].map(s=>'<option value="'+s+'"'+(s===a.status?' selected':'')+'>'+labels[s]+'</option>').join('');
     actions='<label class="cw-ab-muted">Move to <select aria-label="Change action state" data-cw-ab-status="'+esc(a.id)+'">'+options+'</select></label>'+focus;
     if(a.status!=='done')actions+='<button type="button" data-cw-ab-action="done" data-key="'+esc(a.key)+'">Mark done</button>';
   }
-  return '<article class="cw-ab-item"><h3>'+esc(a.title)+'</h3><small class="cw-ab-source">'+itemMeta(a)+'</small>'+
+  const priority=PRIORITIES.find(item=>item.id===a.displayPriority);
+  return '<article class="cw-ab-item" data-action-key="'+esc(a.key)+'" data-priority="'+esc(a.displayPriority||'later')+'"><h3>'+esc(a.title)+'</h3>'+(priority&&priority.id!=='later'?'<small class="cw-ab-priority">'+priority.mark+' '+priority.label+'</small>':'')+'<small class="cw-ab-source">'+itemMeta(a)+'</small>'+
     (a.reason?'<p class="cw-ab-reason">'+esc(a.reason)+'</p>':'')+
     '<div class="cw-ab-actions">'+actions+'</div></article>';
 }
@@ -65,7 +81,7 @@ function render(){
   const counts={};
   for(const s of VIEWS)counts[s]=selectActions(actions,{view:s}).length;
   const tabs=VIEWS.map(v=>'<button type="button" data-cw-ab-view="'+v+'" aria-current="'+(view===v)+'">'+labels[v]+' <span aria-hidden="true">'+counts[v]+'</span></button>').join('');
-  const matches=selectActions(actions,{view,minutes:time,energy,query});
+  const matches=orderTaskRows(selectActions(actions,{view,minutes:time,energy,query}),readTaskLaneLayout(personalLaneScope(),localStorage),row=>row.key);
   dialog.querySelector('.cw-ab-tabs').innerHTML=tabs;
   const grid=dialog.querySelector('.cw-ab-items');
   grid.innerHTML=matches.length?matches.map(row).join(''):'<p class="cw-ab-empty">No matching actions. Capture something above, or choose another view.</p>';
@@ -79,8 +95,7 @@ function render(){
   dialog.querySelector('.cw-ab-count').textContent=actions.filter(x=>x.status==='next').length+' available action(s) · Personal actions are stored on this device';
 }
 function personalLaneSnapshot(){
-  const root=document.documentElement,account=String(root?.dataset.passportAccountId||document.body?.dataset.passportAccountId||'passport:local').trim().slice(0,180);
-  return {scope:'personal:'+account,rows:allActions().filter(row=>row.status!=='done').map(row=>({
+  return {scope:personalLaneScope(),rows:allActions().filter(row=>row.status!=='done').map(row=>({
     id:row.key,title:row.title,lane:/^(living.school|learning)$/i.test(row.realm||row.context||'')?'learning':'tasks'
   }))};
 }
@@ -91,7 +106,7 @@ function addPersonalLaneCard(title,lane){
   return writeStore(store)?'personal:'+id:'';
 }
 function organize(launcher){
-  return openTaskLaneOrganizer({kind:'personal',snapshot:personalLaneSnapshot,addCard:addPersonalLaneCard,launcher});
+  return openTaskLaneOrganizer({kind:'personal',snapshot:personalLaneSnapshot,addCard:addPersonalLaneCard,launcher,onClose:render});
 }
 function create(){
   if(dialog)return dialog;
@@ -136,9 +151,7 @@ function create(){
     const button=event.target.closest('[data-cw-ab-action]');if(!button)return;
     const action=button.dataset.cwAbAction,key=button.dataset.key,store=readStore();
     if(action==='open-quest'){
-      dialog.close();
-      if(globalThis.CivweaveWorkingCampusV156?.openQuest)globalThis.CivweaveWorkingCampusV156.openQuest();
-      else dispatchEvent(new CustomEvent('civweave:working-campus-view-request',{detail:{view:'quest'}}));
+      openSelectedQuest(key,button);
       return;
     }
     if(action==='focus'){

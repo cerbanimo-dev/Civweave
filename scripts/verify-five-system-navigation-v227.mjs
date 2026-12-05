@@ -59,7 +59,7 @@ assert.match(navSource,/CivweaveFamilyNavigationV178/,'The navigation owner must
 assert.match(navSource,/cw-themed-system-avatar/,'The rail must render guide avatars.');
 assert.match(navSource,/cw-themed-system-copy/,'The rail must retain the source guide names and system labels.');
 for(const guide of ['Weaveling','Moss','Kamiya','Rook','Merlin'])assert.match(navSource,new RegExp(`character:'${guide}'`),`The rail is missing ${guide}.`);
-assert.match(navSource,/grid-template-columns:repeat\(5/,'The rail must remain a five-guide control.');
+assert.match(navSource,/grid-template-columns:repeat\(var\(--cw-task-columns,2\)/,'The rail must size its visible tool order from the selected task.');
 assert.match(navSource,/nav\.bottom[\s\S]*?\.rc-bottom[\s\S]*?\.ls-tray[\s\S]*?\.bottom-nav\{display:none!important\}/,'Competing persistent bottom navigation must be suppressed while the guide rail owns navigation.');
 assert.match(navSource,/main\.app>\.campus/,'Working Campus realm cards must not remain a second global system navigator.');
 assert.doesNotMatch(navSource,/cwf104-tray/,'The current navigation owner must not depend on the retired family tray.');
@@ -68,14 +68,16 @@ assert.match(familyShell,/familyNavigationOwnership:false/,'Family shell must ex
 assert.doesNotMatch(familyShell,/cwf104-tray|data-cwf-system|cwf104-system/,'Family shell regained retired five-system navigation DOM.');
 
 assert.match(navSource,/\.cw-nav-utilities\{[^}]*grid-column:1\/-1[^}]*grid-template-columns:repeat\(4,minmax\(0,1fr\)\)/,'Utilities must share one in-flow row inside the reserved dock.');
-assert.match(navSource,/utilities\.append\(tools\)/,'Tools must mount in the shared utility row.');
-assert.match(utilitySource,/utilities\.prepend\(actions\)/,'Guilds, Map and Survival must mount in the same utility row.');
+assert.match(navSource,/\[\['guild-tasks','Tasks'\],\['map','Map'\],\['settings','Settings'\]\]/,'Tasks, Map and Settings must remain direct actions in the shared utility row.');
+assert.match(utilitySource,/utilities\.prepend\(actions\)/,'The Guild action must mount in the same utility row.');
 assert.doesNotMatch(navSource,/\.cw-nav-tools\{[^}]*position:absolute|bottom:calc\(100% \+ 64px\)/,'Tools must not float over realm content.');
 assert.doesNotMatch(utilitySource,/bottom:calc\(100% \+|padding-bottom:calc\(var\(--cw-themed-nav-height\)/,'Utility chrome must not add unreserved space above the dock.');
 // Picture navigation keeps full names on the controls while removing repeated
 // visible captions. Both initial rendering and unread updates must preserve them.
 assert.match(navSource,/\.cw-themed-system-copy\{[^}]*display:none!important/,'Repeated system captions must stay visually hidden in the picture rail.');
-assert.match(navSource,/nav\.innerHTML=SYSTEMS\.map\(item=>[^\n]*aria-label="\$\{item\.character\} · \$\{item\.label\}\. Tap to open \$\{item\.label\}\./,'Every pictured system control must expose its full guide name, system name and action.');
+assert.match(navSource,/link\.setAttribute\('aria-label',`\$\{item\.character\} · \$\{item\.label\}\. Step \$\{index\+1\}\./,'Every pictured task control must expose its full guide name, system name and order.');
+assert.match(navSource,/nav\.insertBefore\(link,utilities\)/,'Selected task order must use actual DOM order rather than only visual CSS order.');
+assert.match(navSource,/setTaskContext,getTaskContext,clearTaskContext,taskOptions/,'Task-selection callers must share the canonical navigation context owner.');
 assert.match(navSource,/function syncUnread\(\)[^\n]*link\.setAttribute\('aria-label',`\$\{item\.character\} · \$\{item\.label\}\./,'Unread updates must preserve each picture control’s full accessible name.');
 assert.match(navSource,/\.cw-themed-system-copy small\{[^}]*white-space:normal/,'Long realm names must wrap on narrow devices.');
 assert.match(navSource,/@media\(max-width:680px\)[\s\S]*?flex-direction:column/,'Phone navigation must retain clear compact avatar targets.');
@@ -107,8 +109,8 @@ assert.match(navSource,/const HOLD_MS=460/,'The hold gesture must remain intenti
 assert.match(navSource,/function startHold\(/,'The rail must implement pointer hold detection.');
 assert.match(navSource,/function openQuickMenu\(/,'The rail must expose the guide shortcut menu.');
 assert.match(navSource,/contextmenu/,'Desktop right-click must open the same guide shortcut menu.');
-assert.match(navSource,/ContextMenu.*ArrowUp.*shiftKey/s,'Keyboard users must have a shortcut-menu equivalent.');
-assert.match(navSource,/aria-haspopup="menu"/,'Guide controls must advertise their menu relationship.');
+assert.match(navSource,/event\.key==='ArrowUp'\|\|event\.key==='ContextMenu'\|\|\(event\.key==='Enter'&&event\.shiftKey\)/,'Keyboard users must have a shortcut-menu equivalent.');
+assert.match(navSource,/setAttribute\('aria-haspopup','menu'\)/,'Guide controls must advertise their menu relationship.');
 assert.match(navSource,/role="menuitem"/,'Quick-launch actions must expose menuitem semantics.');
 assert.match(navSource,/event\.key==='Escape'/,'The quick menu must support Escape.');
 assert.match(navSource,/event\.key==='ArrowDown'/,'The quick menu must support arrow-key traversal.');
@@ -119,7 +121,7 @@ const requiredQuickActions={
   civweave:['quest','library','chat','settings'],
   'living-school':['continue','path','modules','practicum','chat'],
   cerbanimo:['quest','mission-room','project-workbench','observatory','chat'],
-  fellowfare:['market','loom','assemblies','inbox','profile','chat'],
+  fellowfare:['market','loom','assemblies','profile','chat'],
   anarchadia:['passport','proposals','ledger','observatory','governance','chat']
 };
 for(const [system,actions] of Object.entries(requiredQuickActions)){
@@ -239,14 +241,15 @@ console.log(JSON.stringify({
   currentQuest:true,
   separateProgressView:false,
   contextualQuestMode:true,
-  settingsEntry:'weaveling-hold-menu',
+  settingsEntry:'direct-shared-settings',
   canonicalChatOwner:chatOwner,
   familyNavigationOwner:familyNav.owner,
   geometryOwner:'themed-system-nav-v178',
   platformGeometryOwner:false,
   sharedGuideGeometryOwner:false,
   accessibleSystemLabels:true,
-  visibleSystemCaptions:false,
+  visibleSystemCaptions:true,
+  selectedTaskOrder:true,
   utilitiesInsideReservedDock:true,
   staleGeometryCachePolicy:'current-generation-cache-only-with-install-refresh',
   competingPersistentNavigationSuppressed:true,

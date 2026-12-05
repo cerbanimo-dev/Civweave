@@ -32,7 +32,6 @@ const REQUIRED_NAV_MEDIA=[
   '/app/assets/generated/cerbanimo-icons-2/confirm.png',
   '/app/assets/generated/cerbanimo-icons-2/resume-mission.png',
   '/app/assets/generated/cerbanimo-icons-and-nav-tray/settings.png',
-  '/app/assets/generated/cerbanimo-icons/connection-online.png',
   '/app/assets/generated/cerbanimo-icons/state-blocked.png',
   '/app/assets/generated/cerbanimo-icons/state-completed.png',
   '/app/assets/generated/cerbanimo-icons/state-new-task.png',
@@ -44,12 +43,9 @@ const REQUIRED_NAV_MEDIA=[
   '/app/assets/generated/civweave-navigation-icons/civweave-passport.png',
   '/app/assets/generated/civweave-navigation-icons/civweave-route.png',
   '/app/assets/generated/civweave-navigation-icons/weaveling-compass.png',
-  '/app/assets/generated/fellowfare-assets-2/favorites-pinboard.png',
   '/app/assets/generated/fellowfare-assets/button-brass.png',
   '/app/assets/guild-symbol.png',
   '/app/assets/map-symbol-v1.png',
-  '/app/services/living-school/visual-assets/wave2/icons/lesson-book.png',
-  '/app/services/living-school/visual-assets/wave2/icons/progress-tree.png',
   '/app/services/living-school/visual-assets/wave2/rewards/xp-acorn.png',
 ];
 const REQUIRED_CIVWEAVE_BOOT=[

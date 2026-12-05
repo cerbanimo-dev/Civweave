@@ -1,7 +1,7 @@
 (()=>{
 'use strict';
 
-const VERSION='1.8.0-picture-guild-tasks';
+const VERSION='1.9.0-task-specific-workflow';
 const ROOT_ID='cerbanimo-intention-landscape';
 const INTENTIONS_KEY='civweave.intentions.v127';
 const DISCOVERY_KEY='civweave.hub-discovery.v1';
@@ -43,6 +43,9 @@ const clamp=(v,min,max)=>Math.max(min,Math.min(max,v));
 const hash=v=>{let out=2166136261;for(const c of String(v??'')){out^=c.charCodeAt(0);out=Math.imul(out,16777619)}return out>>>0};
 const isComplete=v=>COMPLETE.has(clean(v,60).toLowerCase());
 const state={screen:1,guildIndex:0,questIndex:0,guilds:[],votes:[],touchStart:null,wheelLock:false,observer:null,rendering:false,shell:null,directoryLoading:false,directoryState:'idle',boards:new Map(),composer:null,publicationBusy:false,publicationNotice:'',withdrawReview:'',requestedSubmission:'',mapSelection:null,taskBoards:new Map(),taskComposer:null,taskBusy:false,taskNotice:'',taskView:'inbox'};
+let laneModel=null;
+const validTaskId=value=>typeof value==='string'&&/^guild-task:[a-f0-9]{64}$/.test(value);
+function navigationOwner(){try{if(parent!==globalThis&&parent.location.origin===location.origin&&parent.document.getElementById('cw-persistent-system-stage')?.contentWindow===globalThis)return parent.CivweaveFamilyNavigationV178}catch{}return globalThis.CivweaveFamilyNavigationV178}
 
 const TASK_ART=Object.freeze({pending:'/app/assets/generated/cerbanimo-icons/state-new-task.png','in-progress':'/app/assets/generated/cerbanimo-icons/state-ready-build.png',done:'/app/assets/generated/cerbanimo-icons/state-completed.png',declined:'/app/assets/generated/cerbanimo-icons/state-blocked.png',cancelled:'/app/assets/generated/cerbanimo-icons/state-blocked.png'});
 const TASK_CONTROL_ART=Object.freeze({'in-progress':'/app/assets/generated/cerbanimo-icons-2/resume-mission.png',done:'/app/assets/generated/cerbanimo-icons-2/confirm.png',declined:'/app/assets/generated/cerbanimo-icons-2/close.png',cancelled:'/app/assets/generated/cerbanimo-icons-2/close.png'});
@@ -165,7 +168,7 @@ async function refreshQuestBoard(guild=activeGuild(),{force=false,append=false}=
     board.quests=append?[...board.quests,...rows].filter((row,index,all)=>all.findIndex(other=>other.id===row.id)===index):rows;
     board.guildId=guildId;board.nextCursor=packet.nextCursor||null;board.status='live';
   }catch(error){board.status='error';board.error=clean(error?.message||error,1200)}
-  renderSurface();resumeRequestedSubmission();
+  renderSurface();resumeRequestedSubmission();updateSelectedTaskContext();
 }
 function taskBoardFor(guild){const board=state.taskBoards.get(guild?.id),session=membership(guild);return board&&session?.userId===board.userId&&session?.origin===board.origin?board:null}
 async function refreshTaskBoard(guild=activeGuild(),{force=false,append=false}={}){
@@ -178,11 +181,63 @@ async function refreshTaskBoard(guild=activeGuild(),{force=false,append=false}={
     board.tasks=append?[...board.tasks,...packet.tasks].filter((row,index,all)=>all.findIndex(other=>other.id===row.id)===index):packet.tasks;
     board.guildId=packet.guildId;board.nextCursor=packet.nextCursor||null;board.status='live';
   }catch(error){if(board.epoch!==epoch||taskBoardFor(guild)!==board)return;board.status='error';board.error=clean(error?.message||error,1200)}
-  renderSurface();
+  renderSurface();void resumeRequestedTask();
 }
 function saveTaskResult(guild,task){
   const session=membership(guild);if(!session||![task.senderUserId,task.recipientUserId].includes(session.userId))return;
   const board=taskBoardFor(guild)||{userId:session.userId,origin:session.origin,tasks:[],nextCursor:null};board.epoch=(board.epoch||0)+1;board.tasks=[task,...board.tasks.filter(row=>row.id!==task.id)];board.status='live';board.error='';state.taskBoards.set(guild.id,board);
+}
+function selectedTask(){
+  const selection=state.taskSelection,guild=activeGuild(),session=membership(guild);
+  if(!selection||selection.guildId!==guild?.id||selection.userId!==session?.userId||selection.origin!==session?.origin)return null;
+  return taskBoardFor(guild)?.tasks.find(task=>task.id===selection.id&&[task.senderUserId,task.recipientUserId].includes(session.userId))||null;
+}
+function matchingTaskPublication(task){
+  const guild=activeGuild(),selection=state.taskSelection;
+  const publication=selection?.publication||boardFor(guild)?.quests.find(row=>row.id===task?.publicationId);
+  return publication?.id===task?.publicationId&&publication.revision===task.sourceRevision&&publication.guildId===task.guildId&&publication.authorUserId===task.senderUserId?publication:null;
+}
+function updateSelectedTaskContext(){
+  const task=selectedTask();if(!task)return;
+  const publication=matchingTaskPublication(task),plan=publication?.quest?.plan;
+  const order=plan?globalThis.CivweaveQuestPathwayMapV1?.taskOrder?.({...plan,state:publication.quest.state||plan.state},{pathIndex:task.pathIndex,stepIndex:task.stepIndex}):null;
+  navigationOwner()?.setTaskContext?.({kind:'guild-task',id:task.id,systems:order?.systems||['civweave'],task:task.id,guild:activeGuild().id});
+}
+async function selectTask(id,{remember=true}={}){
+  const guild=activeGuild(),session=membership(guild),task=taskBoardFor(guild)?.tasks.find(row=>row.id===id);
+  if(!validTaskId(id)||!guild||!session||!task||![task.senderUserId,task.recipientUserId].includes(session.userId))return false;
+  if(remember){state.taskLookup=null;state.requestedTask='';state.requestedTaskGuild=guild.id}
+  state.taskFocus=true;state.taskView=task.recipientUserId===session.userId?'inbox':'sent';state.taskNotice='';
+  const selection={id,guildId:guild.id,userId:session.userId,origin:session.origin,publication:null};state.taskSelection=selection;
+  if(remember)try{const url=new URL(location.href);url.searchParams.set('tasks','1');url.searchParams.set('task',id);url.searchParams.set('guild',guild.id);history.replaceState(history.state,'',url.href)}catch{}
+  updateSelectedTaskContext();renderSurface();focusTasks();
+  const present=boardFor(guild)?.quests.find(row=>row.id===task.publicationId);
+  if(present)selection.publication=present;
+  else if(questClient()?.read)try{const packet=await questClient().read(guild,task.publicationId);if(state.taskSelection!==selection||!selectedTask())return false;selection.publication=packet.publication}catch{}
+  if(state.taskSelection===selection&&selectedTask()){updateSelectedTaskContext();renderSurface();focusTasks()}
+  return true;
+}
+async function resumeRequestedTask(){
+  const id=state.requestedTask;if(!validTaskId(id)||state.taskLookup)return;
+  const guild=activeGuild(),session=membership(guild),requestedGuild=state.requestedTaskGuild;
+  if(requestedGuild&&guild?.id!==requestedGuild){state.taskNotice='The selected task belongs to another Guild. Open that Guild to continue.';renderSurface();return}
+  const board=taskBoardFor(guild);if(!session||!board||board.status==='loading')return;
+  const lookup={id,guildId:guild.id,userId:session.userId,origin:session.origin};state.taskLookup=lookup;state.requestedTask='';
+  try{
+    if(!board.tasks.some(row=>row.id===id)){
+      if(!questClient()?.readTask)throw new Error('This exact task is unavailable in this app version.');
+      const packet=await questClient().readTask(guild,id);
+      if(state.taskLookup!==lookup||activeGuild()?.id!==guild.id||membership(guild)?.userId!==session.userId||membership(guild)?.origin!==session.origin)return;
+      saveTaskResult(guild,packet.task);
+    }
+    if(state.taskLookup===lookup)await selectTask(id,{remember:false});
+  }catch(error){if(state.taskLookup===lookup&&activeGuild()?.id===guild?.id&&membership(guild)?.userId===session?.userId){state.taskSelection=null;state.taskNotice='The selected task could not be opened. '+clean(error?.message||error,500);navigationOwner()?.clearTaskContext?.();renderSurface()}}
+  finally{if(state.taskLookup===lookup)state.taskLookup=null}
+}
+function clearTaskSelection({kind='tasks',render=true}={}){
+  state.taskSelection=null;state.taskLookup=null;state.requestedTask='';state.requestedTaskGuild='';
+  try{const url=new URL(location.href);url.searchParams.delete('task');if(activeGuild()?.id)url.searchParams.set('guild',activeGuild().id);else url.searchParams.delete('guild');history.replaceState(history.state,'',url.href)}catch{}
+  navigationOwner()?.setTaskContext?.({kind,systems:['civweave','cerbanimo'],guild:activeGuild()?.id||''});if(render){renderSurface();focusTasks()}
 }
 function prepareTask(target){
   if(state.taskBusy)return;
@@ -204,7 +259,7 @@ async function reportTask(target){
   catch(error){if(activeGuild()?.id===guild.id&&membership(guild)?.userId===session.userId)state.taskNotice=clean(error?.message||error,1200)}finally{state.taskBusy=false;renderSurface();if(activeGuild()?.id===guild.id)focusTasks()}
 }
 async function copyMemberId(id=membership(activeGuild())?.userId,detailsSelector='.cil-member-id'){if(!id)return;const own=id===membership(activeGuild())?.userId;try{if(!navigator.clipboard?.writeText)throw new Error();await navigator.clipboard.writeText(id);state.taskNotice=own?'Your Guild member ID is copied.':'Member ID copied.'}catch{state.taskNotice='Select and copy the member ID shown below.'}renderSurface();const details=document.querySelector(detailsSelector);if(details)details.open=true}
-function focusTasks(){const panel=document.querySelector('[data-guild-tasks]');panel?.focus({preventScroll:true});panel?.scrollIntoView?.({block:'nearest'});return Boolean(panel)}
+function focusTasks(){const panel=document.querySelector('[data-selected-guild-task]')||document.querySelector('[data-guild-tasks]');panel?.focus({preventScroll:true});panel?.scrollIntoView?.({block:'nearest'});return Boolean(panel)}
 function openTasks(){state.taskFocus=true;state.taskView='inbox';renderSurface();void refreshTaskBoard(activeGuild(),{force:true});return focusTasks()}
 const TASK_LABELS={pending:'Waiting to start','in-progress':'In progress',done:'Reported done',declined:'Declined',cancelled:'Cancelled'};
 function taskMemberMarkup(task,userId){
@@ -212,11 +267,17 @@ function taskMemberMarkup(task,userId){
   const label=mine?`From member ${esc(short)}`:task.recipientLabel?`To <strong>${esc(task.recipientLabel)}</strong> · ${esc(short)}`:`To member ${esc(short)}`;
   return`<details class="cil-task-member" data-task-member="${esc(task.id)}"><summary>${label}</summary><p>Guild member ID</p><code tabindex="0">${esc(id)}</code><button type="button" class="cil-quiet" data-quest-action="copy-task-member" data-task-id="${esc(task.id)}">Copy member ID</button></details>`;
 }
-function taskRow(task,userId){
+function taskRow(task,userId,{selected=false}={}){
   const mine=task.recipientUserId===userId,active=['pending','in-progress'].includes(task.status),disabled=state.taskBusy?'disabled':'';
   const control=(status,label,primary=false)=>`<button type="button" class="cil-picture-action ${primary?'cil-primary':'cil-quiet'}" data-task-id="${esc(task.id)}" data-task-status="${status}" aria-label="${esc(label)}: ${esc(task.title)}" ${disabled}><img src="${TASK_CONTROL_ART[status]}" alt="" width="54" height="54"><span>${status==='in-progress'?'Start':status==='done'?'Done':status==='declined'?'Skip':'Cancel'}</span></button>`;
   const actions=mine?[...(['pending','done'].includes(task.status)?[control('in-progress',task.status==='done'?'Reopen task':'Start task',true)]:[]),...(task.status==='in-progress'?[control('done','Report done',true)]:[]),...(active?[control('declined','Decline task')]:[])]:active?[control('cancelled','Cancel task')]:[];
-  return`<article class="cil-task-request cil-picture-task" data-task-request="${esc(task.id)}"><div class="cil-task-picture-head"><img data-task-picture src="${TASK_ART[task.status]||TASK_ART.pending}" alt="${esc(TASK_LABELS[task.status]||task.status)}" width="100" height="100"><h3>${esc(task.title)}</h3><button type="button" class="cil-listen" data-quest-action="listen-task" data-task-id="${esc(task.id)}" aria-label="Read this task aloud">${TASK_SOUND}</button></div><div class="cil-task-progress" role="img" aria-label="${esc(TASK_LABELS[task.status])}"><i class="is-reached"></i><i class="${['in-progress','done'].includes(task.status)?'is-reached':''}"></i><i class="${task.status==='done'?'is-reached':''}"></i></div>${actions.length?`<div class="cil-card-actions">${actions.join('')}</div>`:''}<details class="cil-task-details"><summary>Details</summary><p class="cil-task-state" data-status="${esc(task.status)}">${TASK_LABELS[task.status]}</p><p>${esc(task.questTitle)}${task.pathTitle?' · '+esc(task.pathTitle):''}</p>${task.description?`<p>${esc(task.description)}</p>`:''}${taskMemberMarkup(task,userId)}<p>Updated <time datetime="${esc(task.updatedAt)}">${esc(new Date(task.updatedAt).toLocaleString())}</time></p></details></article>`;
+  const priority=laneModel?.PRIORITIES.find(row=>row.id===task.displayPriority);
+  return`<article class="cil-task-request cil-picture-task" data-task-request="${esc(task.id)}" data-priority="${esc(task.displayPriority||'later')}"><div class="cil-task-picture-head"><img data-task-picture src="${TASK_ART[task.status]||TASK_ART.pending}" alt="${esc(TASK_LABELS[task.status]||task.status)}" width="100" height="100"><h3>${esc(task.title)}</h3><button type="button" class="cil-listen" data-quest-action="listen-task" data-task-id="${esc(task.id)}" aria-label="Read this task aloud">${TASK_SOUND}</button></div>${priority&&priority.id!=='later'?`<p class="cil-task-priority">${priority.mark} ${priority.label}</p>`:''}${selected?'':`<button type="button" class="cil-primary cil-task-open" data-quest-action="select-task" data-task-id="${esc(task.id)}" aria-label="Open task: ${esc(task.title)}">Open task →</button>`}<div class="cil-task-progress" role="img" aria-label="${esc(TASK_LABELS[task.status])}"><i class="is-reached"></i><i class="${['in-progress','done'].includes(task.status)?'is-reached':''}"></i><i class="${task.status==='done'?'is-reached':''}"></i></div>${actions.length?`<div class="cil-card-actions">${actions.join('')}</div>`:''}<details class="cil-task-details"><summary>Details</summary><p class="cil-task-state" data-status="${esc(task.status)}">${TASK_LABELS[task.status]}</p><p>${esc(task.questTitle)}${task.pathTitle?' · '+esc(task.pathTitle):''}</p>${task.description?`<p>${esc(task.description)}</p>`:''}${taskMemberMarkup(task,userId)}<p>Updated <time datetime="${esc(task.updatedAt)}">${esc(new Date(task.updatedAt).toLocaleString())}</time></p></details></article>`;
+}
+function selectedTaskPanel(task,userId){
+  const mine=task.recipientUserId===userId,step=task.status==='done'?2:task.status==='in-progress'?1:0,labels=mine?['Understand','Do','Report']:['Sent','Member working','Reported'];
+  const publication=matchingTaskPublication(task),path=publication?.quest?.plan?.paths?.[task.pathIndex];
+  return`<section class="cil-task-workflow" data-selected-guild-task="${esc(task.id)}" tabindex="-1" aria-label="Selected task"><button type="button" class="cil-quiet" data-quest-action="clear-task">← All tasks</button><ol class="cil-task-workflow-order" aria-label="This task's steps">${labels.map((label,index)=>`<li ${step===index?'aria-current="step"':''}><b aria-hidden="true">${index<step?'✓':index+1}</b><span>${label}</span></li>`).join('')}</ol>${task.description?`<p class="cil-task-instruction">${esc(task.description)}</p>`:''}${path?.completionCriteria?`<p class="cil-task-instruction"><strong>Ready when:</strong> ${esc(path.completionCriteria)}</p>`:''}${taskRow(task,userId,{selected:true})}<p class="cil-task-scope">${mine?'Your progress is shared with the sender.':'Only the assigned member reports progress.'}</p></section>`;
 }
 function sentLaneSnapshot(guild){
   const current=activeGuild(),session=membership(current);
@@ -229,14 +290,17 @@ function sentLaneSnapshot(guild){
 async function organizeSentTasks(launcher){
   const guild=activeGuild();if(!sentLaneSnapshot(guild))return;
   try{
-    const {openTaskLaneOrganizer}=await import('/app/shared/task-lane-organizer-v1.mjs?v=2');
-    openTaskLaneOrganizer({kind:'guild',snapshot:()=>sentLaneSnapshot(guild),launcher});
+    const {openTaskLaneOrganizer}=await import('/app/shared/task-lane-organizer-v1.mjs?v=3-task-board-order');
+    openTaskLaneOrganizer({kind:'guild',snapshot:()=>sentLaneSnapshot(guild),launcher,onClose:()=>{renderSurface();focusTasks()}});
   }catch{state.taskNotice='Organize could not open. Your tasks were not changed.';renderSurface();focusTasks()}
 }
 function tasksPanel(guild){
   const session=membership(guild);if(!session)return'';
-  const board=taskBoardFor(guild),all=board?.tasks||[],mine=all.filter(row=>row.recipientUserId===session.userId),sent=all.filter(row=>row.senderUserId===session.userId),rows=state.taskView==='sent'?sent:mine,active=rows.filter(row=>['pending','in-progress'].includes(row.status)),finished=rows.filter(row=>!['pending','in-progress'].includes(row.status));
-  return`<section id="cil-guild-tasks" class="cil-dropcard cil-task-board" data-guild-tasks tabindex="-1" aria-label="Guild tasks"><header class="cil-task-board-head"><h2>${state.taskView==='sent'?'Sent':'Tasks'}</h2><button type="button" class="cil-quiet" data-quest-action="organize-tasks" aria-label="Organize my sent Guild tasks">≡ Organize</button><button type="button" class="cil-quiet cil-icon-button" data-quest-action="refresh-tasks" aria-label="Refresh Guild tasks" ${board?.status==='loading'||state.taskBusy?'disabled':''}><span aria-hidden="true">↻</span></button></header>${state.taskNotice?`<p class="cil-publication-notice" role="status">${esc(state.taskNotice)}</p>`:''}${board?.error?`<p class="cil-publication-notice" role="status">${esc(board.error)}${all.length?' Showing the last loaded tasks.':''}</p>`:''}${board?.status==='loading'?'<p role="status">Checking Guild tasks…</p>':''}<div class="cil-task-list">${active.length?active.map(row=>taskRow(row,session.userId)).join(''):board?.status==='live'?`<div class="cil-task-empty"><img src="/app/assets/generated/cerbanimo-icons/state-completed.png" alt="" width="112" height="112"><p>All clear</p><span class="cil-sr-only">${state.taskView==='sent'?'No active tasks sent. Open one of your shared Quest maps, choose a step, then Send task.':'No active tasks for you on this page.'}</span></div>`:''}</div>${finished.length?`<details class="cil-task-finished"><summary>Finished (${finished.length})</summary>${finished.map(row=>taskRow(row,session.userId)).join('')}</details>`:''}${board?.nextCursor?'<button type="button" class="cil-quiet" data-quest-action="more-tasks">More</button>':''}<details class="cil-task-tools"><summary>More</summary><div class="cil-card-actions cil-task-tabs" role="group" aria-label="Choose task list"><button type="button" class="cil-quiet" data-task-view="inbox" aria-pressed="${state.taskView==='inbox'}">Mine (${mine.filter(row=>['pending','in-progress'].includes(row.status)).length})</button><button type="button" class="cil-quiet" data-task-view="sent" aria-pressed="${state.taskView==='sent'}">Sent (${sent.filter(row=>['pending','in-progress'].includes(row.status)).length})</button></div><p>Requests and reported progress are visible to the sender and recipient. Refresh to check for updates.</p><details class="cil-member-id"><summary>Share my member ID</summary><p>Give this ID to someone in ${esc(guild.name)} so they can send you a task.</p><code>${esc(session.userId)}</code><button type="button" class="cil-quiet" data-quest-action="copy-member-id">Copy my member ID</button></details></details></section>`;
+  if(state.requestedTaskGuild&&state.requestedTaskGuild!==guild.id)return'<section id="cil-guild-tasks" class="cil-dropcard" data-guild-tasks tabindex="-1"><h2>Selected task</h2><p role="status">Open the requested Guild to view this task.</p><button type="button" class="cil-quiet" data-quest-action="clear-task">All tasks</button></section>';
+  const board=taskBoardFor(guild),all=board?.tasks||[],mine=all.filter(row=>row.recipientUserId===session.userId),sent=all.filter(row=>row.senderUserId===session.userId),rows=state.taskView==='sent'?sent:mine,finished=rows.filter(row=>!['pending','in-progress'].includes(row.status));
+  const scope=state.taskView==='sent'?sentLaneSnapshot(guild)?.scope:JSON.stringify(['inbox',session.origin,guild.id,session.userId]);
+  const activeRows=rows.filter(row=>['pending','in-progress'].includes(row.status)),active=laneModel?laneModel.orderTaskRows(activeRows,laneModel.readTaskLaneLayout(scope,localStorage)):activeRows,selected=selectedTask();
+  return`<section id="cil-guild-tasks" class="cil-dropcard cil-task-board" data-guild-tasks tabindex="-1" aria-label="Guild tasks"><header class="cil-task-board-head"><h2>${state.taskView==='sent'?'Sent':'Tasks'}</h2><button type="button" class="cil-quiet" data-quest-action="organize-tasks" aria-label="Organize my sent Guild tasks">≡ Organize</button><button type="button" class="cil-quiet cil-icon-button" data-quest-action="refresh-tasks" aria-label="Refresh Guild tasks" ${board?.status==='loading'||state.taskBusy?'disabled':''}><span aria-hidden="true">↻</span></button></header>${state.taskNotice?`<p class="cil-publication-notice" role="status">${esc(state.taskNotice)}</p>`:''}${board?.error?`<p class="cil-publication-notice" role="status">${esc(board.error)}${all.length?' Showing the last loaded tasks.':''}</p>`:''}${board?.status==='loading'?'<p role="status">Checking Guild tasks…</p>':''}${selected?selectedTaskPanel(selected,session.userId):'<div class="cil-task-list">'+(active.length?active.map(row=>taskRow(row,session.userId)).join(''):board?.status==='live'?`<div class="cil-task-empty"><img src="/app/assets/generated/cerbanimo-icons/state-completed.png" alt="" width="112" height="112"><p>All clear</p><span class="cil-sr-only">${state.taskView==='sent'?'No active tasks sent. Open one of your shared Quest maps, choose a step, then Send task.':'No active tasks for you on this page.'}</span></div>`:'')+'</div>'}${!selected&&finished.length?`<details class="cil-task-finished"><summary>Finished (${finished.length})</summary>${finished.map(row=>taskRow(row,session.userId)).join('')}</details>`:''}${board?.nextCursor?'<button type="button" class="cil-quiet" data-quest-action="more-tasks">More</button>':''}<details class="cil-task-tools"><summary>More</summary><div class="cil-card-actions cil-task-tabs" role="group" aria-label="Choose task list"><button type="button" class="cil-quiet" data-task-view="inbox" aria-pressed="${state.taskView==='inbox'}">Mine (${mine.filter(row=>['pending','in-progress'].includes(row.status)).length})</button><button type="button" class="cil-quiet" data-task-view="sent" aria-pressed="${state.taskView==='sent'}">Sent (${sent.filter(row=>['pending','in-progress'].includes(row.status)).length})</button></div><p>Requests and reported progress are visible to the sender and recipient. Refresh to check for updates.</p><details class="cil-member-id"><summary>Share my member ID</summary><p>Give this ID to someone in ${esc(guild.name)} so they can send you a task.</p><code>${esc(session.userId)}</code><button type="button" class="cil-quiet" data-quest-action="copy-member-id">Copy my member ID</button></details></details></section>`;
 }
 
 function taskComposerPanel(quest){
@@ -294,9 +358,10 @@ async function refreshDirectory(){
     try{localStorage.setItem(DIRECTORY_CACHE_KEY,JSON.stringify(packet))}catch{}
     state.directoryState='live';
     state.guilds=discoveredGuilds();
-    state.guildIndex=clamp(state.guildIndex,0,Math.max(0,state.guilds.length-1));
+    const requestedIndex=state.requestedTaskGuild?state.guilds.findIndex(row=>row.id===state.requestedTaskGuild):-1;
+    state.guildIndex=requestedIndex>=0?requestedIndex:clamp(state.guildIndex,0,Math.max(0,state.guilds.length-1));
     state.questIndex=0;
-    renderSurface();
+    renderSurface();if(state.requestedTask)void refreshQuestBoard();
   }catch{
     state.directoryState=directoryCache()?'cached':'unavailable';
     if(!state.guilds.length){state.guilds=discoveredGuilds();renderSurface()}
@@ -460,6 +525,9 @@ function mapAction(detail,event){
   const quest=activeQuests()[state.questIndex]||activeQuests()[0];if(!quest||quest.plan?.id!==detail.questId)return;
   if(detail.action==='inspect'){
     const path=arr(quest.plan.paths)[detail.pathIndex];if(!path||String(path.id||'')!==detail.pathId)return;
+    if(detail.stepIndex!=null){const step=taskList(path).find(row=>row.index===detail.stepIndex);if(!step)return}
+    const order=globalThis.CivweaveQuestPathwayMapV1?.taskOrder?.({...quest.plan,state:quest.state},detail);
+    if(order)navigationOwner()?.setTaskContext?.({kind:'quest',id:quest.publication?.id||quest.id,systems:order.systems,guild:activeGuild()?.id||'',...(!quest.publication?{weave:quest.plan.id,path:order.pathId,paths:order.paths}:{})});
     state.mapSelection={questId:detail.questId,pathIndex:detail.pathIndex,stepIndex:detail.stepIndex};renderSurface();const node=document.querySelector('[data-quest-map-selection]');node?.focus({preventScroll:true});node?.scrollIntoView?.({block:'nearest'});return;
   }
   if(detail.action==='submit-guild')return openSubmission(detail.questId);
@@ -485,17 +553,22 @@ function activeQuests(){return questsFor(activeGuild())}
 function rotate(kind,direction){if(kind==='guild'){const count=state.guilds.length;if(!count)return;setIndex('guild',(state.guildIndex+direction+count)%count)}else{const quests=activeQuests(),count=quests.length;if(!count)return;state.questIndex=(state.questIndex+direction+count)%count;renderSurface()}}
 function advance(kind){if(kind==='guild'&&state.screen===1&&activeGuild()){state.screen=2;state.questIndex=0;renderSurface();refreshQuestBoard()}else if(kind==='quest'&&state.screen===2&&activeQuests().length){state.screen=3;renderSurface()}}
 function setScreen(value){const next=Number(value);if(next===1)state.screen=1;else if(next===2&&activeGuild())state.screen=2;else if(next===3&&activeQuests().length)state.screen=3;else return;renderSurface()}
-function setIndex(kind,index){const next=Number(index);if(!Number.isFinite(next))return;if(kind==='guild'){if(next===state.guildIndex&&state.screen===1)return advance('guild');state.guildIndex=clamp(next,0,Math.max(0,state.guilds.length-1));state.questIndex=0;state.composer=null;state.publicationNotice='';state.withdrawReview='';state.taskComposer=null;state.taskNotice=''}else{const quests=activeQuests();if(next===state.questIndex&&state.screen===2)return advance('quest');state.questIndex=clamp(next,0,Math.max(0,quests.length-1))}renderSurface();if(kind==='guild')refreshQuestBoard()}
+function setIndex(kind,index){const next=Number(index);if(!Number.isFinite(next))return;if(kind==='guild'){if(next===state.guildIndex&&state.screen===1)return advance('guild');state.guildIndex=clamp(next,0,Math.max(0,state.guilds.length-1));clearTaskSelection({kind:state.taskFocus?'tasks':'manage',render:false});state.questIndex=0;state.composer=null;state.publicationNotice='';state.withdrawReview='';state.taskComposer=null;state.taskNotice=''}else{const quests=activeQuests();if(next===state.questIndex&&state.screen===2)return advance('quest');state.questIndex=clamp(next,0,Math.max(0,quests.length-1))}renderSurface();if(kind==='guild')refreshQuestBoard()}
 function requestHouseVote(guildId){const guild=state.guilds.find(x=>x.id===guildId)||activeGuild();if(!guild)return;const house=houseFor(guild),proposal={id:uid('house-vote'),schema:'civweave.house-change-proposal.v1',type:'house-change',status:'requested',hubId:guild.id,guildId:guild.id,hubName:guild.name,guildName:guild.name,currentHouse:house?.id||null,options:HOUSES.map(x=>x.id),title:`Choose ${guild.name}'s Civweave House`,taskIds:[],createdAt:new Date().toISOString()};const old=parse(localStorage.getItem(HOUSE_VOTE_KEY),[]),list=Array.isArray(old)?old:[];list.unshift(proposal);try{localStorage.setItem(HOUSE_VOTE_KEY,JSON.stringify(list.slice(0,100)))}catch{}try{dispatchEvent(new CustomEvent('civweave:anarchadia-proposal-requested',{detail:proposal}))}catch{}const toast=document.getElementById('rc-toast');if(toast){toast.textContent=`Guild House vote queued for Anarchadia: ${guild.name}.`;toast.hidden=false;setTimeout(()=>{toast.hidden=true},3200)}refreshVotes()}
 function onQuestAction(target){
   const action=target.dataset.questAction;
-  if(action==='listen-task')void listenToTask(target.dataset.taskId);
+  if(action==='select-task')void selectTask(target.dataset.taskId);
+  else if(action==='clear-task')clearTaskSelection();
+  else if(action==='listen-task')void listenToTask(target.dataset.taskId);
   else if(action==='organize-tasks')void organizeSentTasks(target);
-  else if(action==='leave-tasks'){state.taskFocus=false;renderSurface()}
+  else if(action==='leave-tasks'){clearTaskSelection({kind:'manage',render:false});state.taskFocus=false;renderSurface()}
   else if(action==='assign-step')prepareTask(target);
   else if(action==='send-task')void sendTask();
   else if(action==='cancel-task'){state.taskComposer=null;state.taskNotice='';renderSurface()}
-  else if(action==='refresh-tasks'||action==='more-tasks')void refreshTaskBoard(activeGuild(),{force:true,append:action==='more-tasks'});
+  else if(action==='refresh-tasks'||action==='more-tasks'){
+    if(action==='refresh-tasks'&&validTaskId(state.taskSelection?.id||query().get('task'))){state.requestedTask=state.taskSelection?.id||query().get('task');state.requestedTaskGuild=activeGuild()?.id||query().get('guild')||''}
+    void refreshTaskBoard(activeGuild(),{force:true,append:action==='more-tasks'});
+  }
   else if(action==='copy-member-id')void copyMemberId();
   else if(action==='copy-task-member'){const guild=activeGuild(),session=membership(guild),task=taskBoardFor(guild)?.tasks.find(row=>row.id===target.dataset.taskId);if(session&&task)void copyMemberId(task.senderUserId===session.userId?task.recipientUserId:task.senderUserId,`[data-task-member="${task.id}"]`)}
   else if(action==='compose')composeQuest();
@@ -509,18 +582,20 @@ function onQuestAction(target){
   else if(action==='login'){let launcher=globalThis.CivweaveGuildSymbolV1;try{launcher=parent.CivweaveGuildSymbolV1||launcher}catch{}if(launcher?.openNearbyGuilds)launcher.openNearbyGuilds();else location.assign('/finder?view=guilds&source=quest-submission')}
 }
 async function openStarlingLounge(){const guild=activeGuild();if(!guild)return;try{const mod=await import('/app/starling-lounge-v1.mjs?v=brand-responsive-fleet-r7-live-npc');mod.CivweaveStarlingLoungeV1.open(guild)}catch(error){const toast=document.getElementById('rc-toast');if(toast){toast.hidden=false;toast.textContent='Starling Commune is unavailable: '+clean(error?.message||error,220)}}}
-function onClick(event){const target=event.target.closest?.('[data-guild-index],[data-quest-index],[data-advance],[data-screen],[data-house-vote],[data-quest-action],[data-starling-lounge],[data-task-view],[data-task-status]');if(!target||target.disabled)return;if(target.dataset.taskStatus){event.preventDefault();void reportTask(target);return}if(target.dataset.taskView){event.preventDefault();state.taskView=target.dataset.taskView==='sent'?'sent':'inbox';renderSurface();return}if(target.dataset.starlingLounge){event.preventDefault();void openStarlingLounge();return;}if(target.dataset.questAction){event.preventDefault();onQuestAction(target);return}if(target.dataset.houseVote){event.preventDefault();event.stopPropagation();requestHouseVote(target.dataset.houseVote);return}if(target.dataset.screen){event.preventDefault();setScreen(target.dataset.screen);return}if(target.dataset.guildIndex!=null){event.preventDefault();setIndex('guild',target.dataset.guildIndex);return}if(target.dataset.questIndex!=null){event.preventDefault();setIndex('quest',target.dataset.questIndex);return}if(target.dataset.advance){event.preventDefault();advance(target.dataset.advance)}}
+function onClick(event){const target=event.target.closest?.('[data-guild-index],[data-quest-index],[data-advance],[data-screen],[data-house-vote],[data-quest-action],[data-starling-lounge],[data-task-view],[data-task-status]');if(!target||target.disabled)return;if(target.dataset.taskStatus){event.preventDefault();void reportTask(target);return}if(target.dataset.taskView){event.preventDefault();clearTaskSelection();state.taskView=target.dataset.taskView==='sent'?'sent':'inbox';renderSurface();return}if(target.dataset.starlingLounge){event.preventDefault();void openStarlingLounge();return;}if(target.dataset.questAction){event.preventDefault();onQuestAction(target);return}if(target.dataset.houseVote){event.preventDefault();event.stopPropagation();requestHouseVote(target.dataset.houseVote);return}if(target.dataset.screen){event.preventDefault();setScreen(target.dataset.screen);return}if(target.dataset.guildIndex!=null){event.preventDefault();setIndex('guild',target.dataset.guildIndex);return}if(target.dataset.questIndex!=null){event.preventDefault();setIndex('quest',target.dataset.questIndex);return}if(target.dataset.advance){event.preventDefault();advance(target.dataset.advance)}}
 function onChange(event){if(event.target.matches?.('[data-quest-draft]'))selectDraft(event.target.value)}
 function onKey(event){if(event.key==='Enter'&&event.target.matches?.('[data-task-recipient],[data-task-recipient-label]')){event.preventDefault();void sendTask();return}const node=event.target.closest?.('[data-carousel]');if(!node||!['ArrowLeft','ArrowRight','Enter',' '].includes(event.key))return;event.preventDefault();const kind=node.dataset.carousel;if(event.key==='ArrowLeft')rotate(kind,-1);else if(event.key==='ArrowRight')rotate(kind,1);else advance(kind)}
 function onWheel(event){const node=event.target.closest?.('[data-carousel]');if(!node||state.wheelLock||Math.abs(event.deltaX)+Math.abs(event.deltaY)<8)return;event.preventDefault();state.wheelLock=true;rotate(node.dataset.carousel,(event.deltaX||event.deltaY)>0?1:-1);setTimeout(()=>{state.wheelLock=false},180)}
 function onTouchStart(event){const node=event.target.closest?.('[data-carousel]');if(!node||!event.touches?.length)return;state.touchStart={kind:node.dataset.carousel,x:event.touches[0].clientX,y:event.touches[0].clientY}}
 function onTouchEnd(event){if(!state.touchStart||!event.changedTouches?.length)return;const touch=event.changedTouches[0],dx=touch.clientX-state.touchStart.x,dy=touch.clientY-state.touchStart.y,kind=state.touchStart.kind;state.touchStart=null;if(Math.abs(dx)<36||Math.abs(dx)<Math.abs(dy))return;rotate(kind,dx<0?1:-1)}
-function refreshFromStorage(){state.taskNotice='';state.guilds=discoveredGuilds();for(const [id,board] of state.taskBoards)if(membership({id})?.userId!==board.userId)state.taskBoards.delete(id);state.guildIndex=clamp(state.guildIndex,0,Math.max(0,state.guilds.length-1));state.questIndex=0;state.votes=localVotes();renderSurface();refreshQuestBoard();resumeRequestedSubmission()}
+function refreshFromStorage(){state.taskNotice='';state.guilds=discoveredGuilds();if(state.taskSelection&&!selectedTask())clearTaskSelection({render:false});for(const [id,board] of state.taskBoards)if(membership({id})?.userId!==board.userId)state.taskBoards.delete(id);state.guildIndex=clamp(state.guildIndex,0,Math.max(0,state.guilds.length-1));state.questIndex=0;state.votes=localVotes();renderSurface();refreshQuestBoard();resumeRequestedSubmission()}
 function onStorage(event){if([INTENTIONS_KEY,DISCOVERY_KEY,MESH_KEY,DIRECTORY_CACHE_KEY,HOST_SELECTION_KEY,HOUSE_KEY,HOUSE_VOTE_KEY,VOTE_INDEX_KEY].includes(event.key))refreshFromStorage()}
 function onProgressChanged(){state.guilds=discoveredGuilds();renderSurface()}
 function onDirectoryChanged(){state.guilds=discoveredGuilds();renderSurface()}
 function boot(){
   state.guilds=discoveredGuilds();state.votes=localVotes();
+  const task=query().get('task');if(validTaskId(task)){state.requestedTask=task;state.requestedTaskGuild=query().get('guild')||'';const index=state.guilds.findIndex(row=>row.id===state.requestedTaskGuild);if(index>=0)state.guildIndex=index;state.taskFocus=true}
+  import('/app/shared/task-lane-organizer-v1.mjs?v=3-task-board-order').then(model=>{laneModel=model;renderSurface()}).catch(()=>{});
   document.addEventListener('click',onClick,true);document.addEventListener('change',onChange);document.addEventListener('input',captureTaskInput);document.addEventListener('keydown',onKey,true);document.addEventListener('wheel',onWheel,{capture:true,passive:false});document.addEventListener('touchstart',onTouchStart,{capture:true,passive:true});document.addEventListener('touchend',onTouchEnd,{capture:true,passive:true});
   addEventListener('storage',onStorage);addEventListener('civweave:intentions-changed',onProgressChanged);addEventListener('civweave:proof-progress-synced',onProgressChanged);addEventListener('civweave:hub-map-directory',onDirectoryChanged);addEventListener('civweave:host-node-selected',refreshFromStorage);
   state.observer=new MutationObserver(()=>{if(state.rendering)return;const shell=document.querySelector('#rc-app .rc-shell');if(shell!==state.shell||(shouldOwnSurface()&&!document.getElementById(ROOT_ID))){state.shell=shell;renderSurface()}else addReturnLink()});state.observer.observe(document.getElementById('rc-app')||document.body,{childList:true,subtree:true});
@@ -528,8 +603,8 @@ function boot(){
   addEventListener('online',()=>refreshQuestBoard(activeGuild(),{force:true}));
   renderSurface();refreshVotes();refreshDirectory();refreshQuestBoard();
   Promise.resolve(questClient()?.restoreSelected()).then(()=>refreshQuestBoard()).catch(()=>{});
-  const api=Object.freeze({version:VERSION,houses:HOUSES,paths:PATHS,tierColors:TIER_COLORS,refresh(){refreshFromStorage();refreshVotes();refreshDirectory()},houseForGuild:g=>houseFor(g),houseForHub:g=>houseFor(g),requestHouseVote,openSubmission,openTasks,openGuilds(){state.taskFocus=false;state.screen=1;renderSurface()},openQuests(){if(activeGuild()){state.taskFocus=false;state.screen=2;renderSurface()}},openQuestMap(){if(activeQuests().length){state.taskFocus=false;state.screen=3;renderSurface()}}});
-  const requested=String(query().get('submitQuest')||'');if(requested)openSubmission(requested);else if(query().get('tasks')==='1'||query().get('feature')==='guild-tasks')openTasks();
+  const api=Object.freeze({version:VERSION,houses:HOUSES,paths:PATHS,tierColors:TIER_COLORS,refresh(){refreshFromStorage();refreshVotes();refreshDirectory()},houseForGuild:g=>houseFor(g),houseForHub:g=>houseFor(g),requestHouseVote,openSubmission,openTasks,openGuilds(){clearTaskSelection({kind:'manage',render:false});state.taskFocus=false;state.screen=1;renderSurface()},openQuests(){if(activeGuild()){clearTaskSelection({kind:'manage',render:false});state.taskFocus=false;state.screen=2;renderSurface()}},openQuestMap(){if(activeQuests().length){clearTaskSelection({kind:'manage',render:false});state.taskFocus=false;state.screen=3;renderSurface()}}});
+  const requested=String(query().get('submitQuest')||'');if(requested)openSubmission(requested);else if(query().get('tasks')==='1'||query().get('feature')==='guild-tasks'||validTaskId(task))openTasks();
   globalThis.CivweaveCerbanimoIntentionLandscapeV1=api;globalThis.CivweaveGuildQuestTrackerV1=api;
   try{dispatchEvent(new CustomEvent('civweave:guild-quest-tracker-ready',{detail:{version:VERSION,hierarchy:['guild','quest','quest-map'],houses:HOUSES.map(x=>x.id),paths:Object.keys(PATHS),directoryEndpoint:DIRECTORY_ENDPOINT}}))}catch{}
 }

@@ -5,76 +5,95 @@ import {JSDOM} from 'jsdom';
 
 const read=path=>readFileSync(new URL('../'+path,import.meta.url),'utf8');
 const source=read('public/app/intent-arena-v1.js'),campus='/app/working-campus-v440';
-const door='?version=1.0.167&source=web-root-browser-first-v1';
-const installed='?installed=1&version=1.0.167&source=pwa-start-v450-bounded-worker-refresh&navigation=five-system-direct-navigation-v1&settingsRecovery=v339';
-function fixture(t,query=door,{seen=false,navType='navigate'}={}){
+const door='?version=1.0.172&source=web-root-browser-first-v1';
+const installed='?installed=1&version=1.0.172&source=pwa-start-v450-bounded-worker-refresh&navigation=five-system-direct-navigation-v1&settingsRecovery=v339';
+function fixture(t,query=door,{seen=false,navType='navigate',available=true}={}){
   const dom=new JSDOM('<body><main><button id="brand-home">Home</button></main>',{url:'https://civweave.test'+campus+query,runScripts:'outside-only',pretendToBeVisual:true});
-  const w=dom.window,document=w.document, activate=[];
+  const w=dom.window,document=w.document,activate=[],contexts=[];
   t.after(()=>w.close());
   w.HTMLDialogElement.prototype.showModal=function(){this.open=true};
   w.HTMLDialogElement.prototype.close=function(){this.open=false};
   w.performance.getEntriesByType=()=>[{type:navType}];
   if(seen)w.sessionStorage.setItem('civweave.intent-arena.seen.v1','1');
-  w.CivweaveFamilyNavigationV178={activateFeature:(...args)=>{activate.push(args);return true}};
-  w.fetch=()=>assert.fail('The intro must not fetch a service or spend a credit.');
-  let i=0,now=0;const raf=new Map(),timers=new Map();
-  w.requestAnimationFrame=fn=>{raf.set(++i,fn);return i};
-  w.cancelAnimationFrame=id=>raf.delete(id);
-  w.setTimeout=fn=>{timers.set(++i,fn);return i};
-  w.clearTimeout=id=>timers.delete(id);
-  const frame=ms=>{now+=ms;const jobs=[...raf.values()];raf.clear();jobs.forEach(fn=>fn(now))};
-  const advanceCue=()=>{const jobs=[...timers.values()];timers.clear();jobs.forEach(fn=>fn())};
+  if(available)w.CivweaveFamilyNavigationV178={
+    setTaskContext:value=>{contexts.push(JSON.parse(JSON.stringify(value)));return true},
+    activateFeature:(...args)=>{activate.push(args);return true}
+  };
+  w.fetch=()=>assert.fail('Choosing a workflow must not create a Guild, call AI or publish a task.');
   w.eval(source);
-  return{w,document,activate,frame,advanceCue,q:selector=>document.querySelector(selector)};
+  return{w,document,activate,contexts,q:selector=>document.querySelector(selector)};
 }
 
-test('normal browser and installed cold doors open once; root deep links and reload stay direct',t=>{
+test('cold browser and installed entry offer a choice; reload, previous visits and exact deep links stay direct',t=>{
   for(const params of [door,installed])assert.equal(fixture(t,params).q('dialog').open,true);
-  for(const [query,opts] of [[door,{seen:true}],[door,{navType:'reload'}],[door,{navType:'back_forward'}],[door+'&feature=quest',{}],[door+'#quest',{}],['',{}]])assert.equal(fixture(t,query,opts).q('dialog'),null);
+  for(const [query,opts] of [[door,{seen:true}],[door,{navType:'reload'}],[door,{navType:'back_forward'}],[door+'&feature=quest',{}],[door+'&task=task-1',{}],[door+'#quest',{}],['',{}]])assert.equal(fixture(t,query,opts).q('dialog'),null);
 });
 
-test('the selected guide faces Lari; 10 through 1 then Round 1, Go! dispatches selected Play once',t=>{
-  const {q,frame,advanceCue,activate}=fixture(t);
-  q('[data-arena-guide="living-school"]').click();
-  assert.equal(q('.cw-arena-player').textContent,'Moss'); assert.equal(q('.cw-arena-opponent').textContent,'Lari');
-  assert.equal(q('.cw-arena-round').hidden,false);
-  assert.equal(q('.cw-intent-tiles').children.length,6);
-  const play=q('[data-cw-intent="play"]');play.click();assert.equal(play.getAttribute('aria-pressed'),'true');
-  frame(16);
-  for(let i=10;i>=1;i--){assert.equal(q('[data-arena-clock]').textContent,String(i));frame(1000)}
-  assert.equal(q('[data-arena-clock]').textContent,'Round 1, Go!');
+test('the entry offers only guild launch, management and tasks, without a timer or required game',t=>{
+  const {q,activate,contexts}=fixture(t);
+  assert.equal(q('#cw-arena-title').textContent,'What are you here to do?');
+  assert.deepEqual([...q('.cw-intent-tiles').children].map(node=>node.dataset.cwIntent),['launch','manage','tasks']);
+  assert.equal(q('[data-arena-clock], [data-arena-guide], [data-cw-intent="play"]'),null);
+  assert.deepEqual(activate,[]);assert.deepEqual(contexts,[]);
+});
+
+test('each choice immediately selects its own ordered navigation and delegates exactly once',t=>{
+  for(const [id,feature,systems] of [
+    ['launch','guild-launch',['civweave']],
+    ['manage','guild-manage',['civweave']],
+    ['tasks','guild-tasks',['civweave','cerbanimo']]
+  ]){
+    const {q,activate,contexts}=fixture(t);
+    q('[data-cw-intent="'+id+'"]').click();
+    assert.deepEqual(activate,[['civweave',feature]]);
+    assert.equal(contexts[0].kind,id);assert.deepEqual(contexts[0].systems,systems);
+    assert.equal(q('dialog'),null);
+  }
+});
+
+test('unready navigation keeps a visible retryable choice without falsely completing setup',t=>{
+  const {w,q,activate}=fixture(t,door,{available:false});
+  q('[data-cw-intent="manage"]').click();
+  assert.equal(q('dialog').open,true);assert.match(q('[data-arena-status]').textContent,/ready|loading|again/i);
   assert.deepEqual(activate,[]);
-  advanceCue();
-  assert.deepEqual(activate,[['living-school','arcade']]);
+  w.CivweaveFamilyNavigationV178={setTaskContext:()=>true,activateFeature:()=>true};
+  q('[data-cw-intent="manage"]').click();assert.equal(q('dialog'),null);
+});
+
+test('closing is reversible and an unknown choice performs no action',t=>{
+  const {w,q,activate,contexts}=fixture(t);
+  q('[data-arena-close]').click();assert.equal(q('dialog'),null);
+  assert.equal(w.document.activeElement.id,'brand-home');
+  assert.equal(w.CivweaveIntentArenaV1.open(),true);
+  assert.equal(w.CivweaveIntentArenaV1.act('play'),false);
+  assert.equal(w.CivweaveIntentArenaV1.act('unknown'),false);
+  assert.deepEqual(activate,[]);assert.deepEqual(contexts,[]);
+  q('dialog').dispatchEvent(new w.Event('cancel',{cancelable:true}));assert.equal(q('dialog'),null);
+});
+
+test('an asynchronous Guild drawer failure keeps the choice open and blocks duplicate launches',async t=>{
+  const {w,q}=fixture(t);let release,calls=0;
+  w.CivweaveFamilyNavigationV178.activateFeature=()=>{calls++;return new Promise(resolve=>{release=resolve})};
+  q('[data-cw-intent="manage"]').click();
+  assert.equal(q('dialog').open,true);assert.equal(q('[data-cw-intent="manage"]').disabled,true);
+  q('[data-cw-intent="manage"]').click();assert.equal(calls,1);
+  release(false);for(let i=0;i<5;i++)await Promise.resolve();
+  assert.equal(q('dialog').open,true);assert.equal(q('[data-cw-intent="manage"]').disabled,false);
+  assert.match(q('[data-arena-status]').textContent,/again|retry/i);
+  w.CivweaveFamilyNavigationV178.activateFeature=()=>Promise.resolve(true);
+  q('[data-cw-intent="manage"]').click();for(let i=0;i<5;i++)await Promise.resolve();
   assert.equal(q('dialog'),null);
 });
 
-test('pause freezes countdown, intent can be cleared, and no intent leaves Weaveling home',t=>{
-  const {q,frame,advanceCue,activate}=fixture(t);
-  q('[data-arena-guide="anarchadia"]').click();
-  frame(16);frame(2000);assert.equal(q('[data-arena-clock]').textContent,'8');
-  q('[data-arena-pause]').click();frame(6000);assert.equal(q('[data-arena-clock]').textContent,'8');
-  q('[data-arena-pause]').click();frame(16);frame(1000);assert.equal(q('[data-arena-clock]').textContent,'7');
-  const track=q('[data-cw-intent="track"]');track.click();track.click();
-  q('[data-arena-go]').click();advanceCue();assert.deepEqual(activate,[]);assert.equal(q('dialog'),null);
-});
-
-test('skip clears the native dialog and permits explicit replay; intent deck routes to existing owners',t=>{
-  const {w,q,activate}=fixture(t);
-  q('[data-arena-skip]').click();assert.equal(q('dialog'),null);assert.equal(w.document.activeElement.id,'brand-home');
-  assert.equal(w.CivweaveIntentArenaV1.open(),true);q('[data-arena-skip]').click();
-  for(const id of ['track','learn','do','give','participate','play'])assert.equal(w.CivweaveIntentArenaV1.act(id),true);
-  assert.deepEqual(activate,[['civweave','quest'],['living-school','continue'],['cerbanimo','mission-room'],['fellowfare','market'],['anarchadia','proposals'],['civweave','arcade']]);
-});
-
-test('both working campuses load the shared intent owner and brand menu at a matching revision',()=>{
+test('both active campus entries load the guild workflow picker before their home menu',()=>{
   for(const name of ['working-campus-v156.html','working-campus-v440.html']){
     const html=read('public/app/'+name);
-    assert.match(html,/intent-arena-v1\.css\?v=1\.0\.0/);
-    assert.match(html,/intent-arena-v1\.js\?v=1\.0\.0/);
-    assert.match(html,/working-campus-home-declutter-v1\.js\?v=1\.4\.0-intent-first/);
+    assert.match(html,/intent-arena-v1\.css\?v=1\.1\.0-guild-workflows/);
+    assert.match(html,/intent-arena-v1\.js\?v=1\.1\.0-guild-workflows/);
     assert.ok(html.indexOf('intent-arena-v1.js?')<html.indexOf('working-campus-home-declutter-v1.js?'));
   }
   const css=read('public/app/intent-arena-v1.css');
+  assert.match(css,/min-height:44px/);
   assert.match(css,/prefers-reduced-motion:reduce/);
+  assert.doesNotMatch(css,/cw-arena-(fighter|lari|spark|clock)/);
 });

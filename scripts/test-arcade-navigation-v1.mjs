@@ -6,168 +6,195 @@ import {JSDOM} from 'jsdom';
 const read=path=>readFileSync(new URL(`../${path}`,import.meta.url),'utf8');
 const navigation=read('public/app/themed-system-nav-v178.js');
 const shell=read('public/app/persistent-system-shell-v1.js');
+const actions=read('public/app/persistent-shell-actions-v1.js');
 const systems=['civweave','living-school','cerbanimo','fellowfare','anarchadia'];
+const contextKey='civweave.navigation-task.v1';
+const plain=value=>JSON.parse(JSON.stringify(value));
 
-function fixture(t,{persistent=false,arcade=true}={}){
+function fixture(t,{persistent=false,context=null,selectedGuild=null}={}){
   const dom=new JSDOM(`<!doctype html><html data-civweave-system="civweave"><head></head><body>${persistent?'<iframe id="cw-persistent-system-stage"></iframe><div id="cw-persistent-system-loading"></div><div id="cw-persistent-system-error"></div>':''}</body></html>`,{url:`https://civweave.test/app/${persistent?'persistent-system-shell-v1.html?system=civweave':'working-campus-v440.html'}`,runScripts:'outside-only'});
-  const {window}=dom,opened=[];
-  t.after(()=>window.close());
+  const {window}=dom,opened=[],observers=[];
+  const Observer=window.MutationObserver;window.MutationObserver=class extends Observer{constructor(callback){super(callback);observers.push(this)}};
+  t.after(()=>{for(const observer of observers)observer.disconnect();window.close()});
   Object.defineProperty(window.document,'readyState',{value:'complete',configurable:true});
   window.setTimeout=()=>0;window.setInterval=()=>0;
   window.requestAnimationFrame=callback=>{callback();return 0};
   window.CivweaveSubsystemAvatarStateV347={all:()=>({})};
-  if(arcade)window.CivweaveArcadeV1={open(system,options){opened.push({system,returnFocus:options.returnFocus});window.dispatchEvent(new window.CustomEvent('civweave:arcade-opened',{detail:{system}}));return true},close(){window.dispatchEvent(new window.CustomEvent('civweave:arcade-closed'));return true}};
+  window.CivweaveArcadeV1={open(system){opened.push(system);return true},close(){return true}};
+  window.CivweaveSystemRoutesV227={urlFor(system,options={}){const paths={civweave:'working-campus-v440.html','living-school':'cabinets/living-school/index.html',cerbanimo:'realm-console-v140.html',fellowfare:'fellowfare-cabinet-v144.html',anarchadia:'anarchadia-console-v139.html'},url=new URL('/app/'+paths[system],window.location.origin);url.searchParams.set('system',system);for(const[key,value]of Object.entries(options))if(value)url.searchParams.set(key,value);return url}};
+  if(context!==null)window.sessionStorage.setItem(contextKey,typeof context==='string'?context:JSON.stringify(context));
+  if(selectedGuild)window.localStorage.setItem('civweave.host-node.selection.v1',JSON.stringify(selectedGuild));
   if(persistent)window.eval(shell);
   window.eval(navigation);
+  window.eval(actions);
   const lane=system=>window.document.querySelector(`#cw-themed-system-nav [data-system="${system}"]`);
+  const order=()=>[...window.document.querySelectorAll('#cw-themed-system-nav > [data-system]')].map(node=>node.dataset.system);
   const pointer=(node,type,x,y)=>node.dispatchEvent(new window.MouseEvent(type,{bubbles:true,cancelable:true,button:0,clientX:x,clientY:y}));
-  return {window,opened,lane,pointer,api:window.CivweaveFamilyNavigationV178};
+  return {window,opened,lane,order,pointer,api:window.CivweaveFamilyNavigationV178};
 }
 
-test('all five mascot shortcuts expose the same arcade without loading it at boot',t=>{
-  const {window,api,lane}=fixture(t,{arcade:false});
-  for(const system of systems){
-    assert.ok(api.quickActions(system).some(action=>action.id==='arcade'));
-    assert.match(lane(system).getAttribute('aria-label'),/slide up.*arcade/i);
-    assert.match(lane(system).getAttribute('aria-keyshortcuts'),/ArrowUp/);
-  }
+test('guild launch starts with two relevant guide tiles and four direct management controls',t=>{
+  const {window,api,order}=fixture(t);
+  assert.deepEqual(order(),['civweave','cerbanimo']);
+  assert.equal(api.getTaskContext(),null);
+  const utilities=window.document.querySelector('.cw-nav-utilities');
+  assert.deepEqual([...utilities.querySelectorAll('button')].map(node=>node.dataset.cwPersistentAction||node.dataset.cwNavDirect),['guilds','guild-tasks','map','settings']);
+  for(const control of utilities.querySelectorAll('button')){assert.ok(control.querySelector('img[alt=""]'));assert.ok(control.getAttribute('aria-label'));}
+  assert.equal(window.document.querySelector('[data-cw-nav-direct="arcade"]'),null);
   assert.equal(window.document.querySelector('script[src*="arcade-v1"]'),null);
   assert.equal(window.document.querySelector('script[src*="cw-reward-ledger-v2"]'),null);
 });
 
-test('upward drag opens the selected mascot arcade and suppresses the following shell click',async t=>{
-  const {window,opened,lane,pointer}=fixture(t,{persistent:true});
-  const target=lane('living-school'),frame=window.document.getElementById('cw-persistent-system-stage'),initial=frame.src;
-  pointer(target,'pointerdown',100,600);pointer(target,'pointermove',103,530);pointer(target,'pointerup',103,530);
-  await Promise.resolve();await Promise.resolve();
-  target.click();
-  assert.equal(opened.length,1);assert.equal(opened[0].system,'living-school');
-  assert.equal(opened[0].returnFocus,target);
-  assert.equal(frame.src,initial,'a gesture-generated click must not navigate the embedded system');
-  assert.ok(target.classList.contains('is-arcade-open'));
-  window.CivweaveArcadeV1.close();
-  assert.equal(target.classList.contains('is-arcade-open'),false);
+test('task selection changes the actual DOM and focus order without touching Quest authority',t=>{
+  const {window,api,order}=fixture(t);
+  window.localStorage.setItem('civweave.intentions.v127','preserve-canonical-quest');
+  assert.equal(api.setTaskContext({kind:'quest',id:'quest-a:work-b',systems:['fellowfare','living-school','cerbanimo','civweave'],weave:'quest-a',path:'work-b',paths:{fellowfare:'materials', 'living-school':'learn-b',cerbanimo:'work-b'}}),true);
+  assert.deepEqual(order(),['fellowfare','living-school','cerbanimo','civweave']);
+  const links=[...window.document.querySelectorAll('#cw-themed-system-nav > a')];
+  assert.deepEqual(links.map(link=>link.querySelector('.cw-task-sequence')?.textContent),['1','2','3','4']);
+  assert.equal(links.some(link=>link.getAttribute('tabindex')==='-1'),false);
+  assert.equal(window.localStorage.getItem('civweave.intentions.v127'),'preserve-canonical-quest');
+  assert.deepEqual(plain(api.taskOptions('living-school')),{weave:'quest-a',path:'learn-b'});
+  assert.deepEqual(plain(api.taskOptions('cerbanimo')),{weave:'quest-a',path:'work-b'});
+  assert.equal(new URL(links[0].href).searchParams.get('path'),'materials');
+  assert.equal(new URL(links[1].href).searchParams.get('weave'),'quest-a');
 });
 
-test('horizontal, short, and cancelled drags do not open an arcade',async t=>{
-  const {opened,lane,pointer}=fixture(t),target=lane('civweave');
-  pointer(target,'pointerdown',100,600);pointer(target,'pointermove',170,596);pointer(target,'pointerup',170,596);
-  pointer(target,'pointerdown',100,600);pointer(target,'pointermove',101,580);pointer(target,'pointerup',101,580);
-  pointer(target,'pointerdown',100,600);pointer(target,'pointermove',100,520);pointer(target,'pointercancel',100,520);
-  await Promise.resolve();assert.equal(opened.length,0);
-  assert.equal(target.classList.contains('is-arcade-dragging'),false);
-  assert.equal(target.style.getPropertyValue('--cw-mascot-lift'),'');
+test('reload restores bounded IDs and lane order, never user content or permission fields',t=>{
+  const first=fixture(t);
+  first.api.setTaskContext({kind:'quest',id:'q1:p1',systems:['living-school','civweave'],weave:'q1',path:'p1',title:'Private manuscript',token:'never-store',complete:true,paths:{'living-school':'p1',unknown:'ignore'}});
+  const saved=first.window.sessionStorage.getItem(contextKey);
+  assert.doesNotMatch(saved,/Private|never-store|complete|unknown/);
+  const second=fixture(t,{context:saved});
+  assert.deepEqual(second.order(),['living-school','civweave']);
+  assert.deepEqual(plain(second.api.taskOptions('living-school')),{weave:'q1',path:'p1'});
+  assert.equal(second.window.localStorage.getItem(contextKey),null);
 });
 
-test('keyboard and explicit menu controls open the arcade without changing lanes',async t=>{
-  const {window,opened,lane,api}=fixture(t,{persistent:true}),target=lane('cerbanimo');
+test('invalid and stale selected task metadata resets to the small default rail',t=>{
+  for(const context of ['not-json',{kind:'unknown',systems:['civweave']},{kind:'quest',systems:['living-school','not-a-tool']},{kind:'quest',systems:['living-school','living-school']},{kind:'quest',systems:[]},{kind:'quest',id:'<script>',systems:['civweave']},{kind:'guild-task',task:'t1',guild:'https://first-guild.test',systems:['civweave']}]){
+    const {window,api,order}=fixture(t,{context});
+    assert.equal(api.getTaskContext(),null);assert.deepEqual(order(),['civweave','cerbanimo']);assert.equal(window.sessionStorage.getItem(contextKey),null);
+  }
+  const {api,order}=fixture(t);api.setTaskContext({kind:'tasks',id:'valid',systems:['living-school']});
+  assert.equal(api.setTaskContext({kind:'quest',id:'x'.repeat(500),systems:['civweave']}),false);
+  assert.deepEqual(order(),['civweave','cerbanimo']);
+});
+
+test('changing or signing out of the active Guild clears its scoped navigation context',t=>{
+  const {window,api,order}=fixture(t,{selectedGuild:{origin:'https://first-guild.test',nodeId:'first'}});
+  assert.equal(api.setTaskContext({kind:'guild-task',id:'task-one',task:'task-one',guild:'first',systems:['living-school','civweave']}),true);
+  assert.deepEqual(plain(api.taskOptions('living-school')),{task:'task-one',guild:'first'});
+  window.localStorage.setItem('civweave.host-node.selection.v1',JSON.stringify({origin:'https://second-guild.test',nodeId:'second'}));
+  window.dispatchEvent(new window.CustomEvent('civweave:host-node-selected'));
+  assert.equal(api.getTaskContext(),null);assert.deepEqual(order(),['civweave','cerbanimo']);
+  api.setTaskContext({kind:'tasks',systems:['living-school']});
+  window.dispatchEvent(new window.CustomEvent('civweave:capacity-session-cleared'));
+  assert.equal(api.getTaskContext(),null);assert.equal(window.sessionStorage.getItem(contextKey),null);
+});
+
+test('removing a focused guide or its open menu returns focus to a visible task control',t=>{
+  const {window,api,lane}=fixture(t);
+  api.setTaskContext({kind:'quest',systems:['living-school','civweave']});
+  lane('living-school').focus();api.clearTaskContext();
+  assert.equal(window.document.activeElement,lane('civweave'));
+  api.setTaskContext({kind:'quest',systems:['living-school','civweave']});
+  api.openQuickMenu('living-school');
+  assert.equal(window.document.activeElement.getAttribute('role'),'menuitem');
+  api.clearTaskContext();
+  assert.equal(window.document.activeElement,lane('civweave'),'A hidden old shortcut menu must not retain keyboard focus');
+});
+
+test('Guild selection changes from another document update visible tools and anchor targets immediately',t=>{
+  const {window,api,order}=fixture(t,{selectedGuild:{origin:'https://first-guild.test',nodeId:'first'}});
+  api.setTaskContext({kind:'guild-task',id:'task-one',task:'task-one',guild:'first',systems:['living-school','civweave']});
+  const selected=JSON.stringify({origin:'https://second-guild.test',nodeId:'second'});
+  window.localStorage.setItem('civweave.host-node.selection.v1',selected);
+  window.dispatchEvent(new window.StorageEvent('storage',{key:'civweave.host-node.selection.v1',newValue:selected,storageArea:window.localStorage}));
+  assert.deepEqual(order(),['civweave','cerbanimo']);
+  assert.equal(api.getTaskContext(),null);
+  for(const link of window.document.querySelectorAll('#cw-themed-system-nav > a'))assert.equal(new URL(link.href).searchParams.get('task'),null);
+  api.setTaskContext({kind:'guild-task',id:'task-two',task:'task-two',guild:'second',systems:['living-school','civweave']});
+  window.localStorage.removeItem('civweave.host-node.selection.v1');
+  window.dispatchEvent(new window.StorageEvent('storage',{key:'civweave.host-node.selection.v1',newValue:null,storageArea:window.localStorage}));
+  assert.equal(api.getTaskContext(),null);assert.deepEqual(order(),['civweave','cerbanimo']);
+});
+
+test('a selected path never leaks into another prerequisite tool',t=>{
+  const {api}=fixture(t);
+  api.setTaskContext({kind:'quest',weave:'q1',path:'selected-step',systems:['living-school','cerbanimo','civweave']});
+  assert.deepEqual(plain(api.taskOptions('living-school')),{weave:'q1'});
+  assert.deepEqual(plain(api.taskOptions('cerbanimo')),{weave:'q1'});
+  assert.deepEqual(plain(api.taskOptions('anarchadia')),{});
+});
+
+test('guide shortcuts and gestures keep unrelated optional features out of the Guild workflow',async t=>{
+  const {window,opened,api,lane,pointer}=fixture(t);
+  for(const system of systems){
+    assert.equal(api.quickActions(system).some(action=>['arcade','survival','collective','reader','inbox'].includes(action.id)),false);
+  }
+  const target=lane('cerbanimo');
+  pointer(target,'pointerdown',100,600);pointer(target,'pointermove',100,520);pointer(target,'pointerup',100,520);
   target.dispatchEvent(new window.KeyboardEvent('keydown',{key:'ArrowUp',bubbles:true,cancelable:true}));
-  await Promise.resolve();await Promise.resolve();
-  assert.equal(opened.at(-1)?.system,'cerbanimo');
-  window.CivweaveArcadeV1.close();
-  api.openQuickMenu('fellowfare');
-  window.document.querySelector('[data-cw-nav-feature="arcade"]').click();
-  await Promise.resolve();await Promise.resolve();
-  assert.equal(opened.at(-1)?.system,'fellowfare');
-  assert.equal(window.CivweavePersistentSystemShellV1.current(),'civweave');
+  await Promise.resolve();assert.deepEqual(opened,[]);
+  assert.doesNotMatch(target.getAttribute('aria-label'),/arcade/i);
+  api.openQuickMenu('cerbanimo');
+  assert.equal(window.document.querySelector('[data-cw-nav-feature="arcade"]'),null);
+  assert.ok(window.document.querySelector('[data-cw-nav-feature="guild-tasks"]'));
 });
 
-test('Guild tasks opens the canonical tracker and secondary tools stay in the shortcut menu',t=>{
-  const {window,api}=fixture(t,{persistent:true});
-  for(const feature of ['guild-tasks','survival','collective'])assert.ok(api.quickActions('civweave').some(action=>action.id===feature));
-  api.openQuickMenu('civweave');window.document.querySelector('[data-cw-nav-feature="guild-tasks"]').click();
+test('direct Guild tasks and Map call the existing owners exactly once',t=>{
+  const {window,api}=fixture(t,{persistent:true});let maps=0;
+  window.CivweavePersistentShellActionsV1={openMap(){maps++;return true}};
+  api.setTaskContext({kind:'guild-task',id:'task-9',task:'task-9',guild:'guild-one',systems:['cerbanimo','civweave']});
+  window.document.querySelector('[data-cw-nav-direct="map"]').click();assert.equal(maps,1);
+  window.document.querySelector('[data-cw-nav-direct="guild-tasks"]').click();
   const target=new URL(window.document.getElementById('cw-persistent-system-stage').src);
   assert.equal(target.pathname,'/app/civweave-guild-quest-v1.html');
   assert.equal(target.searchParams.get('embed'),'1');
+  assert.equal(target.searchParams.get('task'),'task-9');
+  assert.equal(target.searchParams.get('guild'),'guild-one');
+  window.document.querySelector('#cw-themed-system-nav > [data-system="civweave"]').click();
+  const returned=new URL(window.document.getElementById('cw-persistent-system-stage').src);
+  assert.equal(returned.pathname,'/app/civweave-guild-quest-v1.html');assert.equal(returned.searchParams.get('task'),'task-9');
 });
 
-test('a regular tap still navigates once through the persistent shell',t=>{
-  const {window,opened,lane}=fixture(t,{persistent:true});lane('anarchadia').click();
-  assert.equal(window.CivweavePersistentSystemShellV1.current(),'anarchadia');
-  assert.match(window.document.getElementById('cw-persistent-system-stage').src,/anarchadia-console-v139/);
-  assert.equal(opened.length,0);
+test('Guild management waits for its existing drawer and reports a failed open without claiming success',async t=>{
+  const {window,api}=fixture(t);let finish,opens=0;
+  window.CivweavePersistentShellActionsV1={openGuilds(){opens++;return new Promise(resolve=>{finish=resolve})}};
+  const pending=api.activateFeature('civweave','guild-manage');
+  assert.equal(typeof pending?.then,'function','The task picker must be able to wait for the existing drawer');
+  await Promise.resolve();assert.equal(opens,1);
+  finish(false);assert.equal(await pending,false);
+  assert.match(window.document.querySelector('.cw-nav-feedback').textContent,/could not open/i);
+  window.CivweavePersistentShellActionsV1={openGuilds:async()=>{throw Error('offline')}};
+  assert.equal(await api.activateFeature('civweave','guild-manage'),false);
+  window.CivweavePersistentShellActionsV1={openGuilds:async()=>true};
+  assert.equal(await api.activateFeature('civweave','guild-manage'),true);
+  assert.equal(window.document.querySelector('.cw-nav-feedback').hidden,true);
 });
 
-test('persistent shell capture delegates every More Map picture to the shared map owner',t=>{
-  const {window,api}=fixture(t,{persistent:true}),frame=window.document.getElementById('cw-persistent-system-stage');
-  const initialFrame=frame.src,initialUrl=window.location.href;
-  let mapCalls=0;
-  window.CivweavePersistentShellActionsV1={openMap(){mapCalls++;return true}};
+test('Settings is an explicit direct action owned by the existing shared gateway',t=>{
+  const {window}=fixture(t);let opens=0;
+  window.CivweaveSettingsV320={open(){opens++;return true}};
+  window.document.querySelector('[data-cw-nav-direct="settings"]').click();
+  assert.equal(opens,1);
+});
+
+test('picture menus preserve accessible names and speak only on explicit request',async t=>{
+  const {window,api}=fixture(t),spoken=[];
+  window.CivweaveGuideVoiceV1={speak:async(text,options)=>{spoken.push({text,options});return true}};
+  api.setTaskContext({kind:'quest',systems});
   for(const system of systems){
     api.openQuickMenu(system);
     const menu=window.document.getElementById('cw-themed-system-nav-menu');
-    menu.querySelector('details').open=true;
-    menu.querySelector('[data-cw-nav-feature="map"]').click();
-    assert.equal(menu.hidden,true,'the shared menu closes after activation');
-  }
-  assert.equal(mapCalls,systems.length,'capture must reach the existing map action exactly once per click');
-  const directMap=window.document.querySelector('[data-cw-nav-direct="map"]');
-  assert.ok(directMap?.querySelector('img[src*="map-symbol"]'),'Guild Map needs an explicit global compass control');
-  assert.match(directMap.getAttribute('aria-label'),/map/i);
-  directMap.click();
-  assert.equal(mapCalls,systems.length+1,'the direct tile delegates to the same map owner exactly once');
-  assert.equal(frame.src,initialFrame,'Map must not navigate a realm to an unsupported map feature');
-  assert.equal(window.location.href,initialUrl,'Map delegation must not create a bogus realm history entry');
-  assert.ok(window.CivweavePersistentSystemShellV1.sharedQuickFeatures.includes('map'));
-});
-
-test('persistent shell capture keeps Read on its native reader page',t=>{
-  const {window,api}=fixture(t,{persistent:true});
-  api.openQuickMenu('civweave');
-  const menu=window.document.getElementById('cw-themed-system-nav-menu');
-  menu.querySelector('details').open=true;
-  menu.querySelector('[data-cw-nav-feature="reader"]').click();
-  const target=new URL(window.document.getElementById('cw-persistent-system-stage').src);
-  assert.equal(target.pathname,'/app/maggieverse-reader.html');
-  assert.equal(target.searchParams.get('embed'),'1');
-  assert.equal(target.searchParams.get('persistentShell'),'1');
-  assert.equal(target.searchParams.get('feature'),null,'Reader is a native page, not a campus feature');
-  assert.equal(new URL(window.location.href).searchParams.get('nativePage'),'reader');
-});
-
-test('arcade assets are packaged for optional offline play',()=>{
-  const manifest=JSON.parse(read('public/app/offline-package-v208.json'));
-  for(const path of ['/app/arcade-v1.js','/app/arcade-v1.css'])assert.ok([...manifest.seeds,...manifest.assets].includes(path),path);
-});
-
-test('picture controls expose Play and Tasks without a reading-dependent gesture',async t=>{
-  const {window,opened}=fixture(t,{persistent:true});
-  const play=window.document.querySelector('[data-cw-nav-direct="arcade"]');
-  const tasks=window.document.querySelector('[data-cw-nav-direct="guild-tasks"]');
-  for(const control of [play,tasks]){
-    assert.ok(control,'an everyday action must have a direct control');
-    assert.ok(control.querySelector('img'),'the action needs recognizable artwork');
-    assert.ok(control.getAttribute('aria-label'));
-  }
-  play.click();await Promise.resolve();await Promise.resolve();
-  assert.equal(opened.at(-1)?.system,'civweave');
-  window.CivweaveArcadeV1.close();tasks.click();
-  assert.match(window.document.getElementById('cw-persistent-system-stage').src,/civweave-guild-quest-v1/);
-});
-
-test('shortcut pictures keep clear accessible names and read only after an explicit request',async t=>{
-  const {window,api}=fixture(t),spoken=[];
-  window.CivweaveGuideVoiceV1={speak:async(text,options)=>{spoken.push({text,options});return true}};
-  api.openQuickMenu('civweave');
-  assert.deepEqual(spoken,[],'opening navigation must stay quiet');
-  const menu=window.document.getElementById('cw-themed-system-nav-menu');
-  for(const system of systems){
-    api.openQuickMenu(system);
-    const signs=new Set();
     for(const control of menu.querySelectorAll('[data-cw-nav-feature]')){
-      const image=control.querySelector('img'),glyph=control.querySelector('svg.cw-nav-pictogram');
-      assert.ok(image||glyph,control.textContent);
-      if(image)assert.equal(image.getAttribute('alt'),'');
-      if(glyph)assert.equal(glyph.getAttribute('aria-hidden'),'true');
-      const sign=image?.getAttribute('src')||glyph?.querySelector('path')?.getAttribute('d');
-      assert.ok(sign,control.textContent);
-      assert.ok(!signs.has(sign),`${system}: ${control.textContent} must not repeat the previous action's artwork`);
-      signs.add(sign);
+      assert.ok(control.querySelector('img[alt=""],svg[aria-hidden="true"]'),control.textContent);
       assert.ok(control.getAttribute('aria-label'),control.textContent);
     }
   }
-  assert.deepEqual(spoken,[],'moving between shortcut menus stays quiet');
-  menu.querySelector('[data-cw-nav-listen]').click();await Promise.resolve();
+  assert.deepEqual(spoken,[]);
+  window.document.querySelector('[data-cw-nav-listen]').click();await Promise.resolve();
   assert.equal(spoken.length,1);assert.equal(spoken[0].options.explicit,true);
-  assert.equal(menu.hidden,false,'listening should leave the pictures available');
+  assert.doesNotMatch(spoken[0].text,/game|arcade|survival|collective/i);
 });

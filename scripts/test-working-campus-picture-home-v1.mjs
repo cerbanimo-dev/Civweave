@@ -32,6 +32,15 @@ test('the quiet home offers three named pictures and opens the existing intentio
   assert.equal(w.localStorage.getItem(ledgerKey),null);
 });
 
+test('the Task board picture delegates to the selected task flow without generating work',t=>{
+  const {w,workspace}=fixture(t),choices=[];
+  w.CivweaveIntentArenaV1={act:id=>{choices.push(id);return true}};
+  const task=workspace.querySelector('[data-campus-task-board]');
+  assert.ok(task?.querySelector('img[alt=""]'));assert.match(task.getAttribute('aria-label'),/task/i);
+  task.click();assert.deepEqual(choices,['tasks']);
+  assert.equal(w.localStorage.getItem(ledgerKey),null);
+});
+
 test('the Saved picture opens the existing library and keeps the exact saved Quest',t=>{
   const {w,workspace}=fixture(t),plan={id:'picture-existing-quest',title:'Our small garden',wish:'Grow herbs',outcome:'Herbs in a pot',state:'review',createdAt:'2026-11-30T12:00:00Z',updatedAt:'2026-11-30T12:00:00Z',paths:[],governance:null};
   w.localStorage.setItem(ledgerKey,JSON.stringify([{id:plan.id,kind:'weave-plan',plan,state:'review'}]));
@@ -40,19 +49,18 @@ test('the Saved picture opens the existing library and keeps the exact saved Que
   assert.deepEqual(JSON.parse(w.localStorage.getItem(campusKey)).plan,plan);assert.deepEqual(JSON.parse(w.localStorage.getItem(ledgerKey))[0].plan,plan);
 });
 
-for(const pathname of ['/app/working-campus-v440.html','/app/working-campus-v440','/app/working-campus-v156.html','/app/working-campus-v156'])test(`the picture menu preserves original shortcuts and visible focus on ${pathname}`,t=>{
-  const {w}=fixture(t,pathname),tour=w.document.querySelector('[data-cw-onboarding-replay]');let tours=0;
-  tour.addEventListener('click',()=>tours++);w.eval(read('app/working-campus-home-declutter-v1.js'));
+for(const pathname of ['/app/working-campus-v440.html','/app/working-campus-v440','/app/working-campus-v156.html','/app/working-campus-v156'])test(`the picture menu keeps Guild work and visible focus on ${pathname}`,t=>{
+  const {w}=fixture(t,pathname);const selected=[];w.CivweaveIntentArenaV1={tiles:()=>'<div class="cw-intent-tiles"><button data-cw-intent="launch">Launch a Guild</button><button data-cw-intent="manage">Manage Guild</button><button data-cw-intent="tasks">Task board</button></div>',act:id=>{selected.push(id);return true}};w.eval(read('app/working-campus-home-declutter-v1.js'));
   const brand=w.document.getElementById('brand-home');brand.focus();brand.click();
   const menu=w.document.getElementById('cw-working-campus-home-menu-v1'),tools=menu.querySelector('[data-cw-home-tools]');
   assert.equal(menu.hidden,false,'The same picture menu must open after the host removes the .html suffix.');
   assert.equal(brand.getAttribute('aria-label'),'Open Civweave menu');
-  assert.ok(tools);assert.equal(tools.open,false);assert.equal(menu.querySelector('[data-cw-onboarding-replay]'),tour);
+  assert.ok(tools);assert.equal(tools.open,false);assert.equal(menu.querySelector('[data-cw-onboarding-replay]'),null);
   for(const control of menu.querySelectorAll('.cw-home-menu-action'))assert.ok(control.querySelector('img[alt=""]'));
-  assert.ok(tools.contains(menu.querySelector('[data-cw-home-action="settings"]')));assert.ok(tools.contains(menu.querySelector('[data-cw-home-support]')));
+  assert.ok(tools.contains(menu.querySelector('[data-cw-home-action="settings"]')));assert.equal(menu.querySelector('[data-cw-home-support]'),null);assert.equal(menu.querySelector('[data-cw-home-action="intro"]'),null);assert.equal(menu.querySelector('a[href*="story.html"]'),null);
   const summary=tools.querySelector('summary');summary.focus();summary.dispatchEvent(new w.KeyboardEvent('keydown',{key:'Tab',bubbles:true,cancelable:true}));
   assert.equal(w.document.activeElement,menu.querySelector('button'));
-  tour.click();assert.equal(tours,1);assert.equal(menu.hidden,true);assert.equal(w.document.activeElement,brand);
+  menu.querySelector('[data-cw-intent="manage"]').click();assert.deepEqual(selected,['manage']);assert.equal(menu.hidden,true);assert.equal(w.document.activeElement,brand);
   brand.click();menu.dispatchEvent(new w.KeyboardEvent('keydown',{key:'Escape',bubbles:true,cancelable:true}));assert.equal(menu.hidden,true);assert.equal(w.document.activeElement,brand);
 });
 

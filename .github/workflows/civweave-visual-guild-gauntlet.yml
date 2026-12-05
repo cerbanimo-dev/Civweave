@@ -33,6 +33,9 @@ on:
       - 'public/app/canonical-playlists-v1.js'
       - 'public/app/radio-playlist-governance-v1.js'
       - 'scripts/test-task-lane-organizer-v1.mjs'
+      - 'scripts/test-task-route-resume-v1.mjs'
+      - 'scripts/test-intent-arena-v1.mjs'
+      - 'public/app/shared/quest-pathway-map-v1.js'
       - '.github/workflows/civweave-visual-guild-gauntlet.yml'
   workflow_dispatch:
 
@@ -43,6 +46,8 @@ jobs:
   browser-gauntlet:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
+    env:
+      CIVWEAVE_VISUAL_SCREENSHOTS: ${{ runner.temp }}/civweave-guild-workflows
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -54,9 +59,19 @@ jobs:
           npx playwright install --with-deps chromium
       - name: Exercise picture-first routes with isolated Guild fixtures
         run: |
+          mkdir -p "$CIVWEAVE_VISUAL_SCREENSHOTS"
+          npm run test:guild-workflows
           node scripts/browser-visual-guild-gauntlet-v1.mjs
           node scripts/browser-mobile-chat-buddies-v1.mjs
           node scripts/test-guide-chat-reading-position-v1.mjs
           node --test scripts/test-task-lane-organizer-v1.mjs
           node scripts/browser-task-lane-organizer-v1.mjs
           node scripts/browser-community-music-v1.mjs
+      - name: Save Guild workflow screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: guild-workflow-phone-screenshots
+          path: ${{ env.CIVWEAVE_VISUAL_SCREENSHOTS }}
+          if-no-files-found: ignore
+          retention-days: 7

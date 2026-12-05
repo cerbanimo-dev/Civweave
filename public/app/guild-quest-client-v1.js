@@ -1,7 +1,7 @@
 (()=>{
 'use strict';
 if(globalThis.CivweaveGuildQuestsV1)return;
-const VERSION='1.2.0-portable-guild-experience';
+const VERSION='1.3.0-exact-task-read';
 const clean=(value,max=1800)=>String(value??'').trim().slice(0,max);
 const field=(value,max=180)=>typeof value==='string'?value.trim().slice(0,max):'';
 const list=value=>Array.isArray(value)?value:[];
@@ -95,6 +95,12 @@ async function read(guild,id){
   if(!row||row.id!==id||session?.guildId&&row.guildId!==session.guildId)throw new Error('The Guild returned a different publication from the one requested.');
   return packet;
 }
+async function readTask(guild,id){
+  if(typeof id!=='string'||!/^guild-task:[a-f0-9]{64}$/.test(id))throw new TypeError('A valid task identifier is required.');
+  const packet=await request(guild,`/api/node/quests/tasks/${encodeURIComponent(id)}`),session=sessionForGuild(guild);
+  if(packet.task?.id!==id||session?.guildId&&packet.task.guildId!==session.guildId)throw new Error('The Guild returned a different task from the one requested.');
+  return packet;
+}
 async function publish(guild,quest,{expectedRevision=0}={}){
   const snapshot=preview(quest),session=sessionForGuild(guild),packet=await request(guild,'/api/node/quests/publish',{method:'POST',body:{quest:snapshot,expectedRevision}}),row=packet.publication;
   if(!row||row.status!=='published'||row.authorUserId!==session?.userId||JSON.stringify(preview(row.quest))!==JSON.stringify(snapshot))throw new Error('The Guild server did not confirm the complete reviewed snapshot and experience. Keep your local Quest and retry after the server is updated.');
@@ -106,6 +112,6 @@ async function ownPublication(guild,quest,{guildId}={}){
   const bytes=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(`${guildId}\n${session.userId}\n${quest.id}`)),id='guild-quest:'+Array.from(new Uint8Array(bytes),byte=>byte.toString(16).padStart(2,'0')).join('');
   try{const packet=await request(guild,`/api/node/quests/${encodeURIComponent(id)}`),row=packet.publication;if(!row||row.id!==id||row.guildId!==guildId||row.authorUserId!==session.userId)throw new Error('The Guild returned a different author’s Quest.');return row}catch(error){if(error.status===404)return null;throw error}
 }
-const api=Object.freeze({version:VERSION,preview,read,sessionForGuild,ownPublication,restoreSelected:()=>sessionOwner()?.ensureSelected?.()||Promise.resolve(null),list:(guild,{cursor=''}={})=>request(guild,'/api/node/quests',{cursor}),publish,withdraw:(guild,publication)=>request(guild,`/api/node/quests/${encodeURIComponent(publication.id)}/withdraw`,{method:'POST',body:{expectedRevision:publication.revision}}),tasks:(guild,{cursor=''}={})=>request(guild,'/api/node/quests/tasks',{cursor}),assign:(guild,input)=>request(guild,'/api/node/quests/tasks',{method:'POST',body:{requestId:nodeIdentifier(input.requestId),publicationId:nodeIdentifier(input.publicationId),expectedPublicationRevision:input.expectedPublicationRevision,pathIndex:input.pathIndex,stepIndex:input.stepIndex,recipientUserId:nodeIdentifier(input.recipientUserId),recipientLabel:field(input.recipientLabel,60)}}),reportTask:(guild,task,status)=>request(guild,`/api/node/quests/tasks/${encodeURIComponent(task.id)}/progress`,{method:'POST',body:{status,expectedRevision:task.revision}})});
+const api=Object.freeze({version:VERSION,preview,read,readTask,sessionForGuild,ownPublication,restoreSelected:()=>sessionOwner()?.ensureSelected?.()||Promise.resolve(null),list:(guild,{cursor=''}={})=>request(guild,'/api/node/quests',{cursor}),publish,withdraw:(guild,publication)=>request(guild,`/api/node/quests/${encodeURIComponent(publication.id)}/withdraw`,{method:'POST',body:{expectedRevision:publication.revision}}),tasks:(guild,{cursor=''}={})=>request(guild,'/api/node/quests/tasks',{cursor}),assign:(guild,input)=>request(guild,'/api/node/quests/tasks',{method:'POST',body:{requestId:nodeIdentifier(input.requestId),publicationId:nodeIdentifier(input.publicationId),expectedPublicationRevision:input.expectedPublicationRevision,pathIndex:input.pathIndex,stepIndex:input.stepIndex,recipientUserId:nodeIdentifier(input.recipientUserId),recipientLabel:field(input.recipientLabel,60)}}),reportTask:(guild,task,status)=>request(guild,`/api/node/quests/tasks/${encodeURIComponent(task.id)}/progress`,{method:'POST',body:{status,expectedRevision:task.revision}})});
 globalThis.CivweaveGuildQuestsV1=api;
 })();

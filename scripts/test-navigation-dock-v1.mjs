@@ -21,7 +21,8 @@ function geometryFixture(t,{viewportWidth,popupWidth}={}){
     return{left:Math.max(0,index)*width,top:521,width,height:102};
   };
   window.eval(navigationSource);
-  return{window,box,open:()=>window.document.querySelector('.cw-nav-tools').click(),menu:()=>window.document.getElementById('cw-themed-system-nav-menu')};
+  window.CivweaveFamilyNavigationV178.setTaskContext({kind:'quest',systems:['civweave','living-school','cerbanimo','fellowfare','anarchadia']});
+  return{window,box,open:()=>window.CivweaveFamilyNavigationV178.openQuickMenu('anarchadia'),menu:()=>window.document.getElementById('cw-themed-system-nav-menu')};
 }
 
 test('rightmost guide shortcuts use the rendered mobile popup width and remain inside the viewport',t=>{
@@ -85,9 +86,9 @@ test('all utility actions remain inside the reserved dock through repeated mount
   for(let i=0;i<20;i++)assert.equal(h.api.ensureMounted(),true);
   assert.equal(h.utilities.children.filter(node=>node.id===actions.id).length,1,'remount must preserve one action group');
   assert.equal(h.utilities.children[0],actions);
-  assert.match(actions.innerHTML,/Find nearby Guilds/);assert.doesNotMatch(actions.innerHTML,/data-cw-persistent-action="map"/,'Map remains in More so the direct row has four large controls');assert.match(navigationSource,/id:'map',label:'Guild map'/);
-  assert.doesNotMatch(actions.innerHTML,/data-cw-persistent-action="(?:survival|starling)"/,'Less frequent tools belong in the existing shortcuts menu');
-  assert.equal(typeof h.api.openStarling,'function','The Collective remains available through shared shortcuts');
+  assert.match(actions.innerHTML,/Find nearby Guilds/);assert.doesNotMatch(actions.innerHTML,/data-cw-persistent-action="map"/,'Map remains a direct button of the shared navigation owner');assert.match(navigationSource,/id:'map',label:'Guild map'/);
+  assert.doesNotMatch(actions.innerHTML,/data-cw-persistent-action="(?:survival|starling)"/,'Optional capabilities must not crowd Guild navigation');
+  assert.equal(typeof h.api.openStarling,'function','Existing explicit callers can still delegate to the optional Collective owner');
   h.api.openMap();h.api.openSurvival();
   assert.deepEqual(h.assigned,['/finder?view=map&source=persistent-shell','/app/survival/index.html']);
 });

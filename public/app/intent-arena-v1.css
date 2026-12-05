@@ -1,50 +1,22 @@
-:root{--arena-paper:#fff1d9;--arena-muted:#dcc9e4;--arena-cyan:#8ef5e7;--arena-gold:#ffd68f}
-.cw-intent-arena[open]{display:block;position:fixed;box-sizing:border-box;inset:0;width:min(680px,100% - 24px);max-width:720px;max-height:calc(100dvh - 20px);margin:auto;padding:0;overflow:auto;overscroll-behavior:contain;border:1px solid #b69bd79e;border-radius:22px;color:var(--arena-paper);background:#140f29;box-shadow:0 22px 95px #000b;font:700 15px/1.2 system-ui,sans-serif}
-.cw-intent-arena::backdrop{background:#080916ea}
+:root{--arena-paper:#fff1d9;--arena-muted:#c6d3df;--arena-cyan:#8ef5e7}
+.cw-intent-arena[open]{display:block;position:fixed;box-sizing:border-box;inset:0;width:min(680px,100% - 24px);max-width:720px;max-height:calc(100dvh - 24px);margin:auto;padding:0;overflow:auto;overscroll-behavior:contain;border:1px solid #8ef5e76b;border-radius:24px;color:var(--arena-paper);background:#102130;box-shadow:0 22px 95px #000b;font:700 15px/1.35 system-ui,sans-serif}
+.cw-intent-arena::backdrop{background:#080916e8}
 .cw-intent-arena [hidden]{display:none!important}
-.cw-arena-panel{padding:clamp(12px,3.2vw,25px);background:radial-gradient(ellipse at 55% -25%,#68316e 0%,transparent 55%),linear-gradient(150deg,#191131,#0d162b)}
-.cw-arena-head,.cw-arena-clock{display:flex;align-items:center;justify-content:space-between;gap:8px}
-.cw-arena-head h2{margin:.18em 0 .3em;font:900 clamp(21px,5vw,33px)/1.05 system-ui,sans-serif;letter-spacing:-.035em;color:var(--arena-paper)}
-.cw-arena-kicker{font:800 9px/1.2 system-ui,sans-serif;letter-spacing:.14em;color:var(--arena-cyan)}
-.cw-intent-arena button{margin:0;box-sizing:border-box;color:var(--arena-paper);background:#211731;border:1px solid #8f79a3;border-radius:12px;font:800 .87rem/1.12 system-ui,sans-serif;min-height:44px;padding:6px 10px;cursor:pointer;touch-action:manipulation}
-.cw-intent-arena button:focus-visible,.cw-intent-tiles button:focus-visible{outline:3px solid #fff;outline-offset:2px}
-.cw-intent-arena button:disabled{opacity:.52;cursor:default}
-.cw-arena-loader{display:flex;align-items:center;gap:8px;color:var(--arena-muted);margin:0 0 8px}
-.cw-arena-loader span{width:13px;height:13px;box-sizing:border-box;flex:none;border-radius:50%;border:2px solid #9c83b0;border-right-color:var(--arena-gold);animation:cw-arena-loading 1s linear infinite}
-@keyframes cw-arena-loading{to{transform:rotate(360deg)}}
-.cw-arena-cast{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;align-items:stretch;margin:8px 0}
-.cw-arena-cast button{display:grid;justify-items:center;align-content:center;gap:6px;min-width:0;min-height:92px;padding:5px;border-color:color-mix(in srgb,var(--fighter-accent),#1b1838 40%);background:linear-gradient(145deg,#211733,#171d38);font-size:clamp(11px,3vw,14px)}
-.cw-arena-cast button:is(:hover,:focus-visible){border-color:var(--fighter-accent);box-shadow:inset 0 0 18px color-mix(in srgb,var(--fighter-accent),transparent 68%)}
-.cw-arena-cast img{width:min(100%,94px);height:auto;aspect-ratio:1;object-fit:contain}
-.cw-intent-arena .cw-arena-default,.cw-intent-arena [data-arena-go]{background:var(--arena-gold);color:#23142b;border-color:#fff1c2}
-.cw-arena-default{width:100%}
-.cw-intent-tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
-.cw-intent-tiles button{display:grid;justify-items:center;align-content:center;gap:4px;min-width:0;min-height:70px;margin:0;padding:6px 4px;box-sizing:border-box;border:1px solid #927db3;border-radius:13px;background:linear-gradient(150deg,#292044,#151c34);color:#fff1d9;font:800 clamp(11px,3.45vw,15px)/1.1 system-ui,sans-serif;cursor:pointer;text-align:center}
-.cw-intent-tiles button:hover,.cw-intent-tiles button:focus-visible{border-color:#92f5e3;background:#303052}
-.cw-intent-tiles button[aria-pressed=true]{border:2px solid #ffdb95;background:#52365a;padding:5px 3px;box-shadow:inset 0 0 13px #ffd68f38}
-.cw-intent-tiles button img{width:40px;height:36px;object-fit:contain;filter:drop-shadow(0 2px 4px #090615cf)}
-#cw-working-campus-home-menu-v1 .cw-intent-tiles{margin:12px 14px}
-#cw-working-campus-home-menu-v1 .cw-intent-tiles button{min-height:84px}
-#cw-working-campus-home-menu-v1 .cw-intent-tiles button img{width:48px;height:44px}
-.cw-arena-stage{position:relative;isolation:isolate;overflow:hidden;height:clamp(115px,28vw,175px);margin-top:9px;border:1px solid #4d9ca360;border-radius:15px;background:radial-gradient(ellipse at 50% 100%,#286c7766,transparent 58%),linear-gradient(110deg,#10142b,#312042 50%,#142339)}
-.cw-arena-stage::after{content:"";position:absolute;left:8%;right:8%;bottom:13%;height:1px;background:linear-gradient(90deg,transparent,#97ffe399,transparent)}
-.cw-arena-stage b{position:absolute;top:7%;z-index:3;font-size:clamp(11px,3vw,15px);text-shadow:0 2px 5px #000}
-.cw-arena-player{left:6%;color:var(--fighter-accent)}
-.cw-arena-opponent{right:6%;color:#ffc0dc}
-.cw-arena-fighter,.cw-arena-lari{position:absolute;z-index:2;bottom:11%;height:83%;background-repeat:no-repeat;filter:drop-shadow(0 4px 5px #0009)}
-.cw-arena-fighter{left:5%;width:clamp(105px,40%,190px);background-image:var(--fighter-sheet);background-size:300% 200%;background-position:0 0}
-.cw-arena-lari{right:5%;width:clamp(95px,39%,176px);background-image:url('/app/assets/ai/lari-review-sprites-v1.png');background-size:200% 200%;background-position:0 0}
-.cw-arena-spark{position:absolute;top:50%;left:47%;color:#ffdaab;text-shadow:0 0 14px #fd9af0;opacity:0;z-index:3;font:800 26px/1 system-ui}
-.cw-intent-arena[data-arena-motion=on] .cw-arena-fighter{animation:cw-arena-title-jump 3.8s ease-in-out infinite,cw-arena-fighter-poses 3.8s step-end infinite}
-.cw-intent-arena[data-arena-motion=on] .cw-arena-lari{animation:cw-arena-dodge 3.8s ease-in-out infinite,cw-arena-lari-poses 3.8s step-end infinite}
-.cw-intent-arena[data-arena-motion=on] .cw-arena-spark{animation:cw-arena-glow 3.8s ease-out infinite}
-@keyframes cw-arena-title-jump{0%,19%,100%{transform:none}43%{transform:translate(28%,-9%) rotate(-4deg)}63%{transform:translate(12%,-7%)}}
-@keyframes cw-arena-dodge{0%,19%,100%{transform:none}43%{transform:translate(-16%,-3%) rotate(4deg)}66%{transform:translate(8%,-13%)}}
-@keyframes cw-arena-fighter-poses{0%{background-position:0 0}20%{background-position:50% 0}40%{background-position:100% 0}62%{background-position:0 100%}81%{background-position:50% 100%}}
-@keyframes cw-arena-lari-poses{0%{background-position:0 0}28%{background-position:100% 0}65%{background-position:0 100%}}
-@keyframes cw-arena-glow{0%,28%,72%,100%{opacity:0;transform:scale(.8)}52%{opacity:.72;transform:scale(1.19)}}
-.cw-arena-clock{margin-top:9px}
-.cw-arena-clock output{min-width:3ch;color:#ffda91;font:900 clamp(17px,5vw,28px)/1 system-ui,sans-serif}
-.cw-arena-clock [data-arena-announcer]{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-@media(max-width:430px){.cw-arena-cast{grid-template-columns:repeat(3,minmax(0,1fr))}.cw-arena-cast img{width:62px}.cw-arena-stage{height:126px}}
-@media(prefers-reduced-motion:reduce){.cw-intent-arena *{animation:none!important;transition:none!important}.cw-arena-spark{display:none}}
+.cw-arena-panel{padding:clamp(14px,3.2vw,26px);background:radial-gradient(ellipse at 55% -25%,#286352 0%,transparent 65%),linear-gradient(150deg,#172a32,#121b31)}
+.cw-arena-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:20px}
+.cw-arena-head h2{margin:.3em 0 0;font:900 clamp(23px,5vw,34px)/1.15 system-ui,sans-serif;letter-spacing:-.025em;color:var(--arena-paper)}
+.cw-arena-kicker{font:800 10px/1.2 system-ui,sans-serif;letter-spacing:.12em;color:var(--arena-cyan)}
+.cw-intent-arena [data-arena-close]{flex:none;min-width:44px;min-height:44px;border:1px solid #8facc5;border-radius:13px;color:var(--arena-paper);background:#213344;font:800 24px/1 system-ui,sans-serif;cursor:pointer;touch-action:manipulation}
+.cw-intent-arena button:focus-visible,.cw-intent-tiles button:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.cw-intent-tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.cw-intent-tiles button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;min-width:0;min-height:150px;margin:0;padding:14px 7px;box-sizing:border-box;border:1px solid #91baaa9e;border-radius:18px;background:linear-gradient(150deg,#263d4b,#18273b);color:#fff1d9;font:800 clamp(13px,3.45vw,17px)/1.2 system-ui,sans-serif;cursor:pointer;text-align:center;touch-action:manipulation}
+.cw-intent-tiles button:hover{border-color:#92f5e3;background:#304c50}
+.cw-intent-tiles button img{width:min(100%,88px);height:78px;object-fit:contain;filter:drop-shadow(0 4px 6px #09061599)}
+.cw-arena-hint{margin:18px 0 0;color:var(--arena-muted);font-size:14px;text-align:center}
+.cw-intent-arena [data-arena-status]{margin:10px 0 0;color:#ffdc98;font-size:13px}
+.cw-intent-arena [data-arena-status]:empty{display:none}
+#cw-working-campus-home-menu-v1 .cw-intent-tiles{margin:14px}
+#cw-working-campus-home-menu-v1 .cw-intent-tiles button{min-height:125px}
+#cw-working-campus-home-menu-v1 .cw-intent-tiles button img{width:66px;height:64px}
+@media(max-width:380px){.cw-intent-tiles{grid-template-columns:1fr}.cw-intent-tiles button{flex-direction:row;justify-content:flex-start;gap:18px;min-height:90px;padding:10px 16px;text-align:left;font-size:17px}.cw-intent-tiles button img{width:62px;height:62px;flex:none}}
+@media(prefers-reduced-motion:reduce){.cw-intent-arena *{animation:none!important;transition:none!important}}

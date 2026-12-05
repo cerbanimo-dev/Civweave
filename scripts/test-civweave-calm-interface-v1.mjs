@@ -103,21 +103,14 @@ test('campus composition keeps one App settings tab and no floating duplicate Gu
   assert.equal(layer.querySelector('form').dataset.activeSettingsTab,'app-device');
 });
 
-test('the home menu holds existing discovery controls once and preserves their original behavior',t=>{
+test('the Guild home menu does not promote optional discovery controls',t=>{
   const app=fixture(t),doc=app.window.document;
-  const tour=doc.querySelector('[data-cw-onboarding-replay]');let visits=0;
-  tour.addEventListener('click',()=>{visits++;assert.equal(doc.getElementById('cw-working-campus-home-menu-v1').hidden,true,'Close the menu before its existing Tour handler runs')});
   doc.querySelector('.guide-foot').insertAdjacentHTML('beforeend','<a href="/app/clear-signal-v1.html">Clear Signal</a>');
-  doc.querySelector('main.app>header.top').insertAdjacentHTML('beforeend','<a class="cw-family-safety-link" href="/app/family-guardian-v1.html">Family safety</a>');
-  doc.querySelector('main.app').insertAdjacentHTML('beforeend','<div class="work-head"><a href="/app/persistent-system-shell-v1.html?system=civweave&amp;nativePage=reader&amp;installed=1" target="_top">Read Maggieverse</a></div>');
   app.window.eval(declutter);
   const menu=doc.getElementById('cw-working-campus-home-menu-v1');
-  assert.equal(menu.querySelector('[data-cw-onboarding-replay]'),tour,'Move the existing control instead of creating a competing launcher');
-  assert.equal(menu.querySelectorAll('[data-cw-home-menu-item]').length,4);
-  assert.equal(doc.querySelector('main.app [data-cw-onboarding-replay]'),null);
-  app.window.CivweaveHomeDeclutterV1.openMenu();tour.click();
-  assert.equal(visits,1);
-  assert.equal(menu.querySelector('[data-cw-home-menu-item="reader"]').target,'_top');
+  assert.equal(menu.querySelector('[data-cw-onboarding-replay],a[href*="clear-signal"],[data-cw-home-support],[data-cw-home-action="intro"]'),null);
+  assert.ok(menu.querySelector('[data-cw-home-action="settings"]'));
+  assert.equal(menu.querySelectorAll('[data-cw-home-menu-item]').length,0);
 });
 
 test('the optional illustrated tour advances without an API choice and leaves AI settings untouched',t=>{

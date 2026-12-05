@@ -1,6 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {mergeSavedPlans,normalizeAction,normalizeStore,projectPlanActions,projectBoard,selectActions} from '../public/app/shared/action-board-core-v1.mjs';
+import {readFile} from 'node:fs/promises';
+import {JSDOM} from 'jsdom';
+import * as actionCore from '../public/app/shared/action-board-core-v1.mjs';
+import * as laneModel from '../public/app/shared/task-lane-organizer-v1.mjs';
+import {mergeSavedPlans,normalizeAction,normalizeStore,projectPlanActions,projectBoard,selectActions,questActionSelection} from '../public/app/shared/action-board-core-v1.mjs';
 
 const NOW='2026-10-29T12:00:00.000Z';
 const makePlan=()=>({id:'quest-garden',title:'Create a garden',state:'active',paths:[{
@@ -68,4 +72,36 @@ test('explicit Quest IDs keep Focus identity stable when beats are reordered',()
   const first=projectPlanActions([p],NOW).find(x=>x.title==='Second').key;
   p.paths[0].steps.reverse();
   assert.equal(projectPlanActions([p],NOW).find(x=>x.title==='Second').key,first);
+});
+
+test('selecting a board action resolves its exact current Quest path and step rather than the current campus',()=>{
+ const p=makePlan(),other={id:'unrelated-quest',state:'active',paths:[{id:'other-path',steps:['Other task']}]};
+ const key=projectPlanActions([p],NOW).find(x=>x.title==='Draft the charter').key;
+ const target=questActionSelection([other,p],key,NOW);
+ assert.equal(target.questId,p.id);assert.equal(target.pathId,'cerbanimo-path');assert.equal(target.stepIndex,1);assert.equal(target.stepId,'write-charter');
+ p.paths[0].steps.reverse();
+ const moved=questActionSelection([other,p],key,NOW);assert.equal(moved.stepIndex,1);assert.equal(moved.stepId,'write-charter');
+ p.paths[0].steps.splice(1,1);
+ assert.equal(questActionSelection([other,p],key,NOW),null,'deleted selected work cannot fall back to another task');
+ assert.equal(questActionSelection([p],'personal:manual',NOW),null);
+});
+
+test('Action Board opening preserves exact selection and focus after its dialog closes',async()=>{
+ const dom=new JSDOM('<!doctype html><html><body><button id="launcher">Actions</button></body></html>',{url:'https://civweave.test/app/working-campus-v440.html',runScripts:'outside-only'}),win=dom.window;
+ try{
+  Object.assign(win,actionCore,laneModel);
+  win.HTMLDialogElement.prototype.showModal=function(){this.open=true};
+  win.HTMLDialogElement.prototype.close=function(){this.open=false;this.dispatchEvent(new win.Event('close'))};
+  const plan=makePlan();win.localStorage.setItem(actionCore.INTENTIONS_KEY,JSON.stringify([{kind:'weave-plan',id:plan.id,plan}]));
+  const calls=[];win.CivweaveWorkingCampusV156={openQuest:()=>{throw new Error('Generic current Quest must never be selected')}};
+  win.CivweaveSharedReviewSurfaceV234={handleMapAction:detail=>{calls.push(detail);const focus=win.document.createElement('li');focus.tabIndex=-1;focus.dataset.exactTask=detail.stepId;win.document.body.append(focus);focus.focus();return true}};
+  const source=(await readFile(new URL('../public/app/action-board-v1.mjs',import.meta.url),'utf8')).replace(/^import .*;\n/gm,'');
+  win.eval(source);win.CivweaveActionBoardV1.open(win.document.querySelector('#launcher'));
+  win.document.querySelector('[data-cw-ab-action="open-quest"]').click();
+  assert.equal(calls.length,1);assert.equal(calls[0].questId,'quest-garden');assert.equal(calls[0].pathId,'cerbanimo-path');assert.equal(calls[0].stepId,'write-charter');assert.equal(calls[0].stepIndex,1);
+  assert.equal(win.document.activeElement.dataset.exactTask,'write-charter');
+  win.CivweaveActionBoardV1.open();const control=win.document.querySelector('[data-cw-ab-action="open-quest"]');
+  win.localStorage.setItem(actionCore.INTENTIONS_KEY,'[]');control.click();
+  assert.equal(calls.length,1);assert.match(win.document.querySelector('.cw-ab-status').textContent,/no longer available/);
+ }finally{win.close()}
 });

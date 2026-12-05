@@ -11,6 +11,33 @@ const fixture=()=>({id:'quest-real-id',title:'Repair the shared stool',state:'re
 ]});
 function browser(plan=fixture(),options={}){const dom=new JSDOM('<!doctype html><html><body><main></main></body></html>',{runScripts:'outside-only'}),win=dom.window;win.eval(source);const api=win.CivweaveQuestPathwayMapV1,host=win.document.querySelector('main');host.innerHTML=api.render(plan,options);return{win,host,api,close:()=>win.close()}}
 
+test('selected task orders only its declared prerequisite tools and preserves exact paths',()=>{
+ const plan=fixture();plan.state='active';plan.paths.unshift({id:'unrelated',realm:'fellowfare',title:'Unrelated trade',steps:['Unrelated task']});
+ const b=browser(plan);try{
+  const order=b.api.taskOrder(plan,{pathIndex:2,stepIndex:0});
+  assert.deepEqual(Array.from(order.systems),['living-school','cerbanimo','civweave']);
+  assert.deepEqual({...order.paths},{'living-school':'learn-id',cerbanimo:'build-id'});
+  assert.equal(order.blocked,false);assert.equal(order.pathId,'build-id');assert.equal(order.stepIndex,0);
+  const other=b.api.taskOrder(plan,{pathIndex:0,stepIndex:0});
+  assert.deepEqual(Array.from(other.systems),['fellowfare','civweave']);
+  assert.equal(b.api.taskOrder(plan,{pathIndex:99,stepIndex:0}),null);
+  assert.equal(b.api.taskOrder(plan,{pathIndex:2,stepIndex:99}),null);
+  delete plan.paths[2].dependsOn;
+  assert.deepEqual(Array.from(b.api.taskOrder(plan,{pathIndex:2,stepIndex:0}).systems),['living-school','cerbanimo','civweave'],'a task’s own prerequisite precedes its tool even without a path dependency');
+ }finally{b.close()}
+});
+
+test('task tool ordering preserves unknown, ambiguous and cyclic dependency locks',()=>{
+ for(const change of [
+  plan=>{plan.paths[1].dependsOn=['missing']},
+  plan=>{plan.paths[0].steps.push({id:'inspect-id',title:'Ambiguous duplicate',status:'accepted'})},
+  plan=>{plan.paths[0].dependsOn=['build-id'];plan.paths[1].dependsOn=['learn-id']}
+ ]){
+  const plan=fixture();plan.state='active';change(plan);const before=JSON.stringify(plan),b=browser(plan);
+  try{assert.equal(b.api.taskOrder(plan,{pathIndex:1,stepIndex:0}).blocked,true);assert.equal(JSON.stringify(plan),before)}finally{b.close()}
+ }
+});
+
 test('a newly generated Quest immediately shows all four subsystem trails and saved beats',()=>{
   const b=browser();try{
     assert.equal(b.host.querySelector('[data-quest-pathway-map]').dataset.questId,'quest-real-id');

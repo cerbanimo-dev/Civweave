@@ -4,6 +4,7 @@ import { createServer } from 'node:http';
 import { extname, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
+import {executeGuildQuestAction,guildQuestAction} from '../cloudflare/mobile-guild-edge/src/guild-quest-publications-v1.mjs';
 
 const root=fileURLToPath(new URL('../public/',import.meta.url));
 const mime={'.html':'text/html','.js':'application/javascript','.mjs':'application/javascript','.css':'text/css','.json':'application/json','.svg':'image/svg+xml','.webp':'image/webp','.png':'image/png','.gif':'image/gif','.woff2':'font/woff2'};
@@ -53,6 +54,43 @@ async function setup(width,{saved='none'}={}){
     };
   },{saved,key:guildKey,claim});
   return c;
+}
+async function taskFixture(context){
+  const nodeId='fixture-task-guild',userId='fixture-task-reader',sender='fixture-task-sender',guildOrigin='https://task-guild.test';
+  const guild={id:nodeId,nodeId,displayName:'Lantern Tasks Guild',origin:guildOrigin,publicOrigin:guildOrigin};
+  const rows=new Map(),writes=[];
+  const storage={
+    async get(key){return structuredClone(rows.get(key));},
+    async put(key,value){rows.set(key,structuredClone(value));},
+    async delete(key){rows.delete(key);},
+    async list({prefix='',startAfter='',limit=Infinity}){return new Map([...rows.entries()].filter(([key])=>key.startsWith(prefix)&&key>startAfter).sort(([a],[b])=>a<b?-1:a>b?1:0).slice(0,limit));},
+    async transaction(run){return run(this);},
+  };
+  const execute=(member,action,input={})=>executeGuildQuestAction(storage,{nodeId,guildId:nodeId,userId:member},action,input,{isCurrentMember:id=>[sender,userId].includes(id)});
+  const quest={id:'fixture-lantern-quest',kind:'weave-plan',state:'review',plan:{id:'fixture-lantern-quest',schema:'civweave.intention-weave.v1',title:'Prepare the lantern room',paths:[{id:'prepare',realm:'cerbanimo',title:'Make the room ready',steps:[{id:'pack',title:'Pack the lantern',description:'Put the small lantern in its box.'},{id:'place',title:'Place the chosen lantern',description:'Place the second lantern on the marked shelf.'}]}]}};
+  const {publication}=await execute(sender,'publish',{quest,expectedRevision:0});
+  const tasks=[];
+  for(const stepIndex of [0,1])tasks.push((await execute(sender,'assign',{requestId:'request-'+stepIndex,publicationId:publication.id,expectedPublicationRevision:publication.revision,pathIndex:0,stepIndex,recipientUserId:userId})).task);
+  await context.addInitScript(({guild,userId})=>{
+    localStorage.setItem('civweave.host-node.selection.v1',JSON.stringify(guild));
+    sessionStorage.setItem('civweave.host-capacity.sessions.v1',JSON.stringify({[guild.nodeId]:{nodeId:guild.nodeId,userId,token:'synthetic-task-reader',origin:guild.origin}}));
+  },{guild,userId});
+  await context.route('**/*',async route=>{
+    const request=route.request(),url=new URL(request.url());
+    const finish=(json,status=200)=>route.fulfill({status,json,headers:{'access-control-allow-origin':'*','access-control-allow-headers':'authorization,content-type,x-civweave-node-id','access-control-allow-methods':'GET,POST,OPTIONS'}});
+    if(url.pathname==='/api/hub-map-nodes')return finish({ok:true,schema:'civweave.hub-map-directory.v1',nodes:[guild]});
+    if(url.origin!==guildOrigin)return route.fallback();
+    if(request.method()==='OPTIONS')return finish({});
+    if(!url.pathname.startsWith('/api/node/quests'))return finish({ok:false,error:'Synthetic endpoint unavailable.'},404);
+    assert.equal(request.headers().authorization,'Bearer synthetic-task-reader');
+    const body=request.postDataJSON()??{};
+    if(request.method()!=='GET')writes.push({path:url.pathname,body});
+    try{
+      const spec=guildQuestAction(new Request(url,{method:request.method()}));
+      return finish(await execute(userId,spec.action,{...body,...spec.input}));
+    }catch(error){return finish({ok:false,error:error.message},error.status||500);}
+  });
+  return {guild,tasks,writes,read:id=>execute(userId,'read-task',{id})};
 }
 try{
   browser=await chromium.launch({headless:true,...(process.env.CIVWEAVE_CHROMIUM?{executablePath:process.env.CIVWEAVE_CHROMIUM}:{})});
@@ -136,76 +174,128 @@ try{
       console.log('PASS setup, recovery on pairing/entry error, persisted Guild, reduced motion: '+width+'px');
     }finally{await context.close();}
   }
-  for(const [width,asset,amount] of [[320,'button',1],[390,'acorn',10]]){
-    const c=await setup(width);
-    try{
-      const p=await c.newPage();p.setDefaultTimeout(10000);
-      const url='/app/persistent-system-shell-v1.html?system=civweave&installed=1';
-      await waitReady(p,url);
-      const launcher=p.locator('[data-cw-nav-direct="arcade"]');
-      await launcher.click();
-      const dialog=p.locator('#cw-arcade-v1');
-      const play=dialog.locator('[data-arcade-action="start"]');
-      await play.waitFor({state:'visible'});
-      assert.equal(await play.isEnabled(),false,'empty synthetic balance must not play');
-      await p.evaluate(async({asset,amount})=>{
-        const accountId=([document.documentElement?.dataset.passportAccountId,document.body?.dataset.passportAccountId].find(Boolean)||'passport:local').trim().slice(0,180);
-        await CivweaveCanonicalRewardsV2.appendEntry({accountId,assetType:asset,amount,sourceSystem:'civweave',sourceKind:'learning',sourceId:'browser-fixture-no-real-value'});
-      },{asset,amount});
-      await p.waitForFunction(()=>!document.querySelector('#cw-arcade-v1 [data-arcade-action="start"]').disabled);
-      assert.equal(await play.getAttribute('data-arcade-currency'),asset);
-      const cost=dialog.locator('[data-arcade-cost="'+asset+'"]');
-      assert.equal(await cost.locator('b').textContent(),String(amount));
-      await noOverflow(p,'arcade '+width);
-      await play.click();
-      const first=dialog.locator('[data-arcade-card="0"]');
-      await first.click();
-      await dialog.locator('[data-arcade-card="0"].is-revealed').waitFor({state:'visible'});
-      const burns=()=>p.evaluate(()=>CivweaveCanonicalRewardsV2.readLedger().entries.filter(entry=>entry.sourceKind==='arcade').map(entry=>[entry.assetType,entry.amount]));
-      assert.deepEqual(await burns(),[[asset,amount]]);
-      await p.reload({waitUntil:'domcontentloaded'});
-      await launcher.click();
-      await dialog.locator('[data-arcade-card="0"].is-revealed').waitFor({state:'visible'});
-      assert.deepEqual(await burns(),[[asset,amount]],'reopening paid round repeated the charge');
-      console.log('PASS real Arcade controls at '+width+'px: '+asset+' only, saved-board resume');
-    }finally{await c.close();}
+  // Every first-run choice must reach its real owner with that workflow selected.
+  // Games remain optional features; Guild entry never opens or funds a round.
+  for(const width of [320,390]){
+    for(const [intent,label,systems] of [
+      ['launch','Launch a Guild',['civweave']],
+      ['manage','Manage Guild',['civweave']],
+      ['tasks','Task board',['civweave','cerbanimo']],
+    ]){
+      const c=await setup(width);
+      try{
+        const p=await c.newPage();p.setDefaultTimeout(10000);
+        await waitReady(p,'/');
+        const picker=p.getByRole('dialog',{name:'What are you here to do?'});
+        await picker.waitFor({state:'visible'});
+        const tiles=picker.locator('[data-cw-intent]');
+        assert.deepEqual(await tiles.evaluateAll(nodes=>nodes.map(n=>n.dataset.cwIntent)),['launch','manage','tasks']);
+        assert.equal(await picker.locator('[data-arena-clock],[data-arena-guide],.cw-arena-opponent').count(),0,'Guild entry must not require a practice round');
+        for(const tile of await tiles.all()){
+          assert.equal(await tile.isVisible(),true);
+          await tile.locator('img').evaluate(el=>el.decode());
+          const box=await tile.boundingBox();
+          assert.ok(box.width>=44&&box.height>=44,'workflow choice must be touch sized');
+        }
+        assert.equal(await p.evaluate(key=>localStorage.getItem(key),guildKey),null,'opening the picker must not create a Guild');
+        await noOverflow(p,'Guild workflow picker '+width);
+        await snap(p,'guild-workflow-'+intent+'-'+width);
+        const choice=picker.locator('[data-cw-intent="'+intent+'"]');
+        assert.equal((await choice.locator('span').textContent()).trim(),label);
+        await choice.click();
+        if(intent==='launch'){
+          await p.waitForURL(url=>url.pathname==='/app/index.html'&&url.hash==='#mobile-guild-create');
+          await state(p,'new');
+          assert.equal(await p.locator('#mobile-guild-create').isVisible(),true,'Launch must reach the Guild creation form');
+        }else{
+          await picker.waitFor({state:'hidden'});
+          if(intent==='manage')await p.locator('#cw-nearby-guilds-overlay-v1').waitFor({state:'visible'});
+          else{
+            await p.waitForURL(url=>url.searchParams.get('nativePage')==='guild-quests');
+            const tracker=p.frameLocator('#cw-persistent-system-stage');
+            await tracker.locator('.cil-root[data-view="tasks"]').waitFor({state:'visible'});
+          }
+          await p.waitForFunction(expected=>{
+            const nav=globalThis.CivweaveFamilyNavigationV178;
+            return nav?.getTaskContext?.()?.kind===expected;
+          },intent);
+          const context=await p.evaluate(()=>CivweaveFamilyNavigationV178.getTaskContext());
+          assert.equal(context.kind,intent);
+          assert.deepEqual(context.systems,systems);
+          const dock=p.locator('#cw-themed-system-nav');
+          assert.deepEqual(await dock.locator(':scope > a[data-system]').evaluateAll(nodes=>nodes.map(n=>n.dataset.system)),systems,'guide order must follow the chosen workflow');
+          assert.equal(await dock.locator('[data-cw-nav-direct="arcade"],.cw-nav-tools').count(),0,'unrelated entry tools crowd the Guild workflow');
+          for(const feature of ['guild-tasks','map','settings'])assert.equal(await dock.locator('[data-cw-nav-direct="'+feature+'"]').count(),1,'missing '+feature+' utility');
+          assert.equal(await p.locator('#cw-arcade-v1').count(),0,'Guild entry opened a game');
+          if(intent==='manage'){
+            await p.keyboard.press('Escape');
+            await p.locator('#cw-nearby-guilds-overlay-v1').waitFor({state:'hidden'});
+            await p.locator('#brand-home').click();
+            const menu=p.locator('#cw-working-campus-home-menu-v1');
+            await menu.waitFor({state:'visible'});
+            assert.deepEqual(await menu.locator('[data-cw-intent]').evaluateAll(nodes=>nodes.map(n=>n.dataset.cwIntent)),['launch','manage','tasks'],'Home must retain the same three workflows');
+          }
+          await p.reload({waitUntil:'domcontentloaded'});
+          assert.equal(await p.locator('.cw-intent-arena[open]').count(),0,'returning to a selected workflow must not force first-run selection');
+        }
+        const saved=await p.evaluate(()=>JSON.parse(sessionStorage.getItem('civweave.navigation-task.v1')));
+        assert.equal(saved.kind,intent,'selected workflow was not preserved through navigation');
+        assert.deepEqual(saved.systems,systems);
+        await noOverflow(p,label+' '+width);
+        console.log('PASS '+label+' owner, selected guide order and mobile entry at '+width+'px');
+      }finally{await c.close();}
+    }
   }
   for(const width of [320,390]){
-    const c=await setup(width);
+    const c=await setup(width),fixture=await taskFixture(c);
     try{
       const p=await c.newPage();p.setDefaultTimeout(10000);
-      await waitReady(p,'/');
-      const arena=p.getByRole('dialog',{name:'Choose your guide'});
-      await arena.waitFor({state:'visible'});
-      await noOverflow(p,'arena select '+width);
-      await snap(p,'arena-select-'+width);
-      await arena.getByRole('button',{name:'Moss',exact:true}).click();
-      const round=p.getByRole('dialog',{name:'Choose your path'});
-      const tiles=round.locator('[data-cw-intent]');
-      assert.equal(await tiles.count(),6);
-      assert.equal(await round.locator('.cw-arena-player').textContent(),'Moss');
-      assert.equal(await round.locator('.cw-arena-opponent').textContent(),'Lari');
-      for(const tile of await tiles.all()){
-        assert.equal(await tile.isVisible(),true);
-        await tile.locator('img').evaluate(el=>el.decode());
-      }
-      await round.getByRole('button',{name:'Pause',exact:true}).click();
-      let value=await round.locator('[data-arena-clock]').textContent();
-      assert.equal(value,'10');
-      await noOverflow(p,'arena round '+width);
-      await snap(p,'arena-round-'+width);
-      await round.locator('[data-cw-intent="play"]').click();
-      await round.getByRole('button',{name:'Go now'}).click();
-      await round.getByText('Round 1, Go!',{exact:true}).first().waitFor({state:'visible'});
-      const arcade=p.locator('#cw-arcade-v1');
-      await arcade.waitFor({state:'visible'});
-      assert.equal(await arcade.locator('.cw-arcade-eyebrow').textContent(),'Moss');
-      assert.equal(await arcade.locator('[data-arcade-action="start"]').isEnabled(),false,'intro must not pay or seed credits');
+      const [first,chosen]=fixture.tasks;
+      const route='/app/persistent-system-shell-v1.html?system=civweave&nativePage=guild-quests&feature=guild-tasks&installed=1&guild='+fixture.guild.id;
+      await waitReady(p,route);
+      const tracker=p.frameLocator('#cw-persistent-system-stage');
+      await tracker.locator('[data-quest-action="select-task"][data-task-id="'+chosen.id+'"]').click();
+      const selected=tracker.locator('[data-selected-guild-task="'+chosen.id+'"]');
+      await selected.waitFor({state:'visible'});
+      assert.equal(await selected.locator('h3').textContent(),chosen.title,'opening the second task must retain that task');
+      assert.deepEqual(await selected.locator('.cil-task-workflow-order li span').allTextContents(),['Understand','Do','Report']);
+      assert.equal(await selected.locator('.cil-task-workflow-order [aria-current=step] span').textContent(),'Understand');
+      await p.waitForFunction(id=>{
+        const context=globalThis.CivweaveFamilyNavigationV178?.getTaskContext?.();
+        return context?.task===id&&JSON.stringify(context.systems)===JSON.stringify(['cerbanimo','civweave']);
+      },chosen.id);
+      assert.deepEqual(await p.locator('#cw-themed-system-nav > a[data-system]').evaluateAll(nodes=>nodes.map(n=>n.dataset.system)),['cerbanimo','civweave'],'selected task must reorder the actual app tools');
+      assert.deepEqual(fixture.writes,[],'selecting a task must not report progress automatically');
+      assert.ok(await selected.evaluate(node=>node.ownerDocument.documentElement.scrollWidth<=node.ownerDocument.defaultView.innerWidth+1),'selected task overflows the phone');
+      await snap(p,'selected-task-'+width);
+      await p.waitForURL(url=>url.searchParams.get('task')===chosen.id&&url.searchParams.get('guild')===fixture.guild.id);
       await p.reload({waitUntil:'domcontentloaded'});
-      assert.equal(await p.locator('.cw-intent-arena[open]').count(),0);
-      const brand=p.locator('#brand-home');await brand.click();
-      assert.equal(await p.locator('#cw-working-campus-home-menu-v1 [data-cw-intent]').count(),6);
-      console.log('PASS Lari intro and Home intent menu at '+width+'px');
+      await selected.waitFor({state:'visible'});
+      assert.equal(await selected.locator('h3').textContent(),chosen.title,'ordinary top-level reload lost the selected task');
+      assert.deepEqual(fixture.writes,[],'reloading a selected task must not report progress automatically');
+      await selected.locator('[data-task-status="in-progress"]').click();
+      await selected.locator('.cil-task-workflow-order [aria-current=step]').filter({hasText:'Do'}).waitFor();
+      await selected.locator('[data-task-status="done"]').click();
+      await selected.locator('.cil-task-workflow-order [aria-current=step]').filter({hasText:'Report'}).waitFor();
+      assert.equal((await fixture.read(chosen.id)).task.status,'done');
+      assert.equal((await fixture.read(first.id)).task.status,'pending','the other task must retain its state');
+      assert.equal(fixture.writes.length,2);
+      assert.ok(fixture.writes.every(write=>decodeURIComponent(write.path).endsWith('/tasks/'+chosen.id+'/progress')),'progress was sent for another task');
+      await waitReady(p,route+'&task='+encodeURIComponent(chosen.id));
+      await selected.waitFor({state:'visible'});
+      await p.reload({waitUntil:'domcontentloaded'});
+      await selected.waitFor({state:'visible'});
+      assert.equal(await selected.locator('h3').textContent(),chosen.title,'reloading the exact-task link changed the selection');
+      assert.equal(fixture.writes.length,2,'reopening a completed task repeated its update');
+      await selected.locator('[data-quest-action="clear-task"]').click();
+      await p.waitForURL(url=>!url.searchParams.has('task'));
+      await selected.waitFor({state:'hidden'});
+      assert.deepEqual(await p.locator('#cw-themed-system-nav > a[data-system]').evaluateAll(nodes=>nodes.map(n=>n.dataset.system)),['civweave','cerbanimo'],'All tasks must restore the board tool order');
+      await p.reload({waitUntil:'domcontentloaded'});
+      await tracker.locator('[data-guild-tasks]').waitFor({state:'visible'});
+      assert.equal(await tracker.locator('[data-selected-guild-task]').count(),0,'All tasks reopened the previous selection after reload');
+      assert.equal(fixture.writes.length,2,'clearing a selection changed task progress');
+      console.log('PASS exact Guild task selection, tool order, progress isolation and reload at '+width+'px');
     }finally{await c.close();}
   }
   for(const width of [320,390]){
@@ -240,9 +330,15 @@ try{
   try{
     const p=await walkthrough.newPage();p.setDefaultTimeout(10000);
     await p.goto(origin+'/',{waitUntil:'domcontentloaded'});
+    const picker=p.getByRole('dialog',{name:'What are you here to do?'});
+    await picker.waitFor({state:'visible'});
+    await touch(p,'[data-arena-close]',44);
+    await picker.locator('[data-arena-close]').click();
+    await picker.waitFor({state:'hidden'});
     await p.locator('#cw-themed-system-nav .cw-themed-system-link').first().waitFor({state:'visible'});
     const dock=p.locator('#cw-themed-system-nav');
-    assert.equal(await dock.locator('.cw-themed-system-link').count(),5,'expected five guide doors');
+    assert.deepEqual(await dock.locator('.cw-themed-system-link').evaluateAll(nodes=>nodes.map(n=>n.dataset.system)),['civweave','cerbanimo'],'the default dock should expose Guild management and Tasks');
+    assert.equal(await dock.locator('[data-cw-nav-direct=arcade],.cw-nav-tools').count(),0,'default Guild dock includes unrelated features');
     assert.equal(await dock.locator('.cw-themed-system-link[aria-current="page"]').count(),1,'the active guide needs one current marker');
     assert.ok((await dock.boundingBox()).height<=122,'the phone dock uses too much of the canvas');
     await touch(p,'[data-cw-nav-direct=map]',44);

@@ -6,7 +6,7 @@ const deps=[
  ['/app/shared/civweave-passport-identity-v1.js?v=1.0.0',()=>globalThis.CivweavePassportIdentityV1],
  ['/app/cw-reward-ledger-v2.js?v=2.2.0-atomic-burns',()=>globalThis.CivweaveCanonicalRewardsV2],
  ['/app/host-node-session-v1.js?v=1.0.138-first-guild-continuation',()=>globalThis.CivweaveHostNodeSessionV1],
- ['/app/guild-quest-client-v1.js?v=1.2.0-portable-guild-experience',()=>globalThis.CivweaveGuildQuestsV1],
+ ['/app/guild-quest-client-v1.js?v=1.3.0-exact-task-read',()=>globalThis.CivweaveGuildQuestsV1],
  ['/app/guild-starling-client-v1.js?v=1.0.0',()=>globalThis.CivweaveGuildStarlingV1],
  ['/app/starling-collective-v1.js?v=1.1.0',()=>globalThis.CivweaveStarlingCollectiveV1]
 ];

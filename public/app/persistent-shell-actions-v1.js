@@ -1,6 +1,6 @@
 (()=>{
 'use strict';
-const VERSION='1.3.0-picture-guild-action';
+const VERSION='1.4.0-guild-management';
 const NAV_ID='cw-themed-system-nav';
 const ACTIONS_ID='cw-persistent-shell-actions-v1';
 const STYLE_ID='cw-persistent-shell-actions-v1-style';
@@ -23,7 +23,7 @@ function installStyle(){
   const style=document.createElement('style');
   style.id=STYLE_ID;
   style.textContent=`
-#${NAV_ID} #${ACTIONS_ID}{grid-column:3;grid-row:1;min-width:0;display:grid!important;grid-template-columns:minmax(0,1fr);align-items:stretch;gap:4px;pointer-events:auto}
+#${NAV_ID} #${ACTIONS_ID}{grid-column:1;grid-row:1;min-width:0;display:grid!important;grid-template-columns:minmax(0,1fr);align-items:stretch;gap:4px;pointer-events:auto}
 #${NAV_ID} #${ACTIONS_ID} button{all:unset;box-sizing:border-box;display:inline-flex!important;align-items:center;justify-content:center;flex-direction:row;gap:6px;min-width:0;min-height:44px;padding:2px 6px;border:1px solid #64cce673;border-radius:10px;background:#18334a;color:#fff4ce;font:700 10px/1.1 system-ui,sans-serif;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 #${NAV_ID} #${ACTIONS_ID} button:hover,#${NAV_ID} #${ACTIONS_ID} button:focus-visible{border-color:#8af5d299;background:#8af5d217;outline:3px solid #fff;outline-offset:-3px}
 #${NAV_ID} #${ACTIONS_ID} img{display:block;width:28px;height:28px;object-fit:contain;flex:0 0 auto}

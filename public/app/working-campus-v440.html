@@ -5,8 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#07162f">
 <meta http-equiv="Cache-Control" content="no-store, no-cache, must-revalidate">
-<title>Civweave Working Campus · v1.0.170</title>
-<style>.cw-family-safety-link{display:inline-flex;align-items:center;min-height:36px;padding:7px 12px;margin-left:auto;border:1px solid #7faabf;border-radius:999px;color:#d8f6ff;font:600 .78rem system-ui,sans-serif;text-decoration:none;white-space:nowrap}.cw-family-safety-link:focus-visible{outline:3px solid #fff;outline-offset:3px}</style>
+<title>Civweave Working Campus · v1.0.172</title>
 <link rel="icon" type="image/png" href="/app/logos/civweave-branded-heart-192-v449.png">
 <link rel="stylesheet" href="/app/shared/guide-outcome-scene-v1.css?v=1.2.0-new-guide-atlases">
 <script src="/app/shared/guide-outcome-scene-v1.js?v=1.2.0-new-guide-atlases" defer></script>
@@ -24,7 +23,7 @@ document.documentElement.dataset.civweaveFreshCampus='working-campus-v440';
 <script src="/app/japanese-mode-v1.js?v=japanese-shell-language-v2"></script>
 <script src="/app/japanese-shell-copy-v1.js?v=japanese-shell-language-v2"></script>
 <script src="/app/document-lifecycle-v221.js?v=document-lifecycle-v222"></script>
-<link rel="stylesheet" href="/app/intent-arena-v1.css?v=1.0.0">
+<link rel="stylesheet" href="/app/intent-arena-v1.css?v=1.1.0-guild-workflows">
 <link rel="stylesheet" href="/app/working-campus-v156.css?v=picture-home-v1-temple-doors">
 <link rel="stylesheet" href="/app/system-interface-v157.css?v=working-campus-v440">
 <link rel="stylesheet" href="/app/platform-experience-v160.css?v=working-campus-v440">
@@ -107,17 +106,16 @@ document.addEventListener('pointerup',()=>setTimeout(()=>queue('post-interaction
 })();
 </script>
 <link rel="stylesheet" href="/app/shared/quest-pathway-map-v1.css?v=1.2.0-four-lane-game-board">
-<link rel="stylesheet" href="/app/action-board-v1.css?v=1.0.0">
+<link rel="stylesheet" href="/app/action-board-v1.css?v=1.0.3-exact-task-selection">
 </head>
 <body>
-<script src="/app/intent-arena-v1.js?v=1.0.0"></script>
+<script src="/app/intent-arena-v1.js?v=1.1.0-guild-workflows"></script>
 <main class="app">
   <header class="top" aria-label="Civweave">
     <button class="brand" id="brand-home" type="button">
       <img src="/app/logos/civweave-branded-heart-512-v449.png" alt="Civweave">
-      <span class="brand-copy"><small>LOCAL WORKING CAMPUS <b class="version-chip">v1.0.170</b></small><strong>Civweave</strong></span>
+      <span class="brand-copy"><small>LOCAL WORKING CAMPUS <b class="version-chip">v1.0.172</b></small><strong>Civweave</strong></span>
     </button>
-    <a class="cw-family-safety-link" href="/app/family-guardian-v1.html">Family safety</a>
   </header>
   <section class="main">
     <aside class="guide">
@@ -129,9 +127,9 @@ document.addEventListener('pointerup',()=>setTimeout(()=>queue('post-interaction
         <button class="btn primary" id="weaveling-chat-send" type="submit">Send</button>
         <small id="weaveling-chat-status" class="muted">Local history · deterministic by default</small>
       </form>
-      <div class="guide-foot" style="flex-wrap:wrap"><button class="btn" type="button" data-cw-onboarding-replay>Tour</button><a class="btn" href="/app/clear-signal-v1.html" style="display:inline-flex;align-items:center;text-decoration:none" aria-label="Open Clear Signal grounding tools">Clear Signal</a><button class="btn" id="export-button" type="button">Export Quest</button><button class="btn" id="cw-headquarters-funding-open" type="button" hidden>Fund Starling</button></div>
+      <div class="guide-foot" style="flex-wrap:wrap"><button class="btn" id="export-button" type="button">Export Quest</button><button class="btn" id="cw-headquarters-funding-open" type="button" hidden>Fund Starling</button></div>
     </aside>
-    <section class="work"><header class="work-head"><b id="view-title">Current Quest</b><span class="muted" id="state-label">Local draft</span><a class="btn" href="/app/persistent-system-shell-v1.html?system=civweave&amp;nativePage=reader&amp;installed=1" target="_top" aria-label="Open Maggieverse Soundtrack Reader inside Civweave" style="display:inline-flex;align-items:center;text-decoration:none;padding:6px 10px">Read Maggieverse</a></header><div class="workspace" id="workspace"></div></section>
+    <section class="work"><header class="work-head"><b id="view-title">Current Quest</b><span class="muted" id="state-label">Local draft</span></header><div class="workspace" id="workspace"></div></section>
   </section>
 </main>
 <dialog id="cw-starling-fund-dialog" aria-labelledby="cw-starling-fund-title">
@@ -154,7 +152,7 @@ document.addEventListener('pointerup',()=>setTimeout(()=>queue('post-interaction
   </form>
 </dialog>
 <div class="toast" id="toast" hidden></div>
-<section id="cw-v440-recovery" role="alert"><div><h1>Civweave could not paint the fresh campus.</h1><p id="cw-v440-recovery-detail">The cache-distinct Working Campus did not finish rendering.</p><p>This page will not reload itself or enter the old recovery loop.</p><a href="/app/working-campus-v440.html?installed=1&version=1.0.170&retry=1&settingsRecovery=v342">Retry fresh campus</a></div></section>
+<section id="cw-v440-recovery" role="alert"><div><h1>Civweave could not paint the fresh campus.</h1><p id="cw-v440-recovery-detail">The cache-distinct Working Campus did not finish rendering.</p><p>This page will not reload itself or enter the old recovery loop.</p><a href="/app/working-campus-v440.html?installed=1&version=1.0.172&retry=1&settingsRecovery=v342">Retry fresh campus</a></div></section>
 <script src="/app/headquarters-starling-funding-v1.js?v=1.0.0"></script>
 <script src="/app/system-routes-v227.js?v=working-campus-v440-live-guild-balance-v1"></script>
 <script src="/app/release-version-v2.js?v=working-campus-v440"></script>
@@ -165,9 +163,9 @@ document.addEventListener('pointerup',()=>setTimeout(()=>queue('post-interaction
 <script src="/app/mobile-ai-hardening-v302.js?v=working-campus-v440"></script>
 <script src="/app/family-ai-loader-v105.js?v=1.0.158-guild-content-generation"></script>
 <script src="/app/merlinites-semantic-planner-v164.js?v=working-campus-v440"></script>
-<script src="/app/shared/quest-pathway-map-v1.js?v=1.2.1-native-controls"></script>
-<script src="/app/working-campus-v156.js?v=canonical-campus-startup-v233-parent-map-review"></script>
-<script src="/app/working-campus-home-declutter-v1.js?v=1.4.0-intent-first"></script>
+<script src="/app/shared/quest-pathway-map-v1.js?v=1.3.0-task-order"></script>
+<script src="/app/working-campus-v156.js?v=canonical-campus-startup-v233-guild-task-home"></script>
+<script src="/app/working-campus-home-declutter-v1.js?v=1.5.0-guild-work"></script>
 <script src="/app/guild-symbol-v1.js?v=picture-guild-drawer-v1"></script>
 <script src="/app/guild-owner-management-v1.js?v=picture-guildkeeper-control-v1"></script>
 <script src="/app/guild-democratic-governance-v1.js?v=1.3.0-identity-removal-appeals"></script>
@@ -176,10 +174,10 @@ document.addEventListener('pointerup',()=>setTimeout(()=>queue('post-interaction
 
 <script src="/app/guide-chat-surface-v350.js?v=1.0.204-chat-reading-position"></script>
 <script src="/app/working-campus-topbar-v243.js?v=working-campus-v440"></script>
-<script src="/app/themed-system-nav-v178.js?v=1.2.1-picture-dock"></script>
+<script src="/app/themed-system-nav-v178.js?v=1.3.0-task-guided-guild"></script>
 <script src="/app/working-campus-home-relocation-v441.js?v=1.0.14-working-campus-home-relocation-v441-single-owner"></script>
 <script src="/app/campus-background-download-v241.js?v=working-campus-v440"></script>
-<script src="/app/shared-review-surface-v234.js?v=1.0.7-map-focus-review"></script>
+<script src="/app/shared-review-surface-v234.js?v=1.0.8-exact-task-step"></script>
 <script src="/app/shared-guide-surface-v236.js?v=1.0.200-chat-reading-position"></script>
 <script src="/app/local-ai/local-generation-model-policy-v1.js?v=1.0.3-selected-qwen-model"></script>
 <script src="/app/local-chat-runtime-v295.js?v=1.0.134-cancellable-structured-generation"></script>
@@ -192,6 +190,6 @@ document.addEventListener('pointerup',()=>setTimeout(()=>queue('post-interaction
 <script src="/app/local-ai/gemma4-weave-draft-pipeline-v1.js?v=1.3.10-bounded-quest-sections"></script>
 <script src="/app/local-object-mesh-v146.js?v=working-campus-v440" defer></script>
 <script type="module" src="/app/open-learning-media-cache-v1.mjs?v=working-campus-v440"></script>
-<script type="module" src="/app/action-board-v1.mjs?v=1.0.2-organize"></script>
+<script type="module" src="/app/action-board-v1.mjs?v=1.0.3-exact-task-selection"></script>
 </body>
 </html>

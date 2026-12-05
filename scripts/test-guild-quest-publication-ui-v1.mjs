@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {JSDOM} from 'jsdom';
 import {executeGuildQuestAction,guildQuestAction,projectGuildQuest} from '../cloudflare/mobile-guild-edge/src/guild-quest-publications-v1.mjs';
+import * as taskLaneModel from '../public/app/shared/task-lane-organizer-v1.mjs';
 
 const read=path=>readFile(new URL(`../${path}`,import.meta.url),'utf8');
 const source=await read('public/app/cerbanimo-intention-landscape-v1.js');
@@ -32,14 +33,16 @@ function fixtureService({members=[session.userId,'fictional-second-member','fict
   return{storage,execute:(userId,action,input,nodeId=session.nodeId)=>executeGuildQuestAction(storage,{userId,nodeId,guildId:session.nodeId},action,input,{isCurrentMember:id=>members.includes(id)})};
 }
 
-async function browser({userId=session.userId,drafts=[draft],service=fixtureService(),rejectPublish=false,rejectList=false,rejectTasks=false,startupQuery='',loggedIn=true,expiresAt=null,nodeId=session.nodeId,clientEnabled=true,ludMode=false,directoryGuild={}}={}){
-  const dom=new JSDOM('<!doctype html><html data-system="civweave"><body><main id="rc-app"><div class="rc-shell"><header class="rc-top"></header></div></main></body></html>',{url:'https://civweave.test/app/civweave-guild-quest-v1.html'+startupQuery,runScripts:'outside-only'}),win=dom.window,requests=[];
+async function browser({userId=session.userId,drafts=[draft],service=fixtureService(),rejectPublish=false,rejectList=false,rejectTasks=false,startupQuery='',loggedIn=true,expiresAt=null,nodeId=session.nodeId,clientEnabled=true,ludMode=false,directoryGuild={},omitTaskPage=false,layouts=[]}={}){
+  const dom=new JSDOM('<!doctype html><html data-system="civweave"><body><main id="rc-app"><div class="rc-shell"><header class="rc-top"></header></div></main></body></html>',{url:'https://civweave.test/app/civweave-guild-quest-v1.html'+startupQuery,runScripts:'outside-only'}),win=dom.window,requests=[],pendingFetches=new Set();
   win.structuredClone=structuredClone;
+  win.__taskLaneModel=taskLaneModel;
   win.TextEncoder=TextEncoder;Object.defineProperty(win.crypto,'subtle',{value:crypto.subtle});
   win.localStorage.setItem('civweave.host-node.selection.v1',JSON.stringify({...guild,id:nodeId,nodeId,origin:session.origin}));
   win.localStorage.setItem('civweave.intentions.v127',JSON.stringify(drafts));
+  for(const [scope,layout] of layouts)win.localStorage.setItem('civweave.task-lane-layout.v1:'+encodeURIComponent(scope),JSON.stringify(layout));
   win.CivweaveHostNodeSessionV1={sessionFor:id=>loggedIn&&(!id||id===nodeId)?{...session,nodeId,userId,expiresAt}:null,ensureSelected:async()=>loggedIn?{...session,nodeId,userId,expiresAt}:null};
-  win.fetch=async(input,options={})=>{
+  const fetchFixture=async(input,options={})=>{
     const url=new URL(input,win.location.origin),path=url.pathname;requests.push({url,options});
     if(path==='/api/hub-map-nodes')return{ok:true,json:async()=>({ok:true,schema:'civweave.hub-map-directory.v1',nodes:[{...guild,...directoryGuild,id:nodeId}]})};
     if(path.startsWith('/api/node/quests')){
@@ -47,16 +50,21 @@ async function browser({userId=session.userId,drafts=[draft],service=fixtureServ
       if(rejectList&&path==='/api/node/quests')return{ok:false,status:503,json:async()=>({ok:false,error:'Fictional board is unavailable.'})};
       if(rejectTasks&&path==='/api/node/quests/tasks')return{ok:false,status:404,json:async()=>({ok:false,error:'Shared Quest was not found.'})};
       if(path.endsWith('/publish')&&rejectPublish)return{ok:false,status:503,json:async()=>({ok:false,error:'Fictional Guild is temporarily unavailable.'})};
-      try{const route=guildQuestAction(new Request(url,{method:options.method||'GET'})),body=options.body?JSON.parse(options.body):{},packet=await service.execute(userId,route.action,{...body,...route.input},nodeId);return{ok:true,json:async()=>packet}}catch(error){return{ok:false,status:error.status||500,json:async()=>({ok:false,error:error.message})}}
+      try{const route=guildQuestAction(new Request(url,{method:options.method||'GET'})),body=options.body?JSON.parse(options.body):{},packet=await service.execute(userId,route.action,{...body,...route.input},nodeId);if(omitTaskPage&&path==='/api/node/quests/tasks')packet.tasks=[];return{ok:true,json:async()=>packet}}catch(error){return{ok:false,status:error.status||500,json:async()=>({ok:false,error:error.message})}}
     }
     throw new Error(`Unexpected fixture request: ${path}`);
   };
+  win.fetch=(...args)=>{const pending=fetchFixture(...args);pendingFetches.add(pending);return pending.finally(()=>pendingFetches.delete(pending))};
+  // A visible scope/error notice can precede the background board responses.
+  // Finish those responses and their render/mutation microtasks before JSDOM
+  // destroys document; do not turn a fixed delay into a lifecycle boundary.
+  const settle=async()=>{for(let turn=0;turn<50;turn++){await Promise.all([...pendingFetches]);await new Promise(setImmediate);if(!pendingFetches.size)return}assert.fail('Guild fixture did not settle')};
   if(ludMode){win.eval(await read('public/app/content-provenance-v1.js'));win.eval(await read('public/app/lud-mode-v1.js'));win.CivweaveLudModeV1.enable()}
   if(clientEnabled)win.eval(await read('public/app/guild-quest-client-v1.js'));
-  win.eval(mapSource);win.eval(source);await flush();
+  win.eval(mapSource);win.eval(source.replaceAll("import('/app/shared/task-lane-organizer-v1.mjs?v=3-task-board-order')","Promise.resolve(globalThis.__taskLaneModel)"));await flush();
   for(let attempt=0;attempt<25&&win.document.querySelector('[data-guild-tasks]')?.textContent.includes('Checking Guild tasks…');attempt++)await flush();
   const click=async selector=>{const control=win.document.querySelector(selector);assert.ok(control,`Missing control ${selector}`);control.click();await flush()};
-  return{win,requests,click,close:()=>win.close()};
+  return{win,requests,click,settle,close:async()=>{await settle();win.close()}};
 }
 
 test('private local Quests never appear as published Guild board records',async()=>{
@@ -65,7 +73,106 @@ test('private local Quests never appear as published Guild board records',async(
     assert.match(b.win.document.body.textContent,/0 shared Quests/);
     assert.doesNotMatch(b.win.document.body.textContent,/private original wish|private conversation|private profile/);
     assert.ok(b.win.document.querySelector('[data-quest-action="compose"]'));
-  }finally{b.close()}
+  }finally{await b.close()}
+});
+
+test('selected Guild task presents its exact ordered work and relevant tools without reporting progress',async()=>{
+ const raw=dependencyDraft();raw.state=raw.plan.state='active';
+ const service=fixtureService(),publication=(await service.execute(session.userId,'publish',{quest:raw,expectedRevision:0})).publication;
+ const task=(await service.execute(session.userId,'assign',{requestId:'selected-guild-task',publicationId:publication.id,expectedPublicationRevision:1,pathIndex:3,stepIndex:0,recipientUserId:'fictional-second-member'})).task;
+ const b=await browser({service,userId:'fictional-second-member',drafts:[],startupQuery:'?tasks=1'}),contexts=[];
+ try{
+  b.win.CivweaveFamilyNavigationV178={setTaskContext:context=>contexts.push(context)};
+  await b.click('[data-quest-action="select-task"]');
+  const panel=b.win.document.querySelector('[data-selected-guild-task]');assert.equal(panel.dataset.selectedGuildTask,task.id);
+  assert.match(panel.textContent,/Fit the joint/);assert.match(panel.textContent,/Understand.*Do.*Report/s);
+  assert.deepEqual(Array.from(contexts.at(-1).systems),['anarchadia','living-school','fellowfare','cerbanimo','civweave']);
+  assert.equal(contexts.at(-1).task,task.id);assert.equal(contexts.at(-1).weave,undefined,'another member’s snapshot is never a private Quest');
+  assert.equal(b.requests.filter(row=>row.options.method==='POST').length,0);
+  await b.click('[data-selected-guild-task] [data-task-status="in-progress"]');
+  assert.equal(b.win.document.querySelector('[data-selected-guild-task]').dataset.selectedGuildTask,task.id);
+  assert.match(b.win.document.querySelector('[data-selected-guild-task]').textContent,/In progress/);
+  await b.click('[data-quest-action="leave-tasks"]');
+  assert.equal(b.win.document.querySelector('[data-selected-guild-task]'),null);
+  assert.equal(new URL(b.win.location.href).searchParams.has('task'),false);
+  assert.equal(contexts.at(-1).kind,'manage');
+  await b.click('[data-quest-action="select-task"]');
+  b.win.CivweaveGuildQuestTrackerV1.openGuilds();await flush();
+  assert.equal(b.win.document.querySelector('[data-selected-guild-task]'),null);
+  assert.equal(new URL(b.win.location.href).searchParams.has('task'),false);
+ }finally{await b.close()}
+});
+
+test('an exact task URL resumes beyond the first task page and outsiders cannot select it',async()=>{
+ const service=fixtureService(),publication=(await service.execute(session.userId,'publish',{quest:draft,expectedRevision:0})).publication;
+ const task=(await service.execute(session.userId,'assign',{requestId:'exact-task-url',publicationId:publication.id,expectedPublicationRevision:1,pathIndex:0,stepIndex:0,recipientUserId:'fictional-second-member'})).task;
+ const startupQuery='?tasks=1&guild='+session.nodeId+'&task='+encodeURIComponent(task.id);
+ const b=await browser({service,userId:'fictional-second-member',drafts:[],startupQuery,omitTaskPage:true});let outsider;
+ try{
+  await waitForText(b,'[data-selected-guild-task]',/Inspect the fictional joint/);
+  assert.ok(b.requests.some(row=>decodeURIComponent(row.url.pathname).endsWith('/tasks/'+task.id)));
+  assert.equal(b.requests.filter(row=>row.options.method==='POST').length,0);
+  outsider=await browser({service,userId:'fictional-third-member',drafts:[],startupQuery,omitTaskPage:true});await flush();
+  assert.equal(outsider.win.document.querySelector('[data-selected-guild-task]'),null);
+  assert.doesNotMatch(outsider.win.document.querySelector('[data-guild-tasks]').textContent,/Inspect the fictional joint/);
+ }finally{await b.close();await outsider?.close()}
+});
+
+test('sent board reflects its saved layout priority without exposing another member’s tasks',async()=>{
+ const raw=structuredClone(draft);raw.plan.paths[0].steps.push('Second visible task');
+ const service=fixtureService(),publication=(await service.execute(session.userId,'publish',{quest:raw,expectedRevision:0})).publication;
+ const a=(await service.execute(session.userId,'assign',{requestId:'order-first',publicationId:publication.id,expectedPublicationRevision:1,pathIndex:0,stepIndex:0,recipientUserId:'fictional-second-member'})).task;
+ const btask=(await service.execute(session.userId,'assign',{requestId:'order-second',publicationId:publication.id,expectedPublicationRevision:1,pathIndex:0,stepIndex:1,recipientUserId:'fictional-second-member'})).task;
+ const scope=JSON.stringify(['sent',session.origin,session.nodeId,session.userId]);
+ const b=await browser({service,layouts:[[scope,[{id:btask.id,lane:'learning',priority:'now'},{id:a.id,lane:'tasks',priority:'soon'},{id:'private-unlisted',lane:'tasks',priority:'now'}]]]});
+ try{
+  await b.click('[data-task-view="sent"]');
+  const cards=[...b.win.document.querySelectorAll('[data-task-request]')];
+  assert.deepEqual(cards.map(row=>row.dataset.taskRequest),[btask.id,a.id]);
+  assert.equal(cards[0].dataset.priority,'now');assert.match(cards[0].textContent,/Now/);
+  assert.equal(b.requests.filter(row=>row.options.method==='POST').length,0);
+ }finally{await b.close()}
+});
+
+test('an exact task read rejects a substituted valid participant task',async()=>{
+ const base=fixtureService(),raw=structuredClone(draft);raw.plan.paths[0].steps.push('Different requested work');
+ const publication=(await base.execute(session.userId,'publish',{quest:raw,expectedRevision:0})).publication;
+ const tasks=[];for(const stepIndex of [0,1])tasks.push((await base.execute(session.userId,'assign',{requestId:'substitution-'+stepIndex,publicationId:publication.id,expectedPublicationRevision:1,pathIndex:0,stepIndex,recipientUserId:'fictional-second-member'})).task);
+ const service={...base,async execute(userId,action,input,nodeId){return base.execute(userId,action,action==='read-task'?{...input,id:tasks[1].id}:input,nodeId)}};
+ const b=await browser({service,userId:'fictional-second-member',drafts:[]});try{
+  await assert.rejects(b.win.CivweaveGuildQuestsV1.readTask(guild,tasks[0].id),/different task/);
+ }finally{await b.close()}
+});
+
+test('a slow task deep-link response cannot replace a later explicit selection',async()=>{
+ const base=fixtureService(),raw=structuredClone(draft);raw.plan.paths[0].steps.push('Newer chosen work');
+ const publication=(await base.execute(session.userId,'publish',{quest:raw,expectedRevision:0})).publication;
+ const tasks=[];for(const stepIndex of [0,1])tasks.push((await base.execute(session.userId,'assign',{requestId:'selection-race-'+stepIndex,publicationId:publication.id,expectedPublicationRevision:1,pathIndex:0,stepIndex,recipientUserId:'fictional-second-member'})).task);
+ let release;const pending=new Promise(resolve=>{release=resolve});
+ const service={...base,async execute(userId,action,input,nodeId){if(action==='read-task')await pending;const packet=await base.execute(userId,action,input,nodeId);if(action==='tasks')packet.tasks=packet.tasks.filter(row=>row.id===tasks[1].id);return packet}};
+ const b=await browser({service,userId:'fictional-second-member',drafts:[],startupQuery:'?tasks=1&guild='+session.nodeId+'&task='+encodeURIComponent(tasks[0].id)});
+ try{
+  await b.click('[data-quest-action="select-task"]');
+  assert.equal(b.win.document.querySelector('[data-selected-guild-task]').dataset.selectedGuildTask,tasks[1].id);
+  release();await flush();await flush();
+  assert.equal(b.win.document.querySelector('[data-selected-guild-task]').dataset.selectedGuildTask,tasks[1].id);
+  await b.click('[data-quest-action="clear-task"]');assert.equal(new URL(b.win.location.href).searchParams.has('task'),false);
+ }finally{release();await b.close()}
+});
+
+test('task links for a different Guild never substitute the current Guild’s task list',async()=>{
+ const base=fixtureService();let release;const pending=new Promise(resolve=>{release=resolve});
+ const service={...base,async execute(...args){if(args[1]==='tasks')await pending;return base.execute(...args)}},publication=(await service.execute(session.userId,'publish',{quest:draft,expectedRevision:0})).publication;
+ const task=(await service.execute(session.userId,'assign',{requestId:'other-guild-query',publicationId:publication.id,expectedPublicationRevision:1,pathIndex:0,stepIndex:0,recipientUserId:'fictional-second-member'})).task;
+ const b=await browser({service,userId:'fictional-second-member',drafts:[],startupQuery:'?tasks=1&guild=another-guild&task='+encodeURIComponent(task.id)});try{
+  assert.equal(b.win.document.querySelector('[data-selected-guild-task]'),null);
+  assert.doesNotMatch(b.win.document.querySelector('[data-guild-tasks]').textContent,/Inspect the fictional joint/);
+  assert.equal(b.requests.some(row=>decodeURIComponent(row.url.pathname).endsWith('/tasks/'+task.id)),false);
+ }finally{
+  const closing=b.close();
+  try{assert.ok(b.win.document,'teardown must retain the document until the pending task response and render settle')}finally{release();await closing}
+ }
+ assert.equal(b.requests.some(row=>decodeURIComponent(row.url.pathname).endsWith('/tasks/'+task.id)),false,'settled background work still cannot read the task from the wrong Guild');
 });
 
 test('a generated experience is fully reviewable before publication and opens the exact shared source afterward',async()=>{
@@ -79,7 +186,7 @@ test('a generated experience is fully reviewable before publication and opens th
     const link=b.win.document.querySelector('[data-explore-experience]');assert.ok(link);
     const url=new URL(link.href);assert.equal(url.pathname,'/app/commons-between.html');assert.equal(url.searchParams.get('guild'),'fictional-guild');assert.match(url.searchParams.get('publication'),/^guild-quest:[a-f0-9]{64}$/);
     assert.equal(url.searchParams.has('quest'),false,'Published experiences reopen the server record, not a private draft');
-  }finally{b.close()}
+  }finally{await b.close()}
 });
 
 test('a named Guild handoff cannot silently prepare the Quest for a different Guild',async()=>{
@@ -88,7 +195,7 @@ test('a named Guild handoff cannot silently prepare the Quest for a different Gu
     assert.equal(b.win.document.querySelector('[data-quest-action="publish"]'),null);
     assert.match(b.win.document.body.textContent,/requested Guild|chosen Guild|unavailable-guild/i);
     assert.equal(b.requests.filter(row=>row.options.method==='POST').length,0);
-  }finally{b.close()}
+  }finally{await b.close()}
 });
 
 test('submission requires a named Guild preview and explicit final action, then another member reads the hosted record',async()=>{
@@ -114,20 +221,20 @@ test('submission requires a named Guild preview and explicit final action, then 
     await b.click('[data-advance="quest"]');
     assert.equal(b.win.document.querySelectorAll('[data-quest-map-lane]').length,4);
     assert.match(b.win.document.body.textContent,/Inspect the fictional joint/);
-  }finally{a.close();b?.close()}
+  }finally{await a.close();await b?.close()}
 });
 
 test('opening a specific map submission previews that exact local Quest and never posts automatically',async()=>{
   const other=structuredClone(draft);other.id=other.plan.id='different-local-quest';other.plan.title='Another local Quest';const b=await browser({drafts:[other,draft]});try{
     assert.equal(b.win.CivweaveGuildQuestTrackerV1.openSubmission(draft.id),true);await flush();assert.equal(b.requests.filter(row=>row.options.method==='POST').length,0);assert.equal(b.win.document.querySelector('[data-quest-draft]').value,draft.id);assert.match(b.win.document.querySelector('.cil-submit-preview').textContent,/Fictional repair afternoon/);assert.doesNotMatch(b.win.document.querySelector('.cil-submit-preview').textContent,/Another local Quest/);
     assert.equal(b.win.CivweaveGuildQuestTrackerV1.openSubmission('missing-quest'),false);assert.equal(b.requests.filter(row=>row.options.method==='POST').length,0);
-  }finally{b.close()}
+  }finally{await b.close()}
 });
 
 test('shared map nodes inspect the actual publication without creating or activating a private Quest',async()=>{
   const service=fixtureService();await service.execute(session.userId,'publish',{quest:draft,expectedRevision:0});const b=await browser({service,userId:'second-reader',drafts:[]});try{
     await b.click('[data-advance="guild"]');await b.click('[data-advance="quest"]');const map=b.win.document.querySelector('[data-quest-pathway-map]');assert.ok(map);assert.match(map.textContent,/Member-reported snapshot/);assert.equal(map.querySelector('[data-quest-map-action="edit"]'),null);await b.click('[data-quest-map-action="inspect"][data-step-index="0"]');assert.match(b.win.document.querySelector('[data-quest-map-selection]').textContent,/Inspect the fictional joint/);assert.equal(JSON.parse(b.win.localStorage.getItem('civweave.intentions.v127')).length,0);assert.equal(b.requests.filter(row=>row.options.method==='POST').length,0);
-  }finally{b.close()}
+  }finally{await b.close()}
 });
 
 test('a shared step sends a private task that another member starts and reports done across two devices',async()=>{
@@ -157,7 +264,7 @@ test('a shared step sends a private task that another member starts and reports 
     assert.doesNotMatch(other.win.document.querySelector('[data-guild-tasks]').textContent,/Inspect the fictional joint/);
     assert.equal(JSON.parse(recipient.win.localStorage.getItem('civweave.intentions.v127')).length,0);
     assert.equal((await service.execute(session.userId,'list',{})).quests[0].revision,1);
-  }finally{sender.close();recipient?.close();other?.close()}
+  }finally{await sender.close();await recipient?.close();await other?.close()}
 });
 
 test('task form retains an invalid recipient for correction and offline progress never claims delivery',async()=>{
@@ -173,7 +280,7 @@ test('task form retains an invalid recipient for correction and offline progress
     await recipient.click('[data-task-status="in-progress"]');
     assert.match(recipient.win.document.querySelector('[data-guild-tasks]').textContent,/Reconnect/);
     assert.equal((await service.execute('fictional-second-member','tasks',{})).tasks[0].status,'pending');
-  }finally{sender.close();recipient?.close()}
+  }finally{await sender.close();await recipient?.close()}
 });
 
 test('an in-flight send cannot replace the reviewed task composer or send a second request',async()=>{
@@ -188,11 +295,11 @@ test('an in-flight send cannot replace the reviewed task composer or send a seco
     assert.equal(b.win.document.querySelector('[data-task-recipient]').value,'fictional-second-member');
     assert.equal(b.requests.filter(row=>row.options.method==='POST').length,1);
     release();await waitForText(b,'[data-guild-tasks]',/Task sent/);
-  }finally{release();await flush();b.close()}
+  }finally{release();await flush();await b.close()}
 });
 
 test('an older Guild server reports task unavailability without blocking local Quest submission',async()=>{
-  const b=await browser({rejectTasks:true});try{const text=b.win.document.querySelector('[data-guild-tasks]').textContent;assert.match(text,/Guild tasks are not available on this server/);assert.doesNotMatch(text,/No active tasks/,'a failed fetch is not evidence of an empty task list');await b.click('[data-quest-action="compose"]');assert.match(b.win.document.querySelector('.cil-submit-preview').textContent,/Fictional repair afternoon/)}finally{b.close()}
+  const b=await browser({rejectTasks:true});try{const text=b.win.document.querySelector('[data-guild-tasks]').textContent;assert.match(text,/Guild tasks are not available on this server/);assert.doesNotMatch(text,/No active tasks/,'a failed fetch is not evidence of an empty task list');await b.click('[data-quest-action="compose"]');assert.match(b.win.document.querySelector('.cil-submit-preview').textContent,/Fictional repair afternoon/)}finally{await b.close()}
 });
 
 test('task cards show compact member identities while native disclosures preserve and copy exact IDs',async()=>{
@@ -206,7 +313,7 @@ test('task cards show compact member identities while native disclosures preserv
     disclosure.querySelector('summary').dispatchEvent(new recipient.win.MouseEvent('click',{bubbles:true,cancelable:true,detail:1}));assert.equal(disclosure.open,true);
     let copied='';Object.defineProperty(recipient.win.navigator,'clipboard',{value:{writeText:async text=>{copied=text}},configurable:true});await recipient.click('[data-quest-action="copy-task-member"]');assert.equal(copied,senderId);assert.equal(recipient.win.document.querySelector('[data-task-member]').open,true);
     sender=await browser({service,userId:senderId});await sender.click('[data-task-view="sent"]');const to=sender.win.document.querySelector('[data-task-member]');assert.match(to.querySelector('summary').textContent,/^To Alex/);assert.ok(to.querySelector('summary').textContent.length<60);assert.equal(to.querySelector('code').textContent,recipientId);
-  }finally{recipient.close();sender?.close()}
+  }finally{await recipient.close();await sender?.close()}
 });
 
 test('a task opens as pictures with explicit read-aloud and no automatic progress or microphone action',async()=>{
@@ -227,12 +334,12 @@ test('a task opens as pictures with explicit read-aloud and no automatic progres
     assert.match(spoken[0],/Inspect the fictional joint/);
     assert.equal(b.requests.filter(row=>row.options.method==='POST').length,0,'listening must not report progress');
     assert.equal((await service.execute('fictional-second-member','tasks',{})).tasks[0].status,'pending');
-  }finally{b.close()}
+  }finally{await b.close()}
 });
 
 test('a map submission URL waits for its actual Guild board and never loops or posts on an unavailable board',async()=>{
-  const b=await browser({startupQuery:'?submitQuest='+draft.id,rejectList:true});try{await flush();assert.match(b.win.document.body.textContent,/Fictional board is unavailable/);assert.equal(b.requests.filter(row=>row.url.pathname==='/api/node/quests').length,1);assert.equal(b.requests.some(row=>row.options.method==='POST'),false)}finally{b.close()}
-  const ready=await browser({startupQuery:'?submitQuest='+draft.id});try{await flush();assert.equal(ready.win.document.querySelector('[data-quest-draft]')?.value,draft.id);assert.equal(ready.requests.some(row=>row.options.method==='POST'),false);assert.equal(ready.win.CivweaveGuildQuestTrackerV1.openSubmission(draft.id+'x'.repeat(180)),false)}finally{ready.close()}
+  const b=await browser({startupQuery:'?submitQuest='+draft.id,rejectList:true});try{await flush();assert.match(b.win.document.body.textContent,/Fictional board is unavailable/);assert.equal(b.requests.filter(row=>row.url.pathname==='/api/node/quests').length,1);assert.equal(b.requests.some(row=>row.options.method==='POST'),false)}finally{await b.close()}
+  const ready=await browser({startupQuery:'?submitQuest='+draft.id});try{await flush();assert.equal(ready.win.document.querySelector('[data-quest-draft]')?.value,draft.id);assert.equal(ready.requests.some(row=>row.options.method==='POST'),false);assert.equal(ready.win.CivweaveGuildQuestTrackerV1.openSubmission(draft.id+'x'.repeat(180)),false)}finally{await ready.close()}
 });
 
 test('failed submissions remain reviewable and are never represented as published',async()=>{
@@ -241,7 +348,7 @@ test('failed submissions remain reviewable and are never represented as publishe
     assert.match(b.win.document.body.textContent,/Fictional Guild is temporarily unavailable/);
     assert.ok(b.win.document.querySelector('[data-quest-action="publish"]'));
     assert.equal(b.win.document.querySelectorAll('[data-quest-index]').length,0);
-  }finally{b.close()}
+  }finally{await b.close()}
 });
 
 test('Endeavor records are excluded and a different Guild cannot reuse the selected Guild bearer',async()=>{
@@ -251,7 +358,7 @@ test('Endeavor records are excluded and a different Guild cannot reuse the selec
     assert.equal(b.win.document.querySelector('[data-quest-action="publish"]'),null);
     await assert.rejects(b.win.CivweaveGuildQuestsV1.list({id:'different-guild',publicOrigin:'https://other.test'}),/log in|membership/i);
     assert.equal(b.requests.some(row=>row.url.origin==='https://other.test'),false);
-  }finally{b.close()}
+  }finally{await b.close()}
 });
 
 test('the reviewed browser snapshot matches the canonical server privacy projection exactly',async()=>{
@@ -260,7 +367,7 @@ test('the reviewed browser snapshot matches the canonical server privacy project
     for(const input of [draft,rich])assert.equal(JSON.stringify(b.win.CivweaveGuildQuestsV1.preview(input)),JSON.stringify(projectGuildQuest(input)));
     const wrong=structuredClone(draft);wrong.plan.id='different-id';assert.throws(()=>b.win.CivweaveGuildQuestsV1.preview(wrong),/identifiers must match/);
     assert.doesNotMatch(JSON.stringify(b.win.CivweaveGuildQuestsV1.preview(rich)),/private|PRIVATE|evidence|owner/i);
-  }finally{b.close()}
+  }finally{await b.close()}
 });
 
 test('shared Quest projection preserves only bounded identifiers for cross-subsystem and beat dependencies',async()=>{
@@ -272,7 +379,7 @@ test('shared Quest projection preserves only bounded identifiers for cross-subsy
     assert.doesNotMatch(JSON.stringify(client),/PRIVATE|dependencyOrder|evidence|credential|privateNote|token/i);
     const result=await fixtureService().execute(session.userId,'publish',{quest:client,expectedRevision:0});
     assert.deepEqual(result.publication.quest.plan.paths.map(path=>path.dependsOn),[[],['agree'],['agree'],['learn','gather']]);
-  }finally{b.close()}
+  }finally{await b.close()}
 });
 
 test('malformed, oversized or duplicate dependency and node identifiers fail closed in both projections',async()=>{
@@ -288,7 +395,7 @@ test('malformed, oversized or duplicate dependency and node identifiers fail clo
       raw=>raw.plan.paths[3].id='<invalid>',
     ]){const raw=dependencyDraft();change(raw);assert.throws(()=>b.win.CivweaveGuildQuestsV1.preview(raw),/identif|dependenc/i);assert.throws(()=>projectGuildQuest(raw),/identif|dependenc/i)}
     assert.equal(b.requests.filter(request=>request.url.pathname.endsWith('/publish')).length,0);
-  }finally{b.close()}
+  }finally{await b.close()}
 });
 
 test('blank steps preserve the correct completion target after the shared snapshot is normalized',async()=>{
@@ -299,7 +406,7 @@ test('blank steps preserve the correct completion target after the shared snapsh
     assert.deepEqual(serverSnapshot.plan.paths[0].progress,[0]);
     assert.equal(serverSnapshot.plan.paths[0].steps[0].title,'Done');
     assert.equal(serverSnapshot.plan.paths[0].steps[1],'Pending');
-  }finally{b.close()}
+  }finally{await b.close()}
 });
 
 test('withdrawal requires author confirmation and disappears for another Guild member',async()=>{
@@ -314,7 +421,7 @@ test('withdrawal requires author confirmation and disappears for another Guild m
     assert.equal(JSON.parse(a.win.localStorage.getItem('civweave.intentions.v127'))[0].id,draft.id);
     b=await browser({userId:'fictional-second-member',drafts:[],service});await b.click('[data-advance="guild"]');
     assert.equal(b.win.document.querySelectorAll('[data-quest-index]').length,0);
-  }finally{a.close();b?.close()}
+  }finally{await a.close();await b?.close()}
 });
 
 test('stale submissions preserve the reviewed local draft and never replace a newer shared revision',async()=>{
@@ -328,7 +435,7 @@ test('stale submissions preserve the reviewed local draft and never replace a ne
     assert.match(b.win.document.querySelector('.cil-submit-preview').textContent,/Local reviewed revision/);
     assert.equal((await service.execute(session.userId,'list',{})).quests[0].quest.plan.outcome,'Newer remote revision');
     assert.equal(JSON.parse(b.win.localStorage.getItem('civweave.intentions.v127'))[0].plan.outcome,'Local reviewed revision');
-  }finally{b.close()}
+  }finally{await b.close()}
 });
 
 test('an author can explicitly resubmit a withdrawn Quest after a fresh browser session',async()=>{
@@ -337,7 +444,7 @@ test('an author can explicitly resubmit a withdrawn Quest after a fresh browser 
     await b.click('[data-quest-action="compose"]');await b.click('[data-quest-action="publish"]');
     const request=b.requests.find(row=>row.options.method==='POST');assert.equal(JSON.parse(request.options.body).expectedRevision,2);
     const board=await service.execute(session.userId,'list',{});assert.equal(board.quests.length,1);assert.equal(board.quests[0].revision,3);
-  }finally{b.close()}
+  }finally{await b.close()}
 });
 
 test('expired and absent Guild sessions expose login without sending member board requests',async()=>{
@@ -346,7 +453,7 @@ test('expired and absent Guild sessions expose login without sending member boar
       assert.ok(b.win.document.querySelector('[data-quest-action="login"]'));
       assert.equal(b.win.document.querySelector('[data-quest-action="compose"]'),null);
       assert.equal(b.requests.filter(row=>row.url.pathname.startsWith('/api/node/quests')).length,0);
-    }finally{b.close()}
+    }finally{await b.close()}
   }
 });
 
@@ -356,7 +463,7 @@ test('hostile Quest titles stay inert and shared map completion is explicitly me
   try{
     await b.click('[data-advance="guild"]');assert.match(b.win.document.body.textContent,/<img src=x/);assert.equal(b.win.document.querySelector('img[src="x"], [onerror]'),null);assert.equal(b.win.fixtureXss,undefined);
     await b.click('[data-advance="quest"]');assert.match(b.win.document.body.textContent,/member-reported/i);assert.doesNotMatch(b.win.document.body.textContent,/proof state/i);
-  }finally{b.close()}
+  }finally{await b.close()}
 });
 
 test('the shared visual map preserves all four subsystem paths and explicitly labels unknown paths',async()=>{
@@ -378,7 +485,7 @@ test('the shared visual map preserves all four subsystem paths and explicitly la
     for(const [realm,task]of [['living-school','Practice the joint'],['cerbanimo','Assemble the stool'],['fellowfare','Borrow a clamp'],['anarchadia','Review the workshop agreement'],['unassigned','Check the fictional orbit']])assert.match(b.win.document.querySelector(`[data-quest-map-lane="${realm}"]`).textContent,new RegExp(task));
     assert.doesNotMatch(b.win.document.querySelector('[data-quest-map-lane="cerbanimo"]').textContent,/agreement|orbit/);
     assert.match(b.win.document.querySelector('[data-quest-map-lane="unassigned"]').textContent,/orbital-systems/);
-  }finally{b.close()}
+  }finally{await b.close()}
 });
 
 test('Lud packages without the connected client show unavailability and preserve the human-authored discovery gate',async()=>{
@@ -390,5 +497,5 @@ test('Lud packages without the connected client show unavailability and preserve
     assert.match(b.win.document.body.textContent,/Human fictional Quest/);assert.doesNotMatch(b.win.document.body.textContent,/AI fictional Quest|Unknown fictional Quest/);
     assert.equal(b.requests.filter(row=>row.url.pathname.startsWith('/api/node/quests')).length,0);
     assert.equal(b.win.CivweaveLudModeV1.aiAllowed(),false);
-  }finally{b.close()}
+  }finally{await b.close()}
 });

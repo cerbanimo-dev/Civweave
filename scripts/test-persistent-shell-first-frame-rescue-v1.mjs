@@ -60,6 +60,29 @@ test('Guild Quest submission remains in the persistent shell through a fixed bou
   assert.equal(owner.contentUrl('anarchadia',options).pathname,'/app/anarchadia-console-v139.html');
 });
 
+test('an exact selected task and Guild survive direct, first-frame and persistent navigation',()=>{
+  const context={URL,URLSearchParams,location:{origin:'https://civweave-staging.pages.dev'},document:{readyState:'loading',addEventListener(){}},addEventListener(){}};
+  vm.runInNewContext(runtime,context);const shell=context.CivweavePersistentSystemShellV1;
+  const directContext={URL,URLSearchParams,location:{origin:'https://civweave-staging.pages.dev',href:'https://civweave-staging.pages.dev/'},sessionStorage:{setItem(){}},localStorage:{setItem(){}}};
+  vm.runInNewContext(fs.readFileSync(new URL('../public/app/system-routes-v227.js',import.meta.url),'utf8'),directContext);
+  const selection={guild:'guild:chosen',task:'guild-task:selected',weave:'quest-chosen',path:'path-chosen'};
+  for(const system of ['civweave','living-school','cerbanimo','fellowfare','anarchadia']){
+    const options={...selection,...(system==='civweave'?{nativePage:'guild-quests'}:{})};
+    const h=harness({system,query:'&'+new URLSearchParams(options)});
+    const direct=directContext.CivweaveSystemRoutesV227.urlFor(system,options);
+    if(system==='civweave')assert.equal(direct.pathname,'/app/civweave-guild-quest-v1.html','Returning to the selected task must open its board, not the generic home.');
+    for(const url of [new URL(h.frame.src),shell.contentUrl(system,options),shell.shellUrl(system,options),direct]){
+      for(const [key,value] of Object.entries(selection))assert.equal(url.searchParams.get(key),value,`${system} must preserve ${key}`);
+    }
+    assert.equal(h.frame.src,shell.contentUrl(system,options).href,'Bootstrap and runtime must agree on the exact task URL.');
+  }
+  for(const task of ['https://foreign.test/','<task>','x'.repeat(181)]){
+    const options={nativePage:'guild-quests',guild:selection.guild,task};
+    const h=harness({system:'civweave',query:'&'+new URLSearchParams(options)});
+    for(const url of [new URL(h.frame.src),shell.contentUrl('civweave',options),shell.shellUrl('civweave',options),directContext.CivweaveSystemRoutesV227.urlFor('civweave',options)])assert.equal(url.searchParams.has('task'),false);
+  }
+});
+
 test('healthy embedded HTML hides startup overlay without shared runtime',()=>{
   const h=harness();h.frame.handlers.load();
   assert.equal(h.loading.hidden,true);

@@ -1,6 +1,6 @@
 (()=>{
 'use strict';
-const REVISION='canonical-campus-startup-v233-parent-map-review';
+const REVISION='canonical-campus-startup-v233-guild-task-home';
 const BRAND_REVISION='branded-wordmark-heart-v450';
 const BRAND_CYCLE_REVISION='single-wordmark-asset-v450';
 const BRAND_DAY='/app/logos/civweave-branded-heart-512-v449.png';

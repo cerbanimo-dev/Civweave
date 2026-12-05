@@ -47,14 +47,14 @@ test('the canonical personal review renders a private four-subsystem map without
   } finally { b.close(); }
 });
 
-test('map nodes focus the existing path details without activating, publishing, or editing the plan', async () => {
+test('map nodes focus the exact existing task without activating, publishing, or editing the plan', async () => {
   const b = await browser();
   try {
     const node = b.map()?.querySelector('[data-quest-map-step="assemble"] button');
     assert.ok(node, 'map task nodes must be semantic buttons');
     assert.equal(node.tagName, 'BUTTON');
     node.click();
-    const target = b.win.document.querySelector('[data-review-path="1"]');
+    const target = b.win.document.querySelector('[data-review-path="1"] [data-review-step="0"]');
     assert.equal(b.win.document.activeElement, target);
     assert.match(target.textContent, /Assemble the joint/);
     assert.equal(b.writes, 0);

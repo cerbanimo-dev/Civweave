@@ -24,14 +24,23 @@ test('the saved generated response exposes its actual Quest trail immediately wi
 });
 
 test('node inspection and editing enter canonical review, and Guild submission only enters the named preview route',async t=>{
-  const b=await browser(t),map=b.chat.querySelector('[data-quest-pathway-map]');assert.ok(map);const before=b.win.localStorage.getItem(key);map.querySelector('[data-quest-map-action="inspect"][data-step-id="write-step"]').click();assert.equal(b.win.document.activeElement,b.win.document.querySelector('[data-review-path="0"]'));assert.equal(b.win.localStorage.getItem(key),before);
-  await Promise.resolve();assert.equal(b.win.document.activeElement,b.win.document.querySelector('[data-review-path="0"]'),'Opening the chat host must not steal keyboard focus back from the inspected path.');
+  const b=await browser(t),map=b.chat.querySelector('[data-quest-pathway-map]');assert.ok(map);const before=b.win.localStorage.getItem(key);map.querySelector('[data-quest-map-action="inspect"][data-step-id="write-step"]').click();assert.equal(b.win.document.activeElement,b.win.document.querySelector('[data-review-path="0"] [data-review-step="0"]'));assert.equal(b.win.localStorage.getItem(key),before);
+  await Promise.resolve();assert.equal(b.win.document.activeElement,b.win.document.querySelector('[data-review-path="0"] [data-review-step="0"]'),'Opening the chat host must not steal keyboard focus back from the inspected task.');
   b.win.CivweaveSharedReviewSurfaceV234.close();map.querySelector('[data-quest-map-action="edit"]').click();assert.equal(b.win.document.activeElement,b.win.document.querySelector('[name="revisionNote"]'));assert.equal(b.win.localStorage.getItem(key),before);
   b.win.CivweaveSharedReviewSurfaceV234.close();map.querySelector('[data-quest-map-action="submit-guild"]').click();assert.deepEqual(JSON.parse(JSON.stringify(b.navigations)),[{system:'civweave',options:{nativePage:'guild-quests',submitQuest:'pipeline-quest',source:'quest-pathway-map'}}]);assert.equal(b.win.localStorage.getItem(key),before);
 });
 
 test('a deleted Quest snapshot cannot resurrect a browseable or actionable map',async t=>{
   const b=await browser(t,{missing:true});assert.equal(b.chat.querySelector('[data-quest-pathway-map]'),null);assert.match(b.chat.textContent,/Quest unavailable/);assert.equal(JSON.parse(b.win.localStorage.getItem(key)).length,0);
+});
+
+test('stale or invalid step selections cannot focus another saved task',async t=>{
+ const b=await browser(t),detail={action:'inspect',questId:'pipeline-quest',pathId:'execution-path',pathIndex:0,stepId:'write-step',stepIndex:0};
+ assert.equal(b.win.CivweaveSharedReviewSurfaceV234.handleMapAction({...detail,stepIndex:9}),false);
+ assert.equal(b.win.CivweaveSharedReviewSurfaceV234.handleMapAction({...detail,stepId:'wrong-step'}),false);
+ assert.equal(b.win.document.querySelector('#cw-shared-review-surface-v234'),null);
+ assert.equal(b.win.CivweaveSharedReviewSurfaceV234.handleMapAction(detail),true);
+ assert.match(b.win.document.activeElement.textContent,/Write and save the checklist/);
 });
 
 test('an active saved Quest routes an exact subsystem path without activating or publishing anything',async t=>{

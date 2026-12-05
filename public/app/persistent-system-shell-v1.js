@@ -1,6 +1,6 @@
 (()=>{
 'use strict';
-const VERSION='1.2.1-guild-experience-handoff';
+const VERSION='1.3.0-selected-task-navigation';
 const SYSTEMS=new Set(['civweave','living-school','cerbanimo','fellowfare','anarchadia']);
 const ROUTES=Object.freeze({
   civweave:['/app/working-campus-v440.html',{}],
@@ -55,14 +55,18 @@ function nativeOptions(system,options={}){
   const id=value=>String(value||'').slice(0,240);
   return nativePage==='governance'?{nativePage,nativeRoute:ANARCHADIA_GOVERNANCE_ROUTES.has(options.nativeRoute)?options.nativeRoute:'overview',proposal:id(options.proposal)}:{nativePage,nativeRoute:ANARCHADIA_WORKBENCH_ROUTES.has(options.nativeRoute)?options.nativeRoute:'workbench',weave:id(options.weave),path:id(options.path)};
 }
-function requestedOptions(query){return Object.fromEntries(['feature','nativePage','nativeRoute','proposal','weave','path','submitQuest','guild'].map(key=>[key,query.get(key)||'']))}
-function lineageOptions(options={}){return Object.fromEntries(['weave','path'].map(key=>[key,String(options[key]||'').slice(0,240)]).filter(([,value])=>value))}
+function requestedOptions(query){return Object.fromEntries(['feature','nativePage','nativeRoute','proposal','weave','path','submitQuest','guild','task'].map(key=>[key,query.get(key)||'']))}
+function lineageOptions(options={}){
+  const lineage=Object.fromEntries(['weave','path'].map(key=>[key,String(options[key]||'').slice(0,240)]).filter(([,value])=>value));
+  for(const key of ['guild','task'])if(/^[A-Za-z0-9][A-Za-z0-9._:-]{0,179}$/.test(String(options[key]||'')))lineage[key]=String(options[key]);
+  return lineage;
+}
 function contentUrl(system,options={}){
   system=cleanSystem(system);const {feature=''}=options,native={...lineageOptions(options),...nativeOptions(system,options)},[path,params]=ROUTES[system];const url=new URL((system==='civweave'?CIVWEAVE_NATIVE_PAGES:ANARCHADIA_NATIVE_PAGES)[native.nativePage]||path,location.origin);
   for(const [key,value] of Object.entries(params))url.searchParams.set(key,value);
   url.searchParams.set('installed','1');url.searchParams.set('embed','1');url.searchParams.set('persistentShell','1');
   if(feature)url.searchParams.set('feature',String(feature));
-  for(const key of ['proposal','weave','path','submitQuest','guild'])if(native[key])url.searchParams.set(key,native[key]);
+  for(const key of ['proposal','weave','path','submitQuest','guild','task'])if(native[key])url.searchParams.set(key,native[key]);
   if(native.nativeRoute)url.hash=native.nativeRoute;
   return url;
 }
@@ -250,10 +254,28 @@ function navigate(system,options={}){
   try{dispatchEvent(new CustomEvent('civweave:system-route-changed',{detail:{system,...route,source,version:VERSION,persistent:true}}))}catch{}
   return true;
 }
+function syncSelectedTaskUrl(){
+  const query=new URLSearchParams(location.search);
+  if(cleanSystem(query.get('system'))!=='civweave'||query.get('nativePage')!=='guild-quests')return false;
+  const context=globalThis.CivweaveFamilyNavigationV178?.getTaskContext?.(),options=requestedOptions(query);
+  if(context?.kind==='guild-task'){
+    const selected=lineageOptions(context);if(!selected.task||!selected.guild)return false;
+    Object.assign(options,{task:selected.task,guild:selected.guild,submitQuest:'',weave:'',path:''});
+  }else{
+    if(!query.has('task'))return false;
+    options.task='';options.guild='';
+  }
+  // Keep the parent address resumable without reloading the child's active form.
+  // This records navigation only; the task owner still authenticates every read.
+  const route={feature:options.feature,...lineageOptions(options),...nativeOptions('civweave',options)},url=shellUrl('civweave',route);
+  history.replaceState({system:'civweave',...route},'',`${url.pathname}${url.search}`);
+  const host=frame();if(host)host.dataset.cwExpectedHref=contentUrl('civweave',route).href;
+  return true;
+}
 function intercept(event){
   if(event.defaultPrevented||event.button!=null&&event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
   const link=event.target?.closest?.('#cw-themed-system-nav a[data-system]');
-  if(link){if(globalThis.CivweaveFamilyNavigationV178?.shouldSuppressClick?.()){event.preventDefault();event.stopImmediatePropagation();return}if(link.classList.contains('is-menu-open'))return;event.preventDefault();event.stopImmediatePropagation();navigate(link.dataset.system,{source:'shared-navbar'});return}
+  if(link){if(globalThis.CivweaveFamilyNavigationV178?.shouldSuppressClick?.()){event.preventDefault();event.stopImmediatePropagation();return}event.preventDefault();event.stopImmediatePropagation();closeQuickMenu();navigate(link.dataset.system,{...globalThis.CivweaveFamilyNavigationV178?.taskOptions?.(link.dataset.system),source:'shared-navbar'});return}
   const quick=event.target?.closest?.('#cw-themed-system-nav-menu [data-cw-nav-feature]');
   if(!quick)return;
   const system=cleanSystem(quick.dataset.cwNavSystem),feature=String(quick.dataset.cwNavFeature||'');
@@ -262,7 +284,7 @@ function intercept(event){
   if(feature==='settings'){openSettings();return}
   if(feature==='chat'){openGuide(system);return}
   if(feature==='reader'&&system==='civweave'){navigate('civweave',{nativePage:'reader',source:'shared-navbar-quick'});return}
-  navigate(system,{feature,source:'shared-navbar-quick'});
+  navigate(system,{...globalThis.CivweaveFamilyNavigationV178?.taskOptions?.(system),feature,source:'shared-navbar-quick'});
 }
 function bindBacklights(){
   for(const name of ['civweave:guide-chat-state','civweave:realm-guide-thread-changed','civweave:guide-chat-ready','civweave:subsystem-avatar-state','civweave:subsystem-avatar-state-ready','civweave:system-route-changed'])addEventListener(name,scheduleBacklights);
@@ -273,6 +295,7 @@ function bindBacklights(){
 }
 function boot(){
   document.addEventListener('click',intercept,true);
+  addEventListener('civweave:navigation-task-changed',syncSelectedTaskUrl);
   bindBacklights();
   const host=frame();host?.addEventListener('load',()=>{
     const token=Number(host.dataset.cwLoadToken||0),expectedHref=String(host.dataset.cwExpectedHref||'');

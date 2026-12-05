@@ -1,7 +1,7 @@
 (()=>{
 'use strict';
 
-const VERSION='1.0.168';
+const VERSION='1.0.172';
 const REVISION='five-system-route-contract-v230-shared-navbar-owner';
 const SHELL_REVISION='direct-first-class-routes-v4-shared-navbar-owner';
 const LEGACY_SHELL_PATH='/app/working-campus-v156.html';
@@ -9,7 +9,7 @@ const SHELL_PATH='/app/working-campus-v440.html';
 const FRESH_SHELL_PATH=SHELL_PATH;
 const DIRECT_NAV_SRC='/app/five-system-direct-navigation-v1.js?v=1.0.2-five-system-direct-navigation-v440-home-rapid-tap-guard';
 const SERVER_AI_OUTPUT_NORMALIZER_SRC='/app/server-ai-output-normalizer-v1.js?v=1.0.0';
-const PERSISTENT_ACTIONS_SRC='/app/persistent-shell-actions-v1.js?v=1.3.0-picture-guild-action';
+const PERSISTENT_ACTIONS_SRC='/app/persistent-shell-actions-v1.js?v=1.4.0-guild-management';
 const PERSISTENT_CONTEXT_SRC='/app/persistent-system-context-v1.js?v=1.0.3-direct-routes';
 const GUILD_USAGE_SRC='/app/guild-chat-usage-v1.js?v=1.0.2-mobile-session-upgrade';
 const GUILD_USAGE_VERSION='1.0.2-';
@@ -54,7 +54,8 @@ function rememberContext(id){
 function directUrlFor(id,options={}){
   const route=routeFor(id)||ROUTES.civweave;
   const origin=options.origin||globalThis.location?.origin||'https://civweave.invalid';
-  const url=new URL(route.pathname,origin);
+  const pathname=route.id==='civweave'&&options.nativePage==='guild-quests'?'/app/civweave-guild-quest-v1.html':route.pathname;
+  const url=new URL(pathname,origin);
   for(const [key,value] of Object.entries(route.params))url.searchParams.set(key,value);
   url.searchParams.set('installed','1');
   url.searchParams.set('navigation',REVISION);
@@ -62,6 +63,7 @@ function directUrlFor(id,options={}){
   if(options.source)url.searchParams.set('source',String(options.source));
   if(options.weave)url.searchParams.set('weave',String(options.weave));
   if(options.path)url.searchParams.set('path',String(options.path));
+  for(const key of ['guild','task'])if(/^[A-Za-z0-9][A-Za-z0-9._:-]{0,179}$/.test(String(options[key]||'')))url.searchParams.set(key,String(options[key]));
   if(options.feature)url.searchParams.set('feature',String(options.feature));
   if(options.developer)url.searchParams.set('developer','1');
   if(options.recovery)url.searchParams.set('recovery',String(options.recovery));

@@ -1,7 +1,7 @@
 (()=>{
 'use strict';
 if(globalThis.CivweaveQuestPathwayMapV1)return;
-const VERSION='1.2.1-native-controls';
+const VERSION='1.3.0-task-order';
 const LANES=Object.freeze([
   {id:'living-school',label:'Living School',verb:'Learn',color:'#9acb70',glyph:'✧'},
   {id:'cerbanimo',label:'Cerbanimo',verb:'Build',color:'#bb79ff',glyph:'⚒'},
@@ -78,6 +78,33 @@ function graphFor(records){
 }
 function project(plan){return graphFor(prepare(plan&&typeof plan==='object'?plan:{}).records)}
 function canOpenPath(plan,pathId){const graph=project(plan),matches=graph.nodes.filter(n=>n.id===pathId&&n.stepIndex===null);return matches.length===1&&!matches[0].locked;}
+// An ordered presentation of one selected task's declared requirements. The
+// graph remains the sole dependency evaluator; this never activates any work.
+function taskOrder(plan,{pathIndex,stepIndex=null}={}){
+  if(!Number.isInteger(pathIndex)||pathIndex<0||stepIndex!==null&&(!Number.isInteger(stepIndex)||stepIndex<0))return null;
+  const graph=project(plan),target=graph.nodes.find(node=>node.pathIndex===pathIndex&&node.stepIndex===stepIndex&&!node.governance);
+  const selectedPath=graph.nodes.find(node=>node.pathIndex===pathIndex&&node.stepIndex===null&&!node.governance);
+  if(!target||!selectedPath||!selectedPath.id)return null;
+  if(graph.nodes.filter(node=>node.stepIndex===null&&node.id===selectedPath.id).length!==1)return null;
+  const byKey=new Map(graph.nodes.map(node=>[node.key,node])),visited=new Set(),ordered=[];
+  function visit(node){
+    if(!node||visited.has(node.key))return;visited.add(node.key);
+    const pathDependencies=node.stepIndex!==null?byKey.get('p'+node.pathIndex)?.dependencies||[]:[];
+    for(const ref of [...pathDependencies,...node.dependencies]){const matches=graph.nodes.filter(candidate=>candidate.id===ref);if(matches.length===1)visit(matches[0])}
+    ordered.push(node);
+  }
+  visit(target);
+  const systems=[],paths={};
+  for(const node of ordered){
+    if(!LANES.some(lane=>lane.id===node.realm))continue;
+    if(node.realm!==selectedPath.realm&&!systems.includes(node.realm))systems.push(node.realm);
+    const path=byKey.get('p'+node.pathIndex);
+    if(path?.id&&!paths[node.realm])paths[node.realm]=path.id;
+  }
+  if(LANES.some(lane=>lane.id===selectedPath.realm)){systems.push(selectedPath.realm);paths[selectedPath.realm]=selectedPath.id}
+  systems.push('civweave');
+  return {systems,paths,pathId:selectedPath.id,pathIndex,stepIndex,blocked:target.locked||!['active','completed'].includes(String(plan?.state||''))};
+}
 function mapTheme(options){const raw=clean(options.theme||document.documentElement?.dataset.civweaveSystem||document.documentElement?.dataset.cwThemedCurrent||document.body?.dataset.system,80);return['civweave',...LANES.map(l=>l.id)].includes(raw)?raw:'civweave'}
 function progressMarkup(records,graph,reported){
   const beats=records.flatMap(r=>r.steps),completed=beats.filter(s=>DONE.has(s.status.id)).length,total=beats.length,fullTotal=records.reduce((n,r)=>n+r.total,0),ratio=total?completed/total:0;
@@ -144,5 +171,5 @@ function bind(host,callback){
   record.dispose=()=>{cancel();suppressed=null;for(const [type,fn,capture]of listeners)host.removeEventListener(type,fn,capture||false);bound.delete(host)};bound.set(host,record);return record.dispose;
 }
 
-globalThis.CivweaveQuestPathwayMapV1=Object.freeze({version:VERSION,render,bind,project,canOpenPath,hasGovernance});
+globalThis.CivweaveQuestPathwayMapV1=Object.freeze({version:VERSION,render,bind,project,canOpenPath,taskOrder,hasGovernance});
 })();

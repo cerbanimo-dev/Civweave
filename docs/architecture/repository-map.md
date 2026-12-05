@@ -125,7 +125,7 @@ Presentation routing is evidence about composition. It is not permission to rede
 
 ## Active installed-family route snapshot
 
-`public/app/system-routes-v227.js` defines the installed-family routes. `public/app/persistent-system-shell-v1.html` hosts system content in an iframe while retaining the shared navigation, Settings, and guide chat. Content entrypoints use `embed=1&persistentShell=1` under that shell. The removed fullscreen-family dispatcher is not an active source.
+`public/app/system-routes-v227.js` defines the first-class system routes used by the shared navigation. `public/app/persistent-system-shell-v1.html` remains the supported parent for native Guild-task and other explicitly embedded views, retaining shared navigation, Settings and guide chat. Content entrypoints use `embed=1&persistentShell=1` under that shell. The removed fullscreen-family dispatcher is not an active source. The visible navigation is task-specific: the default is Guild/Tasks, and selecting work projects its relevant systems in dependency order. This changes presentation, not capability ownership. See `docs/contracts/guild-task-workflows-v1.md`.
 
 Current route table:
 
@@ -141,7 +141,7 @@ This table is a **route snapshot**, not an architecture contract. If the dispatc
 
 Civweave's \`nativePage=reader\` displays the native Maggieverse Soundtrack Reader (\`public/app/maggieverse-reader.html\`). It retains the parent-owned five-system navigation, reads local EPUB/TXT/MD files, saves imported text to an optional bounded IndexedDB shelf, maintains per-edition reader-page cues, and exposes manual Spotify playlist/song embeds. The shared radio remains separately owned. Reader assets are seeded in the offline package; remote Spotify playback is not an offline guarantee.
 
-Civweave's fixed `nativePage=guild-quests` displays the existing Guild Quest tracker within the persistent shell; `submitQuest` accepts only a bounded saved Quest identifier and opens its preview without publishing. The shared `Guild tasks` shortcut reaches that same tracker. Authenticated members can send a step from their own published Quest to another current member, then view participant-private progress. This extends `/api/node/quests/tasks` in the publication owner; it does not create another membership, local task, proof or reward store.
+Civweave's fixed `nativePage=guild-quests` displays the existing Guild Quest/task tracker through direct or persistent navigation; bounded `task` and `guild` identifiers reopen the exact selected request. The independent first-frame bootstrap preserves the same route identity; `submitQuest` accepts only a bounded saved Quest identifier and opens its preview without publishing. The shared `Guild tasks` shortcut reaches that same tracker. Authenticated members can send a step from their own published Quest to another current member, then view participant-private progress. This extends `/api/node/quests/tasks` in the publication owner; it does not create another membership, local task, proof or reward store.
 
 The board's **Create an experience** action opens `public/app/commons-between.html` with the intended Guild. This presenter calls the existing Weaveling structured generator and canonical planner to save a Quest with a validated portable-world attachment, then reopens that exact record. Its review link preserves both `submitQuest` and bounded `guild` through the persistent shell. Published experiences reopen by exact authenticated publication ID; HTML export uses `worldweaver-portable-client-v1.mjs`. The same presenter may show a clearly labeled authored sample when no source is requested. Generation, storage, membership, publication, and task progress remain with their existing owners.
 
@@ -204,7 +204,7 @@ Stable `server/*.mjs` entrypoints read `VERSION` and select runtime material fro
 
 `VERSION` is the release selector. Never assume the current version from an old document; read the file on the branch you are changing.
 
-On the branch used to author this map, `VERSION` and `package.json` both identify `1.0.163`, and `releases/1.0.163/` is materialized. That number is an example of current state, not a value to hard-code into future logic.
+`VERSION`, `package.json` and `config/release-contract.json` identify the current release; `releases/{VERSION}/` is its materialized server snapshot. Read those files rather than inferring a version from this navigation document.
 
 Release flow:
 

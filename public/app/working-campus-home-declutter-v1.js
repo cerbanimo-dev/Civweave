@@ -1,10 +1,10 @@
 (()=>{
 'use strict';
 
-const VERSION='1.4.0-intent-first';
+const VERSION='1.5.0-guild-work';
 const STYLE_ID='cw-working-campus-home-declutter-v1-style';
 const MENU_ID='cw-working-campus-home-menu-v1';
-const ART={quest:'/app/assets/generated/civweave-navigation-icons/civweave-route.png',review:'/app/assets/generated/cerbanimo-icons/state-reviewed.png',settings:'/app/assets/generated/cerbanimo-icons/state-system.png',guild:'/app/assets/generated/cerbanimo-icons/connection-online.png',reader:'/app/services/living-school/visual-assets/wave2/icons/lesson-book.png',calm:'/app/services/living-school/visual-assets/wave2/icons/progress-tree.png',guides:'/app/assets/ai/weaveling.png',family:'/app/assets/generated/civweave-navigation-icons/civweave-passport.png',support:'/app/assets/generated/fellowfare-assets-2/favorites-pinboard.png'};
+const ART={review:'/app/assets/generated/cerbanimo-icons/state-reviewed.png',settings:'/app/assets/generated/cerbanimo-icons/state-system.png',guild:'/app/assets/guild-symbol.png'};
 const picture=name=>`<img src="${ART[name]}" alt="" width="112" height="112" decoding="async">`;
 const speaker='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4zM17 8a6 6 0 0 1 0 8M20 5a10 10 0 0 1 0 14"/></svg>';
 if(globalThis.CivweaveHomeDeclutterV1?.version===VERSION)return;
@@ -41,37 +41,48 @@ function reviewControl(){return q('main.app>header.top [data-cw160-review]')}
 function hiddenTopbarButton(id){return document.getElementById(id)}
 function reviewState(){const control=reviewControl(),count=clean(q('[data-cw160-review-count]',control)?.textContent),title=clean(q('[data-cw160-review-title]',control)?.textContent);return{control,count,title,available:Boolean(control&&!control.hidden&&count&&count!=='0')}}
 
-function openQuest(){closeMenu('quest');try{if(globalThis.CivweaveWorkingCampusV156?.openQuest){globalThis.CivweaveWorkingCampusV156.openQuest();q('#workspace')?.scrollIntoView?.({block:'start',behavior:'smooth'});return true}}catch{}try{const detail={view:'quest',handled:false,opened:false};dispatchEvent(new CustomEvent('civweave:working-campus-view-request',{detail}));q('#workspace')?.scrollIntoView?.({block:'start',behavior:'smooth'});return Boolean(detail.handled||detail.opened)}catch{return false}}
-function openDownloads(){closeMenu('downloads');try{globalThis.CivweaveSettingsV320?.close?.('downloads')}catch{}try{if(globalThis.CivweaveDownloadsLaunchV243?.open)return Boolean(globalThis.CivweaveDownloadsLaunchV243.open())}catch{}const button=hiddenTopbarButton('cw-working-campus-downloads-v243');if(button){button.click();return true}location.assign('/app/index.html?manage=downloads&source=working-campus');return true}
+function openGuildConnection(){closeMenu('guild');return Boolean(intentArena()?.act?.('manage'))}
 function openReview(){const state=reviewState();closeMenu('review');if(state.available){state.control.click();return true}return false}
 function openSettingsApp(){closeMenu('settings');const launcher=brand||q('#brand-home');if(!globalThis.CivweaveSettingsV320?.open)return false;globalThis.CivweaveSettingsV320.open(launcher);return true}
 
-function installDiscoveryItems(){
-  const actions=q('.cw-home-menu-actions',menu),tools=q('[data-cw-home-tools-actions]',menu),support=q('[data-cw-home-support]',menu);if(!actions||!tools)return;
-  const items=[
-    ['reader','.work-head a[href*="nativePage=reader"]','Read','Read a story','reader',actions],
-    ['clear-signal','.guide-foot a[href="/app/clear-signal-v1.html"]','Calm','Open calming and reflection activities','calm',actions],
-    ['tour','.guide-foot [data-cw-onboarding-replay]','Guides','Meet the five guides','guides',actions],
-    ['family-safety','main.app>header.top .cw-family-safety-link','Family','Open family connection information','family',tools]
-  ];
-  for(const [id,selector,label,accessibleName,art,target] of items){
-    const control=q(selector);if(!control||control.dataset.cwHomeMenuItem)continue;
-    // Move the original control so its owner and native link behavior stay intact.
-    control.dataset.cwHomeMenuItem=id;control.classList.remove('btn','cw-family-safety-link');control.classList.add('cw-home-menu-action');control.removeAttribute('style');control.setAttribute('aria-label',accessibleName);
-    const img=document.createElement('img'),title=document.createElement('span');img.src=ART[art];img.alt='';img.width=112;img.height=112;img.decoding='async';title.textContent=label;control.replaceChildren(img,title);
-    if(target===tools)target.insertBefore(control,support);else target.append(control);
-  }
-  const about=q('.brand-copy>small',brand);if(about)q('[data-cw-home-about]',menu)?.append(about);
-}
+function installAbout(){const about=q('.brand-copy>small',brand);if(about)q('[data-cw-home-about]',menu)?.append(about)}
 const intentArena=()=>globalThis.CivweaveIntentArenaV1;
-function readMenuChoices(){try{const nav=globalThis.CivweaveFamilyNavigationV178||globalThis.parent?.CivweaveFamilyNavigationV178;return nav?.readAloud?.(intentArena()?.narrate||'Open your Quest. Read a story. Find a calm moment. Meet the guides. Tools has settings and help.')||false}catch{return false}}
+function readMenuChoices(){try{const nav=globalThis.CivweaveFamilyNavigationV178||globalThis.parent?.CivweaveFamilyNavigationV178;return nav?.readAloud?.(intentArena()?.narrate||'Launch a Guild. Manage your Guild. Open the task board. Settings and connection are below.')||false}catch{return false}}
 
 function sync(){const state=reviewState(),badge=q('.cw-home-review-badge',brand),reviewAction=q('[data-cw-home-action="review"]',menu);if(badge){badge.hidden=!state.available;badge.textContent=state.count||''}if(reviewAction){reviewAction.hidden=!state.available;q('.cw-home-menu-count',reviewAction).textContent=state.count||'';q('small',reviewAction).textContent=state.title||'Open items that need your review.'}const guildAction=q('[data-cw-home-guild-status]',menu),node=hiddenTopbarButton('cw-working-campus-node-v243');if(guildAction){guildAction.hidden=Boolean(node?.hidden!==false);const detail=clean(q('small',node)?.textContent).replace(/\bHub\b/g,'Guild');q('small',guildAction).textContent=detail||'View Guild connection and capacity.'}return state}
 function focusables(){return menu?[...menu.querySelectorAll('button,a[href],summary')].filter(node=>{if(node.disabled||node.closest('[hidden]'))return false;for(let parent=node.parentElement;parent&&parent!==menu;parent=parent.parentElement)if(parent.tagName==='DETAILS'&&!parent.open&&!parent.querySelector('summary')?.contains(node))return false;return true}):[]}
 function closeMenu(reason='close'){if(!menu||menu.hidden)return false;menu.hidden=true;brand?.setAttribute('aria-expanded','false');const target=returnFocus;returnFocus=null;if(target?.isConnected)try{target.focus({preventScroll:true})}catch{}try{dispatchEvent(new CustomEvent('civweave:home-menu-closed',{detail:{version:VERSION,reason}}))}catch{}return true}
 function openMenu(launcher=brand){installMenu();sync();returnFocus=launcher instanceof HTMLElement?launcher:null;menu.hidden=false;brand?.setAttribute('aria-expanded','true');requestAnimationFrame(()=>q('.cw-home-menu-close',menu)?.focus({preventScroll:true}));try{dispatchEvent(new CustomEvent('civweave:home-menu-opened',{detail:{version:VERSION}}))}catch{}return true}
 
-function installMenu(){brand=q('#brand-home');if(!brand)return false;installStyle();if(!brand.dataset.cwHomeMenuLauncher){brand.dataset.cwHomeMenuLauncher='true';brand.setAttribute('aria-haspopup','dialog');brand.setAttribute('aria-expanded','false');brand.setAttribute('aria-label','Open Civweave menu');brand.title='Open Civweave menu';const cue=document.createElement('span');cue.className='cw-home-menu-cue';cue.setAttribute('aria-hidden','true');cue.textContent='⌄';const badge=document.createElement('span');badge.className='cw-home-review-badge';badge.hidden=true;badge.setAttribute('aria-label','Items need review');brand.append(cue,badge)}if(!menu?.isConnected){menu=document.createElement('section');menu.id=MENU_ID;menu.hidden=true;menu.setAttribute('role','dialog');menu.setAttribute('aria-modal','true');menu.setAttribute('aria-labelledby','cw-home-menu-title');menu.innerHTML=`<div class="cw-home-menu-sheet"><header class="cw-home-menu-head"><h2 id="cw-home-menu-title">Civweave</h2><button class="cw-home-menu-listen" type="button" data-cw-home-hear aria-label="Hear the menu choices">${speaker}</button><button class="cw-home-menu-close" type="button" aria-label="Close Civweave menu">×</button></header>${intentArena()?.tiles?.()||''}<div class="cw-home-menu-actions"><button class="cw-home-menu-action" type="button" data-cw-home-action="quest" aria-label="Open the current Quest"${intentArena()?' hidden':''}>${picture('quest')}<span>Quest</span></button><button class="cw-home-menu-action" type="button" data-cw-home-action="review" aria-label="Open items needing review" hidden>${picture('review')}<span>Review <em class="cw-home-menu-count"></em></span><small></small></button></div><details class="cw-home-menu-tools" data-cw-home-tools><summary>${picture('settings')}<span>Tools</span></summary><div data-cw-home-tools-actions><a class="cw-home-menu-action" href="/creator-suite/story.html" aria-label="Open the Story Workshop">${picture('reader')}<span>Story Workshop</span></a>${intentArena()?`<button class="cw-home-menu-action" type="button" data-cw-home-action="intro" aria-label="Replay the Civweave intro">${picture('guides')}<span>Intro</span></button>`:''}<button class="cw-home-menu-action" type="button" data-cw-home-guild-status aria-label="View Guild connection and capacity" hidden>${picture('guild')}<span>Connection</span><small></small></button><button class="cw-home-menu-action" type="button" data-cw-home-action="settings" aria-label="Open settings">${picture('settings')}<span>Settings</span></button><a class="cw-home-menu-action" data-cw-home-support href="https://www.patreon.com/c/Civweave" target="_blank" rel="noopener noreferrer external" aria-label="Support Civweave directly on Patreon">${picture('support')}<span>Support <b aria-hidden="true">↗</b></span></a></div><div class="cw-home-menu-about" data-cw-home-about></div></details></div>`;document.body.append(menu);menu.addEventListener('click',event=>{if(event.target.closest('[data-cw-home-menu-item]'))closeMenu('shortcut')},true);menu.addEventListener('click',event=>{if(event.target===menu){closeMenu('backdrop');return}if(event.target.closest('.cw-home-menu-close')){closeMenu('close-button');return}if(event.target.closest('[data-cw-home-hear]')){readMenuChoices();return}if(event.target.closest('[data-cw-home-support]')){closeMenu('support');return}const intent=event.target.closest('[data-cw-intent]')?.dataset.cwIntent;if(intent&&intentArena()){closeMenu('intent');intentArena().act(intent);return}const action=event.target.closest('[data-cw-home-action]')?.dataset.cwHomeAction;if(action==='intro'){closeMenu('intro');intentArena()?.open({returnFocus:brand});return}if(action==='quest')openQuest();else if(action==='review')openReview();else if(action==='settings')openSettingsApp();else if(event.target.closest('[data-cw-home-guild-status]'))openDownloads()});menu.addEventListener('keydown',event=>{if(event.key==='Escape'){event.preventDefault();closeMenu('escape');return}if(event.key!=='Tab')return;const nodes=focusables();if(!nodes.length)return;const first=nodes[0],last=nodes[nodes.length-1];if(event.shiftKey&&document.activeElement===first){event.preventDefault();last.focus()}else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first.focus()}})}if(!brand.dataset.cwHomeMenuCaptureBound){brand.dataset.cwHomeMenuCaptureBound='true';brand.addEventListener('click',event=>{event.preventDefault();event.stopImmediatePropagation();openMenu(brand)},true)}installDiscoveryItems();sync();return true}
+function installMenu(){
+  brand=q('#brand-home');if(!brand)return false;installStyle();
+  if(!brand.dataset.cwHomeMenuLauncher){
+    brand.dataset.cwHomeMenuLauncher='true';brand.setAttribute('aria-haspopup','dialog');brand.setAttribute('aria-expanded','false');brand.setAttribute('aria-label','Open Civweave menu');brand.title='Open Civweave menu';
+    const cue=document.createElement('span');cue.className='cw-home-menu-cue';cue.setAttribute('aria-hidden','true');cue.textContent='⌄';
+    const badge=document.createElement('span');badge.className='cw-home-review-badge';badge.hidden=true;badge.setAttribute('aria-label','Items need review');brand.append(cue,badge);
+  }
+  if(!menu?.isConnected){
+    menu=document.createElement('section');menu.id=MENU_ID;menu.hidden=true;menu.setAttribute('role','dialog');menu.setAttribute('aria-modal','true');menu.setAttribute('aria-labelledby','cw-home-menu-title');
+    menu.innerHTML=`<div class="cw-home-menu-sheet"><header class="cw-home-menu-head"><h2 id="cw-home-menu-title">Your Guild</h2><button class="cw-home-menu-listen" type="button" data-cw-home-hear aria-label="Hear the menu choices">${speaker}</button><button class="cw-home-menu-close" type="button" aria-label="Close Civweave menu">×</button></header>${intentArena()?.tiles?.()||'<p role="status">Guild choices are loading…</p>'}<div class="cw-home-menu-actions"><button class="cw-home-menu-action" type="button" data-cw-home-action="review" aria-label="Open items needing review" hidden>${picture('review')}<span>Review <em class="cw-home-menu-count"></em></span><small></small></button></div><details class="cw-home-menu-tools" data-cw-home-tools><summary>${picture('settings')}<span>Settings &amp; connection</span></summary><div data-cw-home-tools-actions><button class="cw-home-menu-action" type="button" data-cw-home-guild-status aria-label="View Guild connection and capacity" hidden>${picture('guild')}<span>Connection</span><small></small></button><button class="cw-home-menu-action" type="button" data-cw-home-action="settings" aria-label="Open settings">${picture('settings')}<span>Settings</span></button></div><div class="cw-home-menu-about" data-cw-home-about></div></details></div>`;
+    document.body.append(menu);
+    menu.addEventListener('click',event=>{
+      if(event.target===menu){closeMenu('backdrop');return}
+      if(event.target.closest('.cw-home-menu-close')){closeMenu('close-button');return}
+      if(event.target.closest('[data-cw-home-hear]')){readMenuChoices();return}
+      const intent=event.target.closest('[data-cw-intent]')?.dataset.cwIntent;
+      if(intent&&intentArena()){closeMenu('intent');intentArena().act(intent);return}
+      const action=event.target.closest('[data-cw-home-action]')?.dataset.cwHomeAction;
+      if(action==='review')openReview();else if(action==='settings')openSettingsApp();else if(event.target.closest('[data-cw-home-guild-status]'))openGuildConnection();
+    });
+    menu.addEventListener('keydown',event=>{
+      if(event.key==='Escape'){event.preventDefault();closeMenu('escape');return}
+      if(event.key!=='Tab')return;const nodes=focusables();if(!nodes.length)return;const first=nodes[0],last=nodes[nodes.length-1];
+      if(event.shiftKey&&document.activeElement===first){event.preventDefault();last.focus()}else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first.focus()}
+    });
+  }
+  if(!brand.dataset.cwHomeMenuCaptureBound){brand.dataset.cwHomeMenuCaptureBound='true';brand.addEventListener('click',event=>{event.preventDefault();event.stopImmediatePropagation();openMenu(brand)},true)}
+  installAbout();sync();return true;
+}
 
 
 function boot(){installStyle();installMenu();sync()}
@@ -82,5 +93,5 @@ addEventListener('civweave:capacity-session-cleared',()=>setTimeout(sync,80));
 addEventListener('pageshow',()=>setTimeout(sync,50));
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')sync()});
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot,{once:true});else boot();
-globalThis.CivweaveHomeDeclutterV1=Object.freeze({version:VERSION,openMenu,closeMenu,openSettingsApp,sync,state:()=>({brand:Boolean(brand),menu:Boolean(menu),review:reviewState(),themeMovedToSettings:true,downloadsMovedToSettings:true,guildsOnNavbar:true,mapOnNavbar:true,guildMapBehindBrand:false,reviewBehindBrand:true,patreonSupport:true})});
+globalThis.CivweaveHomeDeclutterV1=Object.freeze({version:VERSION,openMenu,closeMenu,openSettingsApp,sync,state:()=>({brand:Boolean(brand),menu:Boolean(menu),review:reviewState(),themeMovedToSettings:true,downloadsMovedToSettings:true,guildsOnNavbar:true,mapOnNavbar:true,guildMapBehindBrand:false,reviewBehindBrand:true,guildWorkOnly:true})});
 })();

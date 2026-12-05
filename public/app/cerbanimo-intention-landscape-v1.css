@@ -42,3 +42,16 @@
 .cil-root :is(button,a,summary,input,select,textarea):focus-visible{outline:3px solid #a1fff0;outline-offset:3px}
 @media(max-width:400px){.cil-root .cil-level-indicator{gap:3px}.cil-root .cil-level-indicator button{padding-inline:.45rem}.cil-root .cil-level-indicator button .cil-gauntlet-icon{width:1.2em;height:1.2em}}
 @media(prefers-reduced-motion:reduce){.cil-root .cil-card-sigil,.cil-root .cil-level-indicator button,.cil-root .cil-gauntlet-details summary{animation:none;transition:none}}
+/* Selected tasks keep their instructions and next action together. */
+.cil-task-workflow{display:grid;gap:14px;min-width:0}
+.cil-task-workflow>.cil-quiet{justify-self:start;min-height:44px}
+.cil-task-workflow-order{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;list-style:none;padding:0;margin:0}
+.cil-task-workflow-order li{display:grid;justify-items:center;align-content:start;gap:7px;min-width:0;padding:10px 4px;border:1px solid #ffffff26;border-radius:15px;color:#b9cbd4;text-align:center;font-size:13px;overflow-wrap:anywhere}
+.cil-task-workflow-order li[aria-current="step"]{border-color:#8af5d2;background:#8af5d21b;color:#fff}
+.cil-task-workflow-order b{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:#ffffff14;color:inherit;font-size:18px}
+.cil-task-instruction{margin:0;padding:12px;border-radius:12px;background:#ffffff0b;font-size:16px;line-height:1.5;overflow-wrap:anywhere}
+.cil-task-scope{margin:0;font-size:12px;color:#b9cbd4}
+.cil-task-open{width:100%;min-height:48px}
+.cil-task-request[data-priority="now"]{border-inline-start:5px solid #ffbd60}
+.cil-task-request[data-priority="soon"]{border-inline-start:5px solid #b9a0ff}
+.cil-task-priority{margin:4px 0 10px;font-weight:850;color:#ffe4b7}

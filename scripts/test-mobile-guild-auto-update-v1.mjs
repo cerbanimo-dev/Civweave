@@ -114,16 +114,15 @@ const featureRoots=[
 ];
 for(const path of featureRoots)assert.ok(packaged.has(path),`Signed first-Guild runtime is missing ${path}`);
 const localFile=path=>join(repoRoot,'public',path==='/app/'?'app/index.html':path.replace(/^\//,''));
-const pictureOwners=['themed-system-nav-v178.js','persistent-shell-actions-v1.js','working-campus-v156.part2.txt','working-campus-v156.part3.txt','working-campus-home-declutter-v1.js','weaveling-hub-v233.js','action-board-v1.mjs','arcade-v1.js','cerbanimo-intention-landscape-v1.js','intent-arena-v1.js','intent-arena-v1.css'];
+const pictureOwners=['themed-system-nav-v178.js','persistent-shell-actions-v1.js','working-campus-v156.part2.txt','working-campus-v156.part3.txt','working-campus-home-declutter-v1.js','weaveling-hub-v233.js','action-board-v1.mjs','arcade-v1.js','cerbanimo-intention-landscape-v1.js','intent-arena-v1.js','intent-arena-v1.css','shared/guide-outcome-scene-v1.js'];
 const pictures=new Set();
 for(const owner of pictureOwners){
   const source=readFileSync(localFile(`/app/${owner}`),'utf8');
   for(const match of source.matchAll(/(\/app\/[^\s'"`<>]+?\.(?:png|webp|jpe?g|svg))/g))pictures.add(match[1]);
 }
-// The arena derives its portrait and sprite URLs from guide keys.
+// Navigation derives guide portrait URLs; outcome scenes declare their sprite artwork.
 for(const guide of ['weaveling','moss','kamiya','rook','merlin']){
   pictures.add('/app/assets/ai/'+guide+'.png');
-  pictures.add('/app/assets/ai/'+guide+'-review-sprites-v1.png');
 }
 assert.ok(pictures.size>=30,'Exercise the real home, navigation, task and arcade artwork pool.');
 for(const picture of pictures)assert.ok(packaged.has(picture),`Picture controls need their signed artwork offline: ${picture}`);

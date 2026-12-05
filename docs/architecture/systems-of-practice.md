@@ -25,7 +25,7 @@ For every cross-cutting change, an agent must perform this sequence before editi
 - Deterministic projection model: `public/app/shared/action-board-core-v1.mjs`.
 - Device-local manual action state and Focus choices: `civweave.action-board.v1`.
 - Existing Weaveling Quest ledger (`civweave.intentions.v127`) and current-campus fallback are read-only inputs; the canonical Quest owner retains activation, progress, proof, and review authority.
-- The Ready Now button is merely a presentation caller in the active Working Campus, not a second task engine or chat owner.
+- The Ready Now button is merely a presentation caller in the active Working Campus, not a second task engine or chat owner. Board rendering reads the existing scoped task-lane ordering/priority. Open task re-resolves the exact plan/path/step through the canonical review owner; it does not switch to a different current Quest.
 - See `docs/contracts/action-board-v1.md` and `scripts/test-action-board-v1.mjs`.
 - Tasks and Learning layout is a shared presentation preference in `public/app/shared/task-lane-organizer-v1.mjs`. The Action Board remains the local capture owner; the Guild task tracker remains the owner of sent requests, which are never changed by layout. See `docs/contracts/task-lane-organizer-v1.md`.
 
@@ -78,11 +78,12 @@ Living School is not a special case. It uses the same family-shell Settings cont
 
 ## Family navigation
 
-The existing five mascot rectangles retain their artwork and route behavior. Shared navigation owns tap-to-enter, upward drag or ArrowUp-to-arcade, and hold/context-menu shortcuts. Arcade, Guild tasks and secondary Survival/Collective tools use that same menu. The always-visible utility row contains Guilds, Map and Tools; it does not duplicate the home menu.
+The existing shared navigation owner retains the guide artwork and capability routes, and renders only the tools needed for the selected task in the projected order. The default is Guild/Tasks. The permanent utility row contains Guild, Tasks, Map and Settings. Hold/context-menu opens relevant shortcuts; upward drag and ArrowUp no longer open games. Launch, management and task selection use the existing intent presenter and capability owners. See `docs/contracts/guild-task-workflows-v1.md`.
 
 The optional game owner is `public/app/arcade-v1.js`, with `arcade-v1.css`. Navigation lazily loads it on explicit demand and delegates all spending to `CivweaveCanonicalRewardsV2.burnBundle` in `public/app/cw-reward-ledger-v2.js`. One local memory-match round costs one Acorn plus one Button, with explicit entry, atomic receipts and paid-round recovery. It neither awards currency nor completes work. See `docs/contracts/arcade-v1.md` and `npm run test:arcade`.
 
-- Shared chrome owner: `public/app/family-shell-v104.js`
+- Navigation input and presentation owner: `public/app/themed-system-nav-v178.js`
+- Other shared chrome owner: `public/app/family-shell-v104.js`
 - Route authority: `public/app/system-routes-v227.js`
 
 Realm pages can expose realm-native navigation inside their content, but cross-system travel and shared family chrome belong to the family shell. Do not attach a second cross-system switcher to an embedded service.

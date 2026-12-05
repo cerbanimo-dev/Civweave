@@ -128,6 +128,17 @@ export function projectBoard(store,plans,now=new Date().toISOString()){
   const linked=projectPlanActions(plans,now).map(a=>({...a,focus:focused.has(a.key)}));
   return [...personal,...linked];
 }
+export function questActionSelection(plans,key,now=new Date().toISOString()){
+ const action=projectPlanActions(plans,now).find(row=>row.key===key);
+ if(!action)return null;
+ const matches=list(plans).filter(plan=>clean(plan?.id,160)===action.planId);
+ if(matches.length!==1)return null;
+ const plan=matches[0],path=list(plan.paths)[action.pathIndex];
+ if(!path||!action.pathId||list(plan.paths).filter(row=>clean(row?.id,160)===action.pathId).length!==1)return null;
+ const step=action.stepIndex===null?null:list(path.steps?.length?path.steps:path.tasks)[action.stepIndex];
+ return {questId:action.planId,pathId:action.pathId,pathIndex:action.pathIndex,stepIndex:action.stepIndex,
+   stepId:clean(typeof step==='object'?step?.id||step?.taskId:'',160),realm:action.realm};
+}
 export function selectActions(all,{view='next',minutes='',energy='',query=''}={}){
   const requested=state(view),q=clean(query,120).toLowerCase();
   return list(all).filter(a=>{

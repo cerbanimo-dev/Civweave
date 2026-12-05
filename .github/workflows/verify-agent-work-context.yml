@@ -14,6 +14,8 @@ on:
       - 'public/app/realm-session-integrity-v237.js'
       - 'public/app/guide-provider-policy-v1.js'
       - 'public/app/new-user-onboarding-v1.js'
+      - 'public/app/intent-arena-v1.js'
+      - 'public/app/working-campus-home-declutter-v1.js'
       - 'public/app/working-campus-*.html'
       - 'public/app/system-routes-v227.js'
       - 'tools/civweave-dev-mcp/**'
@@ -32,6 +34,8 @@ on:
       - 'public/app/realm-session-integrity-v237.js'
       - 'public/app/guide-provider-policy-v1.js'
       - 'public/app/new-user-onboarding-v1.js'
+      - 'public/app/intent-arena-v1.js'
+      - 'public/app/working-campus-home-declutter-v1.js'
       - 'public/app/working-campus-*.html'
       - 'public/app/system-routes-v227.js'
       - 'tools/civweave-dev-mcp/**'
@@ -64,6 +68,8 @@ jobs:
           const sessions = fs.readFileSync('public/app/realm-session-integrity-v237.js', 'utf8');
           const providerPolicy = fs.readFileSync('public/app/guide-provider-policy-v1.js', 'utf8');
           const onboarding = fs.readFileSync('public/app/new-user-onboarding-v1.js', 'utf8');
+          const guildEntry = fs.readFileSync('public/app/intent-arena-v1.js', 'utf8');
+          const home = fs.readFileSync('public/app/working-campus-home-declutter-v1.js', 'utf8');
           const routeContext = { URL, URLSearchParams };
           vm.runInNewContext(fs.readFileSync('public/app/system-routes-v227.js', 'utf8'), routeContext);
           const campusPath = `public${routeContext.CivweaveSystemRoutesV227.routeFor('civweave').pathname}`;
@@ -124,12 +130,42 @@ jobs:
           assert(sessions.includes("append(target,{role:'handover'"), 'Cross-guide context no longer enters through an explicit handover record.');
           assert(sessions.includes('history:historyFor(target)'), 'Handover generation is not scoped to the destination guide history.');
 
-          const tour = context.humanOnboardingPolicy || {};
-          assert(tour.owner === 'public/app/new-user-onboarding-v1.js' && tour.activeSurface === campusPath, 'Human onboarding must describe the active canonical Civweave route.');
-          assert(tour.optional === true && tour.capabilityOwnership === false, 'The orientation must remain optional presentation, not a capability owner.');
-          assert(JSON.stringify(tour.systems) === JSON.stringify(systems), 'Human onboarding no longer covers all five guide contexts.');
-          assert(tour.replayControl === 'data-cw-onboarding-replay', 'Human onboarding replay control changed without updating the policy.');
-          assert(campus.includes('data-cw-onboarding-replay') && campus.includes('/app/new-user-onboarding-v1.js'), 'Active Civweave campus no longer exposes the optional Tour replay.');
+          const entry = context.humanOnboardingPolicy || {};
+          const choices = ['launch', 'manage', 'tasks'];
+          assert(entry.owner === 'public/app/intent-arena-v1.js' && entry.activeSurface === campusPath, 'Human entry must describe the active Guild workflow owner and canonical Civweave route.');
+          assert(entry.homeOwner === 'public/app/working-campus-home-declutter-v1.js' && entry.replayControl === '#brand-home', 'Home must retain explicit access to the same Guild choices.');
+          assert(entry.optional === true && entry.capabilityOwnership === false, 'Guild entry must remain dismissible presentation, not a capability owner.');
+          assert(JSON.stringify(entry.choices) === JSON.stringify(choices), 'Guild entry must offer launch, management and task selection in that order.');
+          assert(campus.includes('/app/intent-arena-v1.js') && campus.includes('/app/intent-arena-v1.css') && campus.includes('id="brand-home"'), 'The canonical campus must load the Guild workflow entry and Home control.');
+          assert(!campus.includes('data-cw-onboarding-replay'), 'The default Guild workflow must not promote the legacy Tour.');
+          assert(home.includes('intentArena()?.tiles?.()') && home.includes('intentArena().act(intent)'), 'Home must reuse the canonical Guild choices and action owner.');
+          const entryActions = [], selectedContexts = [];
+          const entryContext = {
+            URLSearchParams, location: { search: '', hash: '', origin: 'https://civweave.test' },
+            document: { activeElement: null },
+            sessionStorage: { getItem: () => null },
+            performance: { getEntriesByType: () => [{ type: 'navigate' }] },
+            fetch: () => { throw new Error('Guild entry must not fetch, create work or join a Guild on its own.'); },
+            CivweaveFamilyNavigationV178: {
+              setTaskContext: value => { selectedContexts.push(value); return true; },
+              activateFeature: (...args) => { entryActions.push(args); return true; },
+            },
+          };
+          entryContext.window = entryContext; entryContext.parent = entryContext; entryContext.top = entryContext;
+          vm.runInNewContext(guildEntry, entryContext);
+          const entryApi = entryContext.CivweaveIntentArenaV1;
+          assert(entryActions.length === 0 && selectedContexts.length === 0, 'Opening the app must not choose or activate Guild work automatically.');
+          assert(JSON.stringify([...entryApi.tiles().matchAll(/data-cw-intent="([^"]+)"/g)].map(match => match[1])) === JSON.stringify(choices), 'Rendered entry choices differ from the declared policy.');
+          for (const [index, id] of choices.entries()) {
+            assert(entryApi.act(id) === true, `Guild workflow ${id} did not delegate to shared navigation.`);
+            assert(selectedContexts[index].kind === id && JSON.stringify(selectedContexts[index].systems) === JSON.stringify(id === 'tasks' ? ['civweave','cerbanimo'] : ['civweave']), `Guild workflow ${id} selected the wrong tool order.`);
+            assert(JSON.stringify(entryActions[index]) === JSON.stringify(['civweave', `guild-${id === 'launch' ? 'launch' : id === 'manage' ? 'manage' : 'tasks'}`]), `Guild workflow ${id} activated the wrong owner.`);
+          }
+          assert(entryApi.act('play') === false && entryActions.length === 3, 'A removed entry choice must not activate another feature.');
+
+          const tour = entry.legacyOrientation || {};
+          assert(tour.owner === 'public/app/new-user-onboarding-v1.js' && tour.autoOpen === 'never' && tour.promoted === false && tour.capabilityOwnership === false, 'Legacy orientation must remain unpromoted optional presentation with no automatic activation.');
+          assert(JSON.stringify(tour.systems) === JSON.stringify(systems), 'Optional legacy orientation no longer covers all five guide contexts.');
           for (const system of systems) assert(onboarding.includes(`system:'${system}'`), `Onboarding lost the ${system} guide step.`);
           assert(onboarding.includes('Optional Civweave orientation'), 'Onboarding no longer labels itself optional.');
           // Wording can change; the Tour must remain optional and incapable of

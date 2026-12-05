@@ -25,6 +25,16 @@ export function projectLanes(rows,raw){
  }
  return [...out,...visible.values()];
 }
+export function readTaskLaneLayout(scope,storage){
+ if(typeof scope!=='string'||!scope||scope.length>1800)return [];
+ try{return savedRows(JSON.parse((storage||globalThis.localStorage)?.getItem(KEY+encodeURIComponent(scope))||'[]'))}catch{return []}
+}
+// Keep authoritative rows intact. Only the explicitly supplied visible rows can
+// receive a saved position or display badge; off-page/private IDs add no rows.
+export function orderTaskRows(rows,layout,idFor=row=>row.id){
+ const source=Array.isArray(rows)?rows:[],byId=new Map(source.map(row=>[idFor(row),row]));
+ return projectLanes(source.map(row=>({id:idFor(row),title:row.title,lane:row.lane})),layout).map(item=>({...byId.get(item.id),displayPriority:item.priority,displayLane:item.lane}));
+}
 export function editLanes(rows,raw,edit){
  const current=projectLanes(rows,raw),item=current.find(x=>x.id===edit?.id);
  if(!item)return null;
@@ -66,7 +76,7 @@ function stylesheet(){
  const link=document.createElement('link');link.id='cw-lane-organizer-style';link.rel='stylesheet';link.href='/app/shared/task-lane-organizer-v1.css?v=2';
  document.head.append(link);
 }
-export function openTaskLaneOrganizer({snapshot,addCard,kind,launcher=document.activeElement}){
+export function openTaskLaneOrganizer({snapshot,addCard,kind,launcher=document.activeElement,onClose}){
  if(active?.open)return false;
  const initial=snapshot();
  if(!initial?.scope)return false;
@@ -101,6 +111,7 @@ export function openTaskLaneOrganizer({snapshot,addCard,kind,launcher=document.a
  close.addEventListener('click',()=>node.close());
  node.addEventListener('close',()=>{
   clearDrag();node.remove();if(active===node)active=null;
+  if(typeof onClose==='function')onClose();
   if(launcher?.isConnected)launcher.focus({preventScroll:true});
   else if(kind==='guild')document.querySelector('[data-quest-action="organize-tasks"]')?.focus({preventScroll:true});
  },{once:true});

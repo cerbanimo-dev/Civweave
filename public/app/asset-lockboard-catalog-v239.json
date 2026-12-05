@@ -1,9 +1,9 @@
 {
   "schema": "civweave.asset-lockboard.catalog.v239",
-  "generatedAt": "2026-12-01T07:26:21.492Z",
+  "generatedAt": "2026-12-05T13:37:54.810Z",
   "publicRoot": "/",
   "assetCount": 444,
-  "slotCount": 862,
+  "slotCount": 871,
   "missingReferenceCount": 2,
   "assets": [
     {
@@ -25,7 +25,7 @@
       "extension": "webp",
       "bytes": 8438,
       "filename": "merlin-face-v255.webp",
-      "usageCount": 8
+      "usageCount": 9
     },
     {
       "path": "/app/assets/ai/chat/moss-face-v255.webp",
@@ -46,7 +46,7 @@
       "extension": "webp",
       "bytes": 7628,
       "filename": "weaveling-face-v255.webp",
-      "usageCount": 8
+      "usageCount": 9
     },
     {
       "path": "/app/assets/ai/kamiya-gift.png",
@@ -60,7 +60,7 @@
       "extension": "png",
       "bytes": 1982940,
       "filename": "kamiya-review-sprites-v1.png",
-      "usageCount": 3
+      "usageCount": 4
     },
     {
       "path": "/app/assets/ai/kamiya-welcoming-v243.png",
@@ -81,7 +81,7 @@
       "extension": "png",
       "bytes": 2919548,
       "filename": "lari-review-sprites-v1.png",
-      "usageCount": 5
+      "usageCount": 6
     },
     {
       "path": "/app/assets/ai/merlin-hat.png",
@@ -95,7 +95,7 @@
       "extension": "png",
       "bytes": 1960305,
       "filename": "merlin-review-sprites-v1.png",
-      "usageCount": 3
+      "usageCount": 4
     },
     {
       "path": "/app/assets/ai/merlin.png",
@@ -123,7 +123,7 @@
       "extension": "png",
       "bytes": 1895537,
       "filename": "moss-review-sprites-v1.png",
-      "usageCount": 3
+      "usageCount": 4
     },
     {
       "path": "/app/assets/ai/moss.png",
@@ -144,7 +144,7 @@
       "extension": "png",
       "bytes": 1951834,
       "filename": "rook-review-sprites-v1.png",
-      "usageCount": 3
+      "usageCount": 4
     },
     {
       "path": "/app/assets/ai/rook.png",
@@ -165,14 +165,14 @@
       "extension": "png",
       "bytes": 2014001,
       "filename": "weaveling-review-sprites-v1.png",
-      "usageCount": 5
+      "usageCount": 6
     },
     {
       "path": "/app/assets/ai/weaveling.png",
       "extension": "png",
       "bytes": 581027,
       "filename": "weaveling.png",
-      "usageCount": 25
+      "usageCount": 26
     },
     {
       "path": "/app/assets/cabinets/anarchadia.webp",
@@ -459,7 +459,7 @@
       "extension": "png",
       "bytes": 78558,
       "filename": "connection-online.png",
-      "usageCount": 4
+      "usageCount": 1
     },
     {
       "path": "/app/assets/generated/cerbanimo-icons/drag-handle.png",
@@ -557,7 +557,7 @@
       "extension": "png",
       "bytes": 123051,
       "filename": "state-new-task.png",
-      "usageCount": 7
+      "usageCount": 10
     },
     {
       "path": "/app/assets/generated/cerbanimo-icons/state-ready-build.png",
@@ -578,7 +578,7 @@
       "extension": "png",
       "bytes": 121623,
       "filename": "state-system.png",
-      "usageCount": 4
+      "usageCount": 5
     },
     {
       "path": "/app/assets/generated/cerbanimo-icons/success-sparkle.png",
@@ -655,7 +655,7 @@
       "extension": "png",
       "bytes": 183849,
       "filename": "civweave-passport.png",
-      "usageCount": 6
+      "usageCount": 13
     },
     {
       "path": "/app/assets/generated/civweave-navigation-icons/civweave-realms.png",
@@ -669,7 +669,7 @@
       "extension": "png",
       "bytes": 183752,
       "filename": "civweave-route.png",
-      "usageCount": 10
+      "usageCount": 13
     },
     {
       "path": "/app/assets/generated/civweave-navigation-icons/weaveling-compass.png",
@@ -683,7 +683,7 @@
       "extension": "png",
       "bytes": 201119,
       "filename": "favorites-pinboard.png",
-      "usageCount": 4
+      "usageCount": 1
     },
     {
       "path": "/app/assets/generated/fellowfare-assets-2/fellowfare-emblem-prop.png",
@@ -893,14 +893,14 @@
       "extension": "png",
       "bytes": 8015,
       "filename": "guild-symbol.png",
-      "usageCount": 9
+      "usageCount": 11
     },
     {
       "path": "/app/assets/map-symbol-v1.png",
       "extension": "png",
       "bytes": 9285,
       "filename": "map-symbol-v1.png",
-      "usageCount": 8
+      "usageCount": 10
     },
     {
       "path": "/app/assets/map/threads/thread-curve-01-silver.webp",
@@ -1180,7 +1180,7 @@
       "extension": "png",
       "bytes": 5570,
       "filename": "cerbanimo-steward-mark-v1.png",
-      "usageCount": 12
+      "usageCount": 8
     },
     {
       "path": "/app/logos/cerbanimo.webp",
@@ -1208,7 +1208,7 @@
       "extension": "png",
       "bytes": 22004,
       "filename": "civweave-branded-heart-192-v449.png",
-      "usageCount": 16
+      "usageCount": 20
     },
     {
       "path": "/app/logos/civweave-branded-heart-512-v449.png",
@@ -1243,7 +1243,7 @@
       "extension": "jpg",
       "bytes": 982866,
       "filename": "civweave-day-logo.jpg",
-      "usageCount": 8
+      "usageCount": 6
     },
     {
       "path": "/app/logos/civweave-icon-1024.png",
@@ -1362,7 +1362,7 @@
       "extension": "png",
       "bytes": 16730,
       "filename": "civweave-prismatic-wordmark-v1.png",
-      "usageCount": 10
+      "usageCount": 6
     },
     {
       "path": "/app/logos/civweave-pwa-192-v247.png",
@@ -2776,7 +2776,7 @@
       "extension": "png",
       "bytes": 173563,
       "filename": "lesson-book.png",
-      "usageCount": 5
+      "usageCount": 2
     },
     {
       "path": "/app/services/living-school/visual-assets/wave2/icons/peer-cohort.png",
@@ -2797,7 +2797,7 @@
       "extension": "png",
       "bytes": 132412,
       "filename": "progress-tree.png",
-      "usageCount": 4
+      "usageCount": 1
     },
     {
       "path": "/app/services/living-school/visual-assets/wave2/icons/research-library.png",
@@ -3117,9 +3117,9 @@
   ],
   "slots": [
     {
-      "id": "slot-bb64c820aeb4c0",
+      "id": "slot-48e125cacc6a00",
       "sourcePath": "/app/action-board-v1.mjs",
-      "line": 177,
+      "line": 208,
       "column": 159,
       "kind": "markup",
       "raw": "/app/assets/generated/cerbanimo-icons/state-new-task.png",
@@ -3128,9 +3128,9 @@
       "exists": true
     },
     {
-      "id": "slot-52be0b2e0392f9",
+      "id": "slot-d12cd52867a959",
       "sourcePath": "/app/action-board-v1.mjs",
-      "line": 177,
+      "line": 208,
       "column": 163,
       "kind": "string",
       "raw": "/app/assets/generated/cerbanimo-icons/state-new-task.png",
@@ -3139,9 +3139,9 @@
       "exists": true
     },
     {
-      "id": "slot-fc3138db19b83a",
+      "id": "slot-682cc76a76b088",
       "sourcePath": "/app/arcade-v1.js",
-      "line": 8,
+      "line": 17,
       "column": 8,
       "kind": "string",
       "raw": "/app/services/living-school/visual-assets/wave2/rewards/xp-acorn.png",
@@ -3150,9 +3150,9 @@
       "exists": true
     },
     {
-      "id": "slot-52b112b942c08c",
+      "id": "slot-0b9a2cdd385b96",
       "sourcePath": "/app/arcade-v1.js",
-      "line": 9,
+      "line": 18,
       "column": 9,
       "kind": "string",
       "raw": "/app/assets/generated/fellowfare-assets/button-brass.png",
@@ -3161,9 +3161,9 @@
       "exists": true
     },
     {
-      "id": "slot-df1769175529f0",
+      "id": "slot-46601b2fd2b974",
       "sourcePath": "/app/arcade-v1.js",
-      "line": 10,
+      "line": 19,
       "column": 7,
       "kind": "string",
       "raw": "/app/assets/generated/civweave-navigation-icons/arcade-play.png",
@@ -3172,9 +3172,9 @@
       "exists": true
     },
     {
-      "id": "slot-3ed4abd32e5a6e",
+      "id": "slot-1ab0885bce37db",
       "sourcePath": "/app/arcade-v1.js",
-      "line": 11,
+      "line": 20,
       "column": 8,
       "kind": "string",
       "raw": "/app/assets/generated/cerbanimo-icons-2/close.png",
@@ -3183,9 +3183,9 @@
       "exists": true
     },
     {
-      "id": "slot-2dc55542aa3cae",
+      "id": "slot-373cd5f32f414a",
       "sourcePath": "/app/arcade-v1.js",
-      "line": 14,
+      "line": 23,
       "column": 68,
       "kind": "string",
       "raw": "/app/assets/ai/weaveling.png",
@@ -3194,9 +3194,9 @@
       "exists": true
     },
     {
-      "id": "slot-92030986ca2af6",
+      "id": "slot-435d4f5fb656b0",
       "sourcePath": "/app/arcade-v1.js",
-      "line": 15,
+      "line": 24,
       "column": 75,
       "kind": "string",
       "raw": "/app/assets/ai/moss.png",
@@ -3205,9 +3205,9 @@
       "exists": true
     },
     {
-      "id": "slot-13f87d8755c71f",
+      "id": "slot-4f56947d22c8b9",
       "sourcePath": "/app/arcade-v1.js",
-      "line": 16,
+      "line": 25,
       "column": 67,
       "kind": "string",
       "raw": "/app/assets/ai/kamiya.png",
@@ -3216,9 +3216,9 @@
       "exists": true
     },
     {
-      "id": "slot-f2b43c59cf1a27",
+      "id": "slot-bf9fc6c7c6d17c",
       "sourcePath": "/app/arcade-v1.js",
-      "line": 17,
+      "line": 26,
       "column": 67,
       "kind": "string",
       "raw": "/app/assets/ai/rook.png",
@@ -3227,9 +3227,9 @@
       "exists": true
     },
     {
-      "id": "slot-1fad2982a108ec",
+      "id": "slot-c92c3e6e90fc83",
       "sourcePath": "/app/arcade-v1.js",
-      "line": 18,
+      "line": 27,
       "column": 69,
       "kind": "string",
       "raw": "/app/assets/ai/merlin.png",
@@ -3458,9 +3458,9 @@
       "exists": true
     },
     {
-      "id": "slot-878197fe7dab1d",
+      "id": "slot-b0f8bacac00b96",
       "sourcePath": "/app/cabinets/living-school/index.html",
-      "line": 47,
+      "line": 48,
       "column": 14,
       "kind": "markup",
       "raw": "/app/assets/ai/moss.png",
@@ -3469,9 +3469,9 @@
       "exists": true
     },
     {
-      "id": "slot-0f2e6f44ffaf6c",
+      "id": "slot-4758dd3a179aac",
       "sourcePath": "/app/cabinets/living-school/index.html",
-      "line": 47,
+      "line": 48,
       "column": 18,
       "kind": "string",
       "raw": "/app/assets/ai/moss.png",
@@ -3480,9 +3480,9 @@
       "exists": true
     },
     {
-      "id": "slot-47518319110081",
+      "id": "slot-d85e7e224ead2b",
       "sourcePath": "/app/cerbanimo-intention-landscape-v1.js",
-      "line": 47,
+      "line": 50,
       "column": 39,
       "kind": "string",
       "raw": "/app/assets/generated/cerbanimo-icons/state-new-task.png",
@@ -3491,9 +3491,9 @@
       "exists": true
     },
     {
-      "id": "slot-6059b3e473c246",
+      "id": "slot-e81e978af2d262",
       "sourcePath": "/app/cerbanimo-intention-landscape-v1.js",
-      "line": 47,
+      "line": 50,
       "column": 112,
       "kind": "string",
       "raw": "/app/assets/generated/cerbanimo-icons/state-ready-build.png",
@@ -3502,9 +3502,9 @@
       "exists": true
     },
     {
-      "id": "slot-da3cd0bddf89e7",
+      "id": "slot-68fa34c1837616",
       "sourcePath": "/app/cerbanimo-intention-landscape-v1.js",
-      "line": 47,
+      "line": 50,
       "column": 179,
       "kind": "string",
       "raw": "/app/assets/generated/cerbanimo-icons/state-completed.png",
@@ -3513,9 +3513,9 @@
       "exists": true
     },
     {
-      "id": "slot-693822f6e45525",
+      "id": "slot-ffd69a3c33cd96",
       "sourcePath": "/app/cerbanimo-intention-landscape-v1.js",
-      "line": 47,
+      "line": 50,
       "column": 248,
       "kind": "string",
       "raw": "/app/assets/generated/cerbanimo-icons/state-blocked.png",
@@ -3524,9 +3524,9 @@
       "exists": true
     },
     {
-      "id": "slot-93d602e7e3252d",
+      "id": "slot-73dd85f3795563",
       "sourcePath": "/app/cerbanimo-intention-landscape-v1.js",
-      "line": 47,
+      "line": 50,
       "column": 316,
       "kind": "string",
       "raw": "/app/assets/generated/cerbanimo-icons/state-blocked.png",
@@ -3535,9 +3535,9 @@
       "exists": true
     },
     {
-      "id": "slot-15184b52fd06cf",
+      "id": "slot-891c51dacb2ac2",
       "sourcePath": "/app/cerbanimo-intention-landscape-v1.js",
-      "line": 48,
+      "line": 51,
       "column": 53,
       "kind": "string",
       "raw": "/app/assets/generated/cerbanimo-icons-2/resume-mission.png",
@@ -3546,9 +3546,9 @@
       "exists": true
     },
     {
-      "id": "slot-4799c614e1f74f",
+      "id": "slot-e37ef18d4fc165",
       "sourcePath": "/app/cerbanimo-intention-landscape-v1.js",
-      "line": 48,
+      "line": 51,
       "column": 119,
       "kind": "string",
       "raw": "/app/assets/generated/cerbanimo-icons-2/confirm.png",
@@ -3557,9 +3557,9 @@
       "exists": true
     },
     {
-      "id": "slot-61619cb5072ad8",
+      "id": "slot-a5177d3b37a839",
       "sourcePath": "/app/cerbanimo-intention-landscape-v1.js",
-      "line": 48,
+      "line": 51,
       "column": 182,
       "kind": "string",
       "raw": "/app/assets/generated/cerbanimo-icons-2/close.png",
@@ -3568,9 +3568,9 @@
       "exists": true
     },
     {
-      "id": "slot-28ae9b282c9faa",
+      "id": "slot-891d5fed42d068",
       "sourcePath": "/app/cerbanimo-intention-landscape-v1.js",
-      "line": 48,
+      "line": 51,
       "column": 244,
       "kind": "string",
       "raw": "/app/assets/generated/cerbanimo-icons-2/close.png",
@@ -3579,31 +3579,31 @@
       "exists": true
     },
     {
-      "id": "slot-f9418cc82b3292",
+      "id": "slot-999ef916a1c87a",
       "sourcePath": "/app/cerbanimo-intention-landscape-v1.js",
-      "line": 224,
-      "column": 924,
+      "line": 303,
+      "column": 1116,
       "kind": "markup",
       "raw": "/app/assets/generated/cerbanimo-icons/state-completed.png",
       "assetPath": "/app/assets/generated/cerbanimo-icons/state-completed.png",
-      "context": "return`<section id=\"cil-guild-tasks\" class=\"cil-dropcard cil-task-board\" data-guild-tasks tabindex=\"-1\" aria-label=\"Guild tasks\"><header class=\"cil-task-board-head\"><h2>${state.taskView==='sent'?'Sent':'Tasks'}</h2><button type=\"button\" class=\"cil-quiet cil-icon-button\" data-quest-action=\"refresh-tasks\" aria-label=\"Refresh Guild tasks\" ${board?.status==='loa",
+      "context": "return`<section id=\"cil-guild-tasks\" class=\"cil-dropcard cil-task-board\" data-guild-tasks tabindex=\"-1\" aria-label=\"Guild tasks\"><header class=\"cil-task-board-head\"><h2>${state.taskView==='sent'?'Sent':'Tasks'}</h2><button type=\"button\" class=\"cil-quiet\" data-quest-action=\"organize-tasks\" aria-label=\"Organize my sent Guild tasks\">≡ Organize</button><button t",
       "exists": true
     },
     {
-      "id": "slot-cefcd424e127d7",
+      "id": "slot-4ce1a8c7265600",
       "sourcePath": "/app/cerbanimo-intention-landscape-v1.js",
-      "line": 224,
-      "column": 928,
+      "line": 303,
+      "column": 1120,
       "kind": "string",
       "raw": "/app/assets/generated/cerbanimo-icons/state-completed.png",
       "assetPath": "/app/assets/generated/cerbanimo-icons/state-completed.png",
-      "context": "return`<section id=\"cil-guild-tasks\" class=\"cil-dropcard cil-task-board\" data-guild-tasks tabindex=\"-1\" aria-label=\"Guild tasks\"><header class=\"cil-task-board-head\"><h2>${state.taskView==='sent'?'Sent':'Tasks'}</h2><button type=\"button\" class=\"cil-quiet cil-icon-button\" data-quest-action=\"refresh-tasks\" aria-label=\"Refresh Guild tasks\" ${board?.status==='loa",
+      "context": "return`<section id=\"cil-guild-tasks\" class=\"cil-dropcard cil-task-board\" data-guild-tasks tabindex=\"-1\" aria-label=\"Guild tasks\"><header class=\"cil-task-board-head\"><h2>${state.taskView==='sent'?'Sent':'Tasks'}</h2><button type=\"button\" class=\"cil-quiet\" data-quest-action=\"organize-tasks\" aria-label=\"Organize my sent Guild tasks\">≡ Organize</button><button t",
       "exists": true
     },
     {
-      "id": "slot-b28cfeb1a47f6b",
+      "id": "slot-c0214e4d015f35",
       "sourcePath": "/app/cerbanimo-intention-landscape-v1.js",
-      "line": 460,
+      "line": 544,
       "column": 315,
       "kind": "markup",
       "raw": "/app/assets/guild-symbol.png",
@@ -3612,9 +3612,9 @@
       "exists": true
     },
     {
-      "id": "slot-a8dc9227bce48f",
+      "id": "slot-a8f3f1309c1bd2",
       "sourcePath": "/app/cerbanimo-intention-landscape-v1.js",
-      "line": 460,
+      "line": 544,
       "column": 319,
       "kind": "string",
       "raw": "/app/assets/guild-symbol.png",
@@ -3840,6 +3840,116 @@
       "raw": "assets/world/inside-quad.webp",
       "assetPath": "/app/assets/world/inside-quad.webp",
       "context": "function showAI(){const AQ=window.CivweaveActionableQuad;const snap=AQ?.snapshot?.()||{thread:{messages:[]},obligations:[],pending:[]};openPanel('THE QUAD · CIVWEAVE-LEVEL AI','What are we weaving today?','Search, explain, route, and prepare cross-system actions. Canonical records change only after your review.',`<img class=\"cw-quad-art\" src=\"assets/world/in",
+      "exists": true
+    },
+    {
+      "id": "slot-40c42bd8db7e50",
+      "sourcePath": "/app/commons-between-entry-v1.mjs",
+      "line": 7,
+      "column": 22,
+      "kind": "string",
+      "raw": "/app/assets/ai/chat/weaveling-face-v255.webp",
+      "assetPath": "/app/assets/ai/chat/weaveling-face-v255.webp",
+      "context": "'starling-commons':'/app/assets/ai/chat/weaveling-face-v255.webp',",
+      "exists": true
+    },
+    {
+      "id": "slot-61ee868506b634",
+      "sourcePath": "/app/commons-between-entry-v1.mjs",
+      "line": 8,
+      "column": 22,
+      "kind": "string",
+      "raw": "/app/assets/ai/chat/merlin-face-v255.webp",
+      "assetPath": "/app/assets/ai/chat/merlin-face-v255.webp",
+      "context": "'anarchadia-forum':'/app/assets/ai/chat/merlin-face-v255.webp',",
+      "exists": true
+    },
+    {
+      "id": "slot-b3f0a3d0841ae9",
+      "sourcePath": "/app/commons-between-entry-v1.mjs",
+      "line": 9,
+      "column": 23,
+      "kind": "string",
+      "raw": "/app/assets/generated/civweave-navigation-icons/civweave-route.png",
+      "assetPath": "/app/assets/generated/civweave-navigation-icons/civweave-route.png",
+      "context": "'convergence-stage':'/app/assets/generated/civweave-navigation-icons/civweave-route.png'",
+      "exists": true
+    },
+    {
+      "id": "slot-8b7caa34a0ae79",
+      "sourcePath": "/app/commons-between-entry-v1.mjs",
+      "line": 95,
+      "column": 127,
+      "kind": "string",
+      "raw": "/app/assets/generated/civweave-navigation-icons/civweave-route.png",
+      "assetPath": "/app/assets/generated/civweave-navigation-icons/civweave-route.png",
+      "context": "const face=make('img');face.src=authoredArt||(guideNames[room.guide]?`/app/assets/ai/chat/${room.guide}-face-v255.webp`:'/app/assets/generated/civweave-navigation-icons/civweave-route.png');face.alt='';face.width=43;face.height=43;",
+      "exists": true
+    },
+    {
+      "id": "slot-1c46a79e003378",
+      "sourcePath": "/app/commons-between.html",
+      "line": 74,
+      "column": 6,
+      "kind": "markup",
+      "raw": "/app/assets/generated/civweave-navigation-icons/civweave-route.png",
+      "assetPath": "/app/assets/generated/civweave-navigation-icons/civweave-route.png",
+      "context": "<img src=\"/app/assets/generated/civweave-navigation-icons/civweave-route.png\" alt=\"\" width=\"68\" height=\"68\">",
+      "exists": true
+    },
+    {
+      "id": "slot-73527c06a06166",
+      "sourcePath": "/app/commons-between.html",
+      "line": 74,
+      "column": 10,
+      "kind": "string",
+      "raw": "/app/assets/generated/civweave-navigation-icons/civweave-route.png",
+      "assetPath": "/app/assets/generated/civweave-navigation-icons/civweave-route.png",
+      "context": "<img src=\"/app/assets/generated/civweave-navigation-icons/civweave-route.png\" alt=\"\" width=\"68\" height=\"68\">",
+      "exists": true
+    },
+    {
+      "id": "slot-bbf812fb7d2be2",
+      "sourcePath": "/app/commons-between.html",
+      "line": 82,
+      "column": 165,
+      "kind": "markup",
+      "raw": "/app/assets/ai/weaveling.png",
+      "assetPath": "/app/assets/ai/weaveling.png",
+      "context": "<button type=\"button\" class=\"primary\" id=\"create-experience\" aria-label=\"Make a world with your Guild\" aria-expanded=\"false\" aria-controls=\"experience-form\"><img src=\"/app/assets/ai/weaveling.png\" alt=\"\" width=\"54\" height=\"54\"><span>Make a world</span></button>",
+      "exists": true
+    },
+    {
+      "id": "slot-a892cbc0058c59",
+      "sourcePath": "/app/commons-between.html",
+      "line": 82,
+      "column": 169,
+      "kind": "string",
+      "raw": "/app/assets/ai/weaveling.png",
+      "assetPath": "/app/assets/ai/weaveling.png",
+      "context": "<button type=\"button\" class=\"primary\" id=\"create-experience\" aria-label=\"Make a world with your Guild\" aria-expanded=\"false\" aria-controls=\"experience-form\"><img src=\"/app/assets/ai/weaveling.png\" alt=\"\" width=\"54\" height=\"54\"><span>Make a world</span></button>",
+      "exists": true
+    },
+    {
+      "id": "slot-bdf9f0fa23e087",
+      "sourcePath": "/app/commons-between.html",
+      "line": 105,
+      "column": 106,
+      "kind": "markup",
+      "raw": "/app/assets/map-symbol-v1.png",
+      "assetPath": "/app/assets/map-symbol-v1.png",
+      "context": "<a class=\"btn cw-commons-map\" href=\"/app/hub-map-v1.html\" aria-label=\"Map: back to the Guild Map\"><img src=\"/app/assets/map-symbol-v1.png\" alt=\"\" width=\"27\" height=\"27\"><span>Map</span></a>",
+      "exists": true
+    },
+    {
+      "id": "slot-630b1dbc7243d7",
+      "sourcePath": "/app/commons-between.html",
+      "line": 105,
+      "column": 110,
+      "kind": "string",
+      "raw": "/app/assets/map-symbol-v1.png",
+      "assetPath": "/app/assets/map-symbol-v1.png",
+      "context": "<a class=\"btn cw-commons-map\" href=\"/app/hub-map-v1.html\" aria-label=\"Map: back to the Guild Map\"><img src=\"/app/assets/map-symbol-v1.png\" alt=\"\" width=\"27\" height=\"27\"><span>Map</span></a>",
       "exists": true
     },
     {
@@ -4404,9 +4514,9 @@
       "exists": true
     },
     {
-      "id": "slot-290fb2302bd166",
+      "id": "slot-bba4d5b51b8095",
       "sourcePath": "/app/index.html",
-      "line": 23,
+      "line": 25,
       "column": 20,
       "kind": "markup",
       "raw": "/app/logos/civweave-branded-heart-192-v449.png",
@@ -4415,9 +4525,9 @@
       "exists": true
     },
     {
-      "id": "slot-23475ecefed837",
+      "id": "slot-b70ef4436eefb6",
       "sourcePath": "/app/index.html",
-      "line": 23,
+      "line": 25,
       "column": 25,
       "kind": "string",
       "raw": "/app/logos/civweave-branded-heart-192-v449.png",
@@ -4426,9 +4536,9 @@
       "exists": true
     },
     {
-      "id": "slot-0ffd19b5986d22",
+      "id": "slot-e49d0a7a45c0e5",
       "sourcePath": "/app/index.html",
-      "line": 24,
+      "line": 26,
       "column": 32,
       "kind": "markup",
       "raw": "/app/logos/civweave-branded-heart-192-v449.png",
@@ -4437,9 +4547,9 @@
       "exists": true
     },
     {
-      "id": "slot-266aa169363d28",
+      "id": "slot-ba8c68ea96eb6e",
       "sourcePath": "/app/index.html",
-      "line": 24,
+      "line": 26,
       "column": 37,
       "kind": "string",
       "raw": "/app/logos/civweave-branded-heart-192-v449.png",
@@ -4448,9 +4558,9 @@
       "exists": true
     },
     {
-      "id": "slot-11fc91175f1628",
+      "id": "slot-68b4fa76803e8c",
       "sourcePath": "/app/index.html",
-      "line": 40,
+      "line": 110,
       "column": 37,
       "kind": "markup",
       "raw": "/app/logos/civweave-prismatic-wordmark-v1.png",
@@ -4459,9 +4569,9 @@
       "exists": true
     },
     {
-      "id": "slot-0b558282784d71",
+      "id": "slot-c3313485cc35c8",
       "sourcePath": "/app/index.html",
-      "line": 40,
+      "line": 110,
       "column": 41,
       "kind": "string",
       "raw": "/app/logos/civweave-prismatic-wordmark-v1.png",
@@ -4470,9 +4580,9 @@
       "exists": true
     },
     {
-      "id": "slot-63869e665da13d",
+      "id": "slot-7c41d60b1b1696",
       "sourcePath": "/app/index.html",
-      "line": 48,
+      "line": 118,
       "column": 36,
       "kind": "markup",
       "raw": "/app/logos/cerbanimo-steward-mark-v1.png",
@@ -4481,9 +4591,9 @@
       "exists": true
     },
     {
-      "id": "slot-d067c5e2e6424e",
+      "id": "slot-6cfbe747ef43ce",
       "sourcePath": "/app/index.html",
-      "line": 48,
+      "line": 118,
       "column": 40,
       "kind": "string",
       "raw": "/app/logos/cerbanimo-steward-mark-v1.png",
@@ -4492,9 +4602,9 @@
       "exists": true
     },
     {
-      "id": "slot-ac87a4c448dd90",
+      "id": "slot-227a7851f55de6",
       "sourcePath": "/app/index.html",
-      "line": 54,
+      "line": 124,
       "column": 10,
       "kind": "markup",
       "raw": "/app/logos/civweave-branded-heart-512-v449.png",
@@ -4503,14 +4613,36 @@
       "exists": true
     },
     {
-      "id": "slot-73f673ab987793",
+      "id": "slot-4173b1dcda8610",
       "sourcePath": "/app/index.html",
-      "line": 54,
+      "line": 124,
       "column": 14,
       "kind": "string",
       "raw": "/app/logos/civweave-branded-heart-512-v449.png",
       "assetPath": "/app/logos/civweave-branded-heart-512-v449.png",
       "context": "<img src=\"/app/logos/civweave-branded-heart-512-v449.png\" alt=\"Civweave\">",
+      "exists": true
+    },
+    {
+      "id": "slot-5c7543fdebc97b",
+      "sourcePath": "/app/index.html",
+      "line": 181,
+      "column": 12,
+      "kind": "markup",
+      "raw": "/app/assets/generated/civweave-navigation-icons/civweave-passport.png",
+      "assetPath": "/app/assets/generated/civweave-navigation-icons/civweave-passport.png",
+      "context": "<img src=\"/app/assets/generated/civweave-navigation-icons/civweave-passport.png\" width=\"112\" height=\"112\" alt=\"\" decoding=\"async\">",
+      "exists": true
+    },
+    {
+      "id": "slot-02b0517db59657",
+      "sourcePath": "/app/index.html",
+      "line": 181,
+      "column": 16,
+      "kind": "string",
+      "raw": "/app/assets/generated/civweave-navigation-icons/civweave-passport.png",
+      "assetPath": "/app/assets/generated/civweave-navigation-icons/civweave-passport.png",
+      "context": "<img src=\"/app/assets/generated/civweave-navigation-icons/civweave-passport.png\" width=\"112\" height=\"112\" alt=\"\" decoding=\"async\">",
       "exists": true
     },
     {
@@ -4577,6 +4709,39 @@
       "raw": "/app/weaveling-download-guide-v1.png",
       "assetPath": "/app/weaveling-download-guide-v1.png",
       "context": "background:url('/app/weaveling-download-guide-v1.png') center/contain no-repeat;",
+      "exists": true
+    },
+    {
+      "id": "slot-0e8bd9a4a66a8c",
+      "sourcePath": "/app/intent-arena-v1.js",
+      "line": 6,
+      "column": 171,
+      "kind": "string",
+      "raw": "/app/assets/guild-symbol.png",
+      "assetPath": "/app/assets/guild-symbol.png",
+      "context": "Object.freeze({id:'launch',label:'Launch a Guild',description:'Create your Guild and connect its server',feature:'guild-launch',systems:Object.freeze(['civweave']),art:'/app/assets/guild-symbol.png'}),",
+      "exists": true
+    },
+    {
+      "id": "slot-97b0759155795e",
+      "sourcePath": "/app/intent-arena-v1.js",
+      "line": 7,
+      "column": 165,
+      "kind": "string",
+      "raw": "/app/assets/generated/cerbanimo-icons/state-system.png",
+      "assetPath": "/app/assets/generated/cerbanimo-icons/state-system.png",
+      "context": "Object.freeze({id:'manage',label:'Manage Guild',description:'Invite members and manage your Guild',feature:'guild-manage',systems:Object.freeze(['civweave']),art:'/app/assets/generated/cerbanimo-icons/state-system.png'}),",
+      "exists": true
+    },
+    {
+      "id": "slot-323652e7ae381f",
+      "sourcePath": "/app/intent-arena-v1.js",
+      "line": 8,
+      "column": 187,
+      "kind": "string",
+      "raw": "/app/assets/generated/cerbanimo-icons/state-new-task.png",
+      "assetPath": "/app/assets/generated/cerbanimo-icons/state-new-task.png",
+      "context": "Object.freeze({id:'tasks',label:'Task board',description:'Choose a task, follow its steps and check progress',feature:'guild-tasks',systems:Object.freeze(['civweave','cerbanimo']),art:'/app/assets/generated/cerbanimo-icons/state-new-task.png'})",
       "exists": true
     },
     {
@@ -5262,6 +5427,28 @@
       "exists": true
     },
     {
+      "id": "slot-c039c5043ab95f",
+      "sourcePath": "/app/node-ai-operator-v1.html",
+      "line": 30,
+      "column": 77,
+      "kind": "markup",
+      "raw": "/app/assets/generated/civweave-navigation-icons/civweave-passport.png",
+      "assetPath": "/app/assets/generated/civweave-navigation-icons/civweave-passport.png",
+      "context": "<body><main class=\"shell\"><header class=\"top\"><div class=\"brand-panel\"><img src=\"/app/assets/generated/civweave-navigation-icons/civweave-passport.png\" width=\"76\" height=\"76\" alt=\"\"><div class=\"brand\"><small>GUILDKEEPER</small><h1>Guild controls</h1></div></div><button id=\"refresh\" class=\"btn\" type=\"button\" aria-label=\"Refresh operator status\">↻ Refresh</but",
+      "exists": true
+    },
+    {
+      "id": "slot-19e1372f7de4be",
+      "sourcePath": "/app/node-ai-operator-v1.html",
+      "line": 30,
+      "column": 81,
+      "kind": "string",
+      "raw": "/app/assets/generated/civweave-navigation-icons/civweave-passport.png",
+      "assetPath": "/app/assets/generated/civweave-navigation-icons/civweave-passport.png",
+      "context": "<body><main class=\"shell\"><header class=\"top\"><div class=\"brand-panel\"><img src=\"/app/assets/generated/civweave-navigation-icons/civweave-passport.png\" width=\"76\" height=\"76\" alt=\"\"><div class=\"brand\"><small>GUILDKEEPER</small><h1>Guild controls</h1></div></div><button id=\"refresh\" class=\"btn\" type=\"button\" aria-label=\"Refresh operator status\">↻ Refresh</but",
+      "exists": true
+    },
+    {
       "id": "slot-f0910947bfa95b",
       "sourcePath": "/app/persistent-shell-actions-v1.js",
       "line": 7,
@@ -5303,6 +5490,28 @@
       "raw": "/app/assets/map-symbol-v1.png",
       "assetPath": "/app/assets/map-symbol-v1.png",
       "context": "const MAP_SRC='/app/assets/map-symbol-v1.png';",
+      "exists": true
+    },
+    {
+      "id": "slot-868b5a3ac89e5d",
+      "sourcePath": "/app/persistent-system-shell-v1.html",
+      "line": 73,
+      "column": 65,
+      "kind": "markup",
+      "raw": "/app/logos/civweave-branded-heart-192-v449.png",
+      "assetPath": "/app/logos/civweave-branded-heart-192-v449.png",
+      "context": "<div id=\"cw-persistent-system-loading\" role=\"status\"><span><img src=\"/app/logos/civweave-branded-heart-192-v449.png\" alt=\"\" width=\"88\" height=\"88\">Opening…</span></div>",
+      "exists": true
+    },
+    {
+      "id": "slot-77f0ff22b32fd4",
+      "sourcePath": "/app/persistent-system-shell-v1.html",
+      "line": 73,
+      "column": 69,
+      "kind": "string",
+      "raw": "/app/logos/civweave-branded-heart-192-v449.png",
+      "assetPath": "/app/logos/civweave-branded-heart-192-v449.png",
+      "context": "<div id=\"cw-persistent-system-loading\" role=\"status\"><span><img src=\"/app/logos/civweave-branded-heart-192-v449.png\" alt=\"\" width=\"88\" height=\"88\">Opening…</span></div>",
       "exists": true
     },
     {
@@ -9310,6 +9519,28 @@
       "exists": true
     },
     {
+      "id": "slot-ff01b332146899",
+      "sourcePath": "/app/shared/task-lane-organizer-v1.mjs",
+      "line": 61,
+      "column": 8,
+      "kind": "string",
+      "raw": "/app/assets/generated/cerbanimo-icons/state-new-task.png",
+      "assetPath": "/app/assets/generated/cerbanimo-icons/state-new-task.png",
+      "context": "tasks:'/app/assets/generated/cerbanimo-icons/state-new-task.png',",
+      "exists": true
+    },
+    {
+      "id": "slot-808268f8b73d00",
+      "sourcePath": "/app/shared/task-lane-organizer-v1.mjs",
+      "line": 62,
+      "column": 11,
+      "kind": "string",
+      "raw": "/app/services/living-school/visual-assets/wave2/icons/lesson-book.png",
+      "assetPath": "/app/services/living-school/visual-assets/wave2/icons/lesson-book.png",
+      "context": "learning:'/app/services/living-school/visual-assets/wave2/icons/lesson-book.png'",
+      "exists": true
+    },
+    {
       "id": "slot-5fcf7993e82e6a",
       "sourcePath": "/app/shared/worldweaver-shadow-thread-actors-v1.mjs",
       "line": 17,
@@ -10058,9 +10289,9 @@
       "exists": true
     },
     {
-      "id": "slot-ce8b68ba6dbc8c",
+      "id": "slot-33c934caeb1033",
       "sourcePath": "/app/themed-system-nav-v178.js",
-      "line": 21,
+      "line": 20,
       "column": 12,
       "kind": "string",
       "raw": "/Civweave-weaveling-sprites.png",
@@ -10069,9 +10300,9 @@
       "exists": true
     },
     {
-      "id": "slot-8e508764402dcb",
+      "id": "slot-87ef9ef3ead353",
       "sourcePath": "/app/themed-system-nav-v178.js",
-      "line": 22,
+      "line": 21,
       "column": 19,
       "kind": "string",
       "raw": "/Living-School-moss-sprites.png",
@@ -10080,9 +10311,9 @@
       "exists": true
     },
     {
-      "id": "slot-376c08d2858814",
+      "id": "slot-de54a64242c45c",
       "sourcePath": "/app/themed-system-nav-v178.js",
-      "line": 23,
+      "line": 22,
       "column": 13,
       "kind": "string",
       "raw": "/Cerbanimo-kamiya-sprites.png",
@@ -10091,9 +10322,9 @@
       "exists": true
     },
     {
-      "id": "slot-57cdd61e865d61",
+      "id": "slot-55a29256e268af",
       "sourcePath": "/app/themed-system-nav-v178.js",
-      "line": 24,
+      "line": 23,
       "column": 14,
       "kind": "string",
       "raw": "/FellowFare-rook-sprites.png",
@@ -10102,9 +10333,9 @@
       "exists": true
     },
     {
-      "id": "slot-5710bd48766395",
+      "id": "slot-a704121f1bcf41",
       "sourcePath": "/app/themed-system-nav-v178.js",
-      "line": 25,
+      "line": 24,
       "column": 14,
       "kind": "string",
       "raw": "/Anarchadia-merlin-sprites.png",
@@ -10113,9 +10344,9 @@
       "exists": true
     },
     {
-      "id": "slot-935c1fc2feafc0",
+      "id": "slot-37fc99f94c4fc0",
       "sourcePath": "/app/themed-system-nav-v178.js",
-      "line": 28,
+      "line": 27,
       "column": 12,
       "kind": "string",
       "raw": "/app/assets/ai/chat/weaveling-face-v255.webp",
@@ -10124,9 +10355,9 @@
       "exists": true
     },
     {
-      "id": "slot-6a560b709b8b67",
+      "id": "slot-169b8b63fc108a",
       "sourcePath": "/app/themed-system-nav-v178.js",
-      "line": 29,
+      "line": 28,
       "column": 19,
       "kind": "string",
       "raw": "/app/assets/ai/chat/moss-face-v255.webp",
@@ -10135,9 +10366,9 @@
       "exists": true
     },
     {
-      "id": "slot-ad217c05f1910a",
+      "id": "slot-45334dda73ff21",
       "sourcePath": "/app/themed-system-nav-v178.js",
-      "line": 30,
+      "line": 29,
       "column": 13,
       "kind": "string",
       "raw": "/app/assets/ai/chat/kamiya-face-v255.webp",
@@ -10146,9 +10377,9 @@
       "exists": true
     },
     {
-      "id": "slot-e44a5dec467b22",
+      "id": "slot-14d5da9195e9c1",
       "sourcePath": "/app/themed-system-nav-v178.js",
-      "line": 31,
+      "line": 30,
       "column": 14,
       "kind": "string",
       "raw": "/app/assets/ai/chat/rook-face-v255.webp",
@@ -10157,9 +10388,9 @@
       "exists": true
     },
     {
-      "id": "slot-7dcc2fe7651fbc",
+      "id": "slot-ff7232c8373f4d",
       "sourcePath": "/app/themed-system-nav-v178.js",
-      "line": 32,
+      "line": 31,
       "column": 14,
       "kind": "string",
       "raw": "/app/assets/ai/chat/merlin-face-v255.webp",
@@ -10168,9 +10399,9 @@
       "exists": true
     },
     {
-      "id": "slot-febfaa438eb573",
+      "id": "slot-5dae5a9121f6a2",
       "sourcePath": "/app/themed-system-nav-v178.js",
-      "line": 35,
+      "line": 34,
       "column": 35,
       "kind": "string",
       "raw": "/app/assets/ai/weaveling.png",
@@ -10179,9 +10410,9 @@
       "exists": true
     },
     {
-      "id": "slot-9ea9bb74aded32",
+      "id": "slot-61cc0ba582de39",
       "sourcePath": "/app/themed-system-nav-v178.js",
-      "line": 35,
+      "line": 34,
       "column": 82,
       "kind": "string",
       "raw": "/app/assets/ai/moss.png",
@@ -10190,9 +10421,9 @@
       "exists": true
     },
     {
-      "id": "slot-7527d59d3a441a",
+      "id": "slot-ba509e4cac2bda",
       "sourcePath": "/app/themed-system-nav-v178.js",
-      "line": 35,
+      "line": 34,
       "column": 118,
       "kind": "string",
       "raw": "/app/assets/ai/kamiya.png",
@@ -10201,9 +10432,9 @@
       "exists": true
     },
     {
-      "id": "slot-720466499ecdf0",
+      "id": "slot-95023218b047cb",
       "sourcePath": "/app/themed-system-nav-v178.js",
-      "line": 35,
+      "line": 34,
       "column": 157,
       "kind": "string",
       "raw": "/app/assets/ai/rook.png",
@@ -10212,9 +10443,9 @@
       "exists": true
     },
     {
-      "id": "slot-f4faac018192be",
+      "id": "slot-3b4d8cf1b98fc6",
       "sourcePath": "/app/themed-system-nav-v178.js",
-      "line": 35,
+      "line": 34,
       "column": 194,
       "kind": "string",
       "raw": "/app/assets/ai/merlin.png",
@@ -10223,9 +10454,9 @@
       "exists": true
     },
     {
-      "id": "slot-febe7a1b828ed4",
+      "id": "slot-fbe8ceaf19b878",
       "sourcePath": "/app/themed-system-nav-v178.js",
-      "line": 103,
+      "line": 177,
       "column": 10,
       "kind": "string",
       "raw": "/app/assets/generated/civweave-navigation-icons/arcade-play.png",
@@ -10234,9 +10465,9 @@
       "exists": true
     },
     {
-      "id": "slot-8040b718fa7179",
+      "id": "slot-ec2333736825ec",
       "sourcePath": "/app/themed-system-nav-v178.js",
-      "line": 104,
+      "line": 178,
       "column": 17,
       "kind": "string",
       "raw": "/app/assets/generated/cerbanimo-icons/state-new-task.png",
@@ -10245,9 +10476,9 @@
       "exists": true
     },
     {
-      "id": "slot-45d204c0cf712c",
+      "id": "slot-da3db50e8ee3d3",
       "sourcePath": "/app/themed-system-nav-v178.js",
-      "line": 105,
+      "line": 179,
       "column": 9,
       "kind": "string",
       "raw": "/app/assets/generated/civweave-navigation-icons/civweave-route.png",
@@ -10256,9 +10487,9 @@
       "exists": true
     },
     {
-      "id": "slot-68ae4877aa00e8",
+      "id": "slot-ee7181a35a321d",
       "sourcePath": "/app/themed-system-nav-v178.js",
-      "line": 106,
+      "line": 180,
       "column": 11,
       "kind": "string",
       "raw": "/app/assets/generated/civweave-navigation-icons/civweave-journal.png",
@@ -10267,9 +10498,9 @@
       "exists": true
     },
     {
-      "id": "slot-044d733dd75ed5",
+      "id": "slot-ae3b47729c98e3",
       "sourcePath": "/app/themed-system-nav-v178.js",
-      "line": 107,
+      "line": 181,
       "column": 10,
       "kind": "string",
       "raw": "/app/assets/generated/civweave-navigation-icons/civweave-passport.png",
@@ -10278,9 +10509,9 @@
       "exists": true
     },
     {
-      "id": "slot-2eb40693869370",
+      "id": "slot-9dad4edf7f85f9",
       "sourcePath": "/app/themed-system-nav-v178.js",
-      "line": 108,
+      "line": 182,
       "column": 12,
       "kind": "string",
       "raw": "/app/assets/generated/cerbanimo-icons-and-nav-tray/settings.png",
@@ -10289,9 +10520,9 @@
       "exists": true
     },
     {
-      "id": "slot-f43e030ee431f3",
+      "id": "slot-e23530753296e8",
       "sourcePath": "/app/themed-system-nav-v178.js",
-      "line": 109,
+      "line": 183,
       "column": 7,
       "kind": "string",
       "raw": "/app/assets/map-symbol-v1.png",
@@ -10300,9 +10531,9 @@
       "exists": true
     },
     {
-      "id": "slot-13c114910b6514",
+      "id": "slot-212a417dbadacb",
       "sourcePath": "/app/themed-system-nav-v178.js",
-      "line": 110,
+      "line": 184,
       "column": 12,
       "kind": "string",
       "raw": "/app/assets/ai/moss.png",
@@ -10311,9 +10542,9 @@
       "exists": true
     },
     {
-      "id": "slot-3720a129ab8a13",
+      "id": "slot-8c783b3da3a881",
       "sourcePath": "/app/themed-system-nav-v178.js",
-      "line": 111,
+      "line": 185,
       "column": 14,
       "kind": "string",
       "raw": "/app/assets/ai/weaveling.png",
@@ -10454,102 +10685,36 @@
       "exists": true
     },
     {
-      "id": "slot-e2371dcd71d74f",
+      "id": "slot-acd3e7ccd75e8f",
       "sourcePath": "/app/working-campus-home-declutter-v1.js",
       "line": 7,
-      "column": 18,
-      "kind": "string",
-      "raw": "/app/assets/generated/civweave-navigation-icons/civweave-route.png",
-      "assetPath": "/app/assets/generated/civweave-navigation-icons/civweave-route.png",
-      "context": "const ART={quest:'/app/assets/generated/civweave-navigation-icons/civweave-route.png',review:'/app/assets/generated/cerbanimo-icons/state-reviewed.png',settings:'/app/assets/generated/cerbanimo-icons/state-system.png',guild:'/app/assets/generated/cerbanimo-icons/connection-online.png',reader:'/app/services/living-school/visual-assets/wave2/icons/lesson-book.",
-      "exists": true
-    },
-    {
-      "id": "slot-f8412e51d06f25",
-      "sourcePath": "/app/working-campus-home-declutter-v1.js",
-      "line": 7,
-      "column": 94,
+      "column": 19,
       "kind": "string",
       "raw": "/app/assets/generated/cerbanimo-icons/state-reviewed.png",
       "assetPath": "/app/assets/generated/cerbanimo-icons/state-reviewed.png",
-      "context": "const ART={quest:'/app/assets/generated/civweave-navigation-icons/civweave-route.png',review:'/app/assets/generated/cerbanimo-icons/state-reviewed.png',settings:'/app/assets/generated/cerbanimo-icons/state-system.png',guild:'/app/assets/generated/cerbanimo-icons/connection-online.png',reader:'/app/services/living-school/visual-assets/wave2/icons/lesson-book.",
+      "context": "const ART={review:'/app/assets/generated/cerbanimo-icons/state-reviewed.png',settings:'/app/assets/generated/cerbanimo-icons/state-system.png',guild:'/app/assets/guild-symbol.png'};",
       "exists": true
     },
     {
-      "id": "slot-76007756ddc000",
+      "id": "slot-65b4e73a97dce7",
       "sourcePath": "/app/working-campus-home-declutter-v1.js",
       "line": 7,
-      "column": 162,
+      "column": 87,
       "kind": "string",
       "raw": "/app/assets/generated/cerbanimo-icons/state-system.png",
       "assetPath": "/app/assets/generated/cerbanimo-icons/state-system.png",
-      "context": "const ART={quest:'/app/assets/generated/civweave-navigation-icons/civweave-route.png',review:'/app/assets/generated/cerbanimo-icons/state-reviewed.png',settings:'/app/assets/generated/cerbanimo-icons/state-system.png',guild:'/app/assets/generated/cerbanimo-icons/connection-online.png',reader:'/app/services/living-school/visual-assets/wave2/icons/lesson-book.",
+      "context": "const ART={review:'/app/assets/generated/cerbanimo-icons/state-reviewed.png',settings:'/app/assets/generated/cerbanimo-icons/state-system.png',guild:'/app/assets/guild-symbol.png'};",
       "exists": true
     },
     {
-      "id": "slot-28ade3f62e2ca3",
+      "id": "slot-de57ac2e4989a5",
       "sourcePath": "/app/working-campus-home-declutter-v1.js",
       "line": 7,
-      "column": 225,
+      "column": 150,
       "kind": "string",
-      "raw": "/app/assets/generated/cerbanimo-icons/connection-online.png",
-      "assetPath": "/app/assets/generated/cerbanimo-icons/connection-online.png",
-      "context": "const ART={quest:'/app/assets/generated/civweave-navigation-icons/civweave-route.png',review:'/app/assets/generated/cerbanimo-icons/state-reviewed.png',settings:'/app/assets/generated/cerbanimo-icons/state-system.png',guild:'/app/assets/generated/cerbanimo-icons/connection-online.png',reader:'/app/services/living-school/visual-assets/wave2/icons/lesson-book.",
-      "exists": true
-    },
-    {
-      "id": "slot-fbb969ae03889c",
-      "sourcePath": "/app/working-campus-home-declutter-v1.js",
-      "line": 7,
-      "column": 294,
-      "kind": "string",
-      "raw": "/app/services/living-school/visual-assets/wave2/icons/lesson-book.png",
-      "assetPath": "/app/services/living-school/visual-assets/wave2/icons/lesson-book.png",
-      "context": "const ART={quest:'/app/assets/generated/civweave-navigation-icons/civweave-route.png',review:'/app/assets/generated/cerbanimo-icons/state-reviewed.png',settings:'/app/assets/generated/cerbanimo-icons/state-system.png',guild:'/app/assets/generated/cerbanimo-icons/connection-online.png',reader:'/app/services/living-school/visual-assets/wave2/icons/lesson-book.",
-      "exists": true
-    },
-    {
-      "id": "slot-704de699ae12b6",
-      "sourcePath": "/app/working-campus-home-declutter-v1.js",
-      "line": 7,
-      "column": 371,
-      "kind": "string",
-      "raw": "/app/services/living-school/visual-assets/wave2/icons/progress-tree.png",
-      "assetPath": "/app/services/living-school/visual-assets/wave2/icons/progress-tree.png",
-      "context": "const ART={quest:'/app/assets/generated/civweave-navigation-icons/civweave-route.png',review:'/app/assets/generated/cerbanimo-icons/state-reviewed.png',settings:'/app/assets/generated/cerbanimo-icons/state-system.png',guild:'/app/assets/generated/cerbanimo-icons/connection-online.png',reader:'/app/services/living-school/visual-assets/wave2/icons/lesson-book.",
-      "exists": true
-    },
-    {
-      "id": "slot-2cb8c24e1b3141",
-      "sourcePath": "/app/working-campus-home-declutter-v1.js",
-      "line": 7,
-      "column": 452,
-      "kind": "string",
-      "raw": "/app/assets/ai/weaveling.png",
-      "assetPath": "/app/assets/ai/weaveling.png",
-      "context": "const ART={quest:'/app/assets/generated/civweave-navigation-icons/civweave-route.png',review:'/app/assets/generated/cerbanimo-icons/state-reviewed.png',settings:'/app/assets/generated/cerbanimo-icons/state-system.png',guild:'/app/assets/generated/cerbanimo-icons/connection-online.png',reader:'/app/services/living-school/visual-assets/wave2/icons/lesson-book.",
-      "exists": true
-    },
-    {
-      "id": "slot-eadb37b744ef09",
-      "sourcePath": "/app/working-campus-home-declutter-v1.js",
-      "line": 7,
-      "column": 490,
-      "kind": "string",
-      "raw": "/app/assets/generated/civweave-navigation-icons/civweave-passport.png",
-      "assetPath": "/app/assets/generated/civweave-navigation-icons/civweave-passport.png",
-      "context": "const ART={quest:'/app/assets/generated/civweave-navigation-icons/civweave-route.png',review:'/app/assets/generated/cerbanimo-icons/state-reviewed.png',settings:'/app/assets/generated/cerbanimo-icons/state-system.png',guild:'/app/assets/generated/cerbanimo-icons/connection-online.png',reader:'/app/services/living-school/visual-assets/wave2/icons/lesson-book.",
-      "exists": true
-    },
-    {
-      "id": "slot-c2f28d24cf844b",
-      "sourcePath": "/app/working-campus-home-declutter-v1.js",
-      "line": 7,
-      "column": 570,
-      "kind": "string",
-      "raw": "/app/assets/generated/fellowfare-assets-2/favorites-pinboard.png",
-      "assetPath": "/app/assets/generated/fellowfare-assets-2/favorites-pinboard.png",
-      "context": "const ART={quest:'/app/assets/generated/civweave-navigation-icons/civweave-route.png',review:'/app/assets/generated/cerbanimo-icons/state-reviewed.png',settings:'/app/assets/generated/cerbanimo-icons/state-system.png',guild:'/app/assets/generated/cerbanimo-icons/connection-online.png',reader:'/app/services/living-school/visual-assets/wave2/icons/lesson-book.",
+      "raw": "/app/assets/guild-symbol.png",
+      "assetPath": "/app/assets/guild-symbol.png",
+      "context": "const ART={review:'/app/assets/generated/cerbanimo-icons/state-reviewed.png',settings:'/app/assets/generated/cerbanimo-icons/state-system.png',guild:'/app/assets/guild-symbol.png'};",
       "exists": true
     },
     {
@@ -10575,9 +10740,9 @@
       "exists": true
     },
     {
-      "id": "slot-49e230f3702867",
+      "id": "slot-e4d35089e35810",
       "sourcePath": "/app/working-campus-v156.html",
-      "line": 21,
+      "line": 23,
       "column": 12,
       "kind": "markup",
       "raw": "/app/logos/civweave-branded-heart-512-v449.png",
@@ -10586,9 +10751,9 @@
       "exists": true
     },
     {
-      "id": "slot-ab723f8a957e00",
+      "id": "slot-4e2e4be5e0563a",
       "sourcePath": "/app/working-campus-v156.html",
-      "line": 21,
+      "line": 23,
       "column": 16,
       "kind": "string",
       "raw": "/app/logos/civweave-branded-heart-512-v449.png",
@@ -10597,9 +10762,9 @@
       "exists": true
     },
     {
-      "id": "slot-ab7f4ebb1154fe",
+      "id": "slot-36796ab2c97090",
       "sourcePath": "/app/working-campus-v156.html",
-      "line": 27,
+      "line": 29,
       "column": 36,
       "kind": "markup",
       "raw": "/app/assets/ai/weaveling.png",
@@ -10608,9 +10773,9 @@
       "exists": true
     },
     {
-      "id": "slot-25185365698db8",
+      "id": "slot-31032bccec9389",
       "sourcePath": "/app/working-campus-v156.html",
-      "line": 27,
+      "line": 29,
       "column": 40,
       "kind": "string",
       "raw": "/app/assets/ai/weaveling.png",
@@ -10674,21 +10839,21 @@
       "exists": true
     },
     {
-      "id": "slot-db21f7e577764c",
+      "id": "slot-d974f76f27ce51",
       "sourcePath": "/app/working-campus-v156.part2.txt",
       "line": 1,
-      "column": 2680,
+      "column": 2681,
       "kind": "string",
-      "raw": "/app/services/living-school/visual-assets/wave2/icons/lesson-book.png",
-      "assetPath": "/app/services/living-school/visual-assets/wave2/icons/lesson-book.png",
+      "raw": "/app/assets/generated/cerbanimo-icons/state-new-task.png",
+      "assetPath": "/app/assets/generated/cerbanimo-icons/state-new-task.png",
       "context": "d, or purchased.','Create one precise need or offer.','Confirm logistics, ownership, and return conditions.'],progress:[],status:'ready'});return{schema:'civweave.intention-weave.v1',id:uid('weave'),title:title(state.wish),wish:state.wish,outcome:'Turn the Quest goal into an editable route with visible evidence of progress and a clear next checkpoint.',state",
       "exists": true
     },
     {
-      "id": "slot-729396482d19df",
+      "id": "slot-d3d40fd0f15ced",
       "sourcePath": "/app/working-campus-v156.part2.txt",
       "line": 1,
-      "column": 2758,
+      "column": 2746,
       "kind": "string",
       "raw": "/app/assets/generated/civweave-navigation-icons/civweave-journal.png",
       "assetPath": "/app/assets/generated/civweave-navigation-icons/civweave-journal.png",
@@ -10696,10 +10861,10 @@
       "exists": true
     },
     {
-      "id": "slot-c869b5e54c92fe",
+      "id": "slot-61d4f34564dd00",
       "sourcePath": "/app/working-campus-v156.part2.txt",
       "line": 1,
-      "column": 2835,
+      "column": 2823,
       "kind": "string",
       "raw": "/app/assets/generated/civweave-navigation-icons/civweave-route.png",
       "assetPath": "/app/assets/generated/civweave-navigation-icons/civweave-route.png",
@@ -10707,10 +10872,10 @@
       "exists": true
     },
     {
-      "id": "slot-530193b326d726",
+      "id": "slot-1ad8726921e57c",
       "sourcePath": "/app/working-campus-v156.part2.txt",
       "line": 1,
-      "column": 2910,
+      "column": 2898,
       "kind": "string",
       "raw": "/app/assets/generated/civweave-navigation-icons/weaveling-compass.png",
       "assetPath": "/app/assets/generated/civweave-navigation-icons/weaveling-compass.png",
@@ -10784,9 +10949,9 @@
       "exists": true
     },
     {
-      "id": "slot-cf8d3b48b8c682",
+      "id": "slot-58d2fc1b8a60c3",
       "sourcePath": "/app/working-campus-v440.html",
-      "line": 10,
+      "line": 9,
       "column": 35,
       "kind": "markup",
       "raw": "/app/logos/civweave-branded-heart-192-v449.png",
@@ -10795,9 +10960,9 @@
       "exists": true
     },
     {
-      "id": "slot-d6183eea3e9f14",
+      "id": "slot-8ba74d6ff9b120",
       "sourcePath": "/app/working-campus-v440.html",
-      "line": 10,
+      "line": 9,
       "column": 40,
       "kind": "string",
       "raw": "/app/logos/civweave-branded-heart-192-v449.png",
@@ -10806,9 +10971,9 @@
       "exists": true
     },
     {
-      "id": "slot-304e26acd4a2ad",
+      "id": "slot-fc21612840c72f",
       "sourcePath": "/app/working-campus-v440.html",
-      "line": 115,
+      "line": 116,
       "column": 12,
       "kind": "markup",
       "raw": "/app/logos/civweave-branded-heart-512-v449.png",
@@ -10817,9 +10982,9 @@
       "exists": true
     },
     {
-      "id": "slot-47522617bcb169",
+      "id": "slot-f5051b398d54ca",
       "sourcePath": "/app/working-campus-v440.html",
-      "line": 115,
+      "line": 116,
       "column": 16,
       "kind": "string",
       "raw": "/app/logos/civweave-branded-heart-512-v449.png",
@@ -10872,47 +11037,25 @@
       "exists": true
     },
     {
-      "id": "slot-70b8f9d2c73221",
+      "id": "slot-d2f738e4686311",
       "sourcePath": "/host-local-anchor.html",
-      "line": 18,
-      "column": 35,
+      "line": 40,
+      "column": 321,
       "kind": "markup",
-      "raw": "/app/logos/civweave-prismatic-wordmark-v1.png",
-      "assetPath": "/app/logos/civweave-prismatic-wordmark-v1.png",
-      "context": "<img class=\"cw-platform-logo\" src=\"/app/logos/civweave-prismatic-wordmark-v1.png\" alt=\"Civweave\">",
+      "raw": "/app/assets/generated/civweave-navigation-icons/civweave-passport.png",
+      "assetPath": "/app/assets/generated/civweave-navigation-icons/civweave-passport.png",
+      "context": "<header class=\"guild-console-head\"><a class=\"gauntlet-link\" href=\"/host-setup.html\"><svg class=\"gauntlet-icon\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" focusable=\"false\"><path d=\"M21 12H4m6-6-6 6 6 6\"/></svg> Back</a><img src=\"/app/assets/generated/civweave-navi",
       "exists": true
     },
     {
-      "id": "slot-a1dcf575cbc8be",
+      "id": "slot-db1238e0a2f071",
       "sourcePath": "/host-local-anchor.html",
-      "line": 18,
-      "column": 39,
+      "line": 40,
+      "column": 325,
       "kind": "string",
-      "raw": "/app/logos/civweave-prismatic-wordmark-v1.png",
-      "assetPath": "/app/logos/civweave-prismatic-wordmark-v1.png",
-      "context": "<img class=\"cw-platform-logo\" src=\"/app/logos/civweave-prismatic-wordmark-v1.png\" alt=\"Civweave\">",
-      "exists": true
-    },
-    {
-      "id": "slot-ced04f922e3b66",
-      "sourcePath": "/host-local-anchor.html",
-      "line": 22,
-      "column": 34,
-      "kind": "markup",
-      "raw": "/app/logos/cerbanimo-steward-mark-v1.png",
-      "assetPath": "/app/logos/cerbanimo-steward-mark-v1.png",
-      "context": "<img class=\"cw-steward-logo\" src=\"/app/logos/cerbanimo-steward-mark-v1.png\" alt=\"Cerbanimo\">",
-      "exists": true
-    },
-    {
-      "id": "slot-a9bbaa1233c1e0",
-      "sourcePath": "/host-local-anchor.html",
-      "line": 22,
-      "column": 38,
-      "kind": "string",
-      "raw": "/app/logos/cerbanimo-steward-mark-v1.png",
-      "assetPath": "/app/logos/cerbanimo-steward-mark-v1.png",
-      "context": "<img class=\"cw-steward-logo\" src=\"/app/logos/cerbanimo-steward-mark-v1.png\" alt=\"Cerbanimo\">",
+      "raw": "/app/assets/generated/civweave-navigation-icons/civweave-passport.png",
+      "assetPath": "/app/assets/generated/civweave-navigation-icons/civweave-passport.png",
+      "context": "<header class=\"guild-console-head\"><a class=\"gauntlet-link\" href=\"/host-setup.html\"><svg class=\"gauntlet-icon\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" focusable=\"false\"><path d=\"M21 12H4m6-6-6 6 6 6\"/></svg> Back</a><img src=\"/app/assets/generated/civweave-navi",
       "exists": true
     },
     {
@@ -10938,69 +11081,47 @@
       "exists": true
     },
     {
-      "id": "slot-fbd3a6a41537fa",
+      "id": "slot-3073abf9644c76",
       "sourcePath": "/host-setup.html",
-      "line": 19,
-      "column": 35,
+      "line": 40,
+      "column": 349,
       "kind": "markup",
-      "raw": "/app/logos/civweave-prismatic-wordmark-v1.png",
-      "assetPath": "/app/logos/civweave-prismatic-wordmark-v1.png",
-      "context": "<img class=\"cw-platform-logo\" src=\"/app/logos/civweave-prismatic-wordmark-v1.png\" alt=\"Civweave\">",
+      "raw": "/app/assets/generated/civweave-navigation-icons/civweave-passport.png",
+      "assetPath": "/app/assets/generated/civweave-navigation-icons/civweave-passport.png",
+      "context": "<header class=\"guild-console-head\"><a class=\"gauntlet-link\" href=\"/app/index.html?manage=1#mobile-guild-create\"><svg class=\"gauntlet-icon\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" focusable=\"false\"><path d=\"M21 12H4m6-6-6 6 6 6\"/></svg> Back</a><img src=\"/app/as",
       "exists": true
     },
     {
-      "id": "slot-6048e60bdb02e5",
+      "id": "slot-89deabc324b9ba",
       "sourcePath": "/host-setup.html",
-      "line": 19,
-      "column": 39,
+      "line": 40,
+      "column": 353,
       "kind": "string",
-      "raw": "/app/logos/civweave-prismatic-wordmark-v1.png",
-      "assetPath": "/app/logos/civweave-prismatic-wordmark-v1.png",
-      "context": "<img class=\"cw-platform-logo\" src=\"/app/logos/civweave-prismatic-wordmark-v1.png\" alt=\"Civweave\">",
+      "raw": "/app/assets/generated/civweave-navigation-icons/civweave-passport.png",
+      "assetPath": "/app/assets/generated/civweave-navigation-icons/civweave-passport.png",
+      "context": "<header class=\"guild-console-head\"><a class=\"gauntlet-link\" href=\"/app/index.html?manage=1#mobile-guild-create\"><svg class=\"gauntlet-icon\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" focusable=\"false\"><path d=\"M21 12H4m6-6-6 6 6 6\"/></svg> Back</a><img src=\"/app/as",
       "exists": true
     },
     {
-      "id": "slot-3526b44fbadcae",
-      "sourcePath": "/host-setup.html",
+      "id": "slot-6b1f898d2abcf6",
+      "sourcePath": "/index.html",
       "line": 23,
       "column": 34,
       "kind": "markup",
-      "raw": "/app/logos/cerbanimo-steward-mark-v1.png",
-      "assetPath": "/app/logos/cerbanimo-steward-mark-v1.png",
-      "context": "<img class=\"cw-steward-logo\" src=\"/app/logos/cerbanimo-steward-mark-v1.png\" alt=\"Cerbanimo\">",
+      "raw": "/app/logos/civweave-branded-heart-192-v449.png",
+      "assetPath": "/app/logos/civweave-branded-heart-192-v449.png",
+      "context": "<div class=\"cw-root-door\"><img src=\"/app/logos/civweave-branded-heart-192-v449.png\" alt=\"\" width=\"138\" height=\"138\" fetchpriority=\"high\"></div>",
       "exists": true
     },
     {
-      "id": "slot-ceb16dd4a8481c",
-      "sourcePath": "/host-setup.html",
+      "id": "slot-3b174d42150e04",
+      "sourcePath": "/index.html",
       "line": 23,
       "column": 38,
       "kind": "string",
-      "raw": "/app/logos/cerbanimo-steward-mark-v1.png",
-      "assetPath": "/app/logos/cerbanimo-steward-mark-v1.png",
-      "context": "<img class=\"cw-steward-logo\" src=\"/app/logos/cerbanimo-steward-mark-v1.png\" alt=\"Cerbanimo\">",
-      "exists": true
-    },
-    {
-      "id": "slot-b1693772743c22",
-      "sourcePath": "/host-setup.html",
-      "line": 27,
-      "column": 28,
-      "kind": "markup",
-      "raw": "/app/logos/civweave-day-logo.jpg",
-      "assetPath": "/app/logos/civweave-day-logo.jpg",
-      "context": "<header class=\"brand\"><img src=\"/app/logos/civweave-day-logo.jpg\" alt=\"Civweave\"><div><small>Guildkeeper</small><h1>Civweave</h1></div></header>",
-      "exists": true
-    },
-    {
-      "id": "slot-b2da2fcc1a0bec",
-      "sourcePath": "/host-setup.html",
-      "line": 27,
-      "column": 32,
-      "kind": "string",
-      "raw": "/app/logos/civweave-day-logo.jpg",
-      "assetPath": "/app/logos/civweave-day-logo.jpg",
-      "context": "<header class=\"brand\"><img src=\"/app/logos/civweave-day-logo.jpg\" alt=\"Civweave\"><div><small>Guildkeeper</small><h1>Civweave</h1></div></header>",
+      "raw": "/app/logos/civweave-branded-heart-192-v449.png",
+      "assetPath": "/app/logos/civweave-branded-heart-192-v449.png",
+      "context": "<div class=\"cw-root-door\"><img src=\"/app/logos/civweave-branded-heart-192-v449.png\" alt=\"\" width=\"138\" height=\"138\" fetchpriority=\"high\"></div>",
       "exists": true
     },
     {
@@ -11246,9 +11367,75 @@
       "exists": true
     },
     {
-      "id": "slot-a5c7d144f2420b",
+      "id": "slot-46f83b23d70f46",
+      "sourcePath": "/service-worker-release-generation-v1.js",
+      "line": 202,
+      "column": 3,
+      "kind": "string",
+      "raw": "/app/assets/ai/weaveling-review-sprites-v1.png",
+      "assetPath": "/app/assets/ai/weaveling-review-sprites-v1.png",
+      "context": "'/app/assets/ai/weaveling-review-sprites-v1.png',",
+      "exists": true
+    },
+    {
+      "id": "slot-5ccce54aa4f3bb",
+      "sourcePath": "/service-worker-release-generation-v1.js",
+      "line": 203,
+      "column": 3,
+      "kind": "string",
+      "raw": "/app/assets/ai/moss-review-sprites-v1.png",
+      "assetPath": "/app/assets/ai/moss-review-sprites-v1.png",
+      "context": "'/app/assets/ai/moss-review-sprites-v1.png',",
+      "exists": true
+    },
+    {
+      "id": "slot-b405e84c710e05",
       "sourcePath": "/service-worker-release-generation-v1.js",
       "line": 204,
+      "column": 3,
+      "kind": "string",
+      "raw": "/app/assets/ai/kamiya-review-sprites-v1.png",
+      "assetPath": "/app/assets/ai/kamiya-review-sprites-v1.png",
+      "context": "'/app/assets/ai/kamiya-review-sprites-v1.png',",
+      "exists": true
+    },
+    {
+      "id": "slot-af92b76141b6c8",
+      "sourcePath": "/service-worker-release-generation-v1.js",
+      "line": 205,
+      "column": 3,
+      "kind": "string",
+      "raw": "/app/assets/ai/rook-review-sprites-v1.png",
+      "assetPath": "/app/assets/ai/rook-review-sprites-v1.png",
+      "context": "'/app/assets/ai/rook-review-sprites-v1.png',",
+      "exists": true
+    },
+    {
+      "id": "slot-8e9ba88abeb701",
+      "sourcePath": "/service-worker-release-generation-v1.js",
+      "line": 206,
+      "column": 3,
+      "kind": "string",
+      "raw": "/app/assets/ai/merlin-review-sprites-v1.png",
+      "assetPath": "/app/assets/ai/merlin-review-sprites-v1.png",
+      "context": "'/app/assets/ai/merlin-review-sprites-v1.png',",
+      "exists": true
+    },
+    {
+      "id": "slot-ba6f663acd10f1",
+      "sourcePath": "/service-worker-release-generation-v1.js",
+      "line": 207,
+      "column": 3,
+      "kind": "string",
+      "raw": "/app/assets/ai/lari-review-sprites-v1.png",
+      "assetPath": "/app/assets/ai/lari-review-sprites-v1.png",
+      "context": "'/app/assets/ai/lari-review-sprites-v1.png',",
+      "exists": true
+    },
+    {
+      "id": "slot-2238c68c7c049a",
+      "sourcePath": "/service-worker-release-generation-v1.js",
+      "line": 214,
       "column": 3,
       "kind": "string",
       "raw": "/app/assets/ai/chat/kamiya-face-v255.webp",
@@ -11257,9 +11444,9 @@
       "exists": true
     },
     {
-      "id": "slot-9df08078cd7b11",
+      "id": "slot-29a44ad7d36416",
       "sourcePath": "/service-worker-release-generation-v1.js",
-      "line": 205,
+      "line": 215,
       "column": 3,
       "kind": "string",
       "raw": "/app/assets/ai/chat/merlin-face-v255.webp",
@@ -11268,9 +11455,9 @@
       "exists": true
     },
     {
-      "id": "slot-d68aba5a90836e",
+      "id": "slot-6f14a6cf776885",
       "sourcePath": "/service-worker-release-generation-v1.js",
-      "line": 206,
+      "line": 216,
       "column": 3,
       "kind": "string",
       "raw": "/app/assets/ai/chat/moss-face-v255.webp",
@@ -11279,9 +11466,9 @@
       "exists": true
     },
     {
-      "id": "slot-4186bafc6abbd9",
+      "id": "slot-52b3ebe4178718",
       "sourcePath": "/service-worker-release-generation-v1.js",
-      "line": 207,
+      "line": 217,
       "column": 3,
       "kind": "string",
       "raw": "/app/assets/ai/chat/rook-face-v255.webp",
@@ -11290,9 +11477,9 @@
       "exists": true
     },
     {
-      "id": "slot-cb814d223eb6b5",
+      "id": "slot-c722bbe99a1eb7",
       "sourcePath": "/service-worker-release-generation-v1.js",
-      "line": 208,
+      "line": 218,
       "column": 3,
       "kind": "string",
       "raw": "/app/assets/ai/chat/weaveling-face-v255.webp",
@@ -11301,9 +11488,9 @@
       "exists": true
     },
     {
-      "id": "slot-dbc16d3da61de9",
+      "id": "slot-ff50d92231748f",
       "sourcePath": "/service-worker-release-generation-v1.js",
-      "line": 209,
+      "line": 219,
       "column": 3,
       "kind": "string",
       "raw": "/app/assets/ai/kamiya.png",
@@ -11312,9 +11499,9 @@
       "exists": true
     },
     {
-      "id": "slot-fc9db2ea5e8eca",
+      "id": "slot-254064d223a5ef",
       "sourcePath": "/service-worker-release-generation-v1.js",
-      "line": 210,
+      "line": 220,
       "column": 3,
       "kind": "string",
       "raw": "/app/assets/ai/merlin.png",
@@ -11323,9 +11510,9 @@
       "exists": true
     },
     {
-      "id": "slot-308427be39857c",
+      "id": "slot-9404d904fbcaf7",
       "sourcePath": "/service-worker-release-generation-v1.js",
-      "line": 211,
+      "line": 221,
       "column": 3,
       "kind": "string",
       "raw": "/app/assets/ai/moss.png",
@@ -11334,9 +11521,9 @@
       "exists": true
     },
     {
-      "id": "slot-daec86b0079afe",
+      "id": "slot-281bb9abef4dc3",
       "sourcePath": "/service-worker-release-generation-v1.js",
-      "line": 212,
+      "line": 222,
       "column": 3,
       "kind": "string",
       "raw": "/app/assets/ai/rook.png",
@@ -11345,9 +11532,9 @@
       "exists": true
     },
     {
-      "id": "slot-3e04805c3710a3",
+      "id": "slot-b06f4c46cfeb5e",
       "sourcePath": "/service-worker-release-generation-v1.js",
-      "line": 213,
+      "line": 223,
       "column": 3,
       "kind": "string",
       "raw": "/app/assets/ai/weaveling.png",
@@ -11356,9 +11543,9 @@
       "exists": true
     },
     {
-      "id": "slot-2c90ec42e458c9",
+      "id": "slot-59acdb9423c16f",
       "sourcePath": "/service-worker-release-generation-v1.js",
-      "line": 214,
+      "line": 224,
       "column": 3,
       "kind": "string",
       "raw": "/app/assets/generated/cerbanimo-icons-2/add-create.png",
@@ -11367,9 +11554,9 @@
       "exists": true
     },
     {
-      "id": "slot-53b8b2c60ef040",
+      "id": "slot-b8b25d8c6444fa",
       "sourcePath": "/service-worker-release-generation-v1.js",
-      "line": 215,
+      "line": 225,
       "column": 3,
       "kind": "string",
       "raw": "/app/assets/generated/cerbanimo-icons-2/close.png",
@@ -11378,9 +11565,9 @@
       "exists": true
     },
     {
-      "id": "slot-97a79806986e32",
+      "id": "slot-c4e8c17935a61f",
       "sourcePath": "/service-worker-release-generation-v1.js",
-      "line": 216,
+      "line": 226,
       "column": 3,
       "kind": "string",
       "raw": "/app/assets/generated/cerbanimo-icons-2/confirm.png",
@@ -11389,9 +11576,9 @@
       "exists": true
     },
     {
-      "id": "slot-464a784cb52a04",
+      "id": "slot-e8426c5a222bf5",
       "sourcePath": "/service-worker-release-generation-v1.js",
-      "line": 217,
+      "line": 227,
       "column": 3,
       "kind": "string",
       "raw": "/app/assets/generated/cerbanimo-icons-2/resume-mission.png",
@@ -11400,9 +11587,9 @@
       "exists": true
     },
     {
-      "id": "slot-785e4bfadbb29d",
+      "id": "slot-877c38482ea172",
       "sourcePath": "/service-worker-release-generation-v1.js",
-      "line": 218,
+      "line": 228,
       "column": 3,
       "kind": "string",
       "raw": "/app/assets/generated/cerbanimo-icons-and-nav-tray/settings.png",
@@ -11411,20 +11598,9 @@
       "exists": true
     },
     {
-      "id": "slot-8d35574461cd49",
+      "id": "slot-8c239bf2723470",
       "sourcePath": "/service-worker-release-generation-v1.js",
-      "line": 219,
-      "column": 3,
-      "kind": "string",
-      "raw": "/app/assets/generated/cerbanimo-icons/connection-online.png",
-      "assetPath": "/app/assets/generated/cerbanimo-icons/connection-online.png",
-      "context": "'/app/assets/generated/cerbanimo-icons/connection-online.png',",
-      "exists": true
-    },
-    {
-      "id": "slot-999ac5f510e9ad",
-      "sourcePath": "/service-worker-release-generation-v1.js",
-      "line": 220,
+      "line": 229,
       "column": 3,
       "kind": "string",
       "raw": "/app/assets/generated/cerbanimo-icons/state-blocked.png",
@@ -11433,9 +11609,9 @@
       "exists": true
     },
     {
-      "id": "slot-8c84d948c0db74",
+      "id": "slot-d55c561fd1d554",
       "sourcePath": "/service-worker-release-generation-v1.js",
-      "line": 221,
+      "line": 230,
       "column": 3,
       "kind": "string",
       "raw": "/app/assets/generated/cerbanimo-icons/state-completed.png",
@@ -11444,9 +11620,9 @@
       "exists": true
     },
     {
-      "id": "slot-e068f82cf72cc6",
+      "id": "slot-8ca433a12a6e8a",
       "sourcePath": "/service-worker-release-generation-v1.js",
-      "line": 222,
+      "line": 231,
       "column": 3,
       "kind": "string",
       "raw": "/app/assets/generated/cerbanimo-icons/state-new-task.png",
@@ -11455,9 +11631,9 @@
       "exists": true
     },
     {
-      "id": "slot-c0d70725e1154d",
+      "id": "slot-66548938cc84a6",
       "sourcePath": "/service-worker-release-generation-v1.js",
-      "line": 223,
+      "line": 232,
       "column": 3,
       "kind": "string",
       "raw": "/app/assets/generated/cerbanimo-icons/state-ready-build.png",
@@ -11466,9 +11642,9 @@
       "exists": true
     },
     {
-      "id": "slot-19e8c783cde173",
+      "id": "slot-cdaaadf4e786d1",
       "sourcePath": "/service-worker-release-generation-v1.js",
-      "line": 224,
+      "line": 233,
       "column": 3,
       "kind": "string",
       "raw": "/app/assets/generated/cerbanimo-icons/state-reviewed.png",
@@ -11477,9 +11653,9 @@
       "exists": true
     },
     {
-      "id": "slot-f4cc658f98ef63",
+      "id": "slot-c3234af08d6dfa",
       "sourcePath": "/service-worker-release-generation-v1.js",
-      "line": 225,
+      "line": 234,
       "column": 3,
       "kind": "string",
       "raw": "/app/assets/generated/cerbanimo-icons/state-system.png",
@@ -11488,9 +11664,9 @@
       "exists": true
     },
     {
-      "id": "slot-7dbb593d4c6fe2",
+      "id": "slot-17d536a53acd23",
       "sourcePath": "/service-worker-release-generation-v1.js",
-      "line": 226,
+      "line": 235,
       "column": 3,
       "kind": "string",
       "raw": "/app/assets/generated/civweave-navigation-icons/arcade-play.png",
@@ -11499,9 +11675,9 @@
       "exists": true
     },
     {
-      "id": "slot-72c51f0d6e745b",
+      "id": "slot-1877f83ed439b3",
       "sourcePath": "/service-worker-release-generation-v1.js",
-      "line": 227,
+      "line": 236,
       "column": 3,
       "kind": "string",
       "raw": "/app/assets/generated/civweave-navigation-icons/civweave-journal.png",
@@ -11510,9 +11686,9 @@
       "exists": true
     },
     {
-      "id": "slot-c90d24ca1236f2",
+      "id": "slot-820e73c321d397",
       "sourcePath": "/service-worker-release-generation-v1.js",
-      "line": 228,
+      "line": 237,
       "column": 3,
       "kind": "string",
       "raw": "/app/assets/generated/civweave-navigation-icons/civweave-passport.png",
@@ -11521,9 +11697,9 @@
       "exists": true
     },
     {
-      "id": "slot-17357b3146af49",
+      "id": "slot-7c13797f9bd7bb",
       "sourcePath": "/service-worker-release-generation-v1.js",
-      "line": 229,
+      "line": 238,
       "column": 3,
       "kind": "string",
       "raw": "/app/assets/generated/civweave-navigation-icons/civweave-route.png",
@@ -11532,9 +11708,9 @@
       "exists": true
     },
     {
-      "id": "slot-3cb77ebc03c902",
+      "id": "slot-fa7f3a2335a295",
       "sourcePath": "/service-worker-release-generation-v1.js",
-      "line": 230,
+      "line": 239,
       "column": 3,
       "kind": "string",
       "raw": "/app/assets/generated/civweave-navigation-icons/weaveling-compass.png",
@@ -11543,20 +11719,9 @@
       "exists": true
     },
     {
-      "id": "slot-98ab24bfedc30f",
+      "id": "slot-2b19b5373c2696",
       "sourcePath": "/service-worker-release-generation-v1.js",
-      "line": 231,
-      "column": 3,
-      "kind": "string",
-      "raw": "/app/assets/generated/fellowfare-assets-2/favorites-pinboard.png",
-      "assetPath": "/app/assets/generated/fellowfare-assets-2/favorites-pinboard.png",
-      "context": "'/app/assets/generated/fellowfare-assets-2/favorites-pinboard.png',",
-      "exists": true
-    },
-    {
-      "id": "slot-e04c6d5ca58be7",
-      "sourcePath": "/service-worker-release-generation-v1.js",
-      "line": 232,
+      "line": 240,
       "column": 3,
       "kind": "string",
       "raw": "/app/assets/generated/fellowfare-assets/button-brass.png",
@@ -11565,9 +11730,9 @@
       "exists": true
     },
     {
-      "id": "slot-74e30d109792b6",
+      "id": "slot-2616f03ca7b5f9",
       "sourcePath": "/service-worker-release-generation-v1.js",
-      "line": 233,
+      "line": 241,
       "column": 3,
       "kind": "string",
       "raw": "/app/assets/guild-symbol.png",
@@ -11576,9 +11741,9 @@
       "exists": true
     },
     {
-      "id": "slot-be1a98b7868cf3",
+      "id": "slot-fc7a2a54349f65",
       "sourcePath": "/service-worker-release-generation-v1.js",
-      "line": 234,
+      "line": 242,
       "column": 3,
       "kind": "string",
       "raw": "/app/assets/map-symbol-v1.png",
@@ -11587,31 +11752,9 @@
       "exists": true
     },
     {
-      "id": "slot-34354748426b1d",
+      "id": "slot-79a8b5d03000cf",
       "sourcePath": "/service-worker-release-generation-v1.js",
-      "line": 235,
-      "column": 3,
-      "kind": "string",
-      "raw": "/app/services/living-school/visual-assets/wave2/icons/lesson-book.png",
-      "assetPath": "/app/services/living-school/visual-assets/wave2/icons/lesson-book.png",
-      "context": "'/app/services/living-school/visual-assets/wave2/icons/lesson-book.png',",
-      "exists": true
-    },
-    {
-      "id": "slot-2a168611eb9859",
-      "sourcePath": "/service-worker-release-generation-v1.js",
-      "line": 236,
-      "column": 3,
-      "kind": "string",
-      "raw": "/app/services/living-school/visual-assets/wave2/icons/progress-tree.png",
-      "assetPath": "/app/services/living-school/visual-assets/wave2/icons/progress-tree.png",
-      "context": "'/app/services/living-school/visual-assets/wave2/icons/progress-tree.png',",
-      "exists": true
-    },
-    {
-      "id": "slot-7bcaf60aba73c8",
-      "sourcePath": "/service-worker-release-generation-v1.js",
-      "line": 237,
+      "line": 243,
       "column": 3,
       "kind": "string",
       "raw": "/app/services/living-school/visual-assets/wave2/rewards/xp-acorn.png",
@@ -11928,10 +12071,10 @@
       "exists": true
     },
     {
-      "id": "slot-3ee2c8cd800ba1",
+      "id": "slot-cb2f4dd414f6dc",
       "sourcePath": "/service-worker-shell-assets-v1.js",
       "line": 4,
-      "column": 445,
+      "column": 527,
       "kind": "string",
       "raw": "/app/assets/ai/weaveling-review-sprites-v1.png",
       "assetPath": "/app/assets/ai/weaveling-review-sprites-v1.png",
@@ -11939,10 +12082,10 @@
       "exists": true
     },
     {
-      "id": "slot-5d28395dbbb9d9",
+      "id": "slot-01f6fd33c2f3ef",
       "sourcePath": "/service-worker-shell-assets-v1.js",
       "line": 4,
-      "column": 494,
+      "column": 576,
       "kind": "string",
       "raw": "/app/assets/ai/moss-review-sprites-v1.png",
       "assetPath": "/app/assets/ai/moss-review-sprites-v1.png",
@@ -11950,10 +12093,10 @@
       "exists": true
     },
     {
-      "id": "slot-26b3b070f4aaf9",
+      "id": "slot-2fcd114b7bbd00",
       "sourcePath": "/service-worker-shell-assets-v1.js",
       "line": 4,
-      "column": 538,
+      "column": 620,
       "kind": "string",
       "raw": "/app/assets/ai/rook-review-sprites-v1.png",
       "assetPath": "/app/assets/ai/rook-review-sprites-v1.png",
@@ -11961,10 +12104,10 @@
       "exists": true
     },
     {
-      "id": "slot-603e2123955345",
+      "id": "slot-c9d6774f2dba06",
       "sourcePath": "/service-worker-shell-assets-v1.js",
       "line": 4,
-      "column": 582,
+      "column": 664,
       "kind": "string",
       "raw": "/app/assets/ai/merlin-review-sprites-v1.png",
       "assetPath": "/app/assets/ai/merlin-review-sprites-v1.png",
@@ -11972,10 +12115,10 @@
       "exists": true
     },
     {
-      "id": "slot-db8ce9c001b981",
+      "id": "slot-f50e43c88acf30",
       "sourcePath": "/service-worker-shell-assets-v1.js",
       "line": 4,
-      "column": 1104,
+      "column": 1186,
       "kind": "string",
       "raw": "/app/assets/ai/lari-review-sprites-v1.png",
       "assetPath": "/app/assets/ai/lari-review-sprites-v1.png",
@@ -11983,10 +12126,10 @@
       "exists": true
     },
     {
-      "id": "slot-0640ab14189681",
+      "id": "slot-47cc6f2a28e2e5",
       "sourcePath": "/service-worker-shell-assets-v1.js",
       "line": 4,
-      "column": 1148,
+      "column": 1230,
       "kind": "string",
       "raw": "/app/assets/ai/kamiya-review-sprites-v1.png",
       "assetPath": "/app/assets/ai/kamiya-review-sprites-v1.png",
@@ -12214,20 +12357,9 @@
       "exists": true
     },
     {
-      "id": "slot-0df3dd26e265d0",
+      "id": "slot-359724e746accc",
       "sourcePath": "/service-worker-shell-assets-v1.js",
       "line": 35,
-      "column": 3,
-      "kind": "string",
-      "raw": "/app/assets/generated/cerbanimo-icons/connection-online.png",
-      "assetPath": "/app/assets/generated/cerbanimo-icons/connection-online.png",
-      "context": "'/app/assets/generated/cerbanimo-icons/connection-online.png',",
-      "exists": true
-    },
-    {
-      "id": "slot-7a10f3621f3676",
-      "sourcePath": "/service-worker-shell-assets-v1.js",
-      "line": 36,
       "column": 3,
       "kind": "string",
       "raw": "/app/assets/generated/cerbanimo-icons/state-blocked.png",
@@ -12236,9 +12368,9 @@
       "exists": true
     },
     {
-      "id": "slot-6c884903b63bc3",
+      "id": "slot-c0af917d2ea7b9",
       "sourcePath": "/service-worker-shell-assets-v1.js",
-      "line": 37,
+      "line": 36,
       "column": 3,
       "kind": "string",
       "raw": "/app/assets/generated/cerbanimo-icons/state-completed.png",
@@ -12247,9 +12379,9 @@
       "exists": true
     },
     {
-      "id": "slot-38dc7116115815",
+      "id": "slot-2cb58e1406f0d2",
       "sourcePath": "/service-worker-shell-assets-v1.js",
-      "line": 38,
+      "line": 37,
       "column": 3,
       "kind": "string",
       "raw": "/app/assets/generated/cerbanimo-icons/state-new-task.png",
@@ -12258,9 +12390,9 @@
       "exists": true
     },
     {
-      "id": "slot-4db66092ed9207",
+      "id": "slot-4dd8d832f69cdb",
       "sourcePath": "/service-worker-shell-assets-v1.js",
-      "line": 39,
+      "line": 38,
       "column": 3,
       "kind": "string",
       "raw": "/app/assets/generated/cerbanimo-icons/state-ready-build.png",
@@ -12269,9 +12401,9 @@
       "exists": true
     },
     {
-      "id": "slot-b61f2156a663a4",
+      "id": "slot-f14a33d33631c2",
       "sourcePath": "/service-worker-shell-assets-v1.js",
-      "line": 40,
+      "line": 39,
       "column": 3,
       "kind": "string",
       "raw": "/app/assets/generated/cerbanimo-icons/state-reviewed.png",
@@ -12280,9 +12412,9 @@
       "exists": true
     },
     {
-      "id": "slot-033f2216e79492",
+      "id": "slot-7275cfbf36f2d3",
       "sourcePath": "/service-worker-shell-assets-v1.js",
-      "line": 41,
+      "line": 40,
       "column": 3,
       "kind": "string",
       "raw": "/app/assets/generated/cerbanimo-icons/state-system.png",
@@ -12291,9 +12423,9 @@
       "exists": true
     },
     {
-      "id": "slot-69474a275ab775",
+      "id": "slot-cc6f54b68395b4",
       "sourcePath": "/service-worker-shell-assets-v1.js",
-      "line": 42,
+      "line": 41,
       "column": 3,
       "kind": "string",
       "raw": "/app/assets/generated/civweave-navigation-icons/arcade-play.png",
@@ -12302,9 +12434,9 @@
       "exists": true
     },
     {
-      "id": "slot-7deddc4b007ce1",
+      "id": "slot-3cc1949b591275",
       "sourcePath": "/service-worker-shell-assets-v1.js",
-      "line": 43,
+      "line": 42,
       "column": 3,
       "kind": "string",
       "raw": "/app/assets/generated/civweave-navigation-icons/civweave-journal.png",
@@ -12313,9 +12445,9 @@
       "exists": true
     },
     {
-      "id": "slot-0aa0d0ee3b591c",
+      "id": "slot-36b7ee22fd10a8",
       "sourcePath": "/service-worker-shell-assets-v1.js",
-      "line": 44,
+      "line": 43,
       "column": 3,
       "kind": "string",
       "raw": "/app/assets/generated/civweave-navigation-icons/civweave-passport.png",
@@ -12324,9 +12456,9 @@
       "exists": true
     },
     {
-      "id": "slot-ead8308eeb9444",
+      "id": "slot-c9ac6cebe9885a",
       "sourcePath": "/service-worker-shell-assets-v1.js",
-      "line": 45,
+      "line": 44,
       "column": 3,
       "kind": "string",
       "raw": "/app/assets/generated/civweave-navigation-icons/civweave-route.png",
@@ -12335,9 +12467,9 @@
       "exists": true
     },
     {
-      "id": "slot-fa924141441807",
+      "id": "slot-efa9357bb64943",
       "sourcePath": "/service-worker-shell-assets-v1.js",
-      "line": 46,
+      "line": 45,
       "column": 3,
       "kind": "string",
       "raw": "/app/assets/generated/civweave-navigation-icons/weaveling-compass.png",
@@ -12346,20 +12478,9 @@
       "exists": true
     },
     {
-      "id": "slot-02ffa7bb5ede8d",
+      "id": "slot-446d4ea03213ae",
       "sourcePath": "/service-worker-shell-assets-v1.js",
-      "line": 47,
-      "column": 3,
-      "kind": "string",
-      "raw": "/app/assets/generated/fellowfare-assets-2/favorites-pinboard.png",
-      "assetPath": "/app/assets/generated/fellowfare-assets-2/favorites-pinboard.png",
-      "context": "'/app/assets/generated/fellowfare-assets-2/favorites-pinboard.png',",
-      "exists": true
-    },
-    {
-      "id": "slot-b3dcd11b12ff50",
-      "sourcePath": "/service-worker-shell-assets-v1.js",
-      "line": 48,
+      "line": 46,
       "column": 3,
       "kind": "string",
       "raw": "/app/assets/generated/fellowfare-assets/button-brass.png",
@@ -12368,9 +12489,9 @@
       "exists": true
     },
     {
-      "id": "slot-cb3a41bec1bfb5",
+      "id": "slot-0bad239bb80f44",
       "sourcePath": "/service-worker-shell-assets-v1.js",
-      "line": 49,
+      "line": 47,
       "column": 3,
       "kind": "string",
       "raw": "/app/assets/guild-symbol.png",
@@ -12379,9 +12500,9 @@
       "exists": true
     },
     {
-      "id": "slot-9d83b7b374e55d",
+      "id": "slot-ef627eae7a1067",
       "sourcePath": "/service-worker-shell-assets-v1.js",
-      "line": 50,
+      "line": 48,
       "column": 3,
       "kind": "string",
       "raw": "/app/assets/map-symbol-v1.png",
@@ -12390,31 +12511,9 @@
       "exists": true
     },
     {
-      "id": "slot-f106d7857b772f",
+      "id": "slot-dc6eef5f5d58c3",
       "sourcePath": "/service-worker-shell-assets-v1.js",
-      "line": 51,
-      "column": 3,
-      "kind": "string",
-      "raw": "/app/services/living-school/visual-assets/wave2/icons/lesson-book.png",
-      "assetPath": "/app/services/living-school/visual-assets/wave2/icons/lesson-book.png",
-      "context": "'/app/services/living-school/visual-assets/wave2/icons/lesson-book.png',",
-      "exists": true
-    },
-    {
-      "id": "slot-f5069bb152998c",
-      "sourcePath": "/service-worker-shell-assets-v1.js",
-      "line": 52,
-      "column": 3,
-      "kind": "string",
-      "raw": "/app/services/living-school/visual-assets/wave2/icons/progress-tree.png",
-      "assetPath": "/app/services/living-school/visual-assets/wave2/icons/progress-tree.png",
-      "context": "'/app/services/living-school/visual-assets/wave2/icons/progress-tree.png',",
-      "exists": true
-    },
-    {
-      "id": "slot-f94d613c05efcf",
-      "sourcePath": "/service-worker-shell-assets-v1.js",
-      "line": 53,
+      "line": 49,
       "column": 3,
       "kind": "string",
       "raw": "/app/services/living-school/visual-assets/wave2/rewards/xp-acorn.png",
