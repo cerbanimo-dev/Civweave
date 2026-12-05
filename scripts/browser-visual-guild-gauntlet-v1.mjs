@@ -228,8 +228,19 @@ try{
           for(const feature of ['guild-tasks','map','settings'])assert.equal(await dock.locator('[data-cw-nav-direct="'+feature+'"]').count(),1,'missing '+feature+' utility');
           assert.equal(await p.locator('#cw-arcade-v1').count(),0,'Guild entry opened a game');
           if(intent==='manage'){
-            await p.keyboard.press('Escape');
-            await p.locator('#cw-nearby-guilds-overlay-v1').waitFor({state:'hidden'});
+            try{
+              // The Guild owner focuses its drawer on the next animation frame.
+              // Visibility alone does not mean its overlay-local Escape handler is ready.
+              await p.waitForFunction(()=>{
+                const drawer=document.getElementById('cw-nearby-guilds-overlay-v1');
+                return drawer&&!drawer.hidden&&drawer.contains(document.activeElement);
+              },null,{timeout:10000});
+              await p.keyboard.press('Escape');
+              await p.locator('#cw-nearby-guilds-overlay-v1').waitFor({state:'hidden'});
+            }catch(error){
+              await snap(p,'guild-manage-keyboard-failure-'+width).catch(()=>{});
+              throw error;
+            }
             await p.locator('#brand-home').click();
             const menu=p.locator('#cw-working-campus-home-menu-v1');
             await menu.waitFor({state:'visible'});
