@@ -29,10 +29,10 @@ test('cold browser and installed entry offer a choice; reload, previous visits a
   for(const [query,opts] of [[door,{seen:true}],[door,{navType:'reload'}],[door,{navType:'back_forward'}],[door+'&feature=quest',{}],[door+'&task=task-1',{}],[door+'#quest',{}],['',{}]])assert.equal(fixture(t,query,opts).q('dialog'),null);
 });
 
-test('the entry offers only guild launch, management and tasks, without a timer or required game',t=>{
+test('the entry offers guild launch, management, tasks and maker workflows, without a timer or required game',t=>{
   const {q,activate,contexts}=fixture(t);
   assert.equal(q('#cw-arena-title').textContent,'What are you here to do?');
-  assert.deepEqual([...q('.cw-intent-tiles').children].map(node=>node.dataset.cwIntent),['launch','manage','tasks']);
+  assert.deepEqual([...q('.cw-intent-tiles').children].map(node=>node.dataset.cwIntent),['launch','manage','tasks','make','learn','help','vote','contribute']);
   assert.equal(q('[data-arena-clock], [data-arena-guide], [data-cw-intent="play"]'),null);
   assert.deepEqual(activate,[]);assert.deepEqual(contexts,[]);
 });
@@ -97,3 +97,5 @@ test('both active campus entries load the guild workflow picker before their hom
   assert.match(css,/prefers-reduced-motion:reduce/);
   assert.doesNotMatch(css,/cw-arena-(fighter|lari|spark|clock)/);
 });
+
+ test('maker choices reuse existing cabinet features',t=>{for(const [id,system,feature] of [['make','cerbanimo','project-workbench'],['learn','living-school','continue'],['help','fellowfare','market'],['vote','anarchadia','governance'],['contribute','cerbanimo','quest']]){const {q,activate,contexts}=fixture(t);q('[data-cw-intent="'+id+'"]').click();assert.deepEqual(activate,[[system,feature]]);assert.equal(contexts[0].systems[0],system);assert.equal(new Set(contexts[0].systems).size,5);}});

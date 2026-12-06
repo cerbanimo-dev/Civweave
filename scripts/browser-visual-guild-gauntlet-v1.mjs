@@ -189,7 +189,7 @@ try{
         const picker=p.getByRole('dialog',{name:'What are you here to do?'});
         await picker.waitFor({state:'visible'});
         const tiles=picker.locator('[data-cw-intent]');
-        assert.deepEqual(await tiles.evaluateAll(nodes=>nodes.map(n=>n.dataset.cwIntent)),['launch','manage','tasks']);
+        assert.deepEqual(await tiles.evaluateAll(nodes=>nodes.map(n=>n.dataset.cwIntent)),['launch','manage','tasks','make','learn','help','vote','contribute']);
         assert.equal(await picker.locator('[data-arena-clock],[data-arena-guide],.cw-arena-opponent').count(),0,'Guild entry must not require a practice round');
         for(const tile of await tiles.all()){
           assert.equal(await tile.isVisible(),true);
@@ -223,7 +223,7 @@ try{
           assert.equal(context.kind,intent);
           assert.deepEqual(context.systems,systems);
           const dock=p.locator('#cw-themed-system-nav');
-          assert.deepEqual(await dock.locator(':scope > a[data-system]').evaluateAll(nodes=>nodes.map(n=>n.dataset.system)),systems,'guide order must follow the chosen workflow');
+          assert.deepEqual(await dock.locator(':scope > a[data-system]').evaluateAll(nodes=>nodes.map(n=>n.dataset.system)),[...new Set([...systems,'civweave','cerbanimo','living-school','fellowfare','anarchadia'])],'guide order must follow the chosen workflow');
           assert.equal(await dock.locator('[data-cw-nav-direct="arcade"],.cw-nav-tools').count(),0,'unrelated entry tools crowd the Guild workflow');
           for(const feature of ['guild-tasks','map','settings'])assert.equal(await dock.locator('[data-cw-nav-direct="'+feature+'"]').count(),1,'missing '+feature+' utility');
           assert.equal(await p.locator('#cw-arcade-v1').count(),0,'Guild entry opened a game');
@@ -244,7 +244,7 @@ try{
             await p.locator('#brand-home').click();
             const menu=p.locator('#cw-working-campus-home-menu-v1');
             await menu.waitFor({state:'visible'});
-            assert.deepEqual(await menu.locator('[data-cw-intent]').evaluateAll(nodes=>nodes.map(n=>n.dataset.cwIntent)),['launch','manage','tasks'],'Home must retain the same three workflows');
+            assert.deepEqual(await menu.locator('[data-cw-intent]').evaluateAll(nodes=>nodes.map(n=>n.dataset.cwIntent)),['launch','manage','tasks','make','learn','help','vote','contribute'],'Home must retain the same maker workflows');
           }
           await p.reload({waitUntil:'domcontentloaded'});
           assert.equal(await p.locator('.cw-intent-arena[open]').count(),0,'returning to a selected workflow must not force first-run selection');
@@ -275,7 +275,7 @@ try{
         const context=globalThis.CivweaveFamilyNavigationV178?.getTaskContext?.();
         return context?.task===id&&JSON.stringify(context.systems)===JSON.stringify(['cerbanimo','civweave']);
       },chosen.id);
-      assert.deepEqual(await p.locator('#cw-themed-system-nav > a[data-system]').evaluateAll(nodes=>nodes.map(n=>n.dataset.system)),['cerbanimo','civweave'],'selected task must reorder the actual app tools');
+      assert.deepEqual(await p.locator('#cw-themed-system-nav > a[data-system]').evaluateAll(nodes=>nodes.map(n=>n.dataset.system)),['cerbanimo','civweave','living-school','fellowfare','anarchadia'],'selected task must reorder the actual app tools');
       assert.deepEqual(fixture.writes,[],'selecting a task must not report progress automatically');
       assert.ok(await selected.evaluate(node=>node.ownerDocument.documentElement.scrollWidth<=node.ownerDocument.defaultView.innerWidth+1),'selected task overflows the phone');
       await snap(p,'selected-task-'+width);
@@ -301,7 +301,7 @@ try{
       await selected.locator('[data-quest-action="clear-task"]').click();
       await p.waitForURL(url=>!url.searchParams.has('task'));
       await selected.waitFor({state:'hidden'});
-      assert.deepEqual(await p.locator('#cw-themed-system-nav > a[data-system]').evaluateAll(nodes=>nodes.map(n=>n.dataset.system)),['civweave','cerbanimo'],'All tasks must restore the board tool order');
+      assert.deepEqual(await p.locator('#cw-themed-system-nav > a[data-system]').evaluateAll(nodes=>nodes.map(n=>n.dataset.system)),['civweave','cerbanimo','living-school','fellowfare','anarchadia'],'All tasks must restore the board tool order');
       await p.reload({waitUntil:'domcontentloaded'});
       await tracker.locator('[data-guild-tasks]').waitFor({state:'visible'});
       assert.equal(await tracker.locator('[data-selected-guild-task]').count(),0,'All tasks reopened the previous selection after reload');
@@ -348,7 +348,7 @@ try{
     await picker.waitFor({state:'hidden'});
     await p.locator('#cw-themed-system-nav .cw-themed-system-link').first().waitFor({state:'visible'});
     const dock=p.locator('#cw-themed-system-nav');
-    assert.deepEqual(await dock.locator('.cw-themed-system-link').evaluateAll(nodes=>nodes.map(n=>n.dataset.system)),['civweave','cerbanimo'],'the default dock should expose Guild management and Tasks');
+    assert.deepEqual(await dock.locator('.cw-themed-system-link').evaluateAll(nodes=>nodes.map(n=>n.dataset.system)),['civweave','cerbanimo','living-school','fellowfare','anarchadia'],'the default dock should expose all five maker systems');
     assert.equal(await dock.locator('[data-cw-nav-direct=arcade],.cw-nav-tools').count(),0,'default Guild dock includes unrelated features');
     assert.equal(await dock.locator('.cw-themed-system-link[aria-current="page"]').count(),1,'the active guide needs one current marker');
     assert.ok((await dock.boundingBox()).height<=122,'the phone dock uses too much of the canvas');

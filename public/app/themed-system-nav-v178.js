@@ -87,8 +87,8 @@ const QUICK=Object.freeze({
 // Navigation stores only bounded references. The capability owners retain all
 // task content, membership, dependency proof and completion authority.
 const TASK_CONTEXT_KEY='civweave.navigation-task.v1';
-const DEFAULT_SYSTEMS=Object.freeze(['civweave','cerbanimo']);
-const TASK_KINDS=new Set(['launch','manage','tasks','quest','guild-task']);
+const DEFAULT_SYSTEMS=Object.freeze(['civweave','cerbanimo','living-school','fellowfare','anarchadia']);
+const TASK_KINDS=new Set(['launch','manage','tasks','quest','guild-task','make','learn','help','vote','contribute']);
 const reference=value=>typeof value==='string'&&/^[A-Za-z0-9][A-Za-z0-9._:-]{0,179}$/.test(value)?value:'';
 const guildReference=reference;
 function normalizeTaskContext(value){
@@ -146,7 +146,7 @@ function setTaskContext(value){
   taskContext=next;try{sessionStorage.setItem(TASK_CONTEXT_KEY,JSON.stringify(next))}catch{}
   publishTaskContext();return true;
 }
-function visibleSystems(){return (getTaskContext()?.systems||DEFAULT_SYSTEMS).map(itemFor)}
+function visibleSystems(){return [...new Set([...(getTaskContext()?.systems||[]),...DEFAULT_SYSTEMS])].map(itemFor)}
 function taskOptions(system){
   const context=getTaskContext();if(!context||!context.systems.includes(system))return {};
   const options={};
