@@ -189,7 +189,7 @@ try{
         const picker=p.getByRole('dialog',{name:'What are you here to do?'});
         await picker.waitFor({state:'visible'});
         const tiles=picker.locator('[data-cw-intent]');
-        assert.deepEqual(await tiles.evaluateAll(nodes=>nodes.map(n=>n.dataset.cwIntent)),['launch','manage','tasks']);
+        assert.deepEqual(await tiles.evaluateAll(nodes=>nodes.map(n=>n.dataset.cwIntent)),['launch','manage','tasks','make','learn','help','vote','contribute']);
         assert.equal(await picker.locator('[data-arena-clock],[data-arena-guide],.cw-arena-opponent').count(),0,'Guild entry must not require a practice round');
         for(const tile of await tiles.all()){
           assert.equal(await tile.isVisible(),true);
@@ -244,7 +244,7 @@ try{
             await p.locator('#brand-home').click();
             const menu=p.locator('#cw-working-campus-home-menu-v1');
             await menu.waitFor({state:'visible'});
-            assert.deepEqual(await menu.locator('[data-cw-intent]').evaluateAll(nodes=>nodes.map(n=>n.dataset.cwIntent)),['launch','manage','tasks'],'Home must retain the same three workflows');
+            assert.deepEqual(await menu.locator('[data-cw-intent]').evaluateAll(nodes=>nodes.map(n=>n.dataset.cwIntent)),['launch','manage','tasks','make','learn','help','vote','contribute'],'Home must retain the same maker workflows');
           }
           await p.reload({waitUntil:'domcontentloaded'});
           assert.equal(await p.locator('.cw-intent-arena[open]').count(),0,'returning to a selected workflow must not force first-run selection');
