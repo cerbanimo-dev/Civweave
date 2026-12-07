@@ -1,0 +1,24 @@
+name: Native ONNX compatibility
+on:
+  pull_request:
+    branches: [staging, main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  native-inference:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci
+      - run: npm ls onnxruntime-node tar --all
+      - run: node scripts/verify-native-onnx-compatibility-v1.mjs
+      - run: npm audit --omit=dev --audit-level=high
