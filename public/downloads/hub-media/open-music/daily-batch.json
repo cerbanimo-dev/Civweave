@@ -1,7 +1,7 @@
 {
   "schema": "civweave.open-music-daily-batch.v1",
-  "built_at": "2026-11-30T17:28:03Z",
-  "candidate_count": 239,
+  "built_at": "2026-12-07T17:34:07Z",
+  "candidate_count": 238,
   "candidates": [
     {
       "candidate_id": "openmusic:71590564d3c8eb7b51ee0be3",
@@ -2543,72 +2543,6 @@
       ]
     },
     {
-      "candidate_id": "openmusic:95f1678a04736c8611a1f838",
-      "playlist_id": "civweave",
-      "title": "Connections",
-      "artist": "Gabriel Shellington",
-      "album": "",
-      "provider": "ccmixter",
-      "provider_id": "71497",
-      "source_url": "https://ccmixter.org/files/gabriel_shelligton/71497",
-      "matched_query": "community-playlist:11087",
-      "license": {
-        "spdx": "CC-BY",
-        "label": "Attribution (3.0)",
-        "url": "http://creativecommons.org/licenses/by/3.0/",
-        "evidence": "ccMixter Query API lic=by; license=Attribution (3.0); url=http://creativecommons.org/licenses/by/3.0/",
-        "commercial_use": true,
-        "redistribution": true,
-        "derivatives": true,
-        "share_alike": false
-      },
-      "files": [
-        {
-          "url": "https://ccmixter.org/content/gabriel_shelligton/gabriel_shelligton_-_Connections_1.mp3",
-          "mime": "",
-          "bytes": 8710312,
-          "role": "source-download"
-        },
-        {
-          "url": "https://ccmixter.org/content/gabriel_shelligton/gabriel_shelligton_-_Connections_1.flac",
-          "mime": "",
-          "bytes": 18324661,
-          "role": "source-download"
-        }
-      ],
-      "attribution": {
-        "creator": "Gabriel Shellington",
-        "source_title": "Connections",
-        "source_url": "https://ccmixter.org/files/gabriel_shelligton/71497",
-        "license": "Attribution (3.0)",
-        "license_url": "http://creativecommons.org/licenses/by/3.0/"
-      },
-      "quality_score": 70,
-      "governance_state": "anarchadia-nomination-candidate",
-      "spotify_required": false,
-      "rights_gate": "passed-explicit-redistribution",
-      "vocal_verified": true,
-      "vocal_evidence": "ccMixter source metadata contains an affirmative vocal/voice/lyric marker; audio and lyrics have not been manually audited",
-      "instrumental_only": false,
-      "teeth_score": 0,
-      "themes": [
-        "creative commons",
-        "collaborative music",
-        "sharing",
-        "genre:community-playlist:11087"
-      ],
-      "explicit": null,
-      "curation": "community-playlist-unreviewed",
-      "playlist_matches": [
-        {
-          "playlist_id": "civweave",
-          "matched_query": "community-playlist:11087"
-        }
-      ],
-      "carried_forward": true,
-      "last_verified_at": "2026-11-23T16:42:36Z"
-    },
-    {
       "candidate_id": "openmusic:e37793d5f3dbc8c4ff61220c",
       "playlist_id": "civweave",
       "title": "Free Hearts",
@@ -3549,6 +3483,72 @@
         {
           "playlist_id": "fellowfare",
           "matched_query": "community-playlist:43545"
+        }
+      ]
+    },
+    {
+      "candidate_id": "openmusic:4d26528f76438920cdc55d62",
+      "playlist_id": "civweave",
+      "title": "Orc March",
+      "artist": "basematic",
+      "album": "",
+      "provider": "ccmixter",
+      "provider_id": "33579",
+      "source_url": "https://ccmixter.org/files/basematic/33579",
+      "matched_query": "community-playlist:11087",
+      "license": {
+        "spdx": "CC-BY",
+        "label": "Attribution (3.0)",
+        "url": "http://creativecommons.org/licenses/by/3.0/",
+        "evidence": "ccMixter Query API lic=by; license=Attribution (3.0); url=http://creativecommons.org/licenses/by/3.0/",
+        "commercial_use": true,
+        "redistribution": true,
+        "derivatives": true,
+        "share_alike": false
+      },
+      "files": [
+        {
+          "url": "https://ccmixter.org/content/basematic/basematic_-_Orc_March.mp3",
+          "mime": "",
+          "bytes": 4755166,
+          "role": "source-download"
+        }
+      ],
+      "attribution": {
+        "creator": "basematic",
+        "source_title": "Orc March",
+        "source_url": "https://ccmixter.org/files/basematic/33579",
+        "license": "Attribution (3.0)",
+        "license_url": "http://creativecommons.org/licenses/by/3.0/"
+      },
+      "quality_score": 70,
+      "governance_state": "anarchadia-nomination-candidate",
+      "spotify_required": false,
+      "rights_gate": "passed-explicit-redistribution",
+      "vocal_verified": true,
+      "vocal_evidence": "ccMixter source metadata contains an affirmative vocal/voice/lyric marker; audio and lyrics have not been manually audited",
+      "instrumental_only": false,
+      "teeth_score": 0,
+      "themes": [
+        "creative commons",
+        "collaborative music",
+        "sharing",
+        "genre:community-playlist:11087"
+      ],
+      "explicit": null,
+      "curation": "community-playlist-unreviewed",
+      "playlist_matches": [
+        {
+          "playlist_id": "civweave",
+          "matched_query": "community-playlist:11087"
+        },
+        {
+          "playlist_id": "fellowfare",
+          "matched_query": "community-playlist:43545"
+        },
+        {
+          "playlist_id": "cerbanimo",
+          "matched_query": "community-playlist:10742"
         }
       ]
     },
@@ -6058,74 +6058,6 @@
         {
           "playlist_id": "fellowfare",
           "matched_query": "source-page:40534"
-        }
-      ]
-    },
-    {
-      "candidate_id": "openmusic:224ba80ccbc0ff64b8000910",
-      "playlist_id": "civweave",
-      "title": "Unfed",
-      "artist": "Stefan Kartenberg",
-      "album": "",
-      "provider": "ccmixter",
-      "provider_id": "71523",
-      "source_url": "https://ccmixter.org/files/JeffSpeed68/71523",
-      "matched_query": "community-playlist:9158",
-      "license": {
-        "spdx": "CC-BY",
-        "label": "Attribution (4.0)",
-        "url": "https://creativecommons.org/licenses/by/4.0/",
-        "evidence": "ccMixter Query API lic=by; license=Attribution (4.0); url=https://creativecommons.org/licenses/by/4.0/",
-        "commercial_use": true,
-        "redistribution": true,
-        "derivatives": true,
-        "share_alike": false
-      },
-      "files": [
-        {
-          "url": "https://ccmixter.org/content/JeffSpeed68/JeffSpeed68_-_Unfed.mp3",
-          "mime": "",
-          "bytes": 2733120,
-          "role": "source-download"
-        },
-        {
-          "url": "https://ccmixter.org/content/JeffSpeed68/JeffSpeed68_-_Unfed.flac",
-          "mime": "",
-          "bytes": 37911424,
-          "role": "source-download"
-        }
-      ],
-      "attribution": {
-        "creator": "Stefan Kartenberg",
-        "source_title": "Unfed",
-        "source_url": "https://ccmixter.org/files/JeffSpeed68/71523",
-        "license": "Attribution (4.0)",
-        "license_url": "https://creativecommons.org/licenses/by/4.0/"
-      },
-      "quality_score": 70,
-      "governance_state": "anarchadia-nomination-candidate",
-      "spotify_required": false,
-      "rights_gate": "passed-explicit-redistribution",
-      "vocal_verified": true,
-      "vocal_evidence": "ccMixter source metadata contains an affirmative vocal/voice/lyric marker; audio and lyrics have not been manually audited",
-      "instrumental_only": false,
-      "teeth_score": 0,
-      "themes": [
-        "creative commons",
-        "collaborative music",
-        "sharing",
-        "genre:community-playlist:11087"
-      ],
-      "explicit": null,
-      "curation": "community-playlist-unreviewed",
-      "playlist_matches": [
-        {
-          "playlist_id": "civweave",
-          "matched_query": "community-playlist:11087"
-        },
-        {
-          "playlist_id": "living-school",
-          "matched_query": "community-playlist:9158"
         }
       ]
     },

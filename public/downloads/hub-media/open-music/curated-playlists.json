@@ -1,6 +1,6 @@
 {
   "schema": "civweave.open-music-curated-playlists.v1",
-  "built_at": "2026-11-30T17:28:03Z",
+  "built_at": "2026-12-07T17:34:07Z",
   "vocal_required": true,
   "instrumental_only_rejected": true,
   "playlists": [
@@ -1593,56 +1593,6 @@
           "curation": "vocal-pool-unreviewed"
         },
         {
-          "candidate_id": "openmusic:95f1678a04736c8611a1f838",
-          "title": "Connections",
-          "artist": "Gabriel Shellington",
-          "provider": "ccmixter",
-          "provider_id": "71497",
-          "source_url": "https://ccmixter.org/files/gabriel_shelligton/71497",
-          "license": {
-            "spdx": "CC-BY",
-            "label": "Attribution (3.0)",
-            "url": "http://creativecommons.org/licenses/by/3.0/",
-            "evidence": "ccMixter Query API lic=by; license=Attribution (3.0); url=http://creativecommons.org/licenses/by/3.0/",
-            "commercial_use": true,
-            "redistribution": true,
-            "derivatives": true,
-            "share_alike": false
-          },
-          "files": [
-            {
-              "url": "https://ccmixter.org/content/gabriel_shelligton/gabriel_shelligton_-_Connections_1.mp3",
-              "mime": "",
-              "bytes": 8710312,
-              "role": "source-download"
-            },
-            {
-              "url": "https://ccmixter.org/content/gabriel_shelligton/gabriel_shelligton_-_Connections_1.flac",
-              "mime": "",
-              "bytes": 18324661,
-              "role": "source-download"
-            }
-          ],
-          "attribution": {
-            "creator": "Gabriel Shellington",
-            "source_title": "Connections",
-            "source_url": "https://ccmixter.org/files/gabriel_shelligton/71497",
-            "license": "Attribution (3.0)",
-            "license_url": "http://creativecommons.org/licenses/by/3.0/"
-          },
-          "vocal_verified": true,
-          "instrumental_only": false,
-          "teeth_score": 0,
-          "themes": [
-            "creative commons",
-            "collaborative music",
-            "sharing",
-            "genre:community-playlist:11087"
-          ],
-          "explicit": null,
-          "curation": "community-playlist-unreviewed"
-        },
-        {
           "candidate_id": "openmusic:e37793d5f3dbc8c4ff61220c",
           "title": "Free Hearts",
           "artist": "Mana Junkie",
@@ -2251,6 +2201,50 @@
           "curation": "community-playlist-unreviewed"
         },
         {
+          "candidate_id": "openmusic:4d26528f76438920cdc55d62",
+          "title": "Orc March",
+          "artist": "basematic",
+          "provider": "ccmixter",
+          "provider_id": "33579",
+          "source_url": "https://ccmixter.org/files/basematic/33579",
+          "license": {
+            "spdx": "CC-BY",
+            "label": "Attribution (3.0)",
+            "url": "http://creativecommons.org/licenses/by/3.0/",
+            "evidence": "ccMixter Query API lic=by; license=Attribution (3.0); url=http://creativecommons.org/licenses/by/3.0/",
+            "commercial_use": true,
+            "redistribution": true,
+            "derivatives": true,
+            "share_alike": false
+          },
+          "files": [
+            {
+              "url": "https://ccmixter.org/content/basematic/basematic_-_Orc_March.mp3",
+              "mime": "",
+              "bytes": 4755166,
+              "role": "source-download"
+            }
+          ],
+          "attribution": {
+            "creator": "basematic",
+            "source_title": "Orc March",
+            "source_url": "https://ccmixter.org/files/basematic/33579",
+            "license": "Attribution (3.0)",
+            "license_url": "http://creativecommons.org/licenses/by/3.0/"
+          },
+          "vocal_verified": true,
+          "instrumental_only": false,
+          "teeth_score": 0,
+          "themes": [
+            "creative commons",
+            "collaborative music",
+            "sharing",
+            "genre:community-playlist:11087"
+          ],
+          "explicit": null,
+          "curation": "community-playlist-unreviewed"
+        },
+        {
           "candidate_id": "openmusic:a867d261c1261699a060058d",
           "title": "Norleans Lovas",
           "artist": "Jeris",
@@ -2290,56 +2284,6 @@
             "collaborative music",
             "sharing",
             "share",
-            "genre:community-playlist:11087"
-          ],
-          "explicit": null,
-          "curation": "community-playlist-unreviewed"
-        },
-        {
-          "candidate_id": "openmusic:224ba80ccbc0ff64b8000910",
-          "title": "Unfed",
-          "artist": "Stefan Kartenberg",
-          "provider": "ccmixter",
-          "provider_id": "71523",
-          "source_url": "https://ccmixter.org/files/JeffSpeed68/71523",
-          "license": {
-            "spdx": "CC-BY",
-            "label": "Attribution (4.0)",
-            "url": "https://creativecommons.org/licenses/by/4.0/",
-            "evidence": "ccMixter Query API lic=by; license=Attribution (4.0); url=https://creativecommons.org/licenses/by/4.0/",
-            "commercial_use": true,
-            "redistribution": true,
-            "derivatives": true,
-            "share_alike": false
-          },
-          "files": [
-            {
-              "url": "https://ccmixter.org/content/JeffSpeed68/JeffSpeed68_-_Unfed.mp3",
-              "mime": "",
-              "bytes": 2733120,
-              "role": "source-download"
-            },
-            {
-              "url": "https://ccmixter.org/content/JeffSpeed68/JeffSpeed68_-_Unfed.flac",
-              "mime": "",
-              "bytes": 37911424,
-              "role": "source-download"
-            }
-          ],
-          "attribution": {
-            "creator": "Stefan Kartenberg",
-            "source_title": "Unfed",
-            "source_url": "https://ccmixter.org/files/JeffSpeed68/71523",
-            "license": "Attribution (4.0)",
-            "license_url": "https://creativecommons.org/licenses/by/4.0/"
-          },
-          "vocal_verified": true,
-          "instrumental_only": false,
-          "teeth_score": 0,
-          "themes": [
-            "creative commons",
-            "collaborative music",
-            "sharing",
             "genre:community-playlist:11087"
           ],
           "explicit": null,

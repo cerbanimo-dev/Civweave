@@ -1,12 +1,12 @@
 {
   "schema": "civweave.open-music-harvest-summary.v1",
-  "built_at": "2026-11-30T17:28:03Z",
-  "records": 179,
+  "built_at": "2026-12-07T17:34:07Z",
+  "records": 177,
   "target_unique_tracks": 250,
   "target_reached": false,
-  "daily_candidates": 239,
+  "daily_candidates": 238,
   "providers": {
-    "ccmixter": 179
+    "ccmixter": 177
   },
   "failures": 23
 }
