@@ -88,7 +88,8 @@
     "test:guild-workflows": "node --test scripts/test-intent-arena-v1.mjs scripts/test-task-route-resume-v1.mjs scripts/test-task-lane-organizer-v1.mjs scripts/test-quest-pathway-map-v1.mjs scripts/test-quest-pathway-pipeline-v1.mjs"
   },
   "overrides": {
-    "sharp": "0.35.5"
+    "sharp": "0.35.5",
+    "tar": "8.1.5"
   },
   "devDependencies": {
     "fake-indexeddb": "6.0.0",
