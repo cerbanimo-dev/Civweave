@@ -127,13 +127,29 @@
   ];
   let supportPromise=null;
   const scriptPath=src=>new URL(src,location.href).pathname;
+  const supportOwners=new Map([
+    ['minilm-response-router-v347.js','CivweaveResponseRouterV347'],
+    ['family-ai-loader-v105.js','CivweaveFamilyAILoaderV105'],
+    ['gemini-task-tier-router-v213.js','CivweaveGeminiTaskTierRouterV213'],
+    ['living-school-route-lock-v1.js','CivweaveLivingSchoolRouteLockV1'],
+    ['living-school-grounded-design-v337.js','CivweaveLivingSchoolGroundedDesignV337'],
+    ['living-school-grounded-compiler-v336.js','CivweaveLivingSchoolGroundedCompilerV336'],
+    ['living-school-assessment-curator-v337.js','CivweaveLivingSchoolAssessmentCuratorV337'],
+    ['living-school-runtime-route-v2.js','CivweaveLivingSchoolRuntimeRouteV2'],
+    ['living-school-generation-budget-v3.js','CivweaveLivingSchoolGenerationBudgetV3'],
+    ['living-school-active-run-ui-v2.js','CivweaveLivingSchoolActiveRunUIV2'],
+    ['living-school-generation-report-ui-v1.js','CivweaveLivingSchoolGenerationReportUIV1'],
+    ['living-school-pack-offer-authority-v1.js','CivweaveLivingSchoolPackOfferAuthorityV1']
+  ].map(([file,owner])=>['/app/'+file,owner]));
   const supportLoads=new Map();
   const loadSupportScript=src=>{
     const path=scriptPath(src);
     if(supportLoads.has(path))return supportLoads.get(path);
+    const owner=supportOwners.get(path),ready=()=>Boolean(owner&&globalThis[owner]);
+    if(ready())return Promise.resolve(true);
     const existing=[...document.scripts].find(node=>{try{return scriptPath(node.src)===path}catch{return false}});
     // Only a successful load of our own support element is a verified ready state.
-    if(existing?.dataset.livingSchoolSupportState==='ready')return Promise.resolve(true);
+    if(existing?.dataset.livingSchoolSupportState==='ready'&&ready())return Promise.resolve(true);
     if(existing?.dataset.livingSchoolSupport==='true')existing.remove();
     // Other script owners (including the shell) may have a pending or stale tag.
     // Do not remove their tags; the runtime's idempotent initializer owns readiness.
@@ -145,7 +161,7 @@
         if(error){script.dataset.livingSchoolSupportState='failed';script.remove();reject(error);}
         else{script.dataset.livingSchoolSupportState='ready';resolve(true);}
       };
-      script.onload=()=>finish(null);
+      script.onload=()=>finish(ready()?null:new Error(`Living School support script did not initialize: ${path}`));
       script.onerror=()=>finish(new Error(`Living School support script could not load: ${path}`));
       timeout=setTimeout(()=>finish(new Error(`Living School support script timed out: ${path}`)),15000);
       try{document.head.append(script)}catch(error){finish(error)}
