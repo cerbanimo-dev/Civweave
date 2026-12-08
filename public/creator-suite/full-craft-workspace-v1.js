@@ -73,7 +73,7 @@ addEventListener('message',e=>{
       if(link!==current||session.id!==command.projectId)return;
       if(d.ok!==true){status(String(d.message||'Command failed'),true);return}
       const next=await prov.recordEvent(session,{type:'craft.command',actor:{kind:'civweave-ai',id:'creator-craft-agent',provider:command.provider,model:command.model,requestId:command.id},payload:{editor:app.id,command:command.command,projectRevision:command.revision}});
-      await store.commitMediaChange({session:next,project});session=next;current.dirty=true;status('AI command applied. Save or enable autosave in the editor to capture the resulting bytes.');
+      await store.commitMediaChange({session:next,project,expectedHeadHash:session.headHash,expectedRevision:project.revision});session=next;current.dirty=true;status('AI command applied. Save or enable autosave in the editor to capture the resulting bytes.');
     }finally{commandPending=null;syncControls()}});
   }
 });
@@ -109,7 +109,7 @@ async function importFile(file,{checkpointId=''}={}){
   const item={id:crypto.randomUUID(),name:clean(file.name,240)||'Craft file',blob:file,digest,revision:project.revision+1,checkpointId};
   const next=await prov.recordEvent(session,{type:checkpointId?'craft.checkpoint':'media.import',actor:{kind:'external',id:checkpointId?'craft-host-save':'craft-file-handoff'},payload:{fileId:item.id,editor:app.id,contentDigest:digest,size:file.size,revision:item.revision}});
   const draft={...project,revision:item.revision,files:[...project.files,item]};
-  await store.commitMediaChange({session:next,project:draft});session=next;project=draft;render();status('Saved revision '+draft.revision+'. Original files preserved.');
+  await store.commitMediaChange({session:next,project:draft,expectedHeadHash:session.headHash,expectedRevision:project.revision});session=next;project=draft;render();status('Saved revision '+draft.revision+'. Original files preserved.');
 }
 async function open(next){
   if(next.mediaType!=='craft')return;
