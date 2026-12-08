@@ -35,9 +35,9 @@ function report(error){
   nameStatus(error?.message||String(error),true);
   dispatchEvent(new CustomEvent('creator-suite:document-name-error',{detail:{message:error?.message||String(error)}}));
 }
-function newSession(){
+function newSession({learning=false}={}){
   clearTimeout(saveTimer);epoch++;
-  session=provenance().createSession({mediaType:'text',artifactType:'document',sourceSystem:'creator-suite'});
+  session=provenance().createSession({mediaType:'text',artifactType:learning?'learning-document':'document',sourceSystem:'creator-suite'});
   doc=builder().fresh(session.id);
   lastText='';if(editor()){editor().textContent='';editor().setAttribute('contenteditable','true')}
   const initial=session,initialDoc=doc;
@@ -164,7 +164,7 @@ function init({create=true}={}){
       await store().putSession(next);changed(expected);session=next;notify();
     }).catch(report);
   });
-  document.querySelector('[data-new-session="text"]')?.addEventListener('click',()=>flush().then(newSession).catch(report));
+  document.querySelector('[data-new-session="text"]')?.addEventListener('click',()=>flush().then(()=>newSession({learning:new URLSearchParams(location.search).get('mode')==='learning'})).catch(report));
   document.getElementById('cs-save-document-name')?.addEventListener('click',()=>renameDocument(document.getElementById('cs-document-name')?.value).catch(report));
   document.getElementById('cs-document-name')?.addEventListener('keydown',event=>{
     if(event.key==='Enter'){event.preventDefault();renameDocument(event.currentTarget.value).catch(report);}
