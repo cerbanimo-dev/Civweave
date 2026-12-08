@@ -18,7 +18,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: npm ci
+      # This matrix validates CPU inference; CUDA is a separate hardware contract.
+      - run: npm ci --onnxruntime-node-install-cuda=skip
       - run: npm ls onnxruntime-node tar --all
       - run: node scripts/verify-native-onnx-compatibility-v1.mjs
       - run: npm audit --omit=dev --audit-level=high
