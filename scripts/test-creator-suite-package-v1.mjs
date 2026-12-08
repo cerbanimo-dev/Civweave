@@ -43,7 +43,7 @@ for(const asset of [...storyAssets,...creator.sharedDependencies.filter(x=>x.inc
   assert.ok(storyCache.includes(asset),'Story Path offline asset not cached: '+asset);
   assert.ok(creator.assets.includes(asset)||creator.sharedDependencies.includes(asset),'Story Path offline asset not packaged: '+asset);
 }
-assert.match(serviceWorker,/creator-suite-v18-learning-author/);
+assert.match(serviceWorker,/creator-suite-v19-forge-fields/);
 assert.match(serviceWorker,/url\.pathname===['"]\/creator-suite\/story['"]/);
 
 console.log('Creator Suite package isolation contract passed');
