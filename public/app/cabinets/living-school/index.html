@@ -127,13 +127,31 @@
   ];
   let supportPromise=null;
   const scriptPath=src=>new URL(src,location.href).pathname;
-  const loadSupportScript=src=>new Promise((resolve,reject)=>{
-    const path=scriptPath(src),existing=[...document.scripts].find(node=>{try{return scriptPath(node.src)===path}catch{return false}});
-    if(existing){resolve(true);return}
-    const script=document.createElement('script');script.src=src;script.async=false;script.dataset.livingSchoolSupport='true';
-    script.onload=()=>resolve(true);script.onerror=()=>reject(new Error(`Living School support script could not load: ${path}`));
-    document.head.append(script);
-  });
+  const supportLoads=new Map();
+  const loadSupportScript=src=>{
+    const path=scriptPath(src);
+    if(supportLoads.has(path))return supportLoads.get(path);
+    const existing=[...document.scripts].find(node=>{try{return scriptPath(node.src)===path}catch{return false}});
+    // Only a successful load of our own support element is a verified ready state.
+    if(existing?.dataset.livingSchoolSupportState==='ready')return Promise.resolve(true);
+    if(existing?.dataset.livingSchoolSupport==='true')existing.remove();
+    // Other script owners (including the shell) may have a pending or stale tag.
+    // Do not remove their tags; the runtime's idempotent initializer owns readiness.
+    const script=document.createElement('script');script.src=src;script.async=false;
+    script.dataset.livingSchoolSupport='true';script.dataset.livingSchoolSupportState='loading';
+    const loading=new Promise((resolve,reject)=>{
+      let timeout;
+      const finish=(error)=>{clearTimeout(timeout);script.onload=null;script.onerror=null;
+        if(error){script.dataset.livingSchoolSupportState='failed';script.remove();reject(error);}
+        else{script.dataset.livingSchoolSupportState='ready';resolve(true);}
+      };
+      script.onload=()=>finish(null);
+      script.onerror=()=>finish(new Error(`Living School support script could not load: ${path}`));
+      timeout=setTimeout(()=>finish(new Error(`Living School support script timed out: ${path}`)),15000);
+      try{document.head.append(script)}catch(error){finish(error)}
+    }).catch(error=>{supportLoads.delete(path);throw error});
+    supportLoads.set(path,loading);return loading;
+  };
   const ensureSupportRuntime=()=>{
     if(supportPromise)return supportPromise;
     document.documentElement.dataset.livingSchoolSupportRuntime='loading';
