@@ -57,6 +57,27 @@ try{
     page.setDefaultTimeout(6000);page.on("pageerror",error=>console.error("fixture page error:",error.message));
     await page.goto(origin+'/fixture');
     const guide='#cw-persistent-guide-chat-v215',human='#cw-human-chat-standalone-surface-v2';
+    const floatingCreator=page.locator('#cw-guide-creator-dock [data-creator-launch]');
+    const floatingTray=page.locator('#cw-guide-creator-dock [data-creator-tray]');
+    await floatingCreator.waitFor();
+    const floatBox=await floatingCreator.boundingBox(),bubbleBox=await page.locator('#cwp215-launcher').boundingBox();
+    assert.ok(floatBox.y+floatBox.height<=bubbleBox.y,'creative launcher belongs above the closed chat bubble');
+    await floatingCreator.click();await floatingTray.waitFor();
+    assert.equal(await page.locator(guide).isVisible(),false,'creating content must not require chat');
+    const [learningPage]=await Promise.all([context.waitForEvent('page'),floatingTray.getByRole('link',{name:'▣ Learning content',exact:true}).click()]);
+    await learningPage.locator('#cs-learning-author[open]').waitFor();
+    await learningPage.waitForFunction(()=>Boolean(window.CivweaveCreatorSuiteV1?.getSession()?.id));
+    await learningPage.locator('#cs-learning-topic').fill('Fractions fixture');
+    await learningPage.locator('#cs-learning-manual').click();
+    await learningPage.waitForFunction(()=>window.CivweaveCreatorTextV1?.getDocument()?.blocks?.some(block=>block.text==='Learning objectives'));
+    assert.equal(await learningPage.locator('#cs-learning-section option').count(),8);
+    const authored=await learningPage.evaluate(()=>window.CivweaveCreatorTextV1.getSession());
+    assert.equal(authored.title,'Fractions fixture');
+    assert.ok(authored.events.every(event=>event.actor.kind==='human'),'manual lesson must not be attributed to AI');
+    // Keep the existing one-document-count test isolated from this fixture.
+    await learningPage.evaluate(async id=>{await window.CivweaveCreatorStoreV1.deleteSession(id);await window.CivweaveCreatorStoreV1.deleteArtifact('document:'+id);await window.CivweaveCreatorStoreV1.deleteArtifact('journal:'+id)},authored.id);
+    await learningPage.close();
+    assert.equal(outbound.length,0,'manual learning creation must not request Guild AI');
     await page.locator('#cwp215-launcher').click();
     await page.locator(guide+' [data-cw295-manager-toggle]').waitFor();
     await page.getByText('Hi, I’m Weaveling',{exact:true}).waitFor();
