@@ -12,7 +12,7 @@ try{
   }
 }catch{}
 
-const VERSION='1.0.204-chat-reading-position';
+const VERSION='1.0.205-chat-creator-launcher';
 const ROOT_ID='cw-persistent-guide-chat-v215';
 const LAUNCHER_ID='cwp215-launcher';
 const STYLE_ID='cw-guide-chat-surface-v350-style';
@@ -150,7 +150,16 @@ function cancelHandoff(){
   if(tray){tray.hidden=true;tray.replaceChildren()}
   root?.querySelector('[data-handoff]')?.setAttribute('aria-expanded','false');
 }
+function setCreatorTray(open=false,{focus=true}={}){
+  const tray=root?.querySelector('[data-creator-tray]'),toggle=root?.querySelector('[data-creator-launch]');
+  if(!tray||!toggle)return false;
+  if(open)cancelHandoff();
+  tray.hidden=!open;toggle.setAttribute('aria-expanded',String(open));
+  if(focus)(open?tray.querySelector('a'):toggle)?.focus?.({preventScroll:true});
+  return true;
+}
 async function openHandoff(text){
+  setCreatorTray(false,{focus:false});
   const tray=root?.querySelector('[data-handoff-tray]'),toggle=root?.querySelector('[data-handoff]');
   if(!tray)return;
   const ticket=++handoffEpoch;
@@ -496,6 +505,15 @@ body:has(#${ROOT_ID}:not([hidden])) #${LAUNCHER_ID},body:has(#${ROOT_ID}:not([hi
 #${ROOT_ID}>.cw350-context{display:flex;align-items:center;gap:7px;min-height:38px;padding:3px 10px}
 #${ROOT_ID} [data-context-note]{flex:1;min-width:0;overflow-wrap:anywhere}
 #${ROOT_ID} [data-handoff]{color:#fff;background:#ffffff11;border:1px solid #ffffff28;border-radius:11px;min-height:44px;padding:0 9px;font:800 12px/1 system-ui}
+#${ROOT_ID} [data-creator-launch]{flex:0 0 44px;display:grid;place-items:center;width:44px;min-height:44px;padding:6px;border:1px solid var(--guide-accent);border-radius:12px;background:color-mix(in srgb,var(--guide-accent) 18%,#182334);color:var(--guide-accent)}
+#${ROOT_ID} [data-creator-launch] svg{width:26px;height:26px}
+#${ROOT_ID} [data-creator-tray]{position:absolute;z-index:9;inset:auto 8px 8px;display:grid;gap:8px;padding:12px;border:1px solid var(--guide-accent);border-radius:16px;background:#101a2a;color:#fff;max-height:88%;overflow:auto;box-shadow:0 10px 32px #000a}
+#${ROOT_ID} [data-creator-tray][hidden]{display:none!important}
+#${ROOT_ID} .cw350-creator-head{display:flex;align-items:center;justify-content:space-between}
+#${ROOT_ID} .cw350-creator-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+#${ROOT_ID} [data-creator-tray] a,#${ROOT_ID} [data-creator-dismiss]{display:flex;align-items:center;min-height:44px;padding:8px 10px;border:1px solid #ffffff35;border-radius:10px;background:#ffffff13;color:#fff;text-decoration:none;font-weight:700}
+#${ROOT_ID} [data-creator-tray] a:focus-visible{outline:2px solid var(--guide-accent);outline-offset:-3px}
+#${ROOT_ID} [data-creator-tray] p,#${ROOT_ID} [data-creator-tray] small{margin:0;color:#d2dbe9;font-size:.83rem}
 #${ROOT_ID} [data-handoff] b{color:var(--guide-accent);font-size:19px;vertical-align:middle;margin-right:4px}
 #${ROOT_ID} button:focus-visible{outline:2px solid #fff;outline-offset:-3px}
 #${ROOT_ID} [data-log]:empty::before{content:none}
@@ -539,8 +557,11 @@ function switcherMarkup(){return SYSTEMS.map(system=>{const item=GUIDE[system];r
 function ensureRoot(){
   if(root?.isConnected)return root;
   root=document.getElementById(ROOT_ID)||document.createElement('section');root.id=ROOT_ID;root.dataset.buddyChat='';root.hidden=true;root.setAttribute('role','dialog');root.setAttribute('aria-modal','true');root.setAttribute('aria-label','Civweave guide chat');
-  root.innerHTML=`<header><img data-guide-avatar alt=""><div><strong data-guide-name></strong><span data-guide-role></span></div><button data-browser type="button" aria-label="Open connected web browser" title="Web">${CHAT_ICON.globe}</button><button data-close type="button" aria-label="Close chat" title="Close">${CHAT_ICON.close}</button></header><nav class="cw242-window-switcher" aria-label="Guide chats">${switcherMarkup()}</nav><div class="cw350-context" data-context><span data-context-note role="status"></span><button data-handoff type="button" aria-expanded="false" aria-controls="cw-guide-handoff"><b aria-hidden="true">@</b> People</button></div><div id="cw-guide-transcript" data-log role="log" aria-label="Chat messages" aria-live="polite" tabindex="0"></div><form data-persistent-form><textarea rows="2" maxlength="12000" aria-label="Message your helper" required></textarea><button data-voice type="button" aria-label="Start offline voice" title="Start offline voice">◉</button><button data-send type="submit">Send</button><button data-guide-latest type="button" aria-controls="cw-guide-transcript" aria-label="Jump to latest message" hidden><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v13m-5-5 5 5 5-5M5 21h14"/></svg> Latest</button></form><section id="cw-guide-handoff" data-handoff-tray aria-label="Share a draft to human chat" hidden></section>`;
+  root.innerHTML=`<header><img data-guide-avatar alt=""><div><strong data-guide-name></strong><span data-guide-role></span></div><button data-browser type="button" aria-label="Open connected web browser" title="Web">${CHAT_ICON.globe}</button><button data-close type="button" aria-label="Close chat" title="Close">${CHAT_ICON.close}</button></header><nav class="cw242-window-switcher" aria-label="Guide chats">${switcherMarkup()}</nav><div class="cw350-context" data-context><span data-context-note role="status"></span><button data-creator-launch type="button" aria-label="Create or open a project" title="Create or open a project" aria-expanded="false" aria-controls="cw-guide-creator-tray"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 2 Q19 13 30 16 Q19 19 16 30 Q13 19 2 16 Q13 13 16 2Z" fill="currentColor"/><path d="M16 10v12M10 16h12" stroke="#182334" stroke-width="2" stroke-linecap="round"/></svg></button><button data-handoff type="button" aria-expanded="false" aria-controls="cw-guide-handoff"><b aria-hidden="true">@</b> People</button></div><div id="cw-guide-transcript" data-log role="log" aria-label="Chat messages" aria-live="polite" tabindex="0"></div><form data-persistent-form><textarea rows="2" maxlength="12000" aria-label="Message your helper" required></textarea><button data-voice type="button" aria-label="Start offline voice" title="Start offline voice">◉</button><button data-send type="submit">Send</button><button data-guide-latest type="button" aria-controls="cw-guide-transcript" aria-label="Jump to latest message" hidden><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v13m-5-5 5 5 5-5M5 21h14"/></svg> Latest</button></form><section id="cw-guide-creator-tray" data-creator-tray aria-label="Creative projects" hidden><div class="cw350-creator-head"><strong>Projects</strong><button data-creator-dismiss type="button" aria-label="Close projects">×</button></div><p>New project</p><div class="cw350-creator-grid"><a href="/creator-suite/index.html?tool=text" target="_blank" rel="noopener noreferrer">✎ Document</a><a href="/creator-suite/index.html?tool=audio" target="_blank" rel="noopener noreferrer">♫ Audio</a><a href="/creator-suite/index.html?tool=video" target="_blank" rel="noopener noreferrer">▷ Video</a><a href="/creator-suite/code.html" target="_blank" rel="noopener noreferrer">⌘ Code</a><a href="/creator-suite/story.html" target="_blank" rel="noopener noreferrer">▣ Story</a></div><p>Continue working</p><a href="/creator-suite/index.html?tool=text&amp;view=projects" target="_blank" rel="noopener noreferrer">▤ Open saved documents</a><small>Opens Creator Suite separately. Chat stays here. No AI required.</small></section><section id="cw-guide-handoff" data-handoff-tray aria-label="Share a draft to human chat" hidden></section>`;
   root.querySelector('[data-close]').addEventListener('click',close);
+  root.querySelector('[data-creator-launch]').addEventListener('click',()=>setCreatorTray(root.querySelector('[data-creator-tray]').hidden));
+  root.querySelector('[data-creator-dismiss]').addEventListener('click',()=>setCreatorTray(false));
+  root.querySelector('[data-creator-tray]').addEventListener('click',event=>{if(event.target.closest?.('a[href]'))setCreatorTray(false);});
   bindReadingControls(root.querySelector('[data-log]'));
   root.querySelector('[data-handoff]').addEventListener('click',()=>{if(!root.querySelector('[data-handoff-tray]').hidden){cancelHandoff();return}void openHandoff(root.querySelector('textarea').value)});
   root.querySelector('[data-browser]').addEventListener('click',()=>{
@@ -561,7 +582,7 @@ function ensureRoot(){
   root.querySelector('.cw242-window-switcher').addEventListener('click',event=>{const button=event.target.closest?.('[data-cw242-window]');if(button)switchGuide(button.dataset.cw242Window,{open:true,focus:true})});
   root.querySelector('[data-voice]').addEventListener('click',()=>{void toggleVoice()});
   root.querySelector('[data-persistent-form]').addEventListener('submit',event=>{event.preventDefault();const input=event.currentTarget.querySelector('textarea'),text=clean(input?.value);if(!text)return;void submitText(text,activeSystem)});
-  root.addEventListener('keydown',event=>{if(event.key==='Escape'){event.preventDefault();if(!root.querySelector('[data-handoff-tray]').hidden){event.stopPropagation();cancelHandoff();root.querySelector('[data-handoff]').focus()}else close()}});
+  root.addEventListener('keydown',event=>{if(event.key==='Escape'){event.preventDefault();if(!root.querySelector('[data-creator-tray]').hidden){event.stopPropagation();setCreatorTray(false)}else if(!root.querySelector('[data-handoff-tray]').hidden){event.stopPropagation();cancelHandoff();root.querySelector('[data-handoff]').focus()}else close()}});
   if(!root.isConnected)document.body.append(root);
   syncChrome();render();return root;
 }
@@ -966,17 +987,17 @@ async function submitActive(text){
   return true;
 }
 function switchGuide(system,options={}){
-  if(!SYSTEMS.includes(system))return false;if(activeSystem!==system)cancelHandoff();activeSystem=system;
+  if(!SYSTEMS.includes(system))return false;if(activeSystem!==system){cancelHandoff();setCreatorTray(false,{focus:false})}activeSystem=system;
   const shouldOpen=options.open===true||(openState&&options.open!==false);
   if(shouldOpen){ensureRoot();openState=true;minimized=false;root.hidden=false;markSeen(system);syncChrome();render();if(options.focus)queueMicrotask(()=>root.querySelector('textarea')?.focus?.({preventScroll:true}));emitOpened()}
   else if(root){syncChrome();render()}
   saveState();emitState();return true;
 }
 function open(options={}){
-  const target=SYSTEMS.includes(options.guide)?options.guide:activeSystem;if(!openState)guideReturnFocus=document.activeElement;if(activeSystem!==target)cancelHandoff();activeSystem=target;ensureRoot();openState=true;minimized=false;root.hidden=false;
+  const target=SYSTEMS.includes(options.guide)?options.guide:activeSystem;if(!openState)guideReturnFocus=document.activeElement;if(activeSystem!==target){cancelHandoff();setCreatorTray(false,{focus:false})}activeSystem=target;ensureRoot();openState=true;minimized=false;root.hidden=false;
   if(options.prefill){const input=root.querySelector('textarea');if(input)input.value=clean(options.prefill)}markSeen(target);syncChrome();render();if(options.focus!==false)queueMicrotask(()=>root.querySelector('textarea')?.focus?.({preventScroll:true}));saveState();emitState();emitOpened();return true;
 }
-function close({restoreFocus=true}={}){if(!root)return false;cancelHandoff();markSeen(activeSystem);const log=root.querySelector('[data-log]');if(readingReady&&log?.clientHeight)setReadingPosition(readingKey,snapshotReading(log,true));readingReady=false;openState=false;minimized=false;root.hidden=true;if(restoreFocus&&guideReturnFocus?.isConnected)guideReturnFocus.focus?.({preventScroll:true});guideReturnFocus=null;saveState();emitState();return true}
+function close({restoreFocus=true}={}){if(!root)return false;cancelHandoff();setCreatorTray(false,{focus:false});markSeen(activeSystem);const log=root.querySelector('[data-log]');if(readingReady&&log?.clientHeight)setReadingPosition(readingKey,snapshotReading(log,true));readingReady=false;openState=false;minimized=false;root.hidden=true;if(restoreFocus&&guideReturnFocus?.isConnected)guideReturnFocus.focus?.({preventScroll:true});guideReturnFocus=null;saveState();emitState();return true}
 function minimize(){return close()}
 function openWindow(system,options={}){return open({guide:system,...options})}
 function closeWorkspace(){return close()}
