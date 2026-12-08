@@ -65,6 +65,8 @@ function stepPrompt(objective,toolState,maxEdits,native=false){
 }
 async function run({objective='',steps=12,tier='auto'}={}){
   if(running)throw new Error('Document agent is already running.');
+  const selectedSession=globalThis.CivweaveCreatorTextV1?.getSession?.();
+  if(!selectedSession||selectedSession.finalizedAt)throw new Error('Open or create an editable document before using AI.');
   const chosen=text(objective||node('cs-agent-objective')?.value||'',3000).trim();
   if(!chosen)throw new Error('Describe what the document should contain.');
   const {runtime,value}=config(),agent=globalThis.CivweaveCreatorTextV1,tools=globalThis.CivweaveCreatorToolsV1;
