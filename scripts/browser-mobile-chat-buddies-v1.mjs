@@ -275,6 +275,35 @@ try{
   await app.locator('#cw-persistent-guide-chat-v215').waitFor({state:'hidden'});
   await integrated.close();
   console.log('Installed-family shell: real launcher → guide tray → top-right Close');
+  const mediaContext=await browser.newContext({viewport:{width:390,height:740},isMobile:true,hasTouch:true,serviceWorkers:'block',acceptDownloads:true});
+  await mediaContext.route('**/*',route=>route.request().url().startsWith(origin+'/')?route.continue():route.abort());
+  const mediaPage=await mediaContext.newPage();mediaPage.setDefaultTimeout(15000);
+  await mediaPage.goto(origin+'/creator-suite/index.html?tool=image');
+  await mediaPage.waitForFunction(()=>!!CivweaveCreatorImageV1.getSession());
+  await mediaPage.locator('#cs-image-blank').click();
+  await mediaPage.waitForFunction(()=>CivweaveCreatorImageV1.getClips().length===1);
+  const imageId=await mediaPage.evaluate(()=>CivweaveCreatorImageV1.getSession().id);
+  await mediaPage.locator('#cs-image-rotation').fill('90');
+  await mediaPage.locator('#cs-image-apply').click();
+  await mediaPage.waitForFunction(()=>CivweaveCreatorImageV1.getClips()[0].rotation===90);
+  const [imageDownload]=await Promise.all([mediaPage.waitForEvent('download'),mediaPage.locator('#cs-image-export').click()]);
+  const imageBytes=await readFile(await imageDownload.path());assert.equal(imageBytes.subarray(1,4).toString(),'PNG');
+  await mediaPage.goto(origin+'/creator-suite/index.html?tool=image&view=projects');
+  await mediaPage.locator('.cs-project-dialog[open] .cs-project-card').first().click();
+  await mediaPage.waitForFunction(id=>CivweaveCreatorImageV1.getSession()?.id===id,imageId);
+  assert.equal(await mediaPage.evaluate(()=>CivweaveCreatorImageV1.getClips()[0].rotation),90);
+  await mediaPage.goto(origin+'/creator-suite/index.html?tool=audio');
+  await mediaPage.waitForFunction(()=>!!CivweaveCreatorAudioV1.getSession());
+  await mediaPage.evaluate(async()=>{const samples=new Float32Array(44100).fill(.1);const blob=CivweaveMediaWorkbenchV1.wav([samples,samples],44100);await CivweaveCreatorAudioV1.importFile(new File([blob],'tone.wav',{type:'audio/wav'}));});
+  await mediaPage.locator('#cs-audio-start').fill('0.2');await mediaPage.locator('#cs-audio-end').fill('0.7');await mediaPage.locator('#cs-audio-gain').fill('0.5');
+  await mediaPage.locator('#cs-audio-apply').click();
+  await mediaPage.waitForFunction(()=>CivweaveCreatorAudioV1.getClips()[0].gain===.5);
+  const [audioDownload]=await Promise.all([mediaPage.waitForEvent('download'),mediaPage.locator('#cs-audio-export').click()]);
+  const audioBytes=await readFile(await audioDownload.path());assert.equal(audioBytes.subarray(0,4).toString(),'RIFF');assert.equal(audioBytes.subarray(8,12).toString(),'WAVE');
+  assert.ok(Math.abs(audioBytes.readUInt32LE(40)/(44100*4)-.5)<.01,'exported WAV matches trimmed duration');
+  await mediaContext.close();
+  console.log('Creator media: actual PNG and trimmed WAV downloads; persisted image reopen.');
+
   const people=await Promise.all(['iona','remi','bryn'].map(async username=>{
     const pair=await webcrypto.subtle.generateKey({name:'ECDH',namedCurve:'P-256'},true,['deriveBits']);
     const jwk=await webcrypto.subtle.exportKey('jwk',pair.publicKey);
