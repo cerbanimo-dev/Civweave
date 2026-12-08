@@ -1,0 +1,64 @@
+name: Apply verified Creator release 1.0.173
+on:
+  push:
+    branches: [maker-guild-restore-phase1]
+    paths:
+      - '.github/workflows/apply-verified-creator-release-173.yml'
+permissions:
+  contents: write
+  actions: read
+concurrency:
+  group: apply-verified-creator-release-173
+  cancel-in-progress: false
+jobs:
+  apply:
+    if: github.repository == 'cerbanimo-dev/Civweave' && github.ref == 'refs/heads/maker-guild-restore-phase1'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 3
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.x'
+      - name: Verify exact candidate ancestry and allow only CI housekeeping since generation
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(cat VERSION)" = "1.0.172"
+          base=f6abda8d2fc1a99badcf167a85ea5b158a8ac57a
+          git merge-base --is-ancestor "$base" HEAD
+          test "$(git diff --name-only "$base" HEAD | sort)" = "$(printf '%s\n' '.github/workflows/apply-verified-creator-release-173.yml' '.github/workflows/creator-suite.yml' | sort)"
+      - name: Fetch the verified read-only candidate artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: creator-release-candidate-patch
+          run-id: 48082369627
+          github-token: ${{ github.token }}
+          path: /tmp/verified-creator-release
+      - name: Apply exact patch and verify generated release
+        shell: bash
+        run: |
+          set -euo pipefail
+          patch=/tmp/verified-creator-release/civweave-release-candidate.patch
+          printf '%s  %s\n' '415803afb3f5b92341373b38ffcf9cb0fd961eec872042257d4adaaed911247d' "$patch" | sha256sum --check
+          git apply --check "$patch"
+          git apply --index "$patch"
+          test "$(cat VERSION)" = "1.0.173"
+          test "$(git diff --cached --name-only | wc -l)" -eq 28
+          git diff --cached --check
+          node scripts/verify-release-version-sync.mjs
+          node scripts/verify-canonical-launch-release.mjs
+          node scripts/build-service-worker-v211.mjs --check
+          git diff --exit-code
+      - name: Commit only the verified release snapshot to restoration branch
+        shell: bash
+        run: |
+          set -euo pipefail
+          branch=maker-guild-restore-phase1
+          current="$(git rev-parse HEAD)"
+          test "$(git ls-remote origin "refs/heads/$branch" | cut -f1)" = "$current"
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Materialize verified canonical release 1.0.173'
+          git push origin "HEAD:refs/heads/$branch"
