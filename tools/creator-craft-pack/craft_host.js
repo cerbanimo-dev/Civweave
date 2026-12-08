@@ -4,13 +4,15 @@ const HOSTS=new Set(['wordcraft','gridcraft','deckcraft','cadcraft','filmcraft',
 const query=new URLSearchParams(location.search),app=query.get('app'),folder=query.get('folder'),fragment=new URLSearchParams(location.hash.slice(1));
 const token=fragment.get('token')||'',peerOrigin=fragment.get('origin')||'',projectId=fragment.get('project')||'';
 const el=id=>document.getElementById(id),frame=el('editor'),status=s=>el('status').textContent=s;
-let peer=null,ready=false,dirty=false,persisting=0,blocked=false,named=false,savePending=false,commandBusy=false,changeSeq=0,lastSavedSeq=0,timer=null;
+let peer=null,ready=false,dirty=false,persisting=0,blocked=false,named=false,documentName='',savePending=false,commandBusy=false,changeSeq=0,lastSavedSeq=0,lastSavedAt=0,timer=null;
 const allowedOrigin=origin=>{try{const u=new URL(origin);return u.origin===origin&&(u.protocol==='https:'&&(u.hostname==='civweave.cc'||u.hostname.endsWith('.civweave.cc')||u.hostname==='commonweave.pages.dev'||u.hostname.endsWith('.commonweave.pages.dev')||u.hostname==='civweave.pages.dev'||u.hostname.endsWith('.civweave.pages.dev'))||u.protocol==='http:'&&u.hostname==='127.0.0.1')}catch{return false}};
 const safeFile=n=>typeof n==='string'&&n.length>0&&n.length<=240&&!/[\\/\u0000-\u001f]/.test(n);
 const post=(type,data={},transfer=[])=>{if(peer)peer.postMessage({type:'cw-craft:'+type,token,projectId,app,...data},peerOrigin,transfer)};
 const api=()=>{try{return frame.contentWindow?.[app]}catch{return null}};
 const active=()=>ready&&typeof api()?.execute==='function';
-const saveCommand=()=>active()&&['wordcraft','deckcraft','filmcraft','gridcraft','cadcraft'].includes(app)?'file.save':null;
+let saveSupported=false;
+const saveCommand=()=>active()&&saveSupported?'file.save':null;
+async function discoverSave(){if(!active()||typeof api().commands!=='function')return;try{const commands=await api().commands();const list=Array.isArray(commands)?commands:Array.isArray(commands?.commands)?commands.commands:[];saveSupported=list.some(x=>(typeof x==='string'?x:x?.id||x?.name||x?.command)==='file.save');refresh();schedule()}catch{saveSupported=false;refresh()}}
 const refresh=()=>{el('save').disabled=!saveCommand()||!named||savePending||commandBusy||blocked;el('auto').disabled=!saveCommand()||!named||blocked};
 let dbp;
 function db(){return dbp??=new Promise((resolve,reject)=>{const r=indexedDB.open('civweave.craft-local-checkpoints.v1',1);r.onupgradeneeded=()=>r.result.createObjectStore('files',{keyPath:'id'});r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error)})}
@@ -24,13 +26,13 @@ async function showRecovery(){
   const list=el('recovery');list.replaceChildren();
   for(const item of (await rows()).sort((a,b)=>b.at-a.at).slice(0,5)){const b=document.createElement('button');b.textContent='Download '+item.name;b.onclick=()=>{const u=URL.createObjectURL(item.blob),a=document.createElement('a');a.href=u;a.download=item.name;a.click();setTimeout(()=>URL.revokeObjectURL(u),2000)};list.append(b)}
 }
-function schedule(){clearTimeout(timer);if(el('auto').checked&&dirty&&named&&saveCommand()&&!blocked)timer=setTimeout(()=>save().catch(fail),4000)}
+function schedule(){clearTimeout(timer);if(el('auto').checked&&dirty&&named&&saveCommand()&&!blocked&&!savePending&&!commandBusy)timer=setTimeout(()=>save().catch(fail),4000)}
 function fail(e){blocked=true;savePending=false;el('auto').checked=false;status(e.message||String(e));refresh();post('error',{message:String(e.message||e).slice(0,300)})}
 async function save(){
   if(!saveCommand()||!named||savePending||commandBusy||blocked)return;
   savePending=true;refresh();status('Saving checkpoint…');
-  const sequence=changeSeq;
-  try{await api().execute(saveCommand(),{});if(lastSavedSeq<sequence){await new Promise((resolve,reject)=>{const started=Date.now(),t=setInterval(()=>{if(lastSavedSeq>=sequence){clearInterval(t);resolve()}else if(Date.now()-started>15000){clearInterval(t);reject(Error('No saved bytes received. Autosave paused; use the editor Save command.'))}},100)})}}finally{savePending=false;refresh()}
+  const sequence=changeSeq,startedAt=Date.now();
+  try{await api().execute(saveCommand(),{});if(lastSavedSeq<sequence||!lastSavedAt||lastSavedAt<startedAt){await new Promise((resolve,reject)=>{const started=Date.now(),t=setInterval(()=>{if(lastSavedSeq>=sequence&&lastSavedAt>=startedAt){clearInterval(t);resolve()}else if(Date.now()-started>15000){clearInterval(t);reject(Error('No saved bytes received. Autosave paused; use the editor Save command.'))}},100)})}}finally{savePending=false;refresh();schedule()}
 }
 function commandValid(command,params){
   if(!params||typeof params!=='object'||Array.isArray(params))return false;
@@ -46,20 +48,20 @@ el('pair').onclick=()=>{if(!window.confirm('Connect this local editor to '+peerO
 addEventListener('message',e=>{
   const d=e.data;
   if(e.origin===location.origin&&e.source===frame.contentWindow&&d&&typeof d.type==='string'&&d.type.startsWith(app+':')){
-    if(d.type===app+':ready'){ready=true;status('Editor ready. Open a file and save once to enable checkpoints.');refresh();post('ready');setTimeout(()=>{refresh();post('capability',{commands:active()&&['wordcraft','gridcraft','deckcraft'].includes(app)})},1000)}
-    if(d.type===app+':dirty'){dirty=d.dirty===true;if(dirty)changeSeq++;refresh();schedule();post('dirty',{dirty})}
+    if(d.type===app+':ready'){ready=true;status('Editor ready. Open a file and save once to enable checkpoints.');refresh();post('ready');setTimeout(()=>{discoverSave();refresh();post('capability',{commands:active()&&['wordcraft','gridcraft','deckcraft'].includes(app)})},1000)}
+    if(d.type===app+':dirty'){if(d.dirty===true){dirty=true;changeSeq++}else if(!persisting&&!savePending){dirty=false;}refresh();schedule();post('dirty',{dirty})}
     if(d.type===app+':failed')fail(Error(String(d.error||'Editor failed.')));
     if(d.type===app+':save'){
       if(!safeFile(d.name)||!(d.bytes instanceof ArrayBuffer)||!d.bytes.byteLength||d.bytes.byteLength>64*1024*1024){fail(Error('Invalid or oversized editor save.'));return}
-      const seq=changeSeq;persisting++;status('Persisting editor bytes…');
-      checkpoint(d.name,d.bytes).then(row=>{lastSavedSeq=Math.max(lastSavedSeq,seq);if(seq===changeSeq)dirty=false;if(d.saveAs===true||!named)named=true;blocked=false;status('Checkpoint saved on this device.');post('save',{id:row.id,name:d.name,bytes:d.bytes,saveAs:d.saveAs===true},[d.bytes]);showRecovery().catch(()=>{});refresh();schedule()}).catch(fail).finally(()=>persisting--);
+      const seq=changeSeq,documentSave=d.saveAs===true||d.name===documentName;persisting++;status('Persisting editor bytes…');
+      checkpoint(d.name,d.bytes).then(row=>{if(documentSave){lastSavedSeq=Math.max(lastSavedSeq,seq);lastSavedAt=Date.now();if(seq===changeSeq)dirty=false;named=true;documentName=d.name;}blocked=false;status('Checkpoint saved on this device.');post('save',{id:row.id,name:d.name,bytes:d.bytes,saveAs:d.saveAs===true,dirty},[d.bytes]);showRecovery().catch(()=>{});refresh();post('dirty',{dirty});schedule()}).catch(fail).finally(()=>persisting--);
     }
     return;
   }
   if(!peer||e.source!==peer||e.origin!==peerOrigin||!d||d.token!==token||d.projectId!==projectId||d.app!==app)return;
   if(d.type==='cw-craft:open'&&ready&&safeFile(d.name)&&d.bytes instanceof ArrayBuffer&&d.bytes.byteLength<=64*1024*1024){
     if(dirty||persisting||commandBusy){post('error',{message:'Save the current changes before opening another file.'});return}
-    named=true;frame.contentWindow.postMessage({type:app+':open',name:d.name,bytes:d.bytes},location.origin,[d.bytes]);refresh();
+    named=true;documentName=d.name;frame.contentWindow.postMessage({type:app+':open',name:d.name,bytes:d.bytes},location.origin,[d.bytes]);refresh();
   }
   if(d.type==='cw-craft:command'){
     if(!active()||commandBusy||savePending||dirty||persisting||!commandValid(d.command,d.params)){post('command-result',{id:d.id,ok:false,message:'Command unsupported or editor has unsaved changes.'});return}
