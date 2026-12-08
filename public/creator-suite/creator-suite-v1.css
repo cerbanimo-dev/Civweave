@@ -9,3 +9,43 @@
 .cs-agent-controls input{min-height:44px}.cs-agent-controls button{min-height:44px}
 .cs-agent-panel textarea{resize:vertical;min-height:85px}
 @media(max-width:540px){.cs-agent-controls button{flex:1 1 44%}}
+
+/* Shared Creator Suite adopts the existing Working Campus Weaveling palette
+   (working-campus-v156.css); Curriculum Forge uses Living School's v218 tokens. */
+:root{--cs-ink:#f8f1df;--cs-muted:#aebbd0;--cs-line:#ffffff25;--cs-accent:#8af5d2;--cs-secondary:#ef8cff;--cs-gold:#ffd06a;--cs-panel:#0d1830e8;--cs-input:#07111f;background:#07111f;color:var(--cs-ink)}
+body{background:radial-gradient(circle at 50% 0,#322654 0,transparent 42rem),linear-gradient(#0a1430,#07111f);color:var(--cs-ink);font:16px/1.5 system-ui,sans-serif}
+.cs-header,.cs-layout,.cs-tabs{max-width:1180px;margin-inline:auto}
+.cs-header{border-bottom:1px solid var(--cs-line);background:linear-gradient(145deg,#0b1d35ed,#07111fd9)}
+.cs-brand{display:flex;align-items:center;gap:12px;min-width:0}.cs-brand>img{width:64px;height:64px;object-fit:contain;border-radius:50%;border:1px solid var(--cs-accent);filter:drop-shadow(0 0 12px #8af5d233)}
+.cs-brand h1,.cs-panel h2,.cs-provenance h2{font-family:Georgia,serif;color:var(--cs-ink)}
+.cs-kicker{color:var(--cs-accent);font-weight:850}.cs-subtitle,.cs-panel p,.cs-field,.cs-status{color:var(--cs-muted)}
+.cs-tabs{background:#07111ff2;border-color:var(--cs-line)}
+.cs-workspace,.cs-provenance,.cs-agent-panel,.cs-project-dialog{border-color:var(--cs-line);border-radius:20px;background:var(--cs-panel);color:var(--cs-ink)}
+.cs-button,.cs-tab{min-height:44px;border:1px solid var(--cs-line);border-radius:12px;background:linear-gradient(135deg,#8af5d22d,#ef8cff2d);color:var(--cs-ink);font-weight:800}
+.cs-button.cs-secondary,.cs-tab:not(.is-active){background:#ffffff0d;color:var(--cs-ink)}
+.cs-button:not(.cs-secondary),.cs-tab.is-active{border-color:#8af5d280}
+.cs-chip,.cs-origin,.cs-stats div,.cs-project-card,.cs-text-editor,.cs-field input,.cs-field textarea,.cs-agent-controls select,.cs-learning-author input,.cs-learning-author textarea{border-color:var(--cs-line);background:var(--cs-input);color:var(--cs-ink)}
+.cs-stats dd{color:var(--cs-gold)}
+.cs-button:focus-visible,.cs-tab:focus-visible,.cs-text-editor:focus-visible,.cs-learning-author input:focus-visible,.cs-learning-author textarea:focus-visible{outline:3px solid var(--cs-accent);outline-offset:2px}
+.cs-button:disabled{opacity:.45;cursor:not-allowed}
+.cs-learning-author{--cs-ink:#fff7d8;--cs-muted:#cad2b1;--cs-line:#65d49266;--cs-accent:#65d492;--cs-gold:#f1cf69;--cs-panel:#102f27;--cs-input:#041913;display:block;background:linear-gradient(145deg,#102f27f4,#0a241df4);color:var(--cs-ink);border-color:var(--cs-line)}
+.cs-learning-author>summary{display:flex;align-items:center;gap:10px;cursor:pointer;list-style:none}.cs-learning-author>summary::-webkit-details-marker{display:none}
+.cs-learning-author>summary img{border:2px solid var(--cs-accent);border-radius:50%;object-fit:cover;box-shadow:0 0 16px #65d49244}
+.cs-learning-author>summary small{display:block;color:var(--cs-accent);font-weight:900;letter-spacing:.12em;font-size:.68rem}
+.cs-learning-author>summary strong{font:700 1.3rem Georgia,serif}
+.cs-learning-author>summary:after{content:'+';margin-left:auto;color:var(--cs-gold);font-size:1.5rem}.cs-learning-author[open]>summary:after{content:'−'}
+.cs-learning-intake{margin-top:16px;display:grid;gap:10px}
+.cs-learning-intake .cs-field{margin:0}
+.cs-learning-custom summary{cursor:pointer;color:var(--cs-gold);padding:8px 0}
+.cs-learning-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:16px}
+.cs-learning-field{display:grid;gap:8px;align-content:start;min-width:0;padding:12px;border:1px solid #ffffff18;border-radius:14px;background:#ffffff08}
+.cs-learning-field label{color:var(--cs-gold);font:700 1.04rem Georgia,serif}
+.cs-learning-author input,.cs-learning-author textarea{width:100%;padding:11px 12px;border:1px solid #82dbaa55;border-radius:12px;font:inherit;min-height:44px;resize:vertical}
+.cs-learning-author .cs-button:not(.cs-secondary){background:linear-gradient(145deg,#237150,#366a3d);border-color:#83e4ad}
+.cs-learning-author .cs-button.cs-secondary{background:#1d533f;border-color:var(--cs-line)}
+.cs-learning-field .cs-agent-controls{justify-content:flex-end}
+body[data-creator-mode="learning"]{--cs-ink:#fff7d8;--cs-muted:#cad2b1;--cs-line:#65d49266;--cs-accent:#65d492;--cs-gold:#f1cf69;--cs-panel:#102f27;--cs-input:#041913;background:radial-gradient(circle at 20% 0,#1c4937 0,transparent 34%),linear-gradient(160deg,#061d18,#0b2b22 60%,#221c12)}
+body[data-creator-mode="learning"] .cs-header,body[data-creator-mode="learning"] .cs-tabs{background:#061d18f2}
+body[data-creator-mode="learning"] .cs-button:not(.cs-secondary),body[data-creator-mode="learning"] .cs-tab.is-active{background:linear-gradient(145deg,#237150,#366a3d);border-color:#83e4ad}
+body[data-creator-mode="learning"] .cs-advanced-agent:not([open]){padding:.75rem 1rem}
+@media(max-width:640px){.cs-learning-fields{grid-template-columns:1fr}.cs-brand>img{width:48px;height:48px}.cs-header-actions .cs-button{min-height:44px}.cs-learning-field .cs-agent-controls button{flex:1 1 44%}}
