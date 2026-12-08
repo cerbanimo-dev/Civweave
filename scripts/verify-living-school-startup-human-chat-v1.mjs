@@ -16,9 +16,11 @@ const [livingSchool,shell,shellAssets,reportUi,bubble,standalone,sharedGuide]=aw
 const checks=[];
 const check=(name,condition)=>{assert.ok(condition,name);checks.push(name)};
 
-const workbenchImport="await import('/app/cabinets/living-school/living-school-cleanroom-v218.mjs?v=structured-single-v221-boot-first-v4-receipt-revocation')";
+// The workbench owner, awaited boot ordering and support readiness are the
+// contract; independently versioned cache query strings are not.
+const workbenchImport=livingSchool.match(/await import\('\/app\/cabinets\/living-school\/living-school-cleanroom-v218\.mjs\?v=structured-single-v221-[^']+'\)/)?.[0]||'';
 const supportWarm='const supportReady=ensureSupportRuntime()';
-const importAt=livingSchool.indexOf(workbenchImport);
+const importAt=workbenchImport?livingSchool.indexOf(workbenchImport):-1;
 const warmAt=livingSchool.indexOf(supportWarm);
 check('Living School identifies the workbench-first boot revision',livingSchool.includes('data-living-school-revision="structured-single-v221-boot-first-v2"'));
 check('workbench renderer starts before generation support warming',importAt>=0&&warmAt>importAt);
@@ -39,6 +41,33 @@ for(const path of [
 ])check(`post-boot support list retains ${path}`,livingSchool.includes(`'${path}`));
 check('support runtime reports ready only after sequential support loads',livingSchool.includes('for(const src of supportScripts)await loadSupportScript(src)')&&livingSchool.includes("dataset.livingSchoolSupportRuntime='ready'"));
 check('support runtime failures cannot return the workbench to the startup card',livingSchool.includes("supportReady.catch(error=>console.warn('[Living School support runtime]',error))"));
+
+// Run the exact support loader code from the page against a controllable script
+// host. This catches failure/retry, duplicate loading, readiness and timeout
+// behavior rather than treating script insertion as successful initialization.
+const loaderSource=livingSchool.slice(livingSchool.indexOf('  const scriptPath='),livingSchool.indexOf('  const ensureSupportRuntime='));
+const runtimeGlobals={},elements=[],timers=new Map();let nextTimer=0;
+const fakeDocument={
+  scripts:elements,
+  createElement(){return {dataset:{},remove(){const index=elements.indexOf(this);if(index>=0)elements.splice(index,1)}}},
+  head:{append(node){elements.push(node)}}
+};
+const load=new Function('document','location','globalThis','setTimeout','clearTimeout',loaderSource+'\nreturn loadSupportScript;')(
+  fakeDocument,{href:'https://test.invalid/app/cabinets/living-school/'},runtimeGlobals,
+  fn=>{const id=++nextTimer;timers.set(id,fn);return id},id=>timers.delete(id)
+);
+const source='/app/minilm-response-router-v347.js?v=test';
+const first=load(source),same=load(source);
+check('concurrent support requests share one loading promise',first===same&&elements.length===1);
+elements[0].onerror();await assert.rejects(first,/could not load/);
+check('failed support tags are evicted',elements.length===0&&timers.size===0);
+const retry=load(source);runtimeGlobals.CivweaveResponseRouterV347={ready:true};elements[0].onload();await retry;
+check('support retry initializes and verifies the expected owner',elements.length===1&&elements[0].dataset.livingSchoolSupportState==='ready');
+await load(source);check('initialized modules are not appended twice',elements.length===1);
+const missing=load('/app/family-ai-loader-v105.js?v=test');elements.at(-1).onload();await assert.rejects(missing,/did not initialize/);
+check('load event without canonical API is not ready',elements.length===1);
+const stalled=load('/app/family-ai-loader-v105.js?v=test');[...timers.values()][0]();await assert.rejects(stalled,/timed out/);
+check('stalled support requests terminate and can be retried',elements.length===1&&timers.size===0);
 
 const bubbleVersion=bubble.match(/const VERSION='([^']+)'/)?.[1];
 check('persistent shell directly owns the stable human message launcher',bubbleVersion==='1.1.1-human-message-chat-icon'&&shell.includes(`/app/human-message-bubble-v1.js?v=${bubbleVersion}`));
