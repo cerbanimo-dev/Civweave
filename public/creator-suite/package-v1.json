@@ -9,6 +9,8 @@
   "installation": "optional-separate-download",
   "coreIsolation": "This package is not part of public/app/offline-package-v208.json and must remain separately downloadable.",
   "sharedDependencies": [
+    "/app/assets/ai/moss.png",
+    "/app/assets/ai/weaveling.png",
     "/app/content-provenance-v1.js",
     "/app/host-node-session-v1.js",
     "/app/local-object-mesh-v146.js",
