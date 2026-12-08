@@ -82,7 +82,7 @@ async function run({objective='',steps=12,tier='auto'}={}){
   if(!['small','large'].includes(profile))throw new Error('Invalid model edit tier.');
   const limit=profile==='small'?3:64,total=Math.max(1,Math.min(40,Math.round(Number(steps)||12)));
   if(running)throw new Error('Document agent is already running.');
-  running=true;stopRequested=false;lastResult=null;
+  running=true;stopRequested=false;lastResult=null;syncDocumentGenerate();
   const controller=new AbortController();activeController=controller;
   const button=node('cs-agent-run');if(button)button.disabled=true;
   const editor=node('cs-text-editor'),priorEditable=editor?.getAttribute('contenteditable');
@@ -134,7 +134,7 @@ async function run({objective='',steps=12,tier='auto'}={}){
         'Stopped at '+total+' model calls · revision '+state.revision+'. Continue to extend the draft.');
     return{completed,stopped:stopRequested,calls,status:state};
   }catch(error){if(controller.signal.aborted){status('Browser generation cancelled. Saved document edits are preserved; confirm the Termux slot is idle before retrying.');return{stopped:true,calls};}status(error.message||String(error),true);throw error;}
-  finally{if(activeController===controller)activeController=null;running=false;if(button)button.disabled=false;if(editor)editor.setAttribute('contenteditable',priorEditable??'true');}
+  finally{if(activeController===controller)activeController=null;running=false;syncDocumentGenerate();if(editor)editor.setAttribute('contenteditable',priorEditable??'true');}
 }
 async function inspectServer(){
   const module=await import('/creator-suite/shared/native-server-control-v1.mjs');
@@ -237,7 +237,7 @@ async function runSection({sectionId,fieldId='',topic='',custom=''}={}){
     status('Selected section saved · revision '+agent.getDocumentStatus().revision);
     return result;
   }finally{
-    if(activeController===controller)activeController=null;running=false;
+    if(activeController===controller)activeController=null;running=false;syncDocumentGenerate();
     if(editor&&agent.getSession()?.id===sessionId)editor.setAttribute('contenteditable',agent.getSession()?.finalizedAt?'false':priorEditable??'true');
   }
 }
@@ -323,11 +323,26 @@ function initLearningAuthor(){
   addEventListener('creator-suite:session-updated',refresh);refresh();
 }
 
+function syncDocumentGenerate(){
+  const core=text(node('cs-agent-objective')?.value,3000).trim()||text(node('cs-learning-topic')?.value,1200).trim();
+  const session=globalThis.CivweaveCreatorTextV1?.getSession?.();
+  for(const id of ['cs-generate-document-name','cs-agent-run']){const control=node(id);if(control)control.disabled=!core||running||!session||Boolean(session.finalizedAt);}
+}
 function init(){
   initLearningAuthor();
+  node('cs-agent-objective')?.addEventListener('input',syncDocumentGenerate);
+  node('cs-learning-topic')?.addEventListener('input',syncDocumentGenerate);
+  globalThis.addEventListener?.('creator-suite:session-updated',syncDocumentGenerate);
+  node('cs-generate-document-name')?.addEventListener('click',async()=>{
+    const core=text(node('cs-agent-objective')?.value,3000).trim()||text(node('cs-learning-topic')?.value,1200).trim();
+    if(!core)return;
+    if(globalThis.CivweaveCreatorTextV1?.getSession?.()?.title&&!window.confirm('Replace the current document name?'))return;
+    try{await runSection({fieldId:'title',topic:core,custom:node('cs-learning-custom')?.value});}catch(error){status(error.message,true)}finally{syncDocumentGenerate()}
+  });
+  syncDocumentGenerate();
   node('cs-agent-run')?.addEventListener('click',()=>{
-    run({objective:node('cs-agent-objective')?.value,steps:node('cs-agent-steps')?.value,
-      tier:node('cs-agent-tier')?.value}).catch(error=>console.warn('Document AI:',error.message));
+    run({objective:node('cs-agent-objective')?.value||node('cs-learning-topic')?.value,steps:node('cs-agent-steps')?.value,
+      tier:node('cs-agent-tier')?.value}).catch(error=>status(error.message,true)).finally(syncDocumentGenerate);
   });
   node('cs-agent-stop')?.addEventListener('click',stop);
   node('cs-agent-server-check')?.addEventListener('click',()=>inspectServer().catch(error=>status(error.message,true)));
