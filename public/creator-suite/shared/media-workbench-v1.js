@@ -80,7 +80,7 @@ function create(kind){
   const queue=work=>{const result=tail.then(work);tail=result.catch(()=>{});return result};
   async function commit(next,nextProject){await store().commitMediaChange({session:next,project:nextProject});session=next;project=nextProject;notify();}
   async function start(){if(recording)throw Error('Stop recording first.');const next=prov().createSession({mediaType:kind,artifactType:kind,sourceSystem:'creator-suite'});selected='';await commit(next,fresh(next));await preview();return session}
-  function newSession(){return queue(start)}
+  function newSession({ifMissing=false}={}){return queue(()=>ifMissing&&session?session:start())}
   async function openSession(next){return queue(async()=>{if(recording)throw Error('Stop recording before changing projects.');const saved=await store().getArtifact('media:'+next.id);if(!saved||saved.sessionId!==next.id||saved.kind!==kind)throw Error('This older receipt has no saved media bytes. Reimport the originals into a new project.');session=structuredClone(next);project=saved;selected=project.clips[0]?.id||'';notify();await preview();return true})}
   async function sealSession(next){return queue(async()=>{if(recording||!session||next.id!==session.id||next.headHash!==session.headHash)throw Error('Media project changed before finalization.');await commit(next,project);return session})}
   async function addBlob(blob,name,actor=human,type='media.import'){
@@ -134,7 +134,7 @@ function create(kind){
     if(!session)await newSession();if(session.finalizedAt)throw Error('Start a new project.');
     recording=true;render();const recordingId=session.id;let chunks=[];
     try{stream=await navigator.mediaDevices.getUserMedia(kind==='audio'?{audio:true}:{audio:true,video:true});
-      recorder=new MediaRecorder(stream);recorder.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};
+      recorder=new MediaRecorder(stream);recorder.ondataavailable=e=>{if(e.data.size)chunks.push(e.data);if(chunks.reduce((n,b)=>n+b.size,0)>MAX_FILE-1024*1024&&recorder.state==='recording')recorder.stop()};
       recorder.onstop=async()=>{stream?.getTracks().forEach(t=>t.stop());stream=null;try{if(session?.id!==recordingId)throw Error('Recording project changed.');const blob=new Blob(chunks,{type:recorder.mimeType||kind+'/webm'});await addBlob(blob,'Recording',human,kind+'.record');status('Recording saved.')}catch(e){status(e.message,true)}finally{recording=false;el('record').textContent='Record';render()}};
       recorder.onerror=()=>{stream?.getTracks().forEach(t=>t.stop());recording=false;status('Recording failed.',true);render()};recorder.start(250);el('record').textContent='Stop';
     }catch(e){stream?.getTracks().forEach(t=>t.stop());recording=false;render();throw e}
@@ -145,11 +145,20 @@ function create(kind){
     el('import')?.addEventListener('change',e=>{const files=[...e.target.files];e.target.value='';for(const file of files)addBlob(file,file.name,{kind:'external',id:'file-import'},'media.import').catch(e=>status(e.message,true))});
     on('record',toggleRecord);on('save-name',rename);on('export',exportMedia);
     on('original',()=>{const c=current();if(c)download(c.blob,c.name)});
-    on('apply',async()=>{const val=id=>el(id).value;if(kind==='image')return execute('transform',Object.fromEntries(['rotation','brightness','cropX','cropY','cropW','cropH'].map(k=>[k,val(k)])));await execute('trim',{start:val('start'),end:val('end')});if(kind==='audio')await execute('gain',{gain:val('gain')})});
+    on('apply',async()=>{const val=id=>el(id).value,clipId=selected;if(kind==='image')return execute('transform',{clipId,...Object.fromEntries(['rotation','brightness','cropX','cropY','cropW','cropH'].map(k=>[k,val(k)]))});const gain=el('gain')?.value;await execute('trim',{clipId,start:val('start'),end:val('end')});if(kind==='audio')await execute('gain',{clipId,gain})});
     on('up',()=>execute('move',{index:Math.max(0,project.clips.findIndex(c=>c.id===selected)-1)}));
     on('down',()=>execute('move',{index:Math.min(project.clips.length-1,project.clips.findIndex(c=>c.id===selected)+1)}));
     on('remove',()=>{if(window.confirm('Remove this clip from the project?'))return execute('remove')});
     on('blank',async()=>{const canvas=document.createElement('canvas');canvas.width=1280;canvas.height=720;const ctx=canvas.getContext('2d');ctx.fillStyle='#ffffff';ctx.fillRect(0,0,1280,720);await addBlob(await png(canvas),'Blank canvas.png',human,'image.create')});
+    if(kind==='image'){
+      const canvas=el('player');let drawing=false,dirty=false;
+      function point(event){const r=canvas.getBoundingClientRect();return[(event.clientX-r.left)*canvas.width/r.width,(event.clientY-r.top)*canvas.height/r.height]}
+      canvas?.addEventListener('pointerdown',event=>{if(!current()||session?.finalizedAt||busy||!el('paint')?.checked)return;event.preventDefault();canvas.setPointerCapture(event.pointerId);drawing=true;const ctx=canvas.getContext('2d');ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.filter='none';ctx.strokeStyle=el('color').value;ctx.lineWidth=Math.max(1,Math.min(100,Number(el('brush').value)||8));ctx.lineCap='round';ctx.beginPath();const [x,y]=point(event);ctx.moveTo(x,y);ctx.lineTo(x+.1,y+.1);ctx.stroke();dirty=true});
+      canvas?.addEventListener('pointermove',event=>{if(!drawing)return;const ctx=canvas.getContext('2d');ctx.lineTo(...point(event));ctx.stroke()});
+      for(const event of ['pointerup','pointercancel','lostpointercapture'])canvas?.addEventListener(event,()=>{if(drawing){drawing=false;canvas.getContext('2d').restore()}});
+      on('save-paint',async()=>{if(!dirty||!current()||session?.finalizedAt)throw Error('Draw on an editable image first.');await addBlob(await png(canvas),'Painted revision.png',human,'image.paint');dirty=false;status('Painted revision saved as a new asset; source preserved.')});
+      on('discard-paint',async()=>{dirty=false;await preview();status('Unsaved paint discarded.')});
+    }
     if(kind!=='image')el('player')?.addEventListener('timeupdate',()=>{const c=current();if(c&&el('player').currentTime>=c.end)el('player').pause()});
     addEventListener('creator-suite:open-session',e=>{if(e.detail?.session?.mediaType===kind)openSession(e.detail.session).catch(e=>status(e.message,true))});
     globalThis.CivweaveCreatorToolsV1?.registerEditor(kind,{actions:kind==='image'?['transform','move','remove']:kind==='audio'?['trim','cut','gain','move','remove']:['trim','move','remove'],execute});
