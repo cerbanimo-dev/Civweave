@@ -101,6 +101,8 @@ jobs:
           node --check cloudflare/node-cloud/src/cloud-node-provenance-lifecycle-v1.mjs
           node --check cloudflare/node-cloud/src/server-ai-entry-v6.mjs
           node --check cloudflare/mobile-guild-edge/src/creator-provenance-entry.mjs
+      - name: Verify media workbench graph and actual WAV bytes
+        run: node scripts/test-creator-media-workbench-v1.mjs
       - name: Verify learning document generation and revision isolation
         run: node scripts/test-creator-learning-author-v1.mjs
       - name: Verify separate package boundary
