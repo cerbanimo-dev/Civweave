@@ -27,7 +27,7 @@ if(source.includes('delegatedBrowserTools:true')){
 }
 
 const events=[];
-let runtimeLoads=0;
+let runtimeLoads=0,removedTags=0;
 const runtime=()=>({
   version:'1.0.115-local-ai-runtime-v302-session-handoff',
   revision:'1.0.88-local-ai-runtime-v283-small-model-fast-path',
@@ -59,27 +59,27 @@ const context={
   dispatchEvent(event){events.push(event)},
   CivweaveAICapabilityBrokerV268:{version:'1.0.67-ai-capability-broker-v271-semantics'},
   CivweaveFastInteractiveV192:{version:'1.0.116-runtime-spine-v271-server-auto-v301',register(){},diagnostics(){},serverAuto(){return false},localResultNeedsFailover(){return false}},
-  CivweaveLocalModelRegistryV266:{version:'1.0.115-local-ai-registry-v302-gemma3-v4',installable(){},byId(){},directUrl(){},artifactRevision(){},sourceUrl(){},gemma3OptimizedQ4:true},
-  CivweaveLocalModelDownloadV266:{version:'1.0.68-local-ai-download-v322-explicit-sync',start(){},status(){},selection(){},state(){},syncBackgroundJobs(){},packageRevisionGuard:true,largeExternalDataForeground:true,metadataOnlyRepair:true,metadataRepairRaceSafe:true,explicitSyncOnly:true,autoSyncOnLoad:false},
+  CivweaveLocalModelRegistryV266:{version:'1.0.119-local-ai-registry-v306-qwen35-released-artifact',installable(){},byId(){},directUrl(){},artifactRevision(){},sourceUrl(){},gemma3OptimizedQ4:true},
+  CivweaveLocalModelDownloadV266:{version:'1.0.71-local-ai-download-v324-qwen4-chunked-import',start(){},status(){},selection(){},state(){},syncBackgroundJobs(){},packageRevisionGuard:true,largeExternalDataForeground:true,metadataOnlyRepair:true,metadataRepairRaceSafe:true,explicitSyncOnly:true,autoSyncOnLoad:false},
   CivweaveLocalModelPackageRevisionGuardV307:{version:'1.0.121-local-model-package-revision-guard-v307'},
   CivweaveLocalModelDownloadPolicyV278:{version:'1.0.82-local-ai-download-policy-v322-explicit-sync',start(){},sync(){},forceForeground(){return true},explicitSyncOnly:true,autoSyncOnLoad:false},
   CivweaveLocalModelMetadataRepairV276:{version:'1.0.81-local-ai-metadata-repair-v277-race-safe'},
   CivweaveLocalSmallModelPolicyV283:{version:'1.0.85-local-ai-small-model-policy-v283'},
-  CivweaveLocalModelBridgeV266:{version:'1.0.83-local-ai-bridge-v282-health-fallback',revision:'1.0.88-local-ai-bridge-v283-small-model-fast-path',continuationValidation:true},
+  CivweaveLocalModelBridgeV266:{version:'1.0.83-local-ai-bridge-v282-health-fallback',revision:'1.0.88-local-ai-bridge-v283-small-model-fast-path',continuationValidation:true,explicitStructuredTransportDelegation:true},
   CivweaveBrowserToolV1:{version:'1.0.0-browser-tool-v1'},
   CivweaveLocalBrowserAgentV1:{version:'1.0.1-local-browser-agent-v1'},
   CivweaveLocalAISettingsV266:{version:'1.0.118-local-ai-settings-v323-view-only',truthfulCompletion:true,cacheIntegrityOnDemand:true,snapshotOnlyView:true,settingsClickOwnership:false,settingsPresentationOwnership:false,canonicalSlotOnly:true},
   CivweaveLocalAIPrimaryRouteV283:{version:'1.0.85-local-ai-primary-route-v283'},
   CivweaveLocalModelHardwareTierUIV278:{version:'1.0.82-local-ai-hardware-tier-ui-v321-settings-open-idle',deviceFitRecommendations:true,lowEndGeneratorAware:true,observerFeedbackBounded:true,settingsOpenGpuProbe:false,explicitHardwareProbe:true},
-  CivweaveLocalModelTestPulseV269:{version:'1.0.116-local-model-test-pulse-v303-mobile-safe'},
+  CivweaveLocalModelTestPulseV269:{version:'1.0.117-local-model-test-pulse-v303-mobile-safe'},
 };
 context.globalThis=context;
 context.document={
-  createElement(){return{dataset:{},async:false,src:'',onload:null,onerror:null}},
+  createElement(){return{dataset:{},async:false,src:'',onload:null,onerror:null,remove(){removedTags++}}},
   head:{append(script){
     if(String(script.src).includes('/app/local-ai/runtime-v266.js')){
       runtimeLoads++;
-      if(runtimeLoads===2)context.CivweaveLocalModelRuntimeV266=runtime();
+      if(runtimeLoads>=2)context.CivweaveLocalModelRuntimeV266=runtime();
     }
     queueMicrotask(()=>script.onload?.());
   }}
@@ -100,6 +100,15 @@ assert.equal(readyEvent?.detail?.componentCompatibility,'capability-contract-v32
 assert.equal(readyEvent?.detail?.mutableComponentCapabilityReadiness,true,'ready event must expose support-module capability gating');
 assert.equal(readyEvent?.detail?.smoothFitRuntime,true,'ready event must advertise the tuned runtime contract');
 if(source.includes('delegatedBrowserTools:true'))assert.equal(readyEvent?.detail?.delegatedBrowserTools,true,'ready event must advertise delegated browser tools');
+
+assert.equal(removedTags,1,'failed runtime tag must be removed before retry');
+const bootstrap=context.CivweaveLocalAIBootstrapV266;
+delete context.CivweaveLocalModelRuntimeV266;
+assert.equal(await bootstrap.retry(),true,'manual recovery must revalidate a previously ready bootstrap');
+assert.equal(runtimeLoads,3,'lost runtime must be reloaded rather than reported ready');
+assert.equal(bootstrap.componentStatus().CivweaveLocalModelRuntimeV266.ready,true);
+assert.equal(await bootstrap.retry(),true,'healthy runtime remains available');
+assert.equal(runtimeLoads,3,'healthy runtime is reused without another script load');
 
 console.log(JSON.stringify({
   ok:true,
