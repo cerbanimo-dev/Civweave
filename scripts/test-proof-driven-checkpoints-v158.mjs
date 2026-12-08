@@ -6,7 +6,6 @@ import {fileURLToPath} from 'node:url';
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
 const read=file=>readFile(path.join(root,file),'utf8');
 const releaseVersion=(await read('VERSION')).trim();
-const expectedWorkerImport=`importScripts('/service-worker-v203.js?v=${releaseVersion}-code-coherence-v288-lightweight-shell-v208-legacy-v156-bridge-v209-working-campus-return-v425')`;
 const [source,boundary,legacyWorker,wrapper,core,installerState,integrity,offline,workingCampus,manifestText,css]=await Promise.all([
   read('public/extensions/civweave-proof-progress-v158.js'),
   read('public/app/install-boundary-v146.js'),
@@ -16,7 +15,7 @@ const [source,boundary,legacyWorker,wrapper,core,installerState,integrity,offlin
   read('public/service-worker-installer-state-v280.js'),
   read('public/service-worker-shell-integrity-v281.js'),
   read('public/service-worker-offline-v211-override.js'),
-  read('public/app/working-campus-v156.html'),
+  read('public/app/working-campus-v440.html'),
   read('public/app/offline-package-v208.json'),
   read('public/extensions/civweave-additions-v156.css')
 ]);
@@ -28,26 +27,30 @@ for(const token of ['input.disabled=true','stopImmediatePropagation','MutationOb
   assert(source.includes(token),`Proof progress runtime is missing ${token}`);
 }
 assert(boundary.includes('/extensions/civweave-proof-progress-v158.js'),'Install boundary does not load proof progress.');
-const lightweightMode=legacyWorker.includes('legacy-v156-bridge-v209');
-if(lightweightMode){
-  assert(legacyWorker.includes(expectedWorkerImport),`Legacy registrations do not reach the active ${releaseVersion} worker wrapper.`);
-  assert(wrapper.includes("importScripts('/service-worker-living-school-cleanroom-v218.js")&&wrapper.includes("importScripts('/service-worker-code-coherence-v288.js")&&wrapper.includes("importScripts('/service-worker-core-v208.js")&&wrapper.includes("importScripts('/service-worker-installer-state-v280.js")&&wrapper.includes("importScripts('/service-worker-shell-integrity-v281.js")&&wrapper.includes("importScripts('/service-worker-offline-v211-override.js"),'Active worker wrapper is incomplete.');
-  assert(wrapper.includes('offline-campus-current-graph-v280')&&wrapper.includes('policy=resumable-pause-v280'),'Active worker wrapper does not load the resumable current-graph repair.');
-  assert(core.includes("const BUILD = 'lightweight-shell-v208"),'Retained worker core is not in the lightweight-shell-v208 family.');
-  assert(core.includes('discoverReferences')&&core.includes('DOWNLOAD_OFFLINE_PACKAGE'),'Retained offline campus core lost discovery or hydration.');
-  assert(installerState.includes("'/app/installer-storage-guard-v281.js'"),'Installer state layer no longer pins the storage preflight guard.');
-  assert(integrity.includes("crypto.subtle.digest('SHA-256'")&&integrity.includes('lastKnownGoodCache'),'Shell integrity/last-known-good fallback is missing.');
-  assert(offline.includes("const V211_REVISION = 'offline-campus-current-graph-v280'")&&offline.includes("const V211_POLICY = 'resumable-pause-v280'")&&offline.includes("const V211_REFERENCE_POLICY = 'current-manifest-only-v282'"),'Current-graph resumable retry and manifest-pruning policy is missing.');
-  assert(offline.includes('downloadedAssets')&&offline.includes('pauseSupported: true')&&offline.includes('resumablePerFile: true'),'Per-file resumability contract is missing.');
-  assert(String(offlineManifest.revision||'').startsWith('canonical-background-campus-v241-systems-mesh-v251'),'Offline campus manifest left the Systems Mesh canonical background-download contract family.');
-  assert(Array.isArray(offlineManifest.seeds)&&offlineManifest.seeds.length>=11,'Offline campus manifest unexpectedly lost canonical seed roots.');
-  assert(offlineManifest.seeds.includes('/app/working-campus-v156.html'),'Offline campus no longer seeds the working campus.');
-  assert(offlineManifest.seeds.includes('/app/civweave-systems-mesh-v251.js'),'Offline campus no longer seeds the Civweave Systems Mesh runtime.');
-  assert(offlineManifest.includePrefixes.includes('/extensions/'),'Offline campus excludes extension runtimes.');
-  assert(workingCampus.includes('/app/install-boundary-v146.js'),'Working campus no longer loads proof progress through the install boundary.');
-}else{
-  assert(legacyWorker.includes('/extensions/civweave-proof-progress-v158.js'),'Offline extension package does not contain proof progress.');
+// v156 is a compatibility bridge, while v203 owns the current offline
+// package. Verify the executable import and the actual manifest assets rather
+// than a retired worker's literal list or a previous revision string.
+const lightweightMode=/importScripts\('\/service-worker-v203\.js\?v=[^']+'\)/.test(legacyWorker);
+assert(lightweightMode,'Legacy registrations must delegate to the canonical worker.');
+for(const file of ['service-worker-living-school-cleanroom-v218.js','service-worker-code-coherence-v288.js','service-worker-core-v208.js','service-worker-installer-state-v280.js','service-worker-shell-integrity-v281.js','service-worker-offline-v211-override.js'])
+  assert(wrapper.includes("importScripts('/"+file+"?"),'Active worker wrapper lost '+file);
+assert(wrapper.includes('offline-campus-current-graph-v280')&&wrapper.includes('policy=resumable-pause-v280'),'Active worker wrapper does not load the resumable current-graph repair.');
+assert(core.includes("const BUILD = 'lightweight-shell-v208")&&core.includes('discoverReferences')&&core.includes('DOWNLOAD_OFFLINE_PACKAGE'),'Retained offline campus core lost discovery or hydration.');
+assert(installerState.includes("'/app/installer-storage-guard-v281.js'"),'Installer state layer no longer pins the storage preflight guard.');
+assert(integrity.includes("crypto.subtle.digest('SHA-256'")&&integrity.includes('lastKnownGoodCache'),'Shell integrity/last-known-good fallback is missing.');
+assert(offline.includes("const V211_REVISION = 'offline-campus-current-graph-v280'")&&offline.includes("const V211_POLICY = 'resumable-pause-v280'")&&offline.includes("const V211_REFERENCE_POLICY = 'current-manifest-only-v282'"),'Current-graph resumable retry and manifest-pruning policy is missing.');
+assert(offline.includes('downloadedAssets')&&offline.includes('pauseSupported: true')&&offline.includes('resumablePerFile: true'),'Per-file resumability contract is missing.');
+assert(offline.includes('manifest.assets')&&offline.includes('initialAssets.push(asset)'),'Current worker must hydrate explicit offline assets.');
+assert(String(offlineManifest.revision||'').includes('background-campus-v241-systems-mesh-v251'),'Offline campus manifest left the Systems Mesh canonical background-download contract family.');
+assert(Array.isArray(offlineManifest.seeds)&&offlineManifest.seeds.length>=11,'Offline campus manifest unexpectedly lost canonical seed roots.');
+for(const seed of ['/app/working-campus-v156.html','/app/working-campus-v440.html','/app/persistent-system-shell-v1.html','/app/civweave-systems-mesh-v251.js'])
+  assert(offlineManifest.seeds.includes(seed),'Offline campus lost '+seed);
+assert(offlineManifest.includePrefixes.includes('/extensions/'),'Offline campus excludes extension runtimes.');
+for(const asset of ['/extensions/civweave-proof-progress-v158.js','/extensions/civweave-additions-v156.css']){
+  assert(offlineManifest.assets.includes(asset),'Offline extension package does not contain '+asset);
+  assert(!offlineManifest.excludePrefixes.some(prefix=>asset.startsWith(prefix)),'Offline manifest excludes '+asset);
 }
+assert(workingCampus.includes('/app/action-board-v1.mjs'),'The current campus must retain its direct action board.');
 assert(css.includes('.step[data-proof-state]')&&css.includes('pointer-events:none'),'Read-only checkpoint styling is missing.');
 
 class MemoryStorage{
