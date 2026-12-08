@@ -57,20 +57,38 @@ async function drawImage(clip,canvas){
   }finally{bitmap.close()}
 }
 const png=canvas=>new Promise((resolve,reject)=>canvas.toBlob(b=>b?resolve(b):reject(Error('PNG render failed.')),'image/png'));
-async function videoExport(clip){
-  if(clip.end-clip.start>MAX_SECONDS)throw Error('Video export supports up to three minutes per clip.');
-  const video=document.createElement('video');video.playsInline=true;video.preload='auto';const url=URL.createObjectURL(clip.blob);let stream,recorder;
+async function videoExport(clips){
+  const length=clips.reduce((n,c)=>n+c.end-c.start,0);
+  if(!length||length>MAX_SECONDS)throw Error('Video export supports up to three minutes per sequence.');
+  const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d');
+  canvas.width=1280;canvas.height=720;
+  if(!canvas.captureStream||typeof MediaRecorder==='undefined'||typeof AudioContext==='undefined')throw Error('This browser cannot render video sequences. Use a supported desktop browser; original files remain available.');
+  const format=['video/webm;codecs=vp8,opus','video/webm','video/mp4'].find(t=>MediaRecorder.isTypeSupported(t));if(!format)throw Error('No supported video encoding format.');
+  const video=document.createElement('video');video.playsInline=true;video.preload='auto';
+  let audio,stream,recorder,url='',frame=0,recordingError=null;
   try{
-    const ready=wait(video,'loadedmetadata');video.src=url;await ready;
-    const capture=video.captureStream||video.mozCaptureStream;if(!capture||typeof MediaRecorder==='undefined')throw Error('This browser cannot render edited video. Use a supported desktop browser; original file is still available.');
-    if(clip.start>0){const seek=wait(video,'seeked');video.currentTime=clip.start;await seek}
-    stream=capture.call(video);const format=['video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm','video/mp4'].find(t=>MediaRecorder.isTypeSupported(t));if(!format)throw Error('No supported video encoding format.');
-    const chunks=[];recorder=new MediaRecorder(stream,{mimeType:format});
-    const done=new Promise((resolve,reject)=>{recorder.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};recorder.onstop=()=>resolve(new Blob(chunks,{type:recorder.mimeType}));recorder.onerror=()=>reject(Error('Video render failed.'))});
-    recorder.start(250);await video.play();
-    await new Promise((resolve,reject)=>{const tick=()=>{if(video.currentTime>=clip.end||video.ended){clearInterval(timer);clearTimeout(limit);resolve()}};const timer=setInterval(tick,25);const limit=setTimeout(()=>{clearInterval(timer);reject(Error('Video render timed out.'))},(clip.end-clip.start+15)*1000)});
-    video.pause();if(recorder.state!=='inactive')recorder.stop();const result=await done;if(!result.size)throw Error('Video renderer produced no output.');return result;
-  }finally{video.pause();if(recorder?.state==='recording')recorder.stop();stream?.getTracks().forEach(t=>t.stop());URL.revokeObjectURL(url);video.removeAttribute('src');video.load()}
+    audio=new AudioContext();await audio.resume();
+    const source=audio.createMediaElementSource(video),dest=audio.createMediaStreamDestination();source.connect(dest);
+    stream=canvas.captureStream(30);for(const track of dest.stream.getAudioTracks())stream.addTrack(track);
+    const chunks=[];recorder=new MediaRecorder(stream,{mimeType:format,videoBitsPerSecond:2500000});
+    const done=new Promise((resolve,reject)=>{recorder.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};recorder.onstop=()=>resolve(new Blob(chunks,{type:recorder.mimeType}));recorder.onerror=()=>{recordingError=Error('Video render failed.');reject(recordingError)}});
+    done.catch(()=>{});
+    for(const clip of clips){
+      if(recordingError)throw recordingError;
+      if(recorder.state==='recording')recorder.pause();
+      if(url)URL.revokeObjectURL(url);url=URL.createObjectURL(clip.blob);
+      const ready=wait(video,'loadeddata');video.src=url;video.load();await ready;
+      if(clip.start>0){const seek=wait(video,'seeked');video.currentTime=clip.start;await seek}
+      const draw=()=>{ctx.fillStyle='#000';ctx.fillRect(0,0,1280,720);if(video.videoWidth&&video.videoHeight){const scale=Math.min(1280/video.videoWidth,720/video.videoHeight),w=video.videoWidth*scale,h=video.videoHeight*scale;ctx.drawImage(video,(1280-w)/2,(720-h)/2,w,h)}};
+      draw();
+      if(recorder.state==='inactive')recorder.start(250);else recorder.resume();
+      const loop=()=>{draw();frame=requestAnimationFrame(loop)};frame=requestAnimationFrame(loop);
+      await video.play();
+      await new Promise((resolve,reject)=>{const tick=()=>{if(recordingError||video.currentTime>=clip.end||video.ended){clearInterval(timer);clearTimeout(limit);recordingError?reject(recordingError):resolve()}};const timer=setInterval(tick,25);const limit=setTimeout(()=>{clearInterval(timer);reject(Error('Video render timed out. Keep this page visible during rendering.'))},(clip.end-clip.start+15)*1000)});
+      video.pause();cancelAnimationFrame(frame);frame=0;
+    }
+    if(recorder.state!=='inactive')recorder.stop();const result=await done;if(!result.size)throw Error('Video renderer produced no output.');return result;
+  }finally{video.pause();cancelAnimationFrame(frame);if(recorder?.state!=='inactive')recorder?.stop();stream?.getTracks().forEach(t=>t.stop());if(url)URL.revokeObjectURL(url);video.removeAttribute('src');video.load();await audio?.close().catch(()=>{})}
 }
 function create(kind){
   let session=null,project=null,selected='',url='',tail=Promise.resolve(),busy=false,recorder=null,recording=false,stream=null;
@@ -122,11 +140,11 @@ function create(kind){
   function download(blob,name){const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),3000)}
   async function exportMedia(){return queue(async()=>{
     const c=current();if(!c||session.finalizedAt||recording)throw Error('Open an editable project first.');
-    busy=true;render();status(kind==='video'?'Rendering selected clip in real time. Keep this page open.':'Rendering edited media locally…');
-    try{const blob=kind==='audio'?await audioExport(project.clips):kind==='image'?await (async()=>{const canvas=document.createElement('canvas');await drawImage(c,canvas);return png(canvas)})():await videoExport(c);
+    busy=true;render();status(kind==='video'?'Rendering video sequence in real time. Keep this page visible.':'Rendering edited media locally…');
+    try{const blob=kind==='audio'?await audioExport(project.clips):kind==='image'?await (async()=>{const canvas=document.createElement('canvas');await drawImage(c,canvas);return png(canvas)})():await videoExport(project.clips);
       if([...project.clips,...(project.outputs||[])].reduce((n,x)=>n+x.blob.size,0)+blob.size>MAX_PROJECT)throw Error('Saving this render would exceed the 128 MiB project storage limit.');
-      const output={id:crypto.randomUUID(),blob,name:(clean(session.title)||kind)+'-'+(kind==='audio'?'mix.wav':kind==='image'?'edit.png':blob.type.includes('mp4')?'trim.mp4':'trim.webm'),digest:await digest(blob),sourceRevision:project.revision,createdAt:new Date().toISOString()};
-      const next=await prov().recordEvent(session,{type:'artifact.export',actor:human,payload:{outputId:output.id,contentDigest:output.digest,mimeType:blob.type,size:blob.size,revision:project.revision,clipIds:kind==='audio'?project.clips.map(x=>x.id):[c.id]}});
+      const output={id:crypto.randomUUID(),blob,name:(clean(session.title)||kind)+'-'+(kind==='audio'?'mix.wav':kind==='image'?'edit.png':blob.type.includes('mp4')?'sequence.mp4':'sequence.webm'),digest:await digest(blob),sourceRevision:project.revision,createdAt:new Date().toISOString()};
+      const next=await prov().recordEvent(session,{type:'artifact.export',actor:human,payload:{outputId:output.id,contentDigest:output.digest,mimeType:blob.type,size:blob.size,revision:project.revision,clipIds:kind!=='image'?project.clips.map(x=>x.id):[c.id]}});
       await commit(next,{...project,outputs:[...(project.outputs||[]),output]});download(blob,output.name);status('Edited media exported and saved to this project. Originals remain intact.');
     }finally{busy=false;render()}
   })}
