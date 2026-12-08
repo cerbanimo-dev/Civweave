@@ -59,6 +59,8 @@
     "/creator-suite/shared/media-workbench-v1.js",
     "/creator-suite/image-editor-v1.js",
     "/creator-suite/shared/craft-catalog-v1.js",
+    "/creator-suite/full-craft.html",
+    "/creator-suite/full-craft-workspace-v1.js",
     "/creator-suite/audio-editor-v1.js",
     "/creator-suite/video-editor-v1.js",
     "/creator-suite/story.html",
