@@ -83,6 +83,52 @@ try{
     await page.setViewportSize({width,height:420});
     await page.waitForFunction(selector=>document.querySelector(selector).getBoundingClientRect().bottom<=visualViewport.height+1,guide+' [data-send]');
     await page.setViewportSize({width,height:740});
+    // Actual same-origin Creator Suite entry: human-only creation and reopening.
+    const creatorButton=page.locator(guide+' [data-creator-launch]');
+    const creatorTray=page.locator(guide+' [data-creator-tray]');
+    const creatorBox=await creatorButton.boundingBox();
+    assert.ok(creatorBox.width>=44&&creatorBox.height>=44,'project launcher needs a touch-sized target');
+    await page.locator(guide+' textarea').fill('Private chat draft stays in chat.');
+    await creatorButton.click();
+    assert.equal(await creatorButton.getAttribute('aria-expanded'),'true');
+    assert.equal(await creatorTray.isVisible(),true);
+    await page.keyboard.press('Escape');
+    assert.equal(await creatorTray.isVisible(),false);
+    assert.equal(await creatorButton.evaluate(node=>document.activeElement===node),true);
+    await creatorButton.click();
+    const [editorPage]=await Promise.all([
+      context.waitForEvent('page'),
+      creatorTray.getByRole('link',{name:'✎ Document',exact:true}).click()
+    ]);
+    await editorPage.waitForFunction(()=>Boolean(window.CivweaveCreatorSuiteV1?.getSession()?.id));
+    assert.equal(new URL(editorPage.url()).pathname,'/creator-suite/index.html');
+    assert.equal(new URL(editorPage.url()).search,'?tool=text');
+    assert.equal(await editorPage.evaluate(()=>window.opener===null),true);
+    await editorPage.locator('#cs-text-editor').fill('A human-written lesson without a model.');
+    await editorPage.locator('#cs-document-name').fill('Local lesson fixture');
+    await editorPage.locator('#cs-save-document-name').click();
+    await editorPage.waitForFunction(()=>window.CivweaveCreatorTextV1?.getSession()?.title==='Local lesson fixture');
+    const saved=await editorPage.evaluate(async()=>({
+      id:window.CivweaveCreatorTextV1.getSession().id,
+      count:(await window.CivweaveCreatorStoreV1.listSessions()).length
+    }));
+    assert.equal(saved.count,1,'opening one new document must not create unrelated blank media projects');
+    await editorPage.close();
+    assert.equal(await page.locator(guide+' textarea').inputValue(),'Private chat draft stays in chat.');
+    await creatorButton.click();
+    const [projectPage]=await Promise.all([
+      context.waitForEvent('page'),
+      creatorTray.getByRole('link',{name:'▤ Open saved documents',exact:true}).click()
+    ]);
+    await projectPage.locator('.cs-project-dialog[open] .cs-project-card').filter({hasText:'Local lesson fixture'}).waitFor();
+    assert.equal(await projectPage.evaluate(()=>window.CivweaveCreatorSuiteV1.getSession()),null,'browsing saved projects must not create a new document');
+    assert.equal(await projectPage.evaluate(async()=> (await window.CivweaveCreatorStoreV1.listSessions()).length),saved.count);
+    await projectPage.locator('.cs-project-dialog .cs-project-card').filter({hasText:'Local lesson fixture'}).click();
+    await projectPage.waitForFunction(id=>window.CivweaveCreatorTextV1?.getSession()?.id===id,saved.id);
+    assert.match(await projectPage.locator('#cs-text-editor').innerText(),/human-written lesson without a model/);
+    await projectPage.close();
+    assert.equal(await page.locator(guide+' textarea').inputValue(),'Private chat draft stays in chat.');
+    assert.equal(outbound.length,0,'launching, editing and reopening a local document must not request Guild AI');
     await page.locator(guide+' textarea').fill('Only this draft goes to Remi.');
     await page.locator(guide+' [data-handoff]').click();
     await page.locator(guide+' [data-handoff-tray] button').filter({hasText:'Remi'}).click();
