@@ -174,6 +174,28 @@ def serve(root, port):
                         '<h1>Full Craft Suite</h1><p>Installed upstream editors run here on your device. Open files from Civweave, then Save or Export and import the result back into your project.</p><ul>'+links+'</ul>').encode()
                 self.send_response(200); self.send_header("Content-Type", "text/html; charset=utf-8")
                 self.send_header("Content-Length", str(len(body))); self.end_headers(); self.wfile.write(body); return
+            if path == "/craft-host.js":
+                source = Path(__file__).with_name("craft_host.js").read_bytes()
+                self.send_response(200); self.send_header("Content-Type", "text/javascript")
+                self.send_header("Content-Length", str(len(source))); self.end_headers(); self.wfile.write(source); return
+            if path == "/craft-host":
+                app = urllib.parse.parse_qs(urllib.parse.urlsplit(self.path).query).get("app", [""])[0]
+                versions = installed(root).get(app, [])
+                if app not in ("wordcraft", "gridcraft", "deckcraft", "cadcraft", "filmcraft", "pdfcraft") or not versions:
+                    self.send_error(404, "No installed editor with a documented host bridge."); return
+                folder, _ = max(versions, key=lambda item: (root/item[0]).stat().st_mtime)
+                # Redirect preserving the fragment client-side; the pairing
+                # capability never appears in HTTP requests or server logs.
+                self.send_response(302); self.send_header("Location", "/craft-host.html?app="+app+"&folder="+folder); self.end_headers(); return
+            if path == "/craft-host.html":
+                params = urllib.parse.parse_qs(urllib.parse.urlsplit(self.path).query)
+                app, folder = params.get("app", [""])[0], params.get("folder", [""])[0]
+                if folder not in {name for name, _ in installed(root).get(app, [])}:
+                    self.send_error(404); return
+                body = Path(__file__).with_name("craft_host.html").read_bytes()
+                self.send_response(200); self.send_header("Content-Type", "text/html; charset=utf-8")
+                self.send_header("Content-Security-Policy", "default-src 'self'; script-src 'self'; style-src 'unsafe-inline'; frame-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'")
+                self.send_header("Content-Length", str(len(body))); self.end_headers(); self.wfile.write(body); return
             if path.startswith("/open/"):
                 app = path.removeprefix("/open/").strip("/")
                 versions = installed(root).get(app, [])
