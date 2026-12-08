@@ -37,7 +37,7 @@ body{background:radial-gradient(circle at 50% 0,#322654 0,transparent 42rem),lin
 .cs-learning-intake{margin-top:16px;display:grid;gap:10px}
 .cs-learning-intake .cs-field{margin:0}
 .cs-learning-custom summary{cursor:pointer;color:var(--cs-gold);padding:8px 0}
-.cs-learning-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:16px}
+ .cs-media-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}.cs-media-fields .cs-field{margin:0}.cs-media-canvas{display:block;max-width:100%;max-height:52vh;margin:1rem auto;object-fit:contain;background:#07111f}.cs-media-rail{display:flex;overflow-x:auto;gap:8px;padding:4px}.cs-media-rail .cs-project-card{min-width:130px;width:auto;min-height:58px}.cs-media-rail .cs-project-card[aria-pressed=true]{border-color:var(--cs-accent);background:#8af5d21c}.cs-learning-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:16px}
 .cs-learning-field{display:grid;gap:8px;align-content:start;min-width:0;padding:12px;border:1px solid #ffffff18;border-radius:14px;background:#ffffff08}
 .cs-learning-field label{color:var(--cs-gold);font:700 1.04rem Georgia,serif}
 .cs-learning-author input,.cs-learning-author textarea{width:100%;padding:11px 12px;border:1px solid #82dbaa55;border-radius:12px;font:inherit;min-height:44px;resize:vertical}
