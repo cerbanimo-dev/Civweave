@@ -48,6 +48,7 @@ let busy=false;
 let nativeAbortController=null;
 let seen={};
 let root=null;
+let creatorDock=null,creatorToggle=null,creatorTray=null;
 const READING_LIMIT=80, TAIL_GAP=24;
 const readingPositions=new Map();
 let readingKey='', readingReady=false;
@@ -151,7 +152,7 @@ function cancelHandoff(){
   root?.querySelector('[data-handoff]')?.setAttribute('aria-expanded','false');
 }
 function setCreatorTray(open=false,{focus=true}={}){
-  const tray=root?.querySelector('[data-creator-tray]'),toggle=root?.querySelector('[data-creator-launch]');
+  const tray=creatorTray,toggle=creatorToggle;
   if(!tray||!toggle)return false;
   if(open)cancelHandoff();
   tray.hidden=!open;toggle.setAttribute('aria-expanded',String(open));
@@ -505,15 +506,19 @@ body:has(#${ROOT_ID}:not([hidden])) #${LAUNCHER_ID},body:has(#${ROOT_ID}:not([hi
 #${ROOT_ID}>.cw350-context{display:flex;align-items:center;gap:7px;min-height:38px;padding:3px 10px}
 #${ROOT_ID} [data-context-note]{flex:1;min-width:0;overflow-wrap:anywhere}
 #${ROOT_ID} [data-handoff]{color:#fff;background:#ffffff11;border:1px solid #ffffff28;border-radius:11px;min-height:44px;padding:0 9px;font:800 12px/1 system-ui}
-#${ROOT_ID} [data-creator-launch]{flex:0 0 44px;display:grid;place-items:center;width:44px;min-height:44px;padding:6px;border:1px solid var(--guide-accent);border-radius:12px;background:color-mix(in srgb,var(--guide-accent) 18%,#182334);color:var(--guide-accent)}
-#${ROOT_ID} [data-creator-launch] svg{width:26px;height:26px}
-#${ROOT_ID} [data-creator-tray]{position:absolute;z-index:9;inset:auto 8px 8px;display:grid;gap:8px;padding:12px;border:1px solid var(--guide-accent);border-radius:16px;background:#101a2a;color:#fff;max-height:88%;overflow:auto;box-shadow:0 10px 32px #000a}
-#${ROOT_ID} [data-creator-tray][hidden]{display:none!important}
-#${ROOT_ID} .cw350-creator-head{display:flex;align-items:center;justify-content:space-between}
-#${ROOT_ID} .cw350-creator-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
-#${ROOT_ID} [data-creator-tray] a,#${ROOT_ID} [data-creator-dismiss]{display:flex;align-items:center;min-height:44px;padding:8px 10px;border:1px solid #ffffff35;border-radius:10px;background:#ffffff13;color:#fff;text-decoration:none;font-weight:700}
-#${ROOT_ID} [data-creator-tray] a:focus-visible{outline:2px solid var(--guide-accent);outline-offset:-3px}
-#${ROOT_ID} [data-creator-tray] p,#${ROOT_ID} [data-creator-tray] small{margin:0;color:#d2dbe9;font-size:.83rem}
+:is(#${ROOT_ID},#cw-guide-creator-dock) [data-creator-launch]{flex:0 0 44px;display:grid;place-items:center;width:44px;min-height:44px;padding:6px;border:1px solid var(--guide-accent);border-radius:12px;background:color-mix(in srgb,var(--guide-accent) 18%,#182334);color:var(--guide-accent)}
+:is(#${ROOT_ID},#cw-guide-creator-dock) [data-creator-launch] svg{width:26px;height:26px}
+:is(#${ROOT_ID},#cw-guide-creator-dock) [data-creator-tray]{position:absolute;z-index:9;inset:auto 8px 8px;display:grid;gap:8px;padding:12px;border:1px solid var(--guide-accent);border-radius:16px;background:#101a2a;color:#fff;max-height:88%;overflow:auto;box-shadow:0 10px 32px #000a}
+:is(#${ROOT_ID},#cw-guide-creator-dock) [data-creator-tray][hidden]{display:none!important}
+:is(#${ROOT_ID},#cw-guide-creator-dock) .cw350-creator-head{display:flex;align-items:center;justify-content:space-between}
+:is(#${ROOT_ID},#cw-guide-creator-dock) .cw350-creator-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+:is(#${ROOT_ID},#cw-guide-creator-dock) [data-creator-tray] a,:is(#${ROOT_ID},#cw-guide-creator-dock) [data-creator-dismiss]{display:flex;align-items:center;min-height:44px;padding:8px 10px;border:1px solid #ffffff35;border-radius:10px;background:#ffffff13;color:#fff;text-decoration:none;font-weight:700}
+:is(#${ROOT_ID},#cw-guide-creator-dock) [data-creator-tray] a:focus-visible{outline:2px solid var(--guide-accent);outline-offset:-3px}
+:is(#${ROOT_ID},#cw-guide-creator-dock) [data-creator-tray] p,:is(#${ROOT_ID},#cw-guide-creator-dock) [data-creator-tray] small{margin:0;color:#d2dbe9;font-size:.83rem}
+#cw-guide-creator-dock{position:fixed;z-index:2147483611;right:max(12px,env(safe-area-inset-right));bottom:calc(var(--cw-themed-nav-height,64px) + env(safe-area-inset-bottom) + 80px);color:var(--guide-accent,#d8dde7);font:15px/1.45 system-ui;color-scheme:dark}
+#cw-guide-creator-dock[hidden]{display:none!important}
+#cw-guide-creator-dock [data-creator-launch]{width:48px;height:48px;border-radius:50%;box-shadow:0 6px 24px #0008}
+#cw-guide-creator-dock [data-creator-tray]{position:fixed;inset:auto max(12px,env(safe-area-inset-right)) calc(var(--cw-themed-nav-height,64px) + env(safe-area-inset-bottom) + 136px) auto;width:min(340px,calc(100vw - 24px));max-height:calc(100dvh - var(--cw-themed-nav-height,64px) - env(safe-area-inset-bottom) - 148px)}
 #${ROOT_ID} [data-handoff] b{color:var(--guide-accent);font-size:19px;vertical-align:middle;margin-right:4px}
 #${ROOT_ID} button:focus-visible{outline:2px solid #fff;outline-offset:-3px}
 #${ROOT_ID} [data-log]:empty::before{content:none}
@@ -545,7 +550,32 @@ body:has(#${ROOT_ID}:not([hidden])) #${LAUNCHER_ID},body:has(#${ROOT_ID}:not([hi
 `;
   document.head.append(style);
 }
+function ensureCreatorDock(){
+  if(creatorDock?.isConnected)return creatorDock;
+  creatorDock=document.createElement('div');creatorDock.id='cw-guide-creator-dock';
+  creatorDock.innerHTML=`<button data-creator-launch type="button" aria-label="Create or open a project" title="Create or open a project" aria-expanded="false" aria-controls="cw-guide-creator-tray"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 2 Q19 13 30 16 Q19 19 16 30 Q13 19 2 16 Q13 13 16 2Z" fill="currentColor"/><path d="M16 10v12M10 16h12" stroke="#182334" stroke-width="2" stroke-linecap="round"/></svg></button><section id="cw-guide-creator-tray" data-creator-tray aria-label="Creative projects" hidden><div class="cw350-creator-head"><strong>Projects</strong><button data-creator-dismiss type="button" aria-label="Close projects">×</button></div><p>New project</p><div class="cw350-creator-grid"><a href="/creator-suite/index.html?tool=text" target="_blank" rel="noopener noreferrer">✎ Document</a><a href="/creator-suite/index.html?tool=text&amp;mode=learning" target="_blank" rel="noopener noreferrer">▣ Learning content</a><a href="/creator-suite/index.html?tool=audio" target="_blank" rel="noopener noreferrer">♫ Audio</a><a href="/creator-suite/index.html?tool=video" target="_blank" rel="noopener noreferrer">▷ Video</a><a href="/creator-suite/code.html" target="_blank" rel="noopener noreferrer">⌘ Code</a><a href="/creator-suite/story.html" target="_blank" rel="noopener noreferrer">▣ Story</a></div><p>Continue working</p><a href="/creator-suite/index.html?tool=text&amp;view=projects" target="_blank" rel="noopener noreferrer">▤ Open saved documents</a><small>Opens Creator Suite separately. Chat stays here. No AI required.</small></section>`;
+  creatorToggle=creatorDock.querySelector('[data-creator-launch]');creatorTray=creatorDock.querySelector('[data-creator-tray]');
+  creatorToggle.addEventListener('click',()=>setCreatorTray(creatorTray.hidden));
+  creatorTray.querySelector('[data-creator-dismiss]').addEventListener('click',()=>setCreatorTray(false));
+  creatorTray.addEventListener('click',event=>{if(event.target.closest?.('a[href]'))setCreatorTray(false)});
+  creatorDock.addEventListener('keydown',event=>{if(event.key==='Escape'&&!creatorTray.hidden){event.preventDefault();event.stopPropagation();setCreatorTray(false)}});
+  document.body.append(creatorDock);return creatorDock;
+}
+function placeCreatorControls(){
+  ensureCreatorDock();
+  if(root&&!root.hidden){
+    const context=root.querySelector('[data-context]'),handoff=root.querySelector('[data-handoff]');
+    if(creatorToggle.parentElement!==context)context.insertBefore(creatorToggle,handoff);
+    if(creatorTray.parentElement!==root)root.append(creatorTray);
+    creatorDock.hidden=true;
+  }else{
+    if(creatorToggle.parentElement!==creatorDock)creatorDock.append(creatorToggle);
+    if(creatorTray.parentElement!==creatorDock)creatorDock.append(creatorTray);
+    creatorDock.hidden=false;
+  }
+}
 function ensureLauncher(){
+  ensureCreatorDock();
   if(launcher?.isConnected)return launcher;
   launcher=document.getElementById(LAUNCHER_ID)||document.createElement('button');
   launcher.id=LAUNCHER_ID;launcher.type='button';launcher.setAttribute('aria-label',`Talk to ${guide(pageSystem).name}`);launcher.innerHTML='<img alt="">';
@@ -557,11 +587,8 @@ function switcherMarkup(){return SYSTEMS.map(system=>{const item=GUIDE[system];r
 function ensureRoot(){
   if(root?.isConnected)return root;
   root=document.getElementById(ROOT_ID)||document.createElement('section');root.id=ROOT_ID;root.dataset.buddyChat='';root.hidden=true;root.setAttribute('role','dialog');root.setAttribute('aria-modal','true');root.setAttribute('aria-label','Civweave guide chat');
-  root.innerHTML=`<header><img data-guide-avatar alt=""><div><strong data-guide-name></strong><span data-guide-role></span></div><button data-browser type="button" aria-label="Open connected web browser" title="Web">${CHAT_ICON.globe}</button><button data-close type="button" aria-label="Close chat" title="Close">${CHAT_ICON.close}</button></header><nav class="cw242-window-switcher" aria-label="Guide chats">${switcherMarkup()}</nav><div class="cw350-context" data-context><span data-context-note role="status"></span><button data-creator-launch type="button" aria-label="Create or open a project" title="Create or open a project" aria-expanded="false" aria-controls="cw-guide-creator-tray"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 2 Q19 13 30 16 Q19 19 16 30 Q13 19 2 16 Q13 13 16 2Z" fill="currentColor"/><path d="M16 10v12M10 16h12" stroke="#182334" stroke-width="2" stroke-linecap="round"/></svg></button><button data-handoff type="button" aria-expanded="false" aria-controls="cw-guide-handoff"><b aria-hidden="true">@</b> People</button></div><div id="cw-guide-transcript" data-log role="log" aria-label="Chat messages" aria-live="polite" tabindex="0"></div><form data-persistent-form><textarea rows="2" maxlength="12000" aria-label="Message your helper" required></textarea><button data-voice type="button" aria-label="Start offline voice" title="Start offline voice">◉</button><button data-send type="submit">Send</button><button data-guide-latest type="button" aria-controls="cw-guide-transcript" aria-label="Jump to latest message" hidden><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v13m-5-5 5 5 5-5M5 21h14"/></svg> Latest</button></form><section id="cw-guide-creator-tray" data-creator-tray aria-label="Creative projects" hidden><div class="cw350-creator-head"><strong>Projects</strong><button data-creator-dismiss type="button" aria-label="Close projects">×</button></div><p>New project</p><div class="cw350-creator-grid"><a href="/creator-suite/index.html?tool=text" target="_blank" rel="noopener noreferrer">✎ Document</a><a href="/creator-suite/index.html?tool=audio" target="_blank" rel="noopener noreferrer">♫ Audio</a><a href="/creator-suite/index.html?tool=video" target="_blank" rel="noopener noreferrer">▷ Video</a><a href="/creator-suite/code.html" target="_blank" rel="noopener noreferrer">⌘ Code</a><a href="/creator-suite/story.html" target="_blank" rel="noopener noreferrer">▣ Story</a></div><p>Continue working</p><a href="/creator-suite/index.html?tool=text&amp;view=projects" target="_blank" rel="noopener noreferrer">▤ Open saved documents</a><small>Opens Creator Suite separately. Chat stays here. No AI required.</small></section><section id="cw-guide-handoff" data-handoff-tray aria-label="Share a draft to human chat" hidden></section>`;
+  root.innerHTML=`<header><img data-guide-avatar alt=""><div><strong data-guide-name></strong><span data-guide-role></span></div><button data-browser type="button" aria-label="Open connected web browser" title="Web">${CHAT_ICON.globe}</button><button data-close type="button" aria-label="Close chat" title="Close">${CHAT_ICON.close}</button></header><nav class="cw242-window-switcher" aria-label="Guide chats">${switcherMarkup()}</nav><div class="cw350-context" data-context><span data-context-note role="status"></span><button data-handoff type="button" aria-expanded="false" aria-controls="cw-guide-handoff"><b aria-hidden="true">@</b> People</button></div><div id="cw-guide-transcript" data-log role="log" aria-label="Chat messages" aria-live="polite" tabindex="0"></div><form data-persistent-form><textarea rows="2" maxlength="12000" aria-label="Message your helper" required></textarea><button data-voice type="button" aria-label="Start offline voice" title="Start offline voice">◉</button><button data-send type="submit">Send</button><button data-guide-latest type="button" aria-controls="cw-guide-transcript" aria-label="Jump to latest message" hidden><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v13m-5-5 5 5 5-5M5 21h14"/></svg> Latest</button></form><section id="cw-guide-handoff" data-handoff-tray aria-label="Share a draft to human chat" hidden></section>`;
   root.querySelector('[data-close]').addEventListener('click',close);
-  root.querySelector('[data-creator-launch]').addEventListener('click',()=>setCreatorTray(root.querySelector('[data-creator-tray]').hidden));
-  root.querySelector('[data-creator-dismiss]').addEventListener('click',()=>setCreatorTray(false));
-  root.querySelector('[data-creator-tray]').addEventListener('click',event=>{if(event.target.closest?.('a[href]'))setCreatorTray(false);});
   bindReadingControls(root.querySelector('[data-log]'));
   root.querySelector('[data-handoff]').addEventListener('click',()=>{if(!root.querySelector('[data-handoff-tray]').hidden){cancelHandoff();return}void openHandoff(root.querySelector('textarea').value)});
   root.querySelector('[data-browser]').addEventListener('click',()=>{
@@ -582,7 +609,7 @@ function ensureRoot(){
   root.querySelector('.cw242-window-switcher').addEventListener('click',event=>{const button=event.target.closest?.('[data-cw242-window]');if(button)switchGuide(button.dataset.cw242Window,{open:true,focus:true})});
   root.querySelector('[data-voice]').addEventListener('click',()=>{void toggleVoice()});
   root.querySelector('[data-persistent-form]').addEventListener('submit',event=>{event.preventDefault();const input=event.currentTarget.querySelector('textarea'),text=clean(input?.value);if(!text)return;void submitText(text,activeSystem)});
-  root.addEventListener('keydown',event=>{if(event.key==='Escape'){event.preventDefault();if(!root.querySelector('[data-creator-tray]').hidden){event.stopPropagation();setCreatorTray(false)}else if(!root.querySelector('[data-handoff-tray]').hidden){event.stopPropagation();cancelHandoff();root.querySelector('[data-handoff]').focus()}else close()}});
+  root.addEventListener('keydown',event=>{if(event.key==='Escape'){event.preventDefault();if(creatorTray&&!creatorTray.hidden){event.stopPropagation();setCreatorTray(false)}else if(!root.querySelector('[data-handoff-tray]').hidden){event.stopPropagation();cancelHandoff();root.querySelector('[data-handoff]').focus()}else close()}});
   if(!root.isConnected)document.body.append(root);
   syncChrome();render();return root;
 }
@@ -598,6 +625,7 @@ function syncChrome(){
   const current=guide(activeSystem),page=guide(pageSystem),voice=voiceState();
   document.documentElement.style.setProperty('--guide-accent',current.accent);
   if(launcher){launcher.style.setProperty('--guide-accent',page.accent);launcher.setAttribute('aria-label',`Talk to ${page.name}`);const image=launcher.querySelector('img');if(image){image.src=page.avatar;image.alt=page.name}}
+  placeCreatorControls();
   if(!root)return;
   root.style.setProperty('--guide-accent',current.accent);root.style.setProperty('--guide-panel',current.panel);root.dataset.guide=activeSystem;root.dataset.pageSystem=pageSystem;
   const avatar=root.querySelector('[data-guide-avatar]');if(avatar){avatar.src=current.avatar;avatar.alt=current.name}
@@ -997,7 +1025,7 @@ function open(options={}){
   const target=SYSTEMS.includes(options.guide)?options.guide:activeSystem;if(!openState)guideReturnFocus=document.activeElement;if(activeSystem!==target){cancelHandoff();setCreatorTray(false,{focus:false})}activeSystem=target;ensureRoot();openState=true;minimized=false;root.hidden=false;
   if(options.prefill){const input=root.querySelector('textarea');if(input)input.value=clean(options.prefill)}markSeen(target);syncChrome();render();if(options.focus!==false)queueMicrotask(()=>root.querySelector('textarea')?.focus?.({preventScroll:true}));saveState();emitState();emitOpened();return true;
 }
-function close({restoreFocus=true}={}){if(!root)return false;cancelHandoff();setCreatorTray(false,{focus:false});markSeen(activeSystem);const log=root.querySelector('[data-log]');if(readingReady&&log?.clientHeight)setReadingPosition(readingKey,snapshotReading(log,true));readingReady=false;openState=false;minimized=false;root.hidden=true;if(restoreFocus&&guideReturnFocus?.isConnected)guideReturnFocus.focus?.({preventScroll:true});guideReturnFocus=null;saveState();emitState();return true}
+function close({restoreFocus=true}={}){if(!root)return false;cancelHandoff();setCreatorTray(false,{focus:false});markSeen(activeSystem);const log=root.querySelector('[data-log]');if(readingReady&&log?.clientHeight)setReadingPosition(readingKey,snapshotReading(log,true));readingReady=false;openState=false;minimized=false;root.hidden=true;placeCreatorControls();if(restoreFocus&&guideReturnFocus?.isConnected)guideReturnFocus.focus?.({preventScroll:true});guideReturnFocus=null;saveState();emitState();return true}
 function minimize(){return close()}
 function openWindow(system,options={}){return open({guide:system,...options})}
 function closeWorkspace(){return close()}
