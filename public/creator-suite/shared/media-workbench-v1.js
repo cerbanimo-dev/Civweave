@@ -13,10 +13,11 @@ function clipMeta(c){const {blob,...meta}=c;return meta}
 function apply(project,action,args){
   const next=structuredClone(project),c=next.clips.find(x=>x.id===args.clipId);
   if(!c)throw Error('Select an existing media clip.');
-  if(action==='trim'){
+  if(action==='trim'||action==='adjust'){
     if(next.kind==='image')throw Error('Image does not support time trim.');
     c.start=bounded(args.start??c.start,0,c.duration);c.end=bounded(args.end??c.end,0,c.duration);
     if(c.end<=c.start)throw Error('End must be after start.');
+    if(action==='adjust'&&next.kind==='audio')c.gain=bounded(args.gain??c.gain,0,2);
   }else if(action==='gain'){
     if(next.kind!=='audio')throw Error('Gain is an audio operation.');
     c.gain=bounded(args.gain,0,2);
@@ -91,7 +92,7 @@ async function videoExport(clips){
   }finally{video.pause();cancelAnimationFrame(frame);if(recorder?.state!=='inactive')recorder?.stop();stream?.getTracks().forEach(t=>t.stop());if(url)URL.revokeObjectURL(url);video.removeAttribute('src');video.load();await audio?.close().catch(()=>{})}
 }
 function create(kind){
-  let session=null,project=null,selected='',url='',tail=Promise.resolve(),busy=false,recorder=null,recording=false,stream=null;
+  let session=null,project=null,selected='',url='',tail=Promise.resolve(),busy=false,recorder=null,recording=false,stream=null,autoTimer=null,proposal=null,aiBusy=false;
   const el=s=>document.getElementById('cs-'+kind+'-'+s),store=()=>globalThis.CivweaveCreatorStoreV1,prov=()=>globalThis.CivweaveContentProvenanceV1;
   const current=()=>project?.clips.find(c=>c.id===selected),status=(s,bad=false)=>{if(el('status')){el('status').textContent=s;el('status').className='cs-status'+(bad?' cs-bad':'')}};
   const notify=()=>{render();dispatchEvent(new CustomEvent('creator-suite:session-updated',{detail:{kind,session}}))};
@@ -116,7 +117,7 @@ function create(kind){
   }
   async function execute(action,args={},actor=human){return queue(async()=>{
     if(!session||session.finalizedAt||recording)throw Error('Open an editable media project and stop recording first.');
-    if(actor.kind!=='human'&&(!args.clipId||args.sessionId!==session.id||args.expectedRevision!==project.revision))throw Error('AI media edit requires matching project ID, clip ID and revision.');
+    if((actor.kind!=='human'||args.expectedRevision!==undefined)&&(!args.clipId||args.sessionId!==session.id||args.expectedRevision!==project.revision))throw Error('AI media edit requires matching project ID, clip ID and revision.');
     const target={...args,clipId:args.clipId||selected};const nextProject=apply(project,action==='cut'?'trim':action,target),next=await prov().recordEvent(session,{type:kind+'.'+action,actor,payload:{clipId:target.clipId,revision:nextProject.revision,edit:clipMeta(nextProject.clips.find(c=>c.id===target.clipId)||{})}});
     if(!nextProject.clips.some(c=>c.id===selected))selected=nextProject.clips[0]?.id||'';
     await commit(next,nextProject);await preview();return{sessionId:session.id,revision:project.revision,clips:project.clips.map(clipMeta)};
@@ -128,6 +129,9 @@ function create(kind){
     url=URL.createObjectURL(c.blob);p.src=url;p.volume=Math.min(1,c.gain);p.onloadedmetadata=()=>{if(current()?.id===c.id)p.currentTime=c.start};p.load();
   }
   function render(){
+    const active=current();if(el('ai-generate'))el('ai-generate').disabled=!active||!!session?.finalizedAt||busy||recording||aiBusy||!el('ai-prompt')?.value.trim();
+    if(el('ai-approve'))el('ai-approve').disabled=!proposal||proposal.sessionId!==session?.id||proposal.expectedRevision!==project?.revision||proposal.clipId!==selected||busy||recording||aiBusy||!!session?.finalizedAt;
+
     if(el('name')&&document.activeElement!==el('name'))el('name').value=session?.title||'';
     const root=el('clips'),c=current();if(!root)return;root.replaceChildren();
     for(const clip of project?.clips||[]){const b=document.createElement('button');b.type='button';b.className='cs-project-card';b.setAttribute('aria-pressed',String(clip.id===selected));b.textContent=clip.name+(kind==='image'?'':' · '+(clip.end-clip.start).toFixed(1)+'s');b.onclick=()=>{selected=clip.id;render();preview().catch(e=>status(e.message,true))};root.append(b)}
@@ -160,13 +164,51 @@ function create(kind){
       recorder.onerror=()=>{stream?.getTracks().forEach(t=>t.stop());recording=false;status('Recording failed.',true);render()};recorder.start(250);el('record').textContent='Stop';
     }catch(e){stream?.getTracks().forEach(t=>t.stop());recording=false;render();throw e}
   }
+  function editValues(){
+    const c=current();if(!c||!session||session.finalizedAt)throw Error('Select an editable clip.');
+    const keys=kind==='image'?['rotation','brightness','cropX','cropY','cropW','cropH']:['start','end',...(kind==='audio'?['gain']:[])];
+    const args={clipId:c.id,sessionId:session.id,expectedRevision:project.revision};
+    for(const key of keys){const value=el(key).value;if(!value.trim())throw Error('Complete the edit fields before saving.');args[key]=Number(value)}
+    return {action:kind==='image'?'transform':'adjust',args};
+  }
+  async function applyValues(){clearTimeout(autoTimer);const edit=editValues();await execute(edit.action,edit.args);status('Edits saved.')}
+  function autoSave(){
+    clearTimeout(autoTimer);if(!el('autosave')?.checked||!current()||session?.finalizedAt||busy||recording)return;
+    let edit;try{edit=editValues();apply(project,edit.action,edit.args)}catch(e){status(e.message,true);return}
+    autoTimer=setTimeout(()=>execute(edit.action,edit.args).then(()=>status('Autosaved edits.')).catch(e=>status(e.message,true)),450);
+  }
+  async function generateEdit(){
+    if(aiBusy||busy||recording||!current()||session?.finalizedAt)throw Error('Select an editable clip.');
+    const prompt=el('ai-prompt').value.trim();if(!prompt)throw Error('Enter an editing prompt.');
+    const runtime=globalThis.CivweaveModelRuntime,value=runtime?.readSharedConfig?.('agentic')||runtime?.readSharedConfig?.('interactive');
+    if(!runtime?.generate||!value?.provider||['manual','deterministic'].includes(value.provider))throw Error('Configure an inference provider in Civweave.');
+    const c=current(),sessionId=session.id,expectedRevision=project.revision,clipId=c.id;
+    aiBusy=true;proposal=null;render();
+    try{
+      const [{runCodeInference},loaders]=await Promise.all([import('/creator-suite/shared/code-inference-route-v1.mjs'),import('/creator-suite/shared/creator-inference-loaders-v1.mjs')]);
+      const shape=kind==='image'?'{"action":"transform","args":{"rotation":90,"brightness":1.1,"cropX":0,"cropY":0,"cropW":1,"cropH":1}}':kind==='audio'?'{"action":"adjust","args":{"start":0,"end":5,"gain":0.8}}':'{"action":"adjust","args":{"start":0,"end":5}}';
+      const meta={duration:c.duration,start:c.start,end:c.end,gain:c.gain,rotation:c.rotation,brightness:c.brightness,cropX:c.cropX,cropY:c.cropY,cropW:c.cropW,cropH:c.cropH};
+      const result=await runCodeInference(value,[{role:'system',content:'Propose exactly one edit as JSON matching '+shape+'. Use finite numbers only, respect clip duration and crop bounds. No media bytes are available. Do not claim to see or hear the source. Current edit values: '+JSON.stringify(meta)},{role:'user',content:prompt}],{selection:loaders.currentCreatorLocalSelection(),loadLocal:loaders.loadCreatorLocalRuntime,loadServer:loaders.loadCreatorServerRuntime,sharedRuntime:runtime,purpose:'creator-media-edit-proposal-v1',mediaType:'text',taskTier:'complex',requiresTools:true,maxTokens:600});
+      if(result?.status!=='success'||result?.fallback?.used)throw Error('Inference failed; existing media unchanged.');
+      const output=result.outputJson||JSON.parse(String(result.outputText||result.text||'').trim());
+      const action=kind==='image'?'transform':'adjust',allowed=kind==='image'?['rotation','brightness','cropX','cropY','cropW','cropH']:['start','end',...(kind==='audio'?['gain']:[])];
+      if(output?.action!==action||!output.args||Array.isArray(output.args)||!Object.keys(output.args).length||Object.entries(output.args).some(([k,v])=>!allowed.includes(k)||typeof v!=='number'||!Number.isFinite(v)))throw Error('Model returned an unsupported edit.');
+      if(session?.id!==sessionId||project?.revision!==expectedRevision||selected!==clipId)throw Error('Project changed; proposal discarded.');
+      const args={...output.args,sessionId,expectedRevision,clipId};apply(project,action,args);
+      proposal={action,args,sessionId,expectedRevision,clipId,actor:{kind:'civweave-ai',id:'creator-media-agent',provider:String(result.actual?.provider||value.provider).slice(0,120),model:String(result.actual?.model||value.model||'').slice(0,240),requestId:crypto.randomUUID()}};
+      el('ai-preview').textContent=JSON.stringify(output,null,2);el('ai-preview').hidden=false;status('Review and approve the proposed edit.');
+    }finally{aiBusy=false;render()}
+  }
+  async function approveEdit(){if(!proposal)throw Error('Generate an edit first.');const edit=proposal;if(!window.confirm('Apply this AI edit to the selected clip?'))return;proposal=null;el('ai-preview').hidden=true;await execute(edit.action,edit.args,edit.actor);status('AI edit saved with model attribution.')}
   function init({create:initial=true}={}){
     const on=(id,fn)=>el(id)?.addEventListener('click',()=>Promise.resolve().then(fn).catch(e=>status(e.message,true)));
     document.querySelector('[data-new-session="'+kind+'"]')?.addEventListener('click',()=>newSession().catch(e=>status(e.message,true)));
     el('import')?.addEventListener('change',e=>{const files=[...e.target.files];e.target.value='';for(const file of files)addBlob(file,file.name,{kind:'external',id:'file-import'},'media.import').catch(e=>status(e.message,true))});
     on('record',toggleRecord);on('save-name',rename);on('export',exportMedia);
     on('original',()=>{const c=current();if(c)download(c.blob,c.name)});
-    on('apply',async()=>{const val=id=>el(id).value,clipId=selected;if(kind==='image')return execute('transform',{clipId,...Object.fromEntries(['rotation','brightness','cropX','cropY','cropW','cropH'].map(k=>[k,val(k)]))});const gain=el('gain')?.value;await execute('trim',{clipId,start:val('start'),end:val('end')});if(kind==='audio')await execute('gain',{clipId,gain})});
+    on('apply',applyValues);on('ai-generate',generateEdit);on('ai-approve',approveEdit);on('ai-cancel',()=>{proposal=null;el('ai-preview').hidden=true;render()});
+    el('ai-prompt')?.addEventListener('input',()=>{if(el('ai-generate'))el('ai-generate').disabled=!current()||!!session?.finalizedAt||busy||recording||aiBusy||!el('ai-prompt').value.trim()});
+    for(const id of kind==='image'?['rotation','brightness','cropX','cropY','cropW','cropH']:['start','end',...(kind==='audio'?['gain']:[])])el(id)?.addEventListener('change',autoSave);
     on('up',()=>execute('move',{index:Math.max(0,project.clips.findIndex(c=>c.id===selected)-1)}));
     on('down',()=>execute('move',{index:Math.min(project.clips.length-1,project.clips.findIndex(c=>c.id===selected)+1)}));
     on('remove',()=>{if(window.confirm('Remove this clip from the project?'))return execute('remove')});
@@ -182,7 +224,7 @@ function create(kind){
     }
     if(kind!=='image')el('player')?.addEventListener('timeupdate',()=>{const c=current();if(c&&el('player').currentTime>=c.end)el('player').pause()});
     addEventListener('creator-suite:open-session',e=>{if(e.detail?.session?.mediaType===kind)openSession(e.detail.session).catch(e=>status(e.message,true))});
-    globalThis.CivweaveCreatorToolsV1?.registerEditor(kind,{actions:kind==='image'?['transform','move','remove']:kind==='audio'?['trim','cut','gain','move','remove']:['trim','move','remove'],execute});
+    globalThis.CivweaveCreatorToolsV1?.registerEditor(kind,{actions:kind==='image'?['transform','move','remove']:kind==='audio'?['trim','cut','gain','adjust','move','remove']:['trim','adjust','move','remove'],execute});
     render();if(initial)newSession().catch(e=>status(e.message,true));
   }
   return Object.freeze({init,newSession,openSession,sealSession,flush:()=>tail,getSession:()=>session,getClips:()=>project?.clips.map(clipMeta)||[],getProject:()=>project?{...project,clips:project.clips.map(clipMeta),outputs:(project.outputs||[]).map(clipMeta)}:null,importFile:file=>addBlob(file,file.name,{kind:'external',id:'file-import'},'media.import'),toggleRecord,execute,exportMedia});
