@@ -221,7 +221,7 @@ function initLearningAuthor(){
   async function draft(topic){
     if(!topic)throw new Error('Enter a topic or learning goal.');
     if(agent().getSession()&&!agent().getSession().finalizedAt)await agent().flush();
-    if(!agent().getSession()||agent().getSession().finalizedAt||agent().getText().trim()||agent().getSession().title)agent().newSession();
+    if(!agent().getSession()||agent().getSession().artifactType!=='learning-document'||agent().getSession().finalizedAt||agent().getText().trim()||agent().getSession().title)agent().newSession({learning:true});
     await agent().renameDocument(topic.slice(0,120));
   }
   let actionBusy=false;
