@@ -42,7 +42,7 @@ assert.match(consoleHtml,/cerbanimo-task-tool-links-v1\.mjs/,'Cerbanimo must loa
 assert.match(consoleHtml,/cerbanimo-learning-packs-v1\.js/,'Cerbanimo must retain its lazy learning-pack launcher');
 const suiteSource=await fs.readFile(new URL('../public/creator-suite/creator-suite-v1.js',import.meta.url),'utf8');
 assert.match(suiteSource,/params\.get\(['"]tool['"]\)/,'Creator Suite must read the linked tool request');
-assert.match(suiteSource,/select\(launch\.tool\)/,'Creator Suite must open the requested Text, Audio, or Video tool');
+assert.match(suiteSource,/select\(launch\.tool,\{create:launch\.view!=='projects'\}\)/,'Creator Suite must open the requested Text, Audio, or Video tool');
 assert.match(suiteSource,/getLaunchContext:launchContext/,'Creator Suite must expose the non-content launch context');
 const linkSource=await fs.readFile(new URL('../public/app/cerbanimo-task-tool-links-v1.mjs',import.meta.url),'utf8');
 assert.doesNotMatch(linkSource,/setInterval\(/,'task tool links must not create a polling loop');
