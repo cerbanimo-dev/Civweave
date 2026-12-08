@@ -44,6 +44,8 @@ jobs:
             craft-releases.lock.json
             tools/creator-craft-pack/craft_pack.py
             tools/creator-craft-pack/README.md
+            tools/creator-craft-pack/craft_host.html
+            tools/creator-craft-pack/craft_host.js
           include-hidden-files: true
           retention-days: 7
           if-no-files-found: error
