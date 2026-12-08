@@ -23,3 +23,19 @@ assert.throws(()=>api.apply(audio,'move',{clipId:'one',index:9}),/allowed range/
 const wav=api.wav([new Float32Array([-1,0,1]),new Float32Array([1,0,-1])],44100),view=new DataView(await wav.arrayBuffer());
 assert.equal(wav.type,'audio/wav');assert.equal(wav.size,56);assert.equal(view.getUint32(24,true),44100);assert.equal(view.getInt16(44,true),-32768);assert.equal(view.getInt16(46,true),32767);
 console.log('PASS: media edit graph, immutable original bytes, validation, clip ordering and PCM WAV encoder.');
+
+const storeGlobal={};
+new Function('globalThis',readFileSync(new URL('../public/creator-suite/shared/session-store-v1.js',import.meta.url),'utf8'))(storeGlobal);
+const guard=storeGlobal.CivweaveCreatorStoreV1.validateMediaCommit;
+const priorSession={id:'session-a',headHash:'old',eventCount:1,events:[{hash:'old'}],finalizedAt:''},priorProject={revision:1};
+const nextSession={...priorSession,headHash:'new',eventCount:2,events:[...priorSession.events,{hash:'new',previousHash:'old'}]};
+const change={session:nextSession,project:{revision:2},expectedHeadHash:'old',expectedRevision:1};
+assert.doesNotThrow(()=>guard(change,priorSession,priorProject));
+assert.throws(()=>guard({...change,expectedRevision:0},priorSession,priorProject),/changed in another editor/);
+assert.throws(()=>guard(change,{...priorSession,headHash:'other'},priorProject),/changed in another editor/);
+assert.throws(()=>guard(change,{...priorSession,finalizedAt:'2026-12-08'},priorProject),/finalized/);
+assert.throws(()=>guard({...change,session:{...nextSession,events:[{previousHash:'different'}]}},priorSession,priorProject),/extend the stored head/);
+assert.throws(()=>guard(change,undefined,undefined),/disappeared/);
+assert.doesNotThrow(()=>guard({session:{...priorSession,finalizedAt:'2026-12-08'},project:priorProject,expectedHeadHash:'old',expectedRevision:1},priorSession,priorProject));
+assert.doesNotThrow(()=>guard({session:{id:'new'},project:{revision:0}},undefined,undefined));
+console.log('PASS: atomic media commit guard rejects stale versions, replaced history, missing projects and finalized sessions.');
