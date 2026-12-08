@@ -103,6 +103,9 @@ jobs:
       - name: Verify bounded MiniLM routing
         run: node --test scripts/test-minilm-routing-deadline-v1.mjs
 
+      - name: Exercise actual shared guide context startup and reconciliation
+        run: node scripts/test-shared-guide-context-recovery-v1.mjs
+
       - name: Enforce one-core five-guide avatar contract
         shell: bash
         run: |
@@ -145,7 +148,7 @@ jobs:
           if(!shared.includes("addEventListener('pageshow',repairSurface)"))throw new Error('Universal launcher is not reconciled after BFCache/page restoration');
           if(anarchadia.includes('class="ac-merlin-chat"')||anarchadia.includes('aria-label="Chat with Merlin"'))throw new Error('Anarchadia rebuilt a page-local Merlin chat surface instead of using the universal launcher');
           if(!anarchadia.includes('/app/install-boundary-v146.js'))throw new Error('Anarchadia is no longer attached to the universal system experience boundary');
-          if(!shared.includes('switchGuide?.(currentSystem,{open:false})'))throw new Error('Shared guide ownership can reopen chat during launch');
+          if(!shared.includes("applyPending?.('shared-guide-repair')")||!shared.includes('switchGuide?.(active,{open:false})'))throw new Error('Shared guide launch must delegate to canonical context, and inline submit must not open chat');
           if(!faces.includes('idleUntilChatOpen:true')||!faces.includes("addEventListener('civweave:guide-chat-opened',activate)"))throw new Error('Avatar presentation is not deferred until chat opens');
           if(!faces.includes('heavyRuntimeOnOpen:false')||!faces.includes("expressionRuntimeTrigger:'first-chat-submit'")||!faces.includes('miniLmPolling:false'))throw new Error('Chat-open heavy-runtime guard is missing');
           const activateStart=faces.indexOf('function activate(){'),activateEnd=faces.indexOf('\nfunction start(){',activateStart),activateBody=faces.slice(activateStart,activateEnd);
