@@ -8,7 +8,7 @@ const wait=(el,event,error='Media could not be decoded.')=>new Promise((resolve,
   let timer;const done=()=>{clearTimeout(timer);el.removeEventListener(event,ok);el.removeEventListener('error',fail)};
   const ok=()=>{done();resolve()};const fail=()=>{done();reject(Error(error))};el.addEventListener(event,ok,{once:true});el.addEventListener('error',fail,{once:true});timer=setTimeout(fail,15000);
 });
-function fresh(session){return{id:'media:'+session.id,schema:'civweave.creator-media-project.v1',sessionId:session.id,kind:session.mediaType,revision:0,clips:[]}}
+function fresh(session){return{id:'media:'+session.id,schema:'civweave.creator-media-project.v1',sessionId:session.id,kind:session.mediaType,revision:0,clips:[],outputs:[]}}
 function clipMeta(c){const {blob,...meta}=c;return meta}
 function apply(project,action,args){
   const next=structuredClone(project),c=next.clips.find(x=>x.id===args.clipId);
@@ -87,7 +87,7 @@ function create(kind){
     return queue(async()=>{
       if(!session)await start();if(session.finalizedAt)throw Error('Finalized project is read-only.');
       if(!(blob instanceof Blob)||!blob.size||blob.size>MAX_FILE||!blob.type.startsWith(kind+'/'))throw Error('Choose a supported '+kind+' file under 64 MiB.');
-      if(project.clips.reduce((n,c)=>n+c.blob.size,0)+blob.size>MAX_PROJECT)throw Error('Project storage limit is 128 MiB.');
+      if([...project.clips,...(project.outputs||[])].reduce((n,c)=>n+c.blob.size,0)+blob.size>MAX_PROJECT)throw Error('Project storage limit is 128 MiB.');
       let duration=0;
       if(kind==='image'){const b=await createImageBitmap(blob);try{if(b.width*b.height>24000000)throw Error('Image exceeds 24 megapixels.')}finally{b.close()}}
       else{const media=document.createElement(kind),source=URL.createObjectURL(blob);try{const ready=wait(media,'loadedmetadata');media.src=source;await ready;duration=media.duration;if(!Number.isFinite(duration)||duration<=0||duration>600)throw Error('Only finite clips up to ten minutes are supported.')}finally{URL.revokeObjectURL(source);media.removeAttribute('src');media.load()}}
@@ -116,15 +116,18 @@ function create(kind){
     for(const key of kind==='image'?['rotation','brightness','cropX','cropY','cropW','cropH']:['start','end',...(kind==='audio'?['gain']:[])])if(el(key))el(key).value=c?.[key]??'';
     for(const id of ['apply','up','down','remove','export','original'])if(el(id))el(id).disabled=!c||busy||recording||(session?.finalizedAt&& !['original'].includes(id));
     if(el('save-name'))el('save-name').disabled=!session||!!session.finalizedAt||busy||recording;
+    const outputs=el('outputs');if(outputs){outputs.replaceChildren();for(const output of project?.outputs||[]){const button=document.createElement('button');button.type='button';button.className='cs-project-card';button.textContent=output.name+' · revision '+output.sourceRevision;button.onclick=()=>download(output.blob,output.name);outputs.append(button)}}
+
   }
   function download(blob,name){const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),3000)}
   async function exportMedia(){return queue(async()=>{
     const c=current();if(!c||session.finalizedAt||recording)throw Error('Open an editable project first.');
     busy=true;render();status(kind==='video'?'Rendering selected clip in real time. Keep this page open.':'Rendering edited media locally…');
     try{const blob=kind==='audio'?await audioExport(project.clips):kind==='image'?await (async()=>{const canvas=document.createElement('canvas');await drawImage(c,canvas);return png(canvas)})():await videoExport(c);
-      if(blob.size>MAX_PROJECT)throw Error('Rendered file exceeds the output limit.');
-      const next=await prov().recordEvent(session,{type:'artifact.export',actor:human,payload:{contentDigest:await digest(blob),mimeType:blob.type,size:blob.size,revision:project.revision,clipIds:kind==='audio'?project.clips.map(x=>x.id):[c.id]}});
-      await commit(next,project);download(blob,(clean(session.title)||kind)+'-'+(kind==='audio'?'mix.wav':kind==='image'?'edit.png':blob.type.includes('mp4')?'trim.mp4':'trim.webm'));status('Edited media exported. Originals remain intact.');
+      if([...project.clips,...(project.outputs||[])].reduce((n,x)=>n+x.blob.size,0)+blob.size>MAX_PROJECT)throw Error('Saving this render would exceed the 128 MiB project storage limit.');
+      const output={id:crypto.randomUUID(),blob,name:(clean(session.title)||kind)+'-'+(kind==='audio'?'mix.wav':kind==='image'?'edit.png':blob.type.includes('mp4')?'trim.mp4':'trim.webm'),digest:await digest(blob),sourceRevision:project.revision,createdAt:new Date().toISOString()};
+      const next=await prov().recordEvent(session,{type:'artifact.export',actor:human,payload:{outputId:output.id,contentDigest:output.digest,mimeType:blob.type,size:blob.size,revision:project.revision,clipIds:kind==='audio'?project.clips.map(x=>x.id):[c.id]}});
+      await commit(next,{...project,outputs:[...(project.outputs||[]),output]});download(blob,output.name);status('Edited media exported and saved to this project. Originals remain intact.');
     }finally{busy=false;render()}
   })}
   async function toggleRecord(){
@@ -164,7 +167,7 @@ function create(kind){
     globalThis.CivweaveCreatorToolsV1?.registerEditor(kind,{actions:kind==='image'?['transform','move','remove']:kind==='audio'?['trim','cut','gain','move','remove']:['trim','move','remove'],execute});
     render();if(initial)newSession().catch(e=>status(e.message,true));
   }
-  return Object.freeze({init,newSession,openSession,sealSession,flush:()=>tail,getSession:()=>session,getClips:()=>project?.clips.map(clipMeta)||[],getProject:()=>project?{...project,clips:project.clips.map(clipMeta)}:null,importFile:file=>addBlob(file,file.name,{kind:'external',id:'file-import'},'media.import'),toggleRecord,execute,exportMedia});
+  return Object.freeze({init,newSession,openSession,sealSession,flush:()=>tail,getSession:()=>session,getClips:()=>project?.clips.map(clipMeta)||[],getProject:()=>project?{...project,clips:project.clips.map(clipMeta),outputs:(project.outputs||[]).map(clipMeta)}:null,importFile:file=>addBlob(file,file.name,{kind:'external',id:'file-import'},'media.import'),toggleRecord,execute,exportMedia});
 }
 globalThis.CivweaveMediaWorkbenchV1=Object.freeze({create,fresh,apply,wav});
 })();
