@@ -67,10 +67,14 @@ try{
     const [learningPage]=await Promise.all([context.waitForEvent('page'),floatingTray.getByRole('link',{name:'▣ Learning content',exact:true}).click()]);
     await learningPage.locator('#cs-learning-author[open]').waitFor();
     await learningPage.waitForFunction(()=>Boolean(window.CivweaveCreatorSuiteV1?.getSession()?.id));
+    assert.equal(await learningPage.locator('[data-learning-generate]:enabled').count(),0);
     await learningPage.locator('#cs-learning-topic').fill('Fractions fixture');
+    assert.equal(await learningPage.locator('[data-learning-generate]:enabled').count(),12,'core prompt alone enables every field');
     await learningPage.locator('#cs-learning-manual').click();
     await learningPage.waitForFunction(()=>window.CivweaveCreatorTextV1?.getDocument()?.blocks?.some(block=>block.text==='Learning objectives'));
-    assert.equal(await learningPage.locator('#cs-learning-section option').count(),8);
+    assert.equal(await learningPage.locator('[data-learning-generate]').count(),12);
+    assert.equal(await learningPage.locator('[data-learning-generate]:enabled').count(),12);
+    assert.equal(await learningPage.locator('body').getAttribute('data-creator-mode'),'learning');
     const authored=await learningPage.evaluate(()=>window.CivweaveCreatorTextV1.getSession());
     assert.equal(authored.title,'Fractions fixture');
     assert.equal(authored.artifactType,'learning-document');
