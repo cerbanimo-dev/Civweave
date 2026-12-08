@@ -73,6 +73,13 @@ try{
     assert.equal(await learningPage.locator('#cs-learning-section option').count(),8);
     const authored=await learningPage.evaluate(()=>window.CivweaveCreatorTextV1.getSession());
     assert.equal(authored.title,'Fractions fixture');
+    assert.equal(authored.artifactType,'learning-document');
+    await learningPage.goto(origin+'/creator-suite/index.html?tool=text&mode=learning&view=projects');
+    await learningPage.locator('.cs-project-dialog[open] .cs-project-card').filter({hasText:'Fractions fixture'}).waitFor();
+    assert.equal(await learningPage.evaluate(()=>window.CivweaveCreatorSuiteV1.getSession()),null);
+    await learningPage.locator('.cs-project-dialog .cs-project-card').filter({hasText:'Fractions fixture'}).click();
+    await learningPage.waitForFunction(id=>window.CivweaveCreatorTextV1?.getSession()?.id===id,authored.id);
+    assert.match(await learningPage.locator('#cs-text-editor').innerText(),/Worked examples/);
     assert.ok(authored.events.every(event=>event.actor.kind==='human'),'manual lesson must not be attributed to AI');
     // Keep the existing one-document-count test isolated from this fixture.
     await learningPage.evaluate(async id=>{await window.CivweaveCreatorStoreV1.deleteSession(id);await window.CivweaveCreatorStoreV1.deleteArtifact('document:'+id);await window.CivweaveCreatorStoreV1.deleteArtifact('journal:'+id)},authored.id);
