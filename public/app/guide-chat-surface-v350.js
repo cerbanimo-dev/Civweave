@@ -12,7 +12,7 @@ try{
   }
 }catch{}
 
-const VERSION='1.0.205-chat-creator-launcher';
+const VERSION='1.0.206-floating-learning-author';
 const ROOT_ID='cw-persistent-guide-chat-v215';
 const LAUNCHER_ID='cwp215-launcher';
 const STYLE_ID='cw-guide-chat-surface-v350-style';
