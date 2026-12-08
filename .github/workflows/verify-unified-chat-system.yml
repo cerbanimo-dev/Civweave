@@ -176,7 +176,7 @@ jobs:
           if(!minilmResponse.includes("dispatchEvent(new CustomEvent('civweave:response-route'"))throw new Error('MiniLM response routing event contract is missing');
           if(!minilmResponse.includes('minilmPrimary:true')||!minilmResponse.includes('deterministicFallbackOnly:true'))throw new Error('Free-form prompt routing is no longer MiniLM-first with deterministic fallback only');
           if(!surface.includes("provider:'local-model-error'"))throw new Error('Canonical chat can silently label a selected local model failure as deterministic output');
-          if(!surface.includes("'civweave:avatar-direct-text'")||!surface.includes('data-message-role')||!surface.includes('data-pending'))throw new Error('Canonical chat no longer feeds response lifecycle into MiniLM avatar expression selection');
+          if(!surface.includes("'civweave:avatar-direct-text'")||!surface.includes('article.dataset.messageRole=role')||!surface.includes("article.dataset.pending=pending?'true':'false'")||!surface.includes("emitAvatar(system,'',value,'thinking')")||!surface.includes("emitAvatar(respondingSystem,replacement.text,value,'response')"))throw new Error('Canonical chat no longer feeds response lifecycle into MiniLM avatar expression selection');
           NODE
 
       - name: Verify current chat behavior
