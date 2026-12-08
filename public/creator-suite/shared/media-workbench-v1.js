@@ -92,15 +92,15 @@ async function videoExport(clips){
   }finally{video.pause();cancelAnimationFrame(frame);if(recorder?.state!=='inactive')recorder?.stop();stream?.getTracks().forEach(t=>t.stop());if(url)URL.revokeObjectURL(url);video.removeAttribute('src');video.load();await audio?.close().catch(()=>{})}
 }
 function create(kind){
-  let session=null,project=null,selected='',url='',tail=Promise.resolve(),busy=false,recorder=null,recording=false,stream=null,autoTimer=null,proposal=null,aiBusy=false;
+  let session=null,project=null,selected='',url='',tail=Promise.resolve(),busy=false,recorder=null,recording=false,stream=null,autoTimer=null,pendingAuto=null,proposal=null,aiBusy=false;
   const el=s=>document.getElementById('cs-'+kind+'-'+s),store=()=>globalThis.CivweaveCreatorStoreV1,prov=()=>globalThis.CivweaveContentProvenanceV1;
   const current=()=>project?.clips.find(c=>c.id===selected),status=(s,bad=false)=>{if(el('status')){el('status').textContent=s;el('status').className='cs-status'+(bad?' cs-bad':'')}};
   const notify=()=>{render();dispatchEvent(new CustomEvent('creator-suite:session-updated',{detail:{kind,session}}))};
   const queue=work=>{const result=tail.then(work);tail=result.catch(()=>{});return result};
   async function commit(next,nextProject){await store().commitMediaChange({session:next,project:nextProject});session=next;project=nextProject;notify();}
   async function start(){if(recording)throw Error('Stop recording first.');const next=prov().createSession({mediaType:kind,artifactType:kind,sourceSystem:'creator-suite'});selected='';await commit(next,fresh(next));await preview();return session}
-  function newSession({ifMissing=false}={}){return queue(()=>ifMissing&&session?session:start())}
-  async function openSession(next){return queue(async()=>{if(recording)throw Error('Stop recording before changing projects.');const saved=await store().getArtifact('media:'+next.id);if(!saved||saved.sessionId!==next.id||saved.kind!==kind)throw Error('This older receipt has no saved media bytes. Reimport the originals into a new project.');session=structuredClone(next);project=saved;selected=project.clips[0]?.id||'';notify();await preview();return true})}
+  async function newSession({ifMissing=false}={}){await flushAuto();return queue(()=>ifMissing&&session?session:start())}
+  async function openSession(next){await flushAuto();return queue(async()=>{if(recording)throw Error('Stop recording before changing projects.');const saved=await store().getArtifact('media:'+next.id);if(!saved||saved.sessionId!==next.id||saved.kind!==kind)throw Error('This older receipt has no saved media bytes. Reimport the originals into a new project.');session=structuredClone(next);project=saved;selected=project.clips[0]?.id||'';notify();await preview();return true})}
   async function sealSession(next){return queue(async()=>{if(recording||!session||next.id!==session.id||next.headHash!==session.headHash)throw Error('Media project changed before finalization.');await commit(next,project);return session})}
   async function addBlob(blob,name,actor=human,type='media.import'){
     return queue(async()=>{
@@ -134,7 +134,7 @@ function create(kind){
 
     if(el('name')&&document.activeElement!==el('name'))el('name').value=session?.title||'';
     const root=el('clips'),c=current();if(!root)return;root.replaceChildren();
-    for(const clip of project?.clips||[]){const b=document.createElement('button');b.type='button';b.className='cs-project-card';b.setAttribute('aria-pressed',String(clip.id===selected));b.textContent=clip.name+(kind==='image'?'':' · '+(clip.end-clip.start).toFixed(1)+'s');b.onclick=()=>{selected=clip.id;render();preview().catch(e=>status(e.message,true))};root.append(b)}
+    for(const clip of project?.clips||[]){const b=document.createElement('button');b.type='button';b.className='cs-project-card';b.setAttribute('aria-pressed',String(clip.id===selected));b.textContent=clip.name+(kind==='image'?'':' · '+(clip.end-clip.start).toFixed(1)+'s');b.onclick=()=>{flushAuto().then(()=>{selected=clip.id;proposal=null;if(el('ai-preview'))el('ai-preview').hidden=true;render();return preview()}).catch(e=>status(e.message,true))};root.append(b)}
     for(const key of kind==='image'?['rotation','brightness','cropX','cropY','cropW','cropH']:['start','end',...(kind==='audio'?['gain']:[])])if(el(key))el(key).value=c?.[key]??'';
     for(const id of ['apply','up','down','remove','export','original'])if(el(id))el(id).disabled=!c||busy||recording||(session?.finalizedAt&& !['original'].includes(id));
     if(el('save-name'))el('save-name').disabled=!session||!!session.finalizedAt||busy||recording;
@@ -142,7 +142,7 @@ function create(kind){
 
   }
   function download(blob,name){const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),3000)}
-  async function exportMedia(){return queue(async()=>{
+  async function exportMedia(){await flushAuto();return queue(async()=>{
     const c=current();if(!c||session.finalizedAt||recording)throw Error('Open an editable project first.');
     busy=true;render();status(kind==='video'?'Rendering video sequence in real time. Keep this page visible.':'Rendering edited media locally…');
     try{const blob=kind==='audio'?await audioExport(project.clips):kind==='image'?await (async()=>{const canvas=document.createElement('canvas');await drawImage(c,canvas);return png(canvas)})():await videoExport(project.clips);
@@ -171,13 +171,15 @@ function create(kind){
     for(const key of keys){const value=el(key).value;if(!value.trim())throw Error('Complete the edit fields before saving.');args[key]=Number(value)}
     return {action:kind==='image'?'transform':'adjust',args};
   }
-  async function applyValues(){clearTimeout(autoTimer);const edit=editValues();await execute(edit.action,edit.args);status('Edits saved.')}
+  async function applyValues(){clearTimeout(autoTimer);pendingAuto=null;const edit=editValues();await execute(edit.action,edit.args);status('Edits saved.')}
+  async function flushAuto(){clearTimeout(autoTimer);const edit=pendingAuto;pendingAuto=null;if(edit){await execute(edit.action,edit.args);status('Autosaved edits.')}await tail}
   function autoSave(){
-    clearTimeout(autoTimer);if(!el('autosave')?.checked||!current()||session?.finalizedAt||busy||recording)return;
+    clearTimeout(autoTimer);pendingAuto=null;if(!el('autosave')?.checked||!current()||session?.finalizedAt||busy||recording)return;
     let edit;try{edit=editValues();apply(project,edit.action,edit.args)}catch(e){status(e.message,true);return}
-    autoTimer=setTimeout(()=>execute(edit.action,edit.args).then(()=>status('Autosaved edits.')).catch(e=>status(e.message,true)),450);
+    pendingAuto=edit;autoTimer=setTimeout(()=>flushAuto().catch(e=>status(e.message,true)),450);
   }
   async function generateEdit(){
+    await flushAuto();
     if(aiBusy||busy||recording||!current()||session?.finalizedAt)throw Error('Select an editable clip.');
     const prompt=el('ai-prompt').value.trim();if(!prompt)throw Error('Enter an editing prompt.');
     const runtime=globalThis.CivweaveModelRuntime,value=runtime?.readSharedConfig?.('agentic')||runtime?.readSharedConfig?.('interactive');
@@ -206,7 +208,7 @@ function create(kind){
     el('import')?.addEventListener('change',e=>{const files=[...e.target.files];e.target.value='';for(const file of files)addBlob(file,file.name,{kind:'external',id:'file-import'},'media.import').catch(e=>status(e.message,true))});
     on('record',toggleRecord);on('save-name',rename);on('export',exportMedia);
     on('original',()=>{const c=current();if(c)download(c.blob,c.name)});
-    on('apply',applyValues);on('ai-generate',generateEdit);on('ai-approve',approveEdit);on('ai-cancel',()=>{proposal=null;el('ai-preview').hidden=true;render()});
+    on('apply',applyValues);el('autosave')?.addEventListener('change',()=>{if(el('autosave').checked)autoSave();else{clearTimeout(autoTimer);pendingAuto=null}});on('ai-generate',generateEdit);on('ai-approve',approveEdit);on('ai-cancel',()=>{proposal=null;el('ai-preview').hidden=true;render()});
     el('ai-prompt')?.addEventListener('input',()=>{if(el('ai-generate'))el('ai-generate').disabled=!current()||!!session?.finalizedAt||busy||recording||aiBusy||!el('ai-prompt').value.trim()});
     for(const id of kind==='image'?['rotation','brightness','cropX','cropY','cropW','cropH']:['start','end',...(kind==='audio'?['gain']:[])])el(id)?.addEventListener('change',autoSave);
     on('up',()=>execute('move',{index:Math.max(0,project.clips.findIndex(c=>c.id===selected)-1)}));
@@ -227,7 +229,7 @@ function create(kind){
     globalThis.CivweaveCreatorToolsV1?.registerEditor(kind,{actions:kind==='image'?['transform','move','remove']:kind==='audio'?['trim','cut','gain','adjust','move','remove']:['trim','adjust','move','remove'],execute});
     render();if(initial)newSession().catch(e=>status(e.message,true));
   }
-  return Object.freeze({init,newSession,openSession,sealSession,flush:()=>tail,getSession:()=>session,getClips:()=>project?.clips.map(clipMeta)||[],getProject:()=>project?{...project,clips:project.clips.map(clipMeta),outputs:(project.outputs||[]).map(clipMeta)}:null,importFile:file=>addBlob(file,file.name,{kind:'external',id:'file-import'},'media.import'),toggleRecord,execute,exportMedia});
+  return Object.freeze({init,newSession,openSession,sealSession,flush:flushAuto,getSession:()=>session,getClips:()=>project?.clips.map(clipMeta)||[],getProject:()=>project?{...project,clips:project.clips.map(clipMeta),outputs:(project.outputs||[]).map(clipMeta)}:null,importFile:file=>addBlob(file,file.name,{kind:'external',id:'file-import'},'media.import'),toggleRecord,execute,exportMedia});
 }
 globalThis.CivweaveMediaWorkbenchV1=Object.freeze({create,fresh,apply,wav});
 })();
