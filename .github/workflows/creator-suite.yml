@@ -60,6 +60,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22.x'
+      - name: Install locked test dependencies without native install hooks
+        run: npm ci --ignore-scripts --omit=optional --no-audit --no-fund
       - name: Check Creator Suite and audit scripts
         run: |
           node --check public/creator-suite/service-worker.js
