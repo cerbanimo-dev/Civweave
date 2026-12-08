@@ -97,7 +97,7 @@ function create(kind){
   const current=()=>project?.clips.find(c=>c.id===selected),status=(s,bad=false)=>{if(el('status')){el('status').textContent=s;el('status').className='cs-status'+(bad?' cs-bad':'')}};
   const notify=()=>{render();dispatchEvent(new CustomEvent('creator-suite:session-updated',{detail:{kind,session}}))};
   const queue=work=>{const result=tail.then(work);tail=result.catch(()=>{});return result};
-  async function commit(next,nextProject){await store().commitMediaChange({session:next,project:nextProject});session=next;project=nextProject;notify();}
+  async function commit(next,nextProject){await store().commitMediaChange({session:next,project:nextProject,expectedHeadHash:session?.id===next.id?session.headHash:null,expectedRevision:session?.id===next.id?project.revision:null});session=next;project=nextProject;notify();}
   async function start(){if(recording)throw Error('Stop recording first.');const next=prov().createSession({mediaType:kind,artifactType:kind,sourceSystem:'creator-suite'});selected='';await commit(next,fresh(next));await preview();return session}
   async function newSession({ifMissing=false}={}){await flushAuto();return queue(()=>ifMissing&&session?session:start())}
   async function openSession(next){await flushAuto();return queue(async()=>{if(recording)throw Error('Stop recording before changing projects.');const saved=await store().getArtifact('media:'+next.id);if(!saved||saved.sessionId!==next.id||saved.kind!==kind)throw Error('This older receipt has no saved media bytes. Reimport the originals into a new project.');session=structuredClone(next);project=saved;selected=project.clips[0]?.id||'';notify();await preview();return true})}
