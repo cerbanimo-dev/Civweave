@@ -156,6 +156,8 @@ def serve(root, port):
             super().__init__(*args, directory=str(root), **kwargs)
         def list_directory(self, path):
             self.send_error(404)
+        def do_HEAD(self):
+            self.send_error(405)
         def do_GET(self):
             if self.headers.get("Host") != f"127.0.0.1:{port}":
                 self.send_error(403); return
@@ -172,6 +174,15 @@ def serve(root, port):
                         '<h1>Full Craft Suite</h1><p>Installed upstream editors run here on your device. Open files from Civweave, then Save or Export and import the result back into your project.</p><ul>'+links+'</ul>').encode()
                 self.send_response(200); self.send_header("Content-Type", "text/html; charset=utf-8")
                 self.send_header("Content-Length", str(len(body))); self.end_headers(); self.wfile.write(body); return
+            if path.startswith("/open/"):
+                app = path.removeprefix("/open/").strip("/")
+                versions = installed(root).get(app, [])
+                if not versions:
+                    self.send_error(404, "Install this Craft app first."); return
+                # Multiple installed versions stay visible in the launcher. The
+                # most recently installed version is used for the direct link.
+                folder, _ = max(versions, key=lambda item: (root/item[0]).stat().st_mtime)
+                self.send_response(302); self.send_header("Location", f"/{folder}/"); self.end_headers(); return
             folder = path.split("/")[1]
             allowed = {name for versions in installed(root).values() for name, _ in versions}
             if folder not in allowed or any(p in (".", "..") for p in urllib.parse.unquote(path).split("/")):
