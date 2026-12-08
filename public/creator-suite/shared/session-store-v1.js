@@ -29,20 +29,45 @@ async function commitDocumentChange({session,document,content,contentDigest}={})
     tx.onabort=()=>reject(tx.error||new Error('Document commit aborted.'));
   });
 }
-async function commitMediaChange({session,project}={}){
+function validateMediaCommit({session,project,expectedHeadHash=null,expectedRevision=null},storedSession,storedProject){
+  if(!storedSession&&!storedProject){
+    if(expectedHeadHash!==null||expectedRevision!==null)throw Error('Saved media project disappeared. Reopen it before editing.');
+    return;
+  }
+  if(!storedSession||!storedProject||storedSession.finalizedAt||expectedHeadHash===null||expectedRevision===null
+    ||storedSession.headHash!==expectedHeadHash||storedProject.revision!==expectedRevision)
+    throw Error('Media project changed in another editor or was finalized. Reopen the latest saved project before editing.');
+  if(!Number.isInteger(project.revision)||project.revision<storedProject.revision||project.revision>storedProject.revision+1
+    ||session.eventCount<storedSession.eventCount||session.eventCount>storedSession.eventCount+1)
+    throw Error('Media project revision or provenance sequence is invalid.');
+  if(session.eventCount===storedSession.eventCount&&session.headHash!==storedSession.headHash)
+    throw Error('Media provenance head cannot be replaced.');
+  if(session.eventCount===storedSession.eventCount+1&&session.events.at(-1)?.previousHash!==storedSession.headHash)
+    throw Error('Media provenance append must extend the stored head.');
+}
+async function commitMediaChange({session,project,expectedHeadHash=null,expectedRevision=null}={}){
   if(!session?.id||project?.sessionId!==session.id||project.id!=='media:'+session.id||project.kind!==session.mediaType)throw new Error('Mismatched media project.');
   const database=await db();
   return new Promise((resolve,reject)=>{
-    const tx=database.transaction([SESSION_STORE,ARTIFACT_STORE],'readwrite');
-    tx.objectStore(SESSION_STORE).put(structuredClone(session));
-    tx.objectStore(ARTIFACT_STORE).put(structuredClone(project));
+    const tx=database.transaction([SESSION_STORE,ARTIFACT_STORE],'readwrite'),sessions=tx.objectStore(SESSION_STORE),artifacts=tx.objectStore(ARTIFACT_STORE);
+    const priorSession=sessions.get(session.id),priorProject=artifacts.get(project.id);
+    let error=null,readCount=0;
+    const compareAndWrite=()=>{
+      if(++readCount!==2)return;
+      try{validateMediaCommit({session,project,expectedHeadHash,expectedRevision},priorSession.result,priorProject.result);
+        sessions.put(structuredClone(session));artifacts.put(structuredClone(project));
+      }catch(cause){error=cause;tx.abort()}
+    };
+    priorSession.onsuccess=compareAndWrite;priorProject.onsuccess=compareAndWrite;
     tx.oncomplete=()=>resolve({sessionId:session.id,revision:project.revision});
-    tx.onerror=()=>reject(tx.error||new Error('Media commit failed.'));
-    tx.onabort=()=>reject(tx.error||new Error('Media commit aborted.'));
+    tx.onerror=()=>reject(error||tx.error||new Error('Media commit failed.'));
+    tx.onabort=()=>reject(error||tx.error||new Error('Media commit aborted.'));
   });
 }
+
 const api=Object.freeze({
   commitMediaChange,
+  validateMediaCommit,
   commitDocumentChange,
   putSession(session){return run(SESSION_STORE,'readwrite',os=>os.put(structuredClone(session)))},
   getSession(id){return run(SESSION_STORE,'readonly',os=>os.get(id))},
