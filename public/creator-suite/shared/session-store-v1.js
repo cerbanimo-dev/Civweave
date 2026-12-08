@@ -29,7 +29,20 @@ async function commitDocumentChange({session,document,content,contentDigest}={})
     tx.onabort=()=>reject(tx.error||new Error('Document commit aborted.'));
   });
 }
+async function commitMediaChange({session,project}={}){
+  if(!session?.id||project?.sessionId!==session.id||project.id!=='media:'+session.id||project.kind!==session.mediaType)throw new Error('Mismatched media project.');
+  const database=await db();
+  return new Promise((resolve,reject)=>{
+    const tx=database.transaction([SESSION_STORE,ARTIFACT_STORE],'readwrite');
+    tx.objectStore(SESSION_STORE).put(structuredClone(session));
+    tx.objectStore(ARTIFACT_STORE).put(structuredClone(project));
+    tx.oncomplete=()=>resolve({sessionId:session.id,revision:project.revision});
+    tx.onerror=()=>reject(tx.error||new Error('Media commit failed.'));
+    tx.onabort=()=>reject(tx.error||new Error('Media commit aborted.'));
+  });
+}
 const api=Object.freeze({
+  commitMediaChange,
   commitDocumentChange,
   putSession(session){return run(SESSION_STORE,'readwrite',os=>os.put(structuredClone(session)))},
   getSession(id){return run(SESSION_STORE,'readonly',os=>os.get(id))},
