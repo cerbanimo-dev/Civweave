@@ -37,12 +37,34 @@ const files=[
 let readyState='loading',lastError='',lastComponent='',currentReady=null,flight=null,passNumber=0;
 const delay=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 function evict(name,ready){if(!name||ready?.()||!globalThis[name])return false;if(name==='CivweaveLocalModelRuntimeV266')try{globalThis[name]?.shutdown?.({reason:'bootstrap-coherence-reload'})}catch{}try{delete globalThis[name]}catch{globalThis[name]=undefined}return true}
-function load(src,ready,name){if(ready?.())return Promise.resolve();const evicted=evict(name,ready);return new Promise((resolve,reject)=>{let settled=false;const finish=(ok,error)=>{if(settled)return;settled=true;clearTimeout(timer);ok?resolve():reject(error)},script=document.createElement('script'),timer=setTimeout(()=>finish(false,Object.assign(new Error(`${src} did not load within 12 seconds.`),{component:name,src})),12000);script.src=src;script.async=false;script.dataset.civweaveLocalAi='v324';script.dataset.civweaveCoherenceReload=evicted?'1':'0';script.onload=()=>ready?.()?finish(true):finish(false,Object.assign(new Error(`${src} loaded without satisfying its local-AI capability contract.`),{component:name,src}));script.onerror=()=>finish(false,Object.assign(new Error(`Could not load ${src}.`),{component:name,src}));document.head.append(script)})}
+function load(src,ready,name){
+  if(ready?.())return Promise.resolve();
+  const evicted=evict(name,ready);
+  return new Promise((resolve,reject)=>{
+    let settled=false;
+    const script=document.createElement('script');
+    const failure=message=>Object.assign(new Error(message),{component:name,src});
+    const finish=(ok,error)=>{
+      if(settled)return;settled=true;clearTimeout(timer);
+      script.onload=null;script.onerror=null;
+      if(ok)resolve();else{
+        // Remove failed or timed-out bootstrap tags before the bounded retry.
+        // Never treat a stale tag or load event as a ready inference runtime.
+        script.remove();reject(error);
+      }
+    };
+    const timer=setTimeout(()=>finish(false,failure(`${src} did not load within 12 seconds.`)),12000);
+    script.src=src;script.async=false;script.dataset.civweaveLocalAi='v324';script.dataset.civweaveCoherenceReload=evicted?'1':'0';
+    script.onload=()=>{try{ready?.()?finish(true):finish(false,failure(`${src} loaded without satisfying its local-AI capability contract.`))}catch(error){finish(false,error)}};
+    script.onerror=()=>finish(false,failure(`Could not load ${src}.`));
+    try{document.head.append(script)}catch(error){finish(false,error)}
+  })
+}
 function componentStatus(){return Object.freeze(Object.fromEntries(files.map(([src,test,name])=>[name,{ready:Boolean(test?.()),src}])))}
 function dispatchReady(recovered){dispatchEvent(new CustomEvent('civweave:local-ai-ready',{detail:{version:VERSION,revision:REVISION,componentCompatibility:'capability-contract-v324',mutableComponentCapabilityReadiness:true,explicitStructuredTransportDelegation:true,fastInteractiveSpineContract:'capability-v313',byteProgress:true,backgroundFetch:true,capabilityRouting:true,localAgenticReasoning:true,directModelTest:true,runtimeSpine:true,cacheResolvedInference:true,localStreaming:true,integrityRepair:true,runtimeMetadataRequired:true,metadataOnlyRepair:true,metadataRepairRaceSafe:true,truthfulCompletion:true,backendFallback:true,stalledWebGPUFallback:true,webgpuSessionQuarantine:true,agenticToolSemantics:true,delegatedBrowserTools:true,offlineArchiveSearch:true,phone1BTier:true,hardwareLadder:true,directDownloads:true,largeExternalDataForeground:true,hardwareTierUI:true,canonicalCausalLM:true,contextAware:true,timingDiagnostics:true,thinkingProfiles:true,artifactRevisionRepair:true,wasmPerformanceDiagnostics:true,embeddedLocalPrimary:true,smallModelFastPath:true,adaptiveOutput:true,continuationValidation:true,completionMetadata:true,windowsMemoryHardening:true,serializedInference:true,coldStartBenchmarkOptIn:true,knownArtifactLengths:true,freshWorkerFallback:true,phaseAwareErrors:true,promptBudgetEnforced:true,singleThreadCompatibility:true,terminalCancellation:true,settingsTeardown:true,boundedStartup:true,mobileSafeHealth:true,interruptedTestRecovery:true,coherenceReload:true,gemma3OptimizedQ4:true,packageRevisionGuard:true,selfHealingBootstrap:true,adaptiveResidency:true,adaptiveWasmThreads:true,intentPrewarm:true,compatibilityPromptCap:true,deviceFitRecommendations:true,smoothFitRuntime:true,recoveredBootstrap:Boolean(recovered),pass:passNumber}}))}
 async function runPass(){for(const [src,test,name] of files){lastComponent=name;await load(src,test,name)}return true}
 function begin({manual=false}={}){
-  if(readyState==='ready')return Promise.resolve(true);
+  if(readyState==='ready'&&files.every(([,test])=>Boolean(test?.())))return Promise.resolve(true);
   if(flight)return flight;
   readyState=manual?'retrying':'loading';lastError='';lastComponent='';
   flight=(async()=>{
