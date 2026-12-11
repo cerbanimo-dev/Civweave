@@ -1,0 +1,134 @@
+(()=>{
+'use strict';
+const MAX_TEXT=2_000_000,MAX_MEDIA=64*1024*1024,MAX_PROJECT=128*1024*1024,MAX_NOTES=64*1024;
+const choices=[
+ ['write','Write or improve','text','ai','Write or improve a document. Preserve source facts; do not invent evidence.'],
+ ['script','Make a script','text','ai','Adapt the supplied material into a screenplay or audio script, preserving important source details.'],
+ ['teach','Make a lesson','text','ai','Create a learning document with objectives, examples, practice and assessment based on the source.'],
+ ['present','Make a presentation outline','text','ai','Create a slide-by-slide presentation outline, not a finished slide deck.'],
+ ['custom','Custom writing','text','ai','Follow the user instructions for a written output.'],
+ ['text','Open a document','text','open',''],
+ ['image','Convert image to PNG','image','render',''],
+ ['audio','Combine audio','audio','render',''],
+ ['video','Combine video','video','render',''],
+ ['media','Open media for editing','media','open','']
+].map(([id,label,kind,action,objective])=>({id,label,kind,action,objective}));
+const byId=id=>choices.find(p=>p.id===id);
+function kindOf(file){const type=String(file.type||'').toLowerCase(),name=String(file.name||'').toLowerCase();if(type.startsWith('image/'))return'image';if(type.startsWith('audio/'))return'audio';if(type.startsWith('video/'))return'video';if(type.startsWith('text/')||/\.(txt|md|markdown|csv|tsv|json|srt|vtt|html|xml|rtf\.txt)$/i.test(name))return'text';return''}
+function validate(id,files,notes,prompt){
+ const p=byId(id);if(!p)throw Error('Choose what you want to make.');
+ const actual=p.kind==='media'?kindOf(files[0]||{}):p.kind;
+ if(!['text','audio','video','image'].includes(actual)||(p.kind==='media'&&actual==='text'))throw Error('Choose an image, audio or video file.');
+ if(files.length>16)throw Error('Choose up to 16 work files at a time.');
+ if(files.some(f=>kindOf(f)!==actual))throw Error('Choose files of the same type for this pipeline. For PDF, Word, CAD and other formats, use Advanced tools.');
+ if(files.some(f=>!f.size||f.size>(actual==='text'?MAX_TEXT:MAX_MEDIA))||files.reduce((n,f)=>n+f.size,0)>(actual==='text'?MAX_TEXT:MAX_PROJECT))throw Error('Files are empty or too large for this workspace. Split the project into smaller parts.');
+ if(p.action!=='ai'&&!files.length)throw Error('Add your work first.');
+ if(p.id==='image'&&files.length!==1)throw Error('Choose one image for PNG conversion.');
+ if(notes&&(kindOf(notes)!=='text'||notes.size>MAX_NOTES||!notes.size))throw Error('Notes must be a nonempty plain-text file under 64 KB.');
+ if(p.action==='ai'&&!files.length&&!notes&&!String(prompt||'').trim())throw Error('Add work, notes or instructions first.');
+ if(p.id==='custom'&&!notes&&!String(prompt||'').trim())throw Error('Add instructions for custom writing.');
+ return{...p,kind:actual};
+}
+function makeObjective(p,notes,prompt){
+ const instruction=[p.objective,notes?'User notes: '+notes:'',prompt?'Additional instructions: '+prompt:''].filter(Boolean).join('\n');
+ if(instruction.length>1000)throw Error('These AI instructions are too long for the shared model pathway. Shorten your notes and instructions to about 800 characters, or open the files for manual editing.');
+ return instruction;
+}
+function blocksFor(text){const out=[];for(let i=0;i<text.length;i+=190000){let end=Math.min(i+190000,text.length);if(end<text.length&&/[\uD800-\uDBFF]/.test(text[end-1]))end--;out.push({type:'paragraph',text:text.slice(i,end)});i=end-190000;}return out.filter(x=>x.text.trim());}
+globalThis.CivweaveSimpleWorkspaceV1=Object.freeze({choices,kindOf,validate,makeObjective,blocksFor});
+if(typeof document==='undefined')return;
+const $=id=>document.getElementById(id);
+const params=new URLSearchParams(location.search);
+const simpleDefault=params.get('view')!=='editor'&&params.get('view')!=='projects'&&!params.get('quest')&&!params.get('task');
+let busy=false,stopping=false,phase='',saved=null,lastAI=null,previewKind='',activeSessionId='',advanced=false;
+const css=document.createElement('style');css.textContent=
+ 'body[data-simple-creator="true"] .cs-tabs,body[data-simple-creator="true"] .cs-layout,body[data-simple-creator="true"] .cs-header-actions{display:none!important}'+
+ '#cs-simple{width:min(860px,calc(100% - 2rem));margin:0 auto 2rem;display:grid;gap:1rem}#cs-simple[hidden],#cs-simple [hidden]{display:none!important}'+
+ '#cs-simple .cs-simple-card{border:1px solid #394a48;border-radius:1.2rem;background:#18231f;padding:clamp(1rem,3vw,1.6rem);display:grid;gap:1rem}'+
+ '#cs-simple h2,#cs-simple h3,#cs-simple p{margin:0}#cs-simple .cs-simple-files{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:.8rem}'+
+ '#cs-simple .cs-simple-upload{min-height:104px;display:grid;align-content:center;gap:.5rem;border:2px dashed #6d9f88;border-radius:1rem;padding:1rem;background:#101a16}'+
+ '#cs-simple input[type=file]{width:100%;font:inherit;color:#d6e8df}#cs-simple select,#cs-simple textarea{width:100%;padding:.8rem;background:#101813;color:#f1fff5;border:1px solid #6d9f88;border-radius:.7rem;font:inherit}'+
+ '#cs-simple .cs-simple-start{background:#a7e4bf;color:#102318;border:0;min-height:52px;font-size:1.1rem}#cs-simple .cs-simple-actions{display:flex;gap:.6rem;flex-wrap:wrap}'+
+ '#cs-simple .cs-simple-status{white-space:pre-wrap;overflow-wrap:anywhere}#cs-simple-preview{max-height:40vh;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;background:#0f1512;padding:.8rem;border-radius:.7rem}'+
+ '#cs-simple progress{width:100%;height:1rem;accent-color:#a7e4bf}#cs-simple button:disabled{opacity:.5;cursor:not-allowed}#cs-simple details summary{cursor:pointer}'+
+ 'body:not([data-simple-creator="true"]) #cs-simple-return{display:inline-flex}body[data-simple-creator="true"] #cs-simple-return{display:none}';
+document.head.append(css);
+const host=document.createElement('section');host.id='cs-simple';host.setAttribute('aria-label','Simple creation workspace');host.innerHTML=
+ '<section class="cs-simple-card"><div><h2>What are we making?</h2><p class="cs-status">Add your work, choose what to do, and see it take shape.</p></div>'+
+ '<div class="cs-simple-files"><label class="cs-simple-upload"><strong>1. Add your work</strong><input id="cs-simple-files" type="file" multiple><small id="cs-simple-file-help">Text, images, audio or video</small></label>'+
+ '<label class="cs-simple-upload"><strong>2. Add notes (optional)</strong><input id="cs-simple-notes" type="file" accept=".txt,.md,.csv,.json,.text,text/*"><small>Plain-text instructions</small></label></div>'+
+ '<label><strong>3. Choose a pipeline</strong><select id="cs-simple-pipeline"><option value="">Choose what to make…</option></select></label><p id="cs-simple-help" class="cs-status"></p>'+
+ '<details><summary>Custom instructions (optional)</summary><textarea id="cs-simple-prompt" rows="4" maxlength="1000" placeholder="What should the result be like?"></textarea></details>'+
+ '<p id="cs-simple-consent" class="cs-status" hidden>AI writing uses your configured AI provider. Source text and instructions may be sent to that provider. Starting gives permission for this run.</p>'+
+ '<button id="cs-simple-start" class="cs-button cs-simple-start" type="button">Start creating</button>'+
+ '<div class="cs-simple-actions"><button id="cs-simple-projects" class="cs-button cs-secondary" type="button">Saved projects</button><button id="cs-simple-advanced" class="cs-button cs-secondary" type="button">Advanced tools</button></div>'+
+ '</section><section class="cs-simple-card" id="cs-simple-job" hidden><h2>Your project</h2><progress id="cs-simple-progress" aria-label="Work in progress" hidden></progress><p id="cs-simple-status" class="cs-simple-status" role="status" aria-live="polite"></p><p id="cs-simple-count" class="cs-status"></p><pre id="cs-simple-preview" hidden></pre>'+
+ '<div class="cs-simple-actions"><button id="cs-simple-stop" class="cs-button cs-secondary" type="button" hidden>Stop and keep progress</button><button id="cs-simple-continue" class="cs-button" type="button" hidden>Continue writing</button><button id="cs-simple-edit" class="cs-button" type="button" hidden>Open project</button><button id="cs-simple-download" class="cs-button cs-secondary" type="button" hidden>Download text</button><button id="cs-simple-originals" class="cs-button cs-secondary" type="button" hidden>Original files &amp; notes</button></div><div id="cs-simple-source-list" hidden></div></section>';
+document.querySelector('.cs-header')?.after(host);
+const returnButton=document.createElement('button');returnButton.id='cs-simple-return';returnButton.className='cs-button cs-secondary';returnButton.type='button';returnButton.textContent='Simple workspace';document.querySelector('.cs-header-actions')?.prepend(returnButton);
+const picker=$('cs-simple-pipeline');for(const p of choices){const o=document.createElement('option');o.value=p.id;o.textContent=p.label;picker.append(o)}
+const apiFor=kind=>({text:globalThis.CivweaveCreatorTextV1,image:globalThis.CivweaveCreatorImageV1,audio:globalThis.CivweaveCreatorAudioV1,video:globalThis.CivweaveCreatorVideoV1})[kind];
+const store=()=>globalThis.CivweaveCreatorStoreV1;
+const suite=()=>globalThis.CivweaveCreatorSuiteV1;
+const agent=()=>globalThis.CivweaveCreatorDocumentAgentV1;
+function showSimple(show){if(busy&&!show)return;advanced=!show;host.hidden=!show;document.body.dataset.simpleCreator=show?'true':'false';if(show){$('cs-simple-start').focus({preventScroll:true})}}
+function help(){const p=byId(picker.value),isAI=p?.action==='ai';$('cs-simple-consent').hidden=!isAI;$('cs-simple-help').textContent=!p?'Choose a pipeline to see supported files.':isAI?'Creates editable text. Use TXT or Markdown for source text; presentation output is an outline. Keep AI notes short.':p.kind==='text'?'Import plain text into the editor. Notes are saved as reference.':p.action==='render'?'Uses the existing local renderer; notes are saved as reference, not interpreted as edits.':'Imports media for manual editing. Notes are saved as reference.';}
+function status(message,{done=false,bad=false}={}){$('cs-simple-job').hidden=false;const el=$('cs-simple-status');el.textContent=message;el.className='cs-simple-status'+(bad?' cs-bad':done?' cs-good':'');}
+function refreshPreview(){const api=apiFor(previewKind);if(!api||api.getSession?.()?.id!==activeSessionId)return;const view=$('cs-simple-preview');if(previewKind==='text'){const text=api.getText?.()||'';const info=api.getDocumentStatus?.();view.hidden=!text;view.textContent=text.length>5000?'…\n'+text.slice(-5000):text;$('cs-simple-count').textContent=info?info.wordCount+' words saved · revision '+info.revision:'';}else{const clips=api.getClips?.()||[];view.hidden=!clips.length;view.textContent=clips.map(c=>c.name||'Imported media').join('\n');$('cs-simple-count').textContent=clips.length+' files saved';}}
+function sync(){for(const id of ['cs-simple-start','cs-simple-files','cs-simple-notes','cs-simple-pipeline','cs-simple-prompt','cs-simple-projects','cs-simple-advanced'])$(id).disabled=busy;$('cs-simple-progress').hidden=!busy;$('cs-simple-stop').hidden=!busy||phase==='render';$('cs-simple-stop').disabled=stopping;$('cs-simple-edit').hidden=busy||!saved;$('cs-simple-download').hidden=busy||saved?.kind!=='text';$('cs-simple-originals').hidden=busy||!saved;$('cs-simple-continue').hidden=busy||!lastAI||!saved||saved.kind!=='text';}
+function checkStop(){if(stopping)throw Error('Stopped by you. Saved work is kept.')}
+function setPhase(next,message){phase=next;status(message);sync();}
+function download(blob,name){const a=document.createElement('a'),url=URL.createObjectURL(blob);a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000)}
+async function readText(file){const data=await file.text();if(data.includes('\u0000')||data.includes('\uFFFD'))throw Error('This file is not readable UTF-8 text. Export it as TXT or Markdown first.');return data}
+async function runAI(objective){
+ const editor=apiFor('text');if(editor.getSession()?.id!==saved.id)throw Error('Open the saved project before continuing.');
+ setPhase('ai','Writing with your selected AI…');const observer=new MutationObserver(()=>{if(phase==='ai'&&!stopping){const s=$('cs-agent-status')?.textContent;if(s)status(s);refreshPreview()}});
+ const node=$('cs-agent-status');if(node)observer.observe(node,{childList:true,characterData:true,subtree:true});
+ try{const result=await agent().run({objective,steps:12,tier:'auto'});refreshPreview();if(result?.completed&&!result?.stopped){lastAI=null;status('Writing pass complete. Review your saved draft.',{done:true})}else{lastAI=objective;status(result?.stopped?'Stopped. Saved edits are kept.':'Writing pass saved. Continue to extend or review your draft.')}}finally{observer.disconnect()}
+}
+async function start(){
+ if(busy)return;busy=true;stopping=false;phase='prepare';saved=null;lastAI=null;activeSessionId='';previewKind='';$('cs-simple-source-list').hidden=true;$('cs-simple-preview').hidden=true;$('cs-simple-count').textContent='';status('Checking your files…');sync();
+ try{
+  const files=[...$('cs-simple-files').files],notes=$('cs-simple-notes').files[0],prompt=$('cs-simple-prompt').value.trim(),p=validate(picker.value,files,notes,prompt);
+  const noteText=notes?await readText(notes):'',texts=p.kind==='text'?await Promise.all(files.map(readText)):[];
+  const objective=p.action==='ai'?makeObjective(p,noteText,prompt):'';
+  checkStop();const api=apiFor(p.kind);if(!api?.newSession||!store()?.putArtifact)throw Error('The project editor is unavailable. Reopen this page.');
+  if(agent()?.isRunning?.())throw Error('Stop the existing writing run first.');
+  await api.flush?.();checkStop();suite()?.select(p.kind,{create:false,learning:p.id==='teach'});
+  const session=await api.newSession({learning:p.id==='teach'});activeSessionId=session.id;previewKind=p.kind;saved={id:session.id,kind:p.kind};
+  // Keep original inputs as separate local artifacts, not as editable HTML or AI output.
+  setPhase('import','Saving your original files and notes…');
+  const inputFiles=[...files.map(file=>({role:'source',name:file.name,blob:file})),...(notes?[{role:'notes',name:notes.name,blob:notes}]:[])];
+  await store().putArtifact({id:'simple-input:'+session.id,sessionId:session.id,schema:'civweave.simple-input.v1',pipeline:p.id,files:inputFiles,prompt});
+  checkStop();
+  if(p.kind==='text'){
+    const title=String(files[0]?.name||p.label).replace(/\.[^.]+$/,'').slice(0,120);
+    await api.renameDocument(title||'New project');
+    const blocks=texts.flatMap((t,i)=>texts.length>1?[{type:'heading',level:2,text:files[i].name.slice(0,120)},...blocksFor(t)]:blocksFor(t));
+    if(blocks.length)await api.execute('document.apply',{expectedRevision:api.getDocumentStatus().revision,edits:[{op:'replaceAll',blocks}]},{kind:'external',id:'simple-file-import'});
+    await api.flush();refreshPreview();
+  }else{
+    for(let i=0;i<files.length;i++){checkStop();status('Importing file '+(i+1)+' of '+files.length+'…');await api.importFile(files[i]);refreshPreview()}
+  }
+  checkStop();
+  if(p.action==='ai'){lastAI=objective;await runAI(objective);}
+  else if(p.action==='render'){
+    setPhase('render','Rendering locally. Keep this page open; rendering cannot be stopped safely once started.');await api.exportMedia();refreshPreview();status('Finished. Your rendered file and project have been saved.',{done:true});
+  }else status('Imported and saved. Open your project to continue editing.',{done:true});
+ }catch(error){status(stopping?'Stopped. Any saved work is kept.':String(error?.message||error),{bad:!stopping});}
+ finally{busy=false;stopping=false;phase='';refreshPreview();sync()}
+}
+$('cs-simple-start').addEventListener('click',()=>void start());
+$('cs-simple-stop').addEventListener('click',()=>{if(!busy||phase==='render')return;stopping=true;if(phase==='ai'&&agent()?.isRunning?.())agent().stop();status('Stopping after the current safe step…');sync()});
+$('cs-simple-continue').addEventListener('click',async()=>{if(busy||!lastAI||!saved)return;busy=true;stopping=false;sync();try{await runAI(lastAI)}catch(e){status(e.message,{bad:true})}finally{busy=false;stopping=false;phase='';sync()}});
+$('cs-simple-edit').addEventListener('click',()=>{if(!busy&&saved){suite()?.select(saved.kind,{create:false});showSimple(false)}});
+$('cs-simple-download').addEventListener('click',()=>{if(!busy&&saved?.kind==='text'&&apiFor('text').getSession()?.id===saved.id){const api=apiFor('text');download(new Blob([api.getText()],{type:'text/plain;charset=utf-8'}),(api.getSession().title||'document').replace(/[\\/:*?"<>|]/g,'_')+'.txt')}});
+$('cs-simple-originals').addEventListener('click',async()=>{if(busy||!saved)return;const entry=await store().getArtifact('simple-input:'+saved.id);const list=$('cs-simple-source-list');list.replaceChildren();if(entry){for(const item of entry.files||[]){const b=document.createElement('button');b.type='button';b.className='cs-button cs-secondary';b.textContent='Download '+item.name;b.addEventListener('click',()=>download(item.blob,item.name));list.append(b)}if(entry.prompt){const p=document.createElement('p');p.textContent=entry.prompt;list.append(p)}}list.hidden=false;});
+$('cs-simple-advanced').addEventListener('click',()=>showSimple(false));returnButton.addEventListener('click',()=>showSimple(true));
+$('cs-simple-projects').addEventListener('click',()=>globalThis.CivweaveCreatorProjectBrowserV1?.open('').catch(e=>status(e.message,{bad:true})));
+addEventListener('creator-suite:open-session',event=>{if(busy)return;const s=event.detail?.session;if(!s)return;saved={id:s.id,kind:s.mediaType};previewKind=s.mediaType;activeSessionId=s.id;lastAI=null;showSimple(false);sync()});
+addEventListener('creator-suite:session-updated',()=>{if(busy)refreshPreview()});
+picker.addEventListener('change',help);
+const initial=params.get('mode')==='learning'?'teach':({text:'text',image:'image',audio:'audio',video:'video'})[params.get('tool')];if(initial)picker.value=initial;
+help();sync();showSimple(simpleDefault);
+})();
