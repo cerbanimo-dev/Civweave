@@ -63,20 +63,58 @@ function stepPrompt(objective,toolState,maxEdits,native=false){
     'Saved document state and previous tool result: '+JSON.stringify(toolState)
   ].join('\n');
 }
-async function run({objective='',steps=12,tier='auto',signal=null}={}){
+function consentRouteKey(value={}){
+  value=value||{};
+  return JSON.stringify([value.provider||'',value.model||'',value.endpoint||'',value.guildNodeId||'',value.guildOrigin||'']);
+}
+function projectRemoteRoute(value,runtime,route){
+  if(route.kind==='downloaded-local')return false;
+  if(route.kind==='server-auto'||runtime.endpointLeavesDevice?.(value))return true;
+  // Only an explicit loopback inference server is certainly on this device.
+  // Treat relative proxy URLs and other configured routes conservatively.
+  if(['ollama','openai-compatible'].includes(value.provider)){
+    try{const url=new URL(value.endpoint);return !['localhost','127.0.0.1','[::1]','::1'].includes(url.hostname)}catch{return true}
+  }
+  return true;
+}
+async function run({objective='',steps=12,tier='auto',signal=null,projectPermission=null}={}){
   if(signal?.aborted)return{completed:false,stopped:true,calls:0};
   if(running)throw new Error('Document agent is already running.');
   const selectedSession=globalThis.CivweaveCreatorTextV1?.getSession?.();
   if(!selectedSession||selectedSession.finalizedAt)throw new Error('Open or create an editable document before using AI.');
   const chosen=text(objective||node('cs-agent-objective')?.value||'',3000).trim();
   if(!chosen)throw new Error('Describe what the document should contain.');
-  const {runtime,value}=config(),agent=globalThis.CivweaveCreatorTextV1,tools=globalThis.CivweaveCreatorToolsV1;
+  const runtime=globalThis.CivweaveModelRuntime,agent=globalThis.CivweaveCreatorTextV1,tools=globalThis.CivweaveCreatorToolsV1;
+  let value=projectPermission?.localOnly?(runtime?.readSharedConfig?.('agentic')||runtime?.readSharedConfig?.('interactive')||{}):config().value;
   const [{runCodeInference,resolveCodeInferenceRoute},loaders]=await Promise.all([
     import('/creator-suite/shared/code-inference-route-v1.mjs'),
     import('/creator-suite/shared/creator-inference-loaders-v1.mjs')
   ]);
   const selectedModel=loaders.currentCreatorLocalSelection();
+  if(projectPermission?.localOnly&&selectedModel?.active&&selectedModel.id)
+    value={...value,provider:'downloaded-local',model:selectedModel.id,externalConsent:false};
   const route=resolveCodeInferenceRoute(value,selectedModel);
+  let requestRuntime=runtime;
+  if(projectPermission){
+    if(projectPermission.sessionId!==selectedSession.id)throw Error('Permission belongs to another project. Open your project and retry.');
+    if(signal?.aborted)return{completed:false,stopped:true,calls:0};
+    const remote=projectRemoteRoute(value,runtime,route),routeKey=consentRouteKey(value);
+    if(projectPermission.localOnly&&remote)throw Error('No on-device AI is selected. Install/select a downloaded model or configure a loopback AI server in Civweave AI settings.');
+    if(remote){
+      const approved=await projectPermission.authorizeExternal?.({provider:route.provider,model:route.model,serverAuto:route.kind==='server-auto'});
+      if(approved!==true)throw Error('External AI was not authorized. Your project is saved. Choose on-device AI or continue and approve the request.');
+    }
+    if(signal?.aborted)return{completed:false,stopped:true,calls:0};
+    if(agent.getSession()?.id!==selectedSession.id)throw Error('Project changed while authorizing AI. Reopen the project and retry.');
+    // Per-request override only. Do not persist consent or modify the selected
+    // model, credentials, global profile or other projects.
+    value={...value,externalConsent:remote};
+    if(route.kind==='shared')requestRuntime={generate(request){
+      const current=runtime.readSharedConfig?.('agentic')||runtime.readSharedConfig?.('interactive');
+      if(consentRouteKey(current)!==routeKey)throw Error('Your selected AI changed. Continue to authorize the new provider.');
+      return runtime.generate(request);
+    }};
+  }
   const native=nativeTermux(value);
   if(!agent?.getDocumentStatus||!tools?.execute)throw new Error('Structured document editor is not ready.');
   const profile=tier==='auto'?(smallModel(value.model)?'small':'large'):tier;
@@ -99,6 +137,8 @@ async function run({objective='',steps=12,tier='auto',signal=null}={}){
     toolState={status:agent.getDocumentStatus()};
     for(let i=0;i<total&&!stopRequested;i++){
       if(agent.getSession()?.id!==activeSessionId)throw new Error('Active document changed; agent stopped before writing to another document.');
+      if(projectPermission&&route.kind!=='downloaded-local'&&consentRouteKey(runtime.readSharedConfig?.('agentic')||runtime.readSharedConfig?.('interactive'))!==consentRouteKey(value))
+        throw Error('Your selected AI changed. Continue to authorize the new provider.');
       const readRevision=agent.getDocumentStatus().revision;
       calls=i+1;status('Document AI · '+(i+1)+'/'+total+' · '+profile+' model · up to '+limit+' edits/call');
       const response=await runCodeInference(value,[
@@ -106,7 +146,7 @@ async function run({objective='',steps=12,tier='auto',signal=null}={}){
         {role:'user',content:stepPrompt(chosen,toolState,limit,native)}
       ],{
         selection:selectedModel,loadLocal:loaders.loadCreatorLocalRuntime,loadServer:loaders.loadCreatorServerRuntime,
-        sharedRuntime:runtime,signal:controller.signal,purpose:'creator-document-agent-v1',mediaType:'text',
+        sharedRuntime:requestRuntime,signal:controller.signal,purpose:'creator-document-agent-v1',mediaType:'text',
         taskTier:'complex',requiresTools:true,maxTokens:native?512:Math.max(1400,Math.min(Number(value.maxTokens)||8192,32768)),
         context:{documentSessionId:agent.getSession()?.id,taskTier:profile},
         onProgress:e=>status('Document AI · '+calls+'/'+total+' · '+route.provider+' · '+text(e?.phase||e?.stage||'working',70)),
