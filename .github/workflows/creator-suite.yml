@@ -62,6 +62,8 @@ jobs:
           node-version: '22.x'
       - name: Install locked test dependencies without native install hooks
         run: npm ci --ignore-scripts --omit=optional --no-audit --no-fund
+      - name: Verify simple creation workspace
+        run: node scripts/test-creator-simple-workspace-v1.mjs
       - name: Check Creator Suite and audit scripts
         run: |
           node --check public/creator-suite/service-worker.js
