@@ -63,7 +63,8 @@ function stepPrompt(objective,toolState,maxEdits,native=false){
     'Saved document state and previous tool result: '+JSON.stringify(toolState)
   ].join('\n');
 }
-async function run({objective='',steps=12,tier='auto'}={}){
+async function run({objective='',steps=12,tier='auto',signal=null}={}){
+  if(signal?.aborted)return{completed:false,stopped:true,calls:0};
   if(running)throw new Error('Document agent is already running.');
   const selectedSession=globalThis.CivweaveCreatorTextV1?.getSession?.();
   if(!selectedSession||selectedSession.finalizedAt)throw new Error('Open or create an editable document before using AI.');
@@ -81,9 +82,13 @@ async function run({objective='',steps=12,tier='auto'}={}){
   const profile=tier==='auto'?(smallModel(value.model)?'small':'large'):tier;
   if(!['small','large'].includes(profile))throw new Error('Invalid model edit tier.');
   const limit=profile==='small'?3:64,total=Math.max(1,Math.min(40,Math.round(Number(steps)||12)));
+  if(signal?.aborted)return{completed:false,stopped:true,calls:0};
   if(running)throw new Error('Document agent is already running.');
   running=true;stopRequested=false;lastResult=null;syncDocumentGenerate();
   const controller=new AbortController();activeController=controller;
+  const relayStop=()=>{stopRequested=true;controller.abort(signal?.reason);};
+  signal?.addEventListener('abort',relayStop,{once:true});
+  if(signal?.aborted)relayStop();
   const button=node('cs-agent-run');if(button)button.disabled=true;
   const editor=node('cs-text-editor'),priorEditable=editor?.getAttribute('contenteditable');
   if(editor)editor.setAttribute('contenteditable','false');
@@ -134,7 +139,7 @@ async function run({objective='',steps=12,tier='auto'}={}){
         'Stopped at '+total+' model calls · revision '+state.revision+'. Continue to extend the draft.');
     return{completed,stopped:stopRequested,calls,status:state};
   }catch(error){if(controller.signal.aborted){status('Browser generation cancelled. Saved document edits are preserved; confirm the Termux slot is idle before retrying.');return{stopped:true,calls};}status(error.message||String(error),true);throw error;}
-  finally{if(activeController===controller)activeController=null;running=false;syncDocumentGenerate();if(editor)editor.setAttribute('contenteditable',priorEditable??'true');}
+  finally{signal?.removeEventListener('abort',relayStop);if(activeController===controller)activeController=null;running=false;syncDocumentGenerate();if(editor)editor.setAttribute('contenteditable',priorEditable??'true');}
 }
 async function inspectServer(){
   const module=await import('/creator-suite/shared/native-server-control-v1.mjs');
