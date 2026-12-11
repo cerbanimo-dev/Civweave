@@ -64,6 +64,7 @@ function stepPrompt(objective,toolState,maxEdits,native=false){
   ].join('\n');
 }
 function consentRouteKey(value={}){
+  value=value||{};
   return JSON.stringify([value.provider||'',value.model||'',value.endpoint||'',value.guildNodeId||'',value.guildOrigin||'']);
 }
 function projectRemoteRoute(value,runtime,route){
@@ -104,6 +105,7 @@ async function run({objective='',steps=12,tier='auto',signal=null,projectPermiss
       if(approved!==true)throw Error('External AI was not authorized. Your project is saved. Choose on-device AI or continue and approve the request.');
     }
     if(signal?.aborted)return{completed:false,stopped:true,calls:0};
+    if(agent.getSession()?.id!==selectedSession.id)throw Error('Project changed while authorizing AI. Reopen the project and retry.');
     // Per-request override only. Do not persist consent or modify the selected
     // model, credentials, global profile or other projects.
     value={...value,externalConsent:remote};
