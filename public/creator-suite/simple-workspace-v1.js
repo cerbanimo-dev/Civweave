@@ -40,7 +40,7 @@ if(typeof document==='undefined')return;
 const $=id=>document.getElementById(id);
 const params=new URLSearchParams(location.search);
 const simpleDefault=params.get('view')!=='editor'&&params.get('view')!=='projects'&&!params.get('quest')&&!params.get('task');
-let busy=false,stopping=false,phase='',saved=null,lastAI=null,previewKind='',activeSessionId='',advanced=false;
+let busy=false,stopping=false,phase='',saved=null,lastAI=null,previewKind='',activeSessionId='',advanced=false,runController=null;
 const css=document.createElement('style');css.textContent=
  'body[data-simple-creator="true"] .cs-tabs,body[data-simple-creator="true"] .cs-layout,body[data-simple-creator="true"] .cs-header-actions{display:none!important}'+
  '#cs-simple{width:min(860px,calc(100% - 2rem));margin:0 auto 2rem;display:grid;gap:1rem}#cs-simple[hidden],#cs-simple [hidden]{display:none!important}'+
@@ -72,7 +72,7 @@ const store=()=>globalThis.CivweaveCreatorStoreV1;
 const suite=()=>globalThis.CivweaveCreatorSuiteV1;
 const agent=()=>globalThis.CivweaveCreatorDocumentAgentV1;
 function showSimple(show){if(busy&&!show)return;advanced=!show;host.hidden=!show;document.body.dataset.simpleCreator=show?'true':'false';if(show){$('cs-simple-start').focus({preventScroll:true})}}
-function help(){const p=byId(picker.value),isAI=p?.action==='ai';$('cs-simple-consent').hidden=!isAI;$('cs-simple-help').textContent=!p?'Choose a pipeline to see supported files.':isAI?'Creates editable text. Use TXT or Markdown for source text; presentation output is an outline. Keep AI notes short.':p.kind==='text'?'Import plain text into the editor. Notes are saved as reference.':p.action==='render'?'Uses the existing local renderer; notes are saved as reference, not interpreted as edits.':'Imports media for manual editing. Notes are saved as reference.';}
+function help(){const p=byId(picker.value),isAI=p?.action==='ai';$('cs-simple-consent').hidden=!isAI;$('cs-simple-help').textContent=!p?'Choose a pipeline to see supported files.':isAI?'Creates editable text. Use TXT or Markdown for source text; presentation output is an outline. Keep AI notes short.':p.kind==='text'?'Import plain text into the editor. Notes and custom instructions are saved as reference.':p.action==='render'?'Uses the existing local renderer; notes and custom instructions are saved as reference, not interpreted as edits.':'Imports media for manual editing. Notes are saved as reference.';}
 function status(message,{done=false,bad=false}={}){$('cs-simple-job').hidden=false;const el=$('cs-simple-status');el.textContent=message;el.className='cs-simple-status'+(bad?' cs-bad':done?' cs-good':'');}
 function refreshPreview(){const api=apiFor(previewKind);if(!api||api.getSession?.()?.id!==activeSessionId)return;const view=$('cs-simple-preview');if(previewKind==='text'){const text=api.getText?.()||'';const info=api.getDocumentStatus?.();view.hidden=!text;view.textContent=text.length>5000?'…\n'+text.slice(-5000):text;$('cs-simple-count').textContent=info?info.wordCount+' words saved · revision '+info.revision:'';}else{const clips=api.getClips?.()||[];view.hidden=!clips.length;view.textContent=clips.map(c=>c.name||'Imported media').join('\n');$('cs-simple-count').textContent=clips.length+' files saved';}}
 function sync(){for(const id of ['cs-simple-start','cs-simple-files','cs-simple-notes','cs-simple-pipeline','cs-simple-prompt','cs-simple-projects','cs-simple-advanced'])$(id).disabled=busy;$('cs-simple-progress').hidden=!busy;$('cs-simple-stop').hidden=!busy||phase==='render';$('cs-simple-stop').disabled=stopping;$('cs-simple-edit').hidden=busy||!saved;$('cs-simple-download').hidden=busy||saved?.kind!=='text';$('cs-simple-originals').hidden=busy||!saved;$('cs-simple-continue').hidden=busy||!lastAI||!saved||saved.kind!=='text';}
@@ -84,7 +84,7 @@ async function runAI(objective){
  const editor=apiFor('text');if(editor.getSession()?.id!==saved.id)throw Error('Open the saved project before continuing.');
  setPhase('ai','Writing with your selected AI…');const observer=new MutationObserver(()=>{if(phase==='ai'&&!stopping){const s=$('cs-agent-status')?.textContent;if(s)status(s);refreshPreview()}});
  const node=$('cs-agent-status');if(node)observer.observe(node,{childList:true,characterData:true,subtree:true});
- try{const result=await agent().run({objective,steps:12,tier:'auto'});refreshPreview();if(result?.completed&&!result?.stopped){lastAI=null;status('Writing pass complete. Review your saved draft.',{done:true})}else{lastAI=objective;status(result?.stopped?'Stopped. Saved edits are kept.':'Writing pass saved. Continue to extend or review your draft.')}}finally{observer.disconnect()}
+ try{runController=new AbortController();if(stopping)runController.abort();const result=await agent().run({objective,steps:12,tier:'auto',signal:runController.signal});refreshPreview();if(result?.completed&&!result?.stopped){lastAI=null;status('Writing pass complete. Review your saved draft.',{done:true})}else{lastAI=objective;status(result?.stopped?'Stopped. Saved edits are kept.':'Writing pass saved. Continue to extend or review your draft.')}}finally{runController=null;observer.disconnect()}
 }
 async function start(){
  if(busy)return;busy=true;stopping=false;phase='prepare';saved=null;lastAI=null;activeSessionId='';previewKind='';$('cs-simple-source-list').hidden=true;$('cs-simple-preview').hidden=true;$('cs-simple-count').textContent='';status('Checking your files…');sync();
@@ -119,7 +119,7 @@ async function start(){
  finally{busy=false;stopping=false;phase='';refreshPreview();sync()}
 }
 $('cs-simple-start').addEventListener('click',()=>void start());
-$('cs-simple-stop').addEventListener('click',()=>{if(!busy||phase==='render')return;stopping=true;if(phase==='ai'&&agent()?.isRunning?.())agent().stop();status('Stopping after the current safe step…');sync()});
+$('cs-simple-stop').addEventListener('click',()=>{if(!busy||phase==='render')return;stopping=true;if(phase==='ai')runController?.abort();status('Stopping after the current safe step…');sync()});
 $('cs-simple-continue').addEventListener('click',async()=>{if(busy||!lastAI||!saved)return;busy=true;stopping=false;sync();try{await runAI(lastAI)}catch(e){status(e.message,{bad:true})}finally{busy=false;stopping=false;phase='';sync()}});
 $('cs-simple-edit').addEventListener('click',()=>{if(!busy&&saved){suite()?.select(saved.kind,{create:false});showSimple(false)}});
 $('cs-simple-download').addEventListener('click',()=>{if(!busy&&saved?.kind==='text'&&apiFor('text').getSession()?.id===saved.id){const api=apiFor('text');download(new Blob([api.getText()],{type:'text/plain;charset=utf-8'}),(api.getSession().title||'document').replace(/[\\/:*?"<>|]/g,'_')+'.txt')}});
