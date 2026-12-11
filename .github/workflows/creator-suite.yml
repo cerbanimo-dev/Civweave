@@ -60,6 +60,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22.x'
+      - name: Install locked test dependencies without native install hooks
+        run: npm ci --ignore-scripts --omit=optional --no-audit --no-fund
       - name: Check Creator Suite and audit scripts
         run: |
           node --check public/creator-suite/service-worker.js
@@ -101,6 +103,12 @@ jobs:
           node --check cloudflare/node-cloud/src/cloud-node-provenance-lifecycle-v1.mjs
           node --check cloudflare/node-cloud/src/server-ai-entry-v6.mjs
           node --check cloudflare/mobile-guild-edge/src/creator-provenance-entry.mjs
+      - name: Verify isolated Craft command and checkpoint boundary
+        run: node scripts/test-creator-craft-controls-v1.mjs
+      - name: Verify media workbench graph and actual WAV bytes
+        run: node scripts/test-creator-media-workbench-v1.mjs
+      - name: Verify learning document generation and revision isolation
+        run: node scripts/test-creator-learning-author-v1.mjs
       - name: Verify separate package boundary
         run: node scripts/test-creator-suite-package-v1.mjs
       - name: Verify provenance kernel

@@ -87,8 +87,8 @@ const QUICK=Object.freeze({
 // Navigation stores only bounded references. The capability owners retain all
 // task content, membership, dependency proof and completion authority.
 const TASK_CONTEXT_KEY='civweave.navigation-task.v1';
-const DEFAULT_SYSTEMS=Object.freeze(['civweave','cerbanimo']);
-const TASK_KINDS=new Set(['launch','manage','tasks','quest','guild-task']);
+const DEFAULT_SYSTEMS=Object.freeze(['civweave','cerbanimo','living-school','fellowfare','anarchadia']);
+const TASK_KINDS=new Set(['launch','manage','tasks','quest','guild-task','make','learn','help','vote','contribute']);
 const reference=value=>typeof value==='string'&&/^[A-Za-z0-9][A-Za-z0-9._:-]{0,179}$/.test(value)?value:'';
 const guildReference=reference;
 function normalizeTaskContext(value){
@@ -146,7 +146,7 @@ function setTaskContext(value){
   taskContext=next;try{sessionStorage.setItem(TASK_CONTEXT_KEY,JSON.stringify(next))}catch{}
   publishTaskContext();return true;
 }
-function visibleSystems(){return (getTaskContext()?.systems||DEFAULT_SYSTEMS).map(itemFor)}
+function visibleSystems(){return [...new Set([...(getTaskContext()?.systems||[]),...DEFAULT_SYSTEMS])].map(itemFor)}
 function taskOptions(system){
   const context=getTaskContext();if(!context||!context.systems.includes(system))return {};
   const options={};
@@ -213,7 +213,7 @@ function quickFor(system){const actions=QUICK[system]||[];return [
   {id:'map',label:'Guild map',hint:'Find Guilds on the map'},
   {id:'settings',label:'Settings',hint:'Connection, appearance and preferences'}
 ]}
-function href(item){return ROUTES?.urlFor?.(item.id,{version:'1.0.172',source:currentSystem()||'navigation',...taskOptions(item.id)}).href||item.fallback}
+function href(item){return ROUTES?.urlFor?.(item.id,{version:'1.0.173',source:currentSystem()||'navigation',...taskOptions(item.id)}).href||item.fallback}
 function clearEmbedded(){
   document.getElementById(NAV_ID)?.remove();
   document.getElementById(MENU_ID)?.remove();
@@ -428,7 +428,7 @@ async function openArcade(system=currentSystem()){
   catch(error){if(request===arcadeRequest)navFeedback(String(error?.message||'Arcade could not open. Try again.'));return false}
   finally{link?.removeAttribute('aria-busy')}
 }
-function routeSystem(system,feature=''){const item=itemFor(system);if(!item)return false;ROUTES?.authorize?.();let url;try{url=ROUTES?.urlFor?.(system,{version:'1.0.172',source:currentSystem()||'navigation',...taskOptions(system)})||new URL(item.fallback,location.origin)}catch{url=new URL(item.fallback,location.origin)}if(feature)url.searchParams.set('feature',feature);location.assign(url.href);return true}
+function routeSystem(system,feature=''){const item=itemFor(system);if(!item)return false;ROUTES?.authorize?.();let url;try{url=ROUTES?.urlFor?.(system,{version:'1.0.173',source:currentSystem()||'navigation',...taskOptions(system)})||new URL(item.fallback,location.origin)}catch{url=new URL(item.fallback,location.origin)}if(feature)url.searchParams.set('feature',feature);location.assign(url.href);return true}
 function reveal(target){if(!target)return false;let node=target;if(node.matches?.('details'))node.open=true;for(let parent=node.parentElement;parent;parent=parent.parentElement)if(parent.matches?.('details'))parent.open=true;requestAnimationFrame(()=>{target.scrollIntoView?.({behavior:'smooth',block:'start'});const focusable=target.matches?.('button,a,input,select,textarea,summary,[tabindex]')?target:target.querySelector?.('button,a,input,select,textarea,summary,[tabindex]');focusable?.focus?.({preventScroll:true})});return true}
 function openChat(system){const chat=globalThis.CivweaveGuideChatSurfaceV350||globalThis.CivweavePersistentGuideChatV215;try{return Boolean(chat?.open?.({guide:system,focus:true}))}catch{return false}}
 function openSettings(){const settings=globalThis.CivweaveSettingsV320||globalThis.CivweaveSettingsGatewayV317;try{if(settings?.open){settings.open(linkFor('civweave')||document.activeElement);return true}}catch{}return false}

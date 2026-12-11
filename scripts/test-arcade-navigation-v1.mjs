@@ -8,6 +8,7 @@ const navigation=read('public/app/themed-system-nav-v178.js');
 const shell=read('public/app/persistent-system-shell-v1.js');
 const actions=read('public/app/persistent-shell-actions-v1.js');
 const systems=['civweave','living-school','cerbanimo','fellowfare','anarchadia'];
+const defaultOrder=['civweave','cerbanimo','living-school','fellowfare','anarchadia'];
 const contextKey='civweave.navigation-task.v1';
 const plain=value=>JSON.parse(JSON.stringify(value));
 
@@ -33,9 +34,9 @@ function fixture(t,{persistent=false,context=null,selectedGuild=null}={}){
   return {window,opened,lane,order,pointer,api:window.CivweaveFamilyNavigationV178};
 }
 
-test('guild launch starts with two relevant guide tiles and four direct management controls',t=>{
+test('guild launch exposes all five guide tiles and four direct management controls',t=>{
   const {window,api,order}=fixture(t);
-  assert.deepEqual(order(),['civweave','cerbanimo']);
+  assert.deepEqual(order(),defaultOrder);
   assert.equal(api.getTaskContext(),null);
   const utilities=window.document.querySelector('.cw-nav-utilities');
   assert.deepEqual([...utilities.querySelectorAll('button')].map(node=>node.dataset.cwPersistentAction||node.dataset.cwNavDirect),['guilds','guild-tasks','map','settings']);
@@ -49,9 +50,10 @@ test('task selection changes the actual DOM and focus order without touching Que
   const {window,api,order}=fixture(t);
   window.localStorage.setItem('civweave.intentions.v127','preserve-canonical-quest');
   assert.equal(api.setTaskContext({kind:'quest',id:'quest-a:work-b',systems:['fellowfare','living-school','cerbanimo','civweave'],weave:'quest-a',path:'work-b',paths:{fellowfare:'materials', 'living-school':'learn-b',cerbanimo:'work-b'}}),true);
-  assert.deepEqual(order(),['fellowfare','living-school','cerbanimo','civweave']);
+  assert.deepEqual(order(),['fellowfare','living-school','cerbanimo','civweave','anarchadia']);
+  assert.deepEqual(plain(api.taskOptions('anarchadia')),{});
   const links=[...window.document.querySelectorAll('#cw-themed-system-nav > a')];
-  assert.deepEqual(links.map(link=>link.querySelector('.cw-task-sequence')?.textContent),['1','2','3','4']);
+  assert.deepEqual(links.map(link=>link.querySelector('.cw-task-sequence')?.textContent),['1','2','3','4','5']);
   assert.equal(links.some(link=>link.getAttribute('tabindex')==='-1'),false);
   assert.equal(window.localStorage.getItem('civweave.intentions.v127'),'preserve-canonical-quest');
   assert.deepEqual(plain(api.taskOptions('living-school')),{weave:'quest-a',path:'learn-b'});
@@ -66,19 +68,20 @@ test('reload restores bounded IDs and lane order, never user content or permissi
   const saved=first.window.sessionStorage.getItem(contextKey);
   assert.doesNotMatch(saved,/Private|never-store|complete|unknown/);
   const second=fixture(t,{context:saved});
-  assert.deepEqual(second.order(),['living-school','civweave']);
+  assert.deepEqual(second.order(),['living-school','civweave','cerbanimo','fellowfare','anarchadia']);
+  assert.deepEqual(plain(second.api.taskOptions('fellowfare')),{});
   assert.deepEqual(plain(second.api.taskOptions('living-school')),{weave:'q1',path:'p1'});
   assert.equal(second.window.localStorage.getItem(contextKey),null);
 });
 
-test('invalid and stale selected task metadata resets to the small default rail',t=>{
+test('invalid and stale selected task metadata resets to the full default rail',t=>{
   for(const context of ['not-json',{kind:'unknown',systems:['civweave']},{kind:'quest',systems:['living-school','not-a-tool']},{kind:'quest',systems:['living-school','living-school']},{kind:'quest',systems:[]},{kind:'quest',id:'<script>',systems:['civweave']},{kind:'guild-task',task:'t1',guild:'https://first-guild.test',systems:['civweave']}]){
     const {window,api,order}=fixture(t,{context});
-    assert.equal(api.getTaskContext(),null);assert.deepEqual(order(),['civweave','cerbanimo']);assert.equal(window.sessionStorage.getItem(contextKey),null);
+    assert.equal(api.getTaskContext(),null);assert.deepEqual(order(),defaultOrder);assert.equal(window.sessionStorage.getItem(contextKey),null);
   }
   const {api,order}=fixture(t);api.setTaskContext({kind:'tasks',id:'valid',systems:['living-school']});
   assert.equal(api.setTaskContext({kind:'quest',id:'x'.repeat(500),systems:['civweave']}),false);
-  assert.deepEqual(order(),['civweave','cerbanimo']);
+  assert.deepEqual(order(),defaultOrder);
 });
 
 test('changing or signing out of the active Guild clears its scoped navigation context',t=>{
@@ -87,22 +90,23 @@ test('changing or signing out of the active Guild clears its scoped navigation c
   assert.deepEqual(plain(api.taskOptions('living-school')),{task:'task-one',guild:'first'});
   window.localStorage.setItem('civweave.host-node.selection.v1',JSON.stringify({origin:'https://second-guild.test',nodeId:'second'}));
   window.dispatchEvent(new window.CustomEvent('civweave:host-node-selected'));
-  assert.equal(api.getTaskContext(),null);assert.deepEqual(order(),['civweave','cerbanimo']);
+  assert.equal(api.getTaskContext(),null);assert.deepEqual(order(),defaultOrder);
   api.setTaskContext({kind:'tasks',systems:['living-school']});
   window.dispatchEvent(new window.CustomEvent('civweave:capacity-session-cleared'));
   assert.equal(api.getTaskContext(),null);assert.equal(window.sessionStorage.getItem(contextKey),null);
 });
 
-test('removing a focused guide or its open menu returns focus to a visible task control',t=>{
+test('clearing task context preserves guide focus and closes its shortcut menu',t=>{
   const {window,api,lane}=fixture(t);
   api.setTaskContext({kind:'quest',systems:['living-school','civweave']});
   lane('living-school').focus();api.clearTaskContext();
-  assert.equal(window.document.activeElement,lane('civweave'));
+  assert.equal(window.document.activeElement,lane('living-school'));
   api.setTaskContext({kind:'quest',systems:['living-school','civweave']});
   api.openQuickMenu('living-school');
   assert.equal(window.document.activeElement.getAttribute('role'),'menuitem');
   api.clearTaskContext();
-  assert.equal(window.document.activeElement,lane('civweave'),'A hidden old shortcut menu must not retain keyboard focus');
+  assert.equal(window.document.activeElement,lane('living-school'),'A hidden old shortcut menu must not retain keyboard focus');
+  assert.equal(window.document.getElementById('cw-themed-system-nav-menu').hidden,true);
 });
 
 test('Guild selection changes from another document update visible tools and anchor targets immediately',t=>{
@@ -111,13 +115,13 @@ test('Guild selection changes from another document update visible tools and anc
   const selected=JSON.stringify({origin:'https://second-guild.test',nodeId:'second'});
   window.localStorage.setItem('civweave.host-node.selection.v1',selected);
   window.dispatchEvent(new window.StorageEvent('storage',{key:'civweave.host-node.selection.v1',newValue:selected,storageArea:window.localStorage}));
-  assert.deepEqual(order(),['civweave','cerbanimo']);
+  assert.deepEqual(order(),defaultOrder);
   assert.equal(api.getTaskContext(),null);
   for(const link of window.document.querySelectorAll('#cw-themed-system-nav > a'))assert.equal(new URL(link.href).searchParams.get('task'),null);
   api.setTaskContext({kind:'guild-task',id:'task-two',task:'task-two',guild:'second',systems:['living-school','civweave']});
   window.localStorage.removeItem('civweave.host-node.selection.v1');
   window.dispatchEvent(new window.StorageEvent('storage',{key:'civweave.host-node.selection.v1',newValue:null,storageArea:window.localStorage}));
-  assert.equal(api.getTaskContext(),null);assert.deepEqual(order(),['civweave','cerbanimo']);
+  assert.equal(api.getTaskContext(),null);assert.deepEqual(order(),defaultOrder);
 });
 
 test('a selected path never leaks into another prerequisite tool',t=>{

@@ -117,3 +117,17 @@
 
 /app/local-guide-control-bypass-v1.js
   Cache-Control: no-store, max-age=0, must-revalidate
+
+# Only the explicit Craft pairing page opens an isolated loopback editor.
+# All other app surfaces retain the original isolation policy.
+/creator-suite/full-craft.html
+  ! Cross-Origin-Opener-Policy
+  Cross-Origin-Opener-Policy: same-origin-allow-popups
+  Content-Security-Policy: frame-ancestors 'none'
+  Cache-Control: no-store
+
+/creator-suite/full-craft
+  ! Cross-Origin-Opener-Policy
+  Cross-Origin-Opener-Policy: same-origin-allow-popups
+  Content-Security-Policy: frame-ancestors 'none'
+  Cache-Control: no-store

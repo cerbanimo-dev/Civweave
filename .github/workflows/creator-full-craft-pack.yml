@@ -1,0 +1,51 @@
+name: Creator Full Craft Pack
+on:
+  pull_request:
+    paths:
+      - 'tools/creator-craft-pack/**'
+      - '.github/workflows/creator-full-craft-pack.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Test archive validation
+        run: python -m unittest discover -s tools/creator-craft-pack -p 'test_*.py'
+  package:
+    needs: validate
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix:
+        app: [photocraft, filmcraft, lightcraft, vectorcraft, effectcraft, designcraft, wordcraft, gridcraft, deckcraft, cadcraft, pdfcraft]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Resolve published release and immutable asset digest
+        run: python tools/creator-craft-pack/craft_pack.py discover ${{ matrix.app }} --lock craft-releases.lock.json
+      - name: Verify and extract complete upstream web distribution (no execution)
+        run: python tools/creator-craft-pack/craft_pack.py --root full-craft-pack install --lock craft-releases.lock.json
+      - name: Upload optional editor distribution and release receipt
+        uses: actions/upload-artifact@v4
+        with:
+          name: full-craft-${{ matrix.app }}
+          path: |
+            full-craft-pack/
+            craft-releases.lock.json
+            tools/creator-craft-pack/craft_pack.py
+            tools/creator-craft-pack/README.md
+            tools/creator-craft-pack/craft_host.html
+            tools/creator-craft-pack/craft_host.js
+          include-hidden-files: true
+          retention-days: 7
+          if-no-files-found: error

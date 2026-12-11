@@ -25,6 +25,8 @@
     "/app/cerbanimo-commerce-distribution-v1.js",
     "/app/civweave-systems-mesh-v251.js",
     "/app/working-campus-v156.html",
+    "/app/working-campus-v440.html",
+    "/app/persistent-system-shell-v1.html",
     "/app/clear-signal-v1.html",
     "/app/maggieverse-reader.html",
     "/app/shared/maggieverse-reader-core.mjs",
@@ -212,7 +214,9 @@
     "/app/federation-finder-data/atlas-v274/edges-30.json",
     "/app/federation-finder-data/atlas-v274/edges-31.json",
     "/app/federation-finder-data/atlas-v274/search-index.json",
-    "/app/federation-finder-data/atlas-v274/relationships.csv"
+    "/app/federation-finder-data/atlas-v274/relationships.csv",
+    "/extensions/civweave-proof-progress-v158.js",
+    "/extensions/civweave-additions-v156.css"
   ],
   "lazyPacks": [
     {
@@ -313,12 +317,11 @@
   "maxDepth": 8,
   "preflight": {
     "revision": "campus-storage-budget-v281",
-    "estimatedBytes": 17594820,
+    "estimatedBytes": 14343251,
     "safetyBytes": 67108864,
-    "requiredFreeBytes": 85709984,
-    "candidateAssetCount": 1042,
-    "estimatedAssetCount": 1042,
-    "conservativeUpperBound": true,
-    "explicitCoreLaborBytes": 1006300
+    "requiredFreeBytes": 81452115,
+    "candidateAssetCount": 995,
+    "estimatedAssetCount": 995,
+    "conservativeUpperBound": true
   }
 }
