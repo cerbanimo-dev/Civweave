@@ -44,9 +44,9 @@ async function archive(blob){
  let expanded=0;
  async function read(name){
   const x=entries.get(name);if(!x)throw Error('Missing document member: '+name);
-  if(x.flags&1||![0,8].includes(x.method)||x.size>MAX_ENTRY||expanded+x.size>MAX_EXPANDED)throw Error('Encrypted, unsupported or unsafe archive entry: '+name);
+  if(x.flags&1||![0,8].includes(x.method)||x.size>MAX_ENTRY||x.compressed>MAX_ENTRY||(x.method===0&&x.compressed!==x.size)||expanded+x.size>MAX_EXPANDED)throw Error('Encrypted, unsupported or unsafe archive entry: '+name);
   const header=await bytes(blob,x.local,x.local+30),h=view(header);
-  if(header.length!==30||h.getUint32(0,true)!==0x04034b50||h.getUint16(8,true)!==x.method)throw Error('Invalid local archive header.');
+  if(header.length!==30||h.getUint32(0,true)!==0x04034b50||h.getUint16(8,true)!==x.method||h.getUint16(6,true)!==x.flags)throw Error('Invalid local archive header.');
   const nl=h.getUint16(26,true),xl=h.getUint16(28,true),start=x.local+30+nl+xl;
   if(start+x.compressed>offset||decoder.decode(await bytes(blob,x.local+30,x.local+30+nl))!==x.name)throw Error('Archive member mismatch.');
   const compressed=blob.slice(start,start+x.compressed);
@@ -65,7 +65,9 @@ async function archive(blob){
  return{read,has:name=>entries.has(name)};
 }
 function xml(text){
- if(/<!ENTITY\b|<!DOCTYPE[^>]*(?:SYSTEM|PUBLIC|\[)/i.test(text))throw Error('External/custom XML entities are not supported.');
+ if(/<!ENTITY\b|<!DOCTYPE[^>]*\[/i.test(text))throw Error('Custom XML entities are not supported.');
+ // Strip external DTD declarations rather than allow an XML parser to fetch them.
+ text=text.replace(/<!DOCTYPE\s+[^>]*>/gi,'');
  const doc=new DOMParser().parseFromString(text,'application/xml');
  if(doc.getElementsByTagName('parsererror').length||doc.documentElement?.localName==='parsererror')throw Error('Malformed document XML.');
  return doc;
