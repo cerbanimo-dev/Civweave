@@ -3,7 +3,10 @@ import fs from 'node:fs/promises';
 
 const wrapper=await fs.readFile(new URL('../cloudflare/mobile-guild-edge/src/creator-provenance-entry.mjs',import.meta.url),'utf8');
 const config=await fs.readFile(new URL('../cloudflare/mobile-guild-edge/wrangler.jsonc',import.meta.url),'utf8');
-assert.match(config,/"main"\s*:\s*"src\/creator-provenance-entry\.mjs"/);
+const relay=await fs.readFile(new URL('../cloudflare/mobile-guild-edge/src/release-relay-entry.mjs',import.meta.url),'utf8');
+assert.match(config,/"main"\s*:\s*"src\/release-relay-entry\.mjs"/);
+assert.match(relay,/import baseWorker,\{[\s\S]*?\} from '\.\/creator-provenance-entry\.mjs'/,'release relay must retain provenance forwarding in the deployed entry chain');
+assert.match(relay,/baseWorker\.fetch\(/,'release relay must delegate ordinary requests to the provenance entry');
 assert.match(wrapper,/from ['"]\.\/index\.mjs['"]/,'edge subscriber must delegate to the canonical envelope owner');
 assert.doesNotMatch(wrapper,/from ['"]\.\.\//,'standalone edge wrapper must not import outside its deploy directory');
 assert.match(wrapper,/civweave\.creation-receipt\.v1/);
