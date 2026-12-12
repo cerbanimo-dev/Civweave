@@ -7,7 +7,7 @@ const MAX_ENTRY=128*1024*1024,MAX_EXPANDED=1024*1024*1024;
 const ext=name=>String(name||'').toLowerCase().split('.').at(-1);
 function supports(file){
  const type=String(file?.type||'').toLowerCase(),suffix=ext(file?.name);
- return type.startsWith('text/')||['txt','md','markdown','csv','tsv','json','srt','vtt','html','xml','fountain','fdx','tex','rst','org','yaml','yml','log','docx','epub'].includes(suffix)||['application/epub+zip','application/vnd.openxmlformats-officedocument.wordprocessingml.document'].includes(type);
+ return type.startsWith('text/')||['txt','md','markdown','csv','tsv','json','srt','vtt','html','xml','fountain','fdx','tex','rst','org','yaml','yml','log','docx','epub','doc','pdf'].includes(suffix)||['application/epub+zip','application/vnd.openxmlformats-officedocument.wordprocessingml.document','application/msword','application/pdf'].includes(type);
 }
 const bytes=async(blob,start,end)=>new Uint8Array(await blob.slice(start,end).arrayBuffer());
 const view=b=>new DataView(b.buffer,b.byteOffset,b.byteLength);
@@ -87,8 +87,17 @@ function chapterText(doc){
  function walk(node){if(node.nodeType===3||node.nodeType===4){out+=node.nodeValue;return}if(node.nodeType!==1)return;const tag=node.localName.toLowerCase();if(skip.has(tag))return;if(blocks.has(tag))out+='\n';for(const child of node.childNodes)walk(child);if(blocks.has(tag))out+='\n'}
  walk(body);return out.replace(/\r/g,'').replace(/\n[ \t]*\n(?:[ \t]*\n)+/g,'\n\n').trim();
 }
-async function read(file,name=file.name){
+async function read(file,name=file.name,options={}){
  const type=String(file.type||'').toLowerCase(),suffix=ext(name);
+ if(suffix==='pdf'||type==='application/pdf'){
+  if(!globalThis.CivweavePdfSourceReaderV1)throw Error('PDF reader unavailable. Reload Creator Suite.');
+  return globalThis.CivweavePdfSourceReaderV1.extract(file,options);
+ }
+ if(suffix==='doc'||type==='application/msword'){
+  if(file.size>256*1024*1024)throw Error('Legacy DOC exceeds the device-safe parser limit.');
+  if(!globalThis.CivweaveLegacyDocReaderV1)throw Error('Legacy Word reader unavailable. Reload Creator Suite.');
+  return globalThis.CivweaveLegacyDocReaderV1.extract(new Uint8Array(await file.arrayBuffer()));
+ }
  if(suffix==='docx'||type==='application/vnd.openxmlformats-officedocument.wordprocessingml.document'){
   const zip=await archive(file),parts=[docxText(xml(await zip.read('word/document.xml')))];
   for(const member of ['word/footnotes.xml','word/endnotes.xml','word/comments.xml'])if(zip.has(member)){const value=docxText(xml(await zip.read(member)));if(value.trim())parts.push(member+'\n'+value)}
