@@ -14,20 +14,16 @@ function split(text,size=WINDOW){
   out.push({start,end,text:text.slice(start,end)});start=end;
  }return out;
 }
-async function readFile(file){
- const value=await file.text();
- if(value.includes('\u0000')||value.includes('\uFFFD'))throw Error('Cannot read '+file.name+' as UTF-8. Export it as TXT or Markdown first.');
- return value;
-}
+async function readFile(file,name){const reader=globalThis.CivweaveSourceFileReaderV1;if(!reader)throw Error('Source reader unavailable. Reload Creator Suite.');return reader.read(file,name);}
 async function prepare(sessionId,entry,{onProgress=()=>{},signal}={}){
  if(!sessionId||entry?.sessionId!==sessionId)throw Error('Source library belongs to another project.');
- const existing=await store().getArtifact(key(sessionId));if(existing)return existing;
+ const existing=await store().getArtifact(key(sessionId));if(existing){if(existing.sessionId!==sessionId||existing.schema!=='civweave.longform-job.v1')throw Error('Invalid saved source project.');return existing;}
  const sources=[],work=[],notes=[];
  const inputs=[...(entry.files||[]),...(entry.prompt?[{role:'notes',name:'Custom instructions',blob:new Blob([entry.prompt],{type:'text/plain'})}]:[])];
  for(let i=0;i<inputs.length;i++){
   if(signal?.aborted)throw Error('Source preparation stopped.');
   const f=inputs[i];onProgress('Reading source '+(i+1)+' of '+inputs.length+' · '+f.name);
-  const value=await readFile(f.blob),parts=split(value),id='source-'+i;
+  const value=await readFile(f.blob,f.name),parts=split(value),id='source-'+i;
   // Each source stored independently; only its requested window enters a model prompt.
   for(let first=0;first<parts.length;first+=64){
    if(signal?.aborted)throw Error('Source preparation stopped.');
