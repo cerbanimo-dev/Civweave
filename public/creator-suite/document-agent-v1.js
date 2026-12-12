@@ -123,6 +123,7 @@ async function runLongform({agent,tools,runtime,value,route,selectedModel,loader
    try{
     if(kind==='source.list')result=lib.sourceList(job,instruction);
     else if(kind==='source.read')result=await lib.sourceRead(job,instruction);
+    else if(kind==='source.search')result=await lib.sourceSearch(job,instruction);
     else if(kind==='notes.list')result=lib.notesList(job,instruction);
     else if(kind==='document.inspect'||kind==='inspect')result=lib.documentView(agent.getDocument(),instruction);
     else if(kind==='section.done'||kind==='done'){
