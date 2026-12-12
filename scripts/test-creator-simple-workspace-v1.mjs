@@ -9,11 +9,14 @@ assert.equal(api.validate('teach',[file('notes.md','text/markdown')],null,'').ki
 assert.equal(api.validate('media',[file('sound.wav','audio/wav')],null,'').kind,'audio');
 assert.equal(api.validate('audio',[file('one.wav','audio/wav'),file('two.wav','audio/wav')],null,'').action,'render');
 assert.throws(()=>api.validate('video',[file('wrong.wav','audio/wav')],null,''),/same type/);
-assert.throws(()=>api.validate('text',[file('book.pdf','application/pdf')],null,''),/Advanced tools/);
+assert.equal(api.validate('text',[file('book.pdf','application/pdf')],null,'').kind,'text');
+assert.equal(api.validate('script',[file('book.doc','application/msword')],null,'').kind,'text');
+assert.throws(()=>api.validate('text',[file('unknown.bin','application/octet-stream')],null,''),/Advanced tools/);
 assert.throws(()=>api.validate('image',[file('a.png','image/png'),file('b.png','image/png')],null,''),/one image/);
 assert.throws(()=>api.validate('custom',[],null,''),/instructions/);
 assert.throws(()=>api.validate('audio',[file('large.wav','audio/wav',65*1024*1024)],null,''),/storage limit/);
-assert.throws(()=>api.validate('write',[],file('notes.pdf','application/pdf'),'test'),/supported text files/);
+assert.equal(api.validate('write',[],file('notes.pdf','application/pdf'),'test').kind,'text');
+assert.throws(()=>api.validate('write',[],file('notes.bin','application/octet-stream'),'test'),/supported text files/);
 assert.equal(api.validate('write',[file('book.txt','text/plain',25_000_000)],Array.from({length:40},(_,i)=>file('notes-'+i+'.md','text/markdown',100_000)),'a'.repeat(100_000)).kind,'text');
 assert.equal(api.makeObjective(api.choices[0]),api.choices[0].objective);
 assert.equal(api.validate('script',[file('book.epub','application/epub+zip',12_000_000)],[file('notes.docx','application/vnd.openxmlformats-officedocument.wordprocessingml.document',250_000)],'').kind,'text');
