@@ -66,6 +66,19 @@
     "/creator-suite/story.html",
     "/creator-suite/story-path-v1.css",
     "/creator-suite/story-path-v1.mjs",
-    "/creator-suite/story-path-core-v1.mjs"
-  ]
+    "/creator-suite/story-path-core-v1.mjs",
+    "/creator-suite/simple-workspace-v1.js",
+    "/creator-suite/shared/longform-source-tools-v1.js",
+    "/creator-suite/shared/source-file-reader-v1.js",
+    "/creator-suite/shared/pdf-source-reader-v1.js",
+    "/creator-suite/shared/legacy-doc-reader-v1.js"
+  ],
+  "generatedAssets": {
+    "pdfReader": {
+      "manifest": "/creator-suite/vendor/pdfjs-6.5.438/stage-manifest.json",
+      "package": "pdfjs-dist@6.5.438",
+      "stageScript": "scripts/stage-creator-pdf-reader-v1.mjs",
+      "optionalOffline": true
+    }
+  }
 }
