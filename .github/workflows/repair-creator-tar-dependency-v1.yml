@@ -1,0 +1,91 @@
+name: Repair Creator native archive dependency
+on:
+  push:
+    branches: [maker-guild-restore-phase1]
+    paths:
+      - '.github/workflows/repair-creator-tar-dependency-v1.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: creator-tar-repair
+  cancel-in-progress: false
+jobs:
+  verify-and-commit:
+    if: github.repository == 'cerbanimo-dev/Civweave' && github.ref == 'refs/heads/maker-guild-restore-phase1'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 1
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.x'
+      - name: Resolve pinned patched tar without running install scripts
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(cat VERSION)" = "1.0.173"
+          test "$(node -p 'require("./package-lock.json").packages["node_modules/tar"].version')" = "7.5.22"
+          npm pkg set overrides.tar=8.1.5
+          npm install --package-lock-only --ignore-scripts --no-audit --no-fund
+          node --input-type=module <<'NODE'
+          import assert from 'node:assert/strict';
+          import fs from 'node:fs';
+          const lock=JSON.parse(fs.readFileSync('package-lock.json','utf8'));
+          const pkg=JSON.parse(fs.readFileSync('package.json','utf8'));
+          assert.equal(pkg.overrides.tar,'8.1.5');
+          assert.equal(pkg.version,'1.0.173');
+          const tar=Object.entries(lock.packages).filter(([name])=>/(^|\/)node_modules\/tar$/.test(name));
+          assert.ok(tar.length);
+          for(const [name,entry] of tar){assert.equal(entry.version,'8.1.5',name);assert.ok(entry.integrity?.startsWith('sha512-'));assert.ok(entry.resolved?.startsWith('https://registry.npmjs.org/tar/'));}
+          assert.equal(lock.packages['node_modules/onnxruntime-node'].version,'1.21.0');
+          NODE
+          test "$(git diff --name-only | sort)" = "$(printf '%s\n' package.json package-lock.json | sort)"
+          git diff --check
+      - name: Run unchanged production security audit before install hooks
+        run: npm audit --omit=dev --audit-level=high
+      - name: Install locked dependencies and exercise native inference
+        run: |
+          npm ci --onnxruntime-node-install-cuda=skip --no-audit --no-fund
+          npm ls onnxruntime-node tar --all
+          node scripts/verify-native-onnx-compatibility-v1.mjs
+          node --input-type=module <<'NODE'
+          import assert from 'node:assert/strict';
+          import fs from 'node:fs/promises';
+          import os from 'node:os';
+          import path from 'node:path';
+          import {createRequire} from 'node:module';
+          const require=createRequire(import.meta.url);
+          const tar=require('tar');
+          const root=await fs.mkdtemp(path.join(os.tmpdir(),'cw-tar-smoke-'));
+          try {
+            const archive=path.join(root,'test.tar'),target=path.join(root,'out');
+            await fs.mkdir(target);
+            await fs.writeFile(path.join(root,'fixture.txt'),'native archive compatibility');
+            await tar.c({cwd:root,file:archive},['fixture.txt']);
+            await tar.x({cwd:target,file:archive});
+            assert.equal(await fs.readFile(path.join(target,'fixture.txt'),'utf8'),'native archive compatibility');
+          } finally {await fs.rm(root,{recursive:true,force:true})}
+          NODE
+          npm run audit:production
+      - name: Retain reviewed dependency patch
+        run: git diff --binary -- package.json package-lock.json > /tmp/creator-tar-security.patch
+      - uses: actions/upload-artifact@v4
+        with:
+          name: creator-tar-security-patch
+          path: /tmp/creator-tar-security.patch
+          if-no-files-found: error
+          retention-days: 7
+      - name: Commit verified dependency changes to restoration branch only
+        shell: bash
+        run: |
+          set -euo pipefail
+          branch=maker-guild-restore-phase1
+          test "$(git ls-remote origin "refs/heads/$branch" | cut -f1)" = "$(git rev-parse HEAD)"
+          test "$(git diff --name-only | sort)" = "$(printf '%s\n' package.json package-lock.json | sort)"
+          git add -- package.json package-lock.json
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Pin patched tar 8.1.5 and regenerate verified dependency lock'
+          git push origin "HEAD:refs/heads/$branch"

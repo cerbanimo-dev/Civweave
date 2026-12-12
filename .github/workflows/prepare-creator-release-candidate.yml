@@ -1,0 +1,55 @@
+name: Prepare creator release candidate
+on:
+  pull_request:
+    branches: [staging]
+    paths:
+      - '.github/workflows/prepare-creator-release-candidate.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: creator-release-candidate-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+jobs:
+  candidate:
+    if: github.event_name == 'workflow_dispatch' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          fetch-depth: 1
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.x'
+      - name: Resolve next release without modifying any branch
+        shell: bash
+        run: |
+          set -euo pipefail
+          base="$(cat VERSION)"
+          next="$(node -e 'const [a,b,c]=process.argv[1].split(".").map(Number); console.log([a,b,c+1].join("."))' "$base")"
+          test "$(node -p 'require("./package.json").version')" = "$base"
+          npm version "$next" --no-git-tag-version --ignore-scripts
+          printf '%s\n' "$next" > VERSION
+          printf 'Preparing %s from %s at %s\n' "$next" "$base" "$(git rev-parse HEAD)"
+          npm run release:materialize
+          git add -N -- "releases/$next"
+          git diff --check
+          git diff --binary > /tmp/civweave-release-candidate.patch
+          git diff --stat
+          CHANGED_FILES="$(git diff --name-only)" node scripts/verify-version-policy.mjs "$base" "$next"
+      - name: Verify generated release and shell integrity
+        run: |
+          node scripts/verify-release-version-sync.mjs
+          node scripts/verify-canonical-launch-release.mjs
+          node scripts/build-service-worker-v211.mjs --check
+      - name: Retain candidate patch for review
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: creator-release-candidate-patch
+          path: /tmp/civweave-release-candidate.patch
+          if-no-files-found: warn
+          retention-days: 7

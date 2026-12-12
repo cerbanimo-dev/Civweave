@@ -59,7 +59,12 @@ function switchContext(system,{source='api',open=null,focus=false}={}){
   syncSelection(hostSystem());emit(system,source);return true;
 }
 function applyPending(source='guide-ready'){
-  const system=pending()||requestedContext()||chat()?.state?.().activeSystem||hostSystem();if(!valid(system))return false;return switchContext(system,{source,open:null,focus:false});
+  const state=chat()?.state?.(),system=pending()||requestedContext()||state?.activeSystem||hostSystem();
+  if(!valid(system))return false;
+  // Multiple shell-ready and pageshow events can reconcile the same selection.
+  // Do not rerender/reopen the guide or steal focus merely to confirm it.
+  if(state?.activeSystem===system){remember(system);syncSelection(hostSystem());return true;}
+  return switchContext(system,{source,open:null,focus:false});
 }
 function bindNav(){
   const nav=document.getElementById(NAV_ID);if(!nav)return false;
