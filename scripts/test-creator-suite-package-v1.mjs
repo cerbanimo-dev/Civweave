@@ -43,7 +43,12 @@ for(const asset of [...storyAssets,...creator.sharedDependencies.filter(x=>x.inc
   assert.ok(storyCache.includes(asset),'Story Path offline asset not cached: '+asset);
   assert.ok(creator.assets.includes(asset)||creator.sharedDependencies.includes(asset),'Story Path offline asset not packaged: '+asset);
 }
-assert.match(serviceWorker,/creator-suite-v22-autosave-agent/);
+assert.match(serviceWorker,/const CACHE='civweave-creator-suite-v\d+-[a-z0-9-]+'/);
+for(const name of ['simple-workspace-v1.js','shared/longform-source-tools-v1.js','shared/source-file-reader-v1.js','shared/pdf-source-reader-v1.js','shared/legacy-doc-reader-v1.js']){
+  assert.ok(creator.assets.includes('/creator-suite/'+name),'New source reader missing from package: '+name);
+  assert.ok(serviceWorker.includes('/creator-suite/'+name),'New source reader not cached: '+name);
+}
+assert.ok(serviceWorker.includes(creator.generatedAssets.pdfReader.package),'PDF runtime pin absent from service worker');
 assert.match(serviceWorker,/url\.pathname===['"]\/creator-suite\/story['"]/);
 
 console.log('Creator Suite package isolation contract passed');

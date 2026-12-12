@@ -21,6 +21,7 @@ export function normalizeCodeInferenceResult(value={},model=''){
   return{status:'success',outputText,outputJson:value?.outputJson??null,actual:{provider:'downloaded-local',model},usage:value?.usage||{},fallback:value?.fallback||{used:false}};
 }
 export async function runCodeInference(config,messages,{selection=null,loadLocal,loadServer,sharedRuntime,onProgress,onToken,context={},maxTokens=2048,signal,purpose='creator-code-agent-v1',mediaType='code',taskTier='complex',requiresTools=false,checkNativeSlots=requireNativeIdle}={}){
+  if(signal?.aborted)throw signal.reason||new Error('Inference cancelled.');
   const route=resolveCodeInferenceRoute(config,selection);
   if(route.kind==='downloaded-local'){
     if(typeof loadLocal!=='function')throw new Error('Canonical downloaded-local runtime loader is missing.');
@@ -28,7 +29,8 @@ export async function runCodeInference(config,messages,{selection=null,loadLocal
     if(typeof local?.generate!=='function')throw new Error('Canonical downloaded-local generator is unavailable.');
     const systemPrompt=messages.filter(x=>x.role==='system').map(x=>x.content).join('\n\n');
     const conversation=messages.filter(x=>x.role!=='system');
-    const result=await local.generate({systemPrompt,messages:conversation,onProgress,onToken,maxNewTokens:Math.min(4096,Math.max(256,Number(maxTokens)||2048))});
+    if(signal?.aborted)throw signal.reason||new Error('Inference cancelled.');
+    const result=await local.generate({systemPrompt,messages:conversation,onProgress,onToken,signal,maxNewTokens:Math.min(4096,Math.max(256,Number(maxTokens)||2048))});
     return normalizeCodeInferenceResult(result,route.model);
   }
   if(route.kind==='server-auto'){
@@ -43,17 +45,18 @@ export async function runCodeInference(config,messages,{selection=null,loadLocal
           const result=await local.generate({
             systemPrompt:messages.filter(x=>x.role==='system').map(x=>x.content).join('\n\n'),
             messages:messages.filter(x=>x.role!=='system'),
-            onProgress,onToken,maxNewTokens:Math.min(4096,Math.max(256,Number(maxTokens)||2048))
+            onProgress,onToken,signal,maxNewTokens:Math.min(4096,Math.max(256,Number(maxTokens)||2048))
           });
           const normalized=normalizeCodeInferenceResult(result,selection.id);
           if(normalized.status==='success'&&String(normalized.outputText||'').trim())return normalized;
         }
-      }catch(error){onProgress?.({phase:'local-unavailable',detail:clean(error?.message,200)});}
+      }catch(error){if(signal?.aborted)throw signal.reason||error;onProgress?.({phase:'local-unavailable',detail:clean(error?.message,200)});}
     }
     if(typeof loadServer!=='function')throw new Error('Canonical Guild/Cloudflare AI router is unavailable.');
     const server=await loadServer();
     if(!server?.handle)throw new Error('Civweave server AI routing owner did not initialize.');
-    const response=await server.handle({purpose,executionProfile:'agentic',taskTier,messages,responseFormat:'json',config:{...config,maxTokens:Math.max(1024,Math.min(8192,Number(maxTokens)||2048))},context:{creatorSuite:true,mediaType,...context}});
+    if(signal?.aborted)throw signal.reason||new Error('Inference cancelled.');
+    const response=await server.handle({signal,purpose,executionProfile:'agentic',taskTier,messages,responseFormat:'json',config:{...config,maxTokens:Math.max(1024,Math.min(8192,Number(maxTokens)||2048))},context:{creatorSuite:true,mediaType,...context}});
     if(response?.handled!==true||!response.result)throw new Error('Configured Guild/Cloudflare inference route did not handle the request. Verify your selected node and active capacity session.');
     return response.result;
   }
