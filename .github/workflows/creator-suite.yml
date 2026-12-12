@@ -64,6 +64,10 @@ jobs:
         run: npm ci --ignore-scripts --omit=optional --no-audit --no-fund
       - name: Verify simple creation workspace
         run: node scripts/test-creator-simple-workspace-v1.mjs
+      - name: Stage pinned local PDF runtime and test binary document extraction
+        run: |
+          node scripts/stage-creator-pdf-reader-v1.mjs
+          node scripts/test-creator-binary-import-v1.mjs
       - name: Verify longform source library, manuscript import and resumable document editing
         run: node --test scripts/test-creator-longform-v1.mjs
       - name: Check Creator Suite and audit scripts
