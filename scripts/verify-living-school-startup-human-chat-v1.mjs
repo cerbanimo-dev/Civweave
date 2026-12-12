@@ -76,7 +76,7 @@ check('shared guide loads the current human owner with matching readiness',share
 check('persistent shell directly owns human chat transport',shell.includes('/app/human-chat-network-v1.js?v=1.0.1-human-chat-network-v1-guarded-chat-copies'));
 const guildContextVersion=guildContext.match(/const VERSION='([^']+)'/)?.[1];
 check('persistent shell directly owns current guild chat context',Boolean(guildContextVersion)&&shell.includes(`/app/human-chat-guild-context-v1.js?v=${guildContextVersion}`));
-check('standalone human chat runtime remains available',standalone.includes("const VERSION='1.0.0-human-chat-standalone-v2'"));
+check('standalone human chat runtime remains available',standalone.includes("const VERSION='1.0.4-human-chat-standalone-v2-honest-delivery'")&&standalone.includes('open:openWhenReady,openDraft,close,render')&&standalone.includes("presentation:'standalone-v2',sharesGuideSurface:false,usesNetworkShow:false"));
 
 for(const path of [
   '/app/human-message-bubble-v1.js',
