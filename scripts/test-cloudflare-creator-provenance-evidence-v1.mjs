@@ -28,12 +28,16 @@ const normalized=value=>Array.isArray(value)?value.map(normalized):value&&typeof
 const fingerprint=Buffer.from(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(JSON.stringify(normalized(devicePublic))))).toString('base64url').slice(0,24),deviceId=`device:${fingerprint}`;
 const nodeId='guild-test',sampleId='audit:guild-test:2026-08-18:creation:evidence-test:head',requestId=`audit-request:${nodeId}:${sampleId}`;
 const storage=new Storage();
+// This fixture exercises the model-eligible lane, where exact evidence is resolved locally.
+// A Guild that disables model review retains its separate human-review policy.
+await storage.put('creator-provenance:policy',{modelReviewEnabled:true});
+let modelCalls=0;
 storage.rows.set(`creator-provenance:request:${deviceId}:${sampleId}`,{
   schema:'civweave.creator-audit-device-request.v1',requestId,nodeId,dayKey:'2026-08-18',sampleId,sessionId:receipt.sessionId,deviceId,deviceCredential:devicePublic,
   receipt:{schema:'civweave.creation-receipt-summary.v1',sessionId:receipt.sessionId,mediaType:receipt.mediaType,artifactType:receipt.artifactType,eventCount:receipt.eventCount,headHash:receipt.headHash,origin:receipt.origin,aiUsed:receipt.aiUsed,finalizedAt:receipt.finalizedAt,receiptHash:receipt.receiptHash},
   reviewLane:'model',priorityReason:'routine',reviewRequest:{schema:'civweave.creator-provenance-review-request.v1'},status:'pending-evidence',createdAt:new Date().toISOString(),updatedAt:new Date().toISOString(),
 });
-const env={NODE_FABRIC_SESSION_SECRET:'creator-provenance-test-secret-1234567890'},state={storage},node=new CivweaveCloudNode(state,env),internal=await creatorProvenanceInternalToken(env);
+const env={AI:{async run(){modelCalls++;throw new Error('Exact evidence must not call an AI model');}},NODE_FABRIC_SESSION_SECRET:'creator-provenance-test-secret-1234567890'},state={storage},node=new CivweaveCloudNode(state,env),internal=await creatorProvenanceInternalToken(env);
 const headers={'content-type':'application/json','x-civweave-node-id':nodeId,'x-civweave-internal-provenance':internal};
 
 const listProof=await signDeviceProof(devicePair.privateKey,{nodeId,deviceId,action:'list-requests',timestamp:new Date().toISOString(),nonce:'list-proof-nonce-123456789'});
@@ -41,7 +45,7 @@ let response=await node.fetch(new Request(`https://node.internal/internal/creato
 assert.equal(response.status,200);assert.equal(body.requests.length,1);assert.equal(body.requests[0].deviceCredential,undefined);assert.ok(body.auditEncryption.publicJwk);assert.equal(body.auditEncryption.publicJwk.d,undefined);
 const auditEncryption=body.auditEncryption,envelope=await encryptAuditEvidence(packet,body.requests[0],auditEncryption),submitProof=await signDeviceProof(devicePair.privateKey,{nodeId,deviceId,action:'submit-evidence',sampleId,timestamp:new Date().toISOString(),nonce:'submit-proof-nonce-123456789'});
 response=await node.fetch(new Request(`https://node.internal/internal/creator-provenance/audit/evidence?nodeId=${nodeId}`,{method:'POST',headers,body:JSON.stringify({publicJwk:devicePublic,proof:submitProof,sampleId,envelope})}));body=await response.json();
-assert.equal(response.status,200);assert.equal(body.verification.valid,true);assert.equal(body.analysis.outcome,'verified');assert.equal(body.rawPacketRetained,false);assert.equal(body.reviewStatus,'reviewed');assert.equal(body.request.status,'reviewed');assert.equal(body.finding.reviewerKind,'deterministic');assert.equal(body.finding.outcome,'verified');assert.equal(body.request.rawPacketRetained,false);assert.equal(body.request.encryptedEvidenceRetained,false);
+assert.equal(response.status,200);assert.equal(body.verification.valid,true);assert.equal(body.analysis.outcome,'verified');assert.equal(body.rawPacketRetained,false);assert.equal(body.reviewStatus,'reviewed');assert.equal(modelCalls,0,'deterministic verification must not call AI');assert.equal(body.request.status,'reviewed');assert.equal(body.finding.reviewerKind,'deterministic');assert.equal(body.finding.outcome,'verified');assert.equal(body.request.rawPacketRetained,false);assert.equal(body.request.encryptedEvidenceRetained,false);
 assert.equal(body.signedReviewReceipt.schema,'civweave.creator-provenance-review-receipt.v1');assert.equal(body.signedReviewReceipt.reviewMethod,'deterministic');assert.equal(body.signedReviewReceipt.voteCount,0);assert.equal(body.signedReviewReceipt.endorsementCount,0);assert.equal(body.signedReviewReceipt.reviewOutcome,'verified');assert.equal(body.signedReviewReceipt.creationReceipt.origin,'human-authored');assert.equal((await verifyGuildReviewReceipt(body.signedReviewReceipt)).valid,true,'deterministic resolved audits must receive a portable Guild signature too');assert.equal(body.request.signedReviewReceipt.signature.value,body.signedReviewReceipt.signature.value);
 const persisted=JSON.stringify([...storage.rows.values()]);
 assert.equal(persisted.includes(JSON.stringify(packet.events[0].payload)),false,'plaintext packet event payload must not be persisted in Durable Object state');
