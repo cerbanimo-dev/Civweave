@@ -52,6 +52,22 @@ async function current(job){const unit=job.plan[job.cursor];if(!unit)return null
 function notesList(job,{start=0,limit=3}={}){
  integer(start,'note offset');integer(limit,'note limit');const notes=job.completed.filter(x=>x.summary),n=Math.min(3,Math.max(1,limit));return{total:notes.length,notes:notes.slice(start,start+n),next:start+n<notes.length?start+n:null};
 }
+async function sourceSearch(job,{query='',sourceId=null,sourceStart=0,index=0}={}){
+ const needle=String(query).trim().toLowerCase();if(!needle||needle.length>200)throw Error('Provide a search phrase of 1–200 characters.');
+ integer(sourceStart,'source offset');integer(index,'window offset');
+ const sources=sourceId?job.sources.filter(s=>s.id===sourceId):job.sources;
+ if(sourceId&&!sources.length)throw Error('Source not found.');
+ const hits=[];let scanned=0;
+ // Bounded work per tool call. The continuation cursor reaches every source.
+ for(let i=sourceStart;i<sources.length;i++){
+  const source=sources[i];for(let j=i===sourceStart?index:0;j<source.windows;j++){
+   if(scanned>=64||hits.length>=4)return{hits,next:{sourceStart:i,index:j},scanned};
+   const unit=await sourceRead(job,{sourceId:source.id,index:j});scanned++;
+   const at=unit.text.toLowerCase().indexOf(needle);
+   if(at>=0)hits.push({sourceId:unit.sourceId,name:unit.name,index:j,excerpt:unit.text.slice(Math.max(0,at-80),at+needle.length+120)});
+  }
+ }return{hits,next:null,scanned};
+}
 function documentView(doc,{start=0,limit=3,offset=0,blockId=null}={}){
  integer(start,'block offset');integer(limit,'block limit');integer(offset,'text offset');
  if(!doc||!Array.isArray(doc.blocks))throw Error('Output document unavailable.');
@@ -85,7 +101,7 @@ function prompt(job,unit,objective,doc,tool,limit){
  'Current source: '+JSON.stringify(unit),
  'Recent notes (read all originals via source tools as needed): '+JSON.stringify(recentNotes),
  'Output state: '+JSON.stringify(concise),
- 'Earlier saved note summaries: use {"type":"notes.list","start":0}.',
+ 'Earlier saved note summaries: use {"type":"notes.list","start":0}. Search all sources with {"type":"source.search","query":"phrase"}; use its continuation cursor if needed.',
  'Last tool result: '+JSON.stringify(tool||null),
  'Return ONE complete JSON object. Tools:',
  '{"type":"source.list","start":0} lists source IDs and window counts.',
@@ -96,5 +112,5 @@ function prompt(job,unit,objective,doc,tool,limit){
  'Write actual content, not a plan or a description of work. Do not claim a section was completed unless it was.'
  ].join('\n');
 }
-globalThis.CivweaveLongformSourceToolsV1=Object.freeze({WINDOW,split,prepare,sourceList,sourceRead,notesList,current,documentView,checkEdits,completeSection,checkpoint,prompt,key});
+globalThis.CivweaveLongformSourceToolsV1=Object.freeze({WINDOW,split,prepare,sourceList,sourceRead,sourceSearch,notesList,current,documentView,checkEdits,completeSection,checkpoint,prompt,key});
 })();
