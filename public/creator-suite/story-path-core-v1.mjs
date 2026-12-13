@@ -12,8 +12,15 @@ export function createStoryPath({id,clock,saved,save}){
  let state=saved?.studio;
  const studio=()=>createPerformanceStudio({id,clock,initialState:state,
   authorize:({actor:who,command})=>who===actor&&TYPES.has(command.type)});
- const commit=fn=>{const candidate=studio(),result=fn(candidate),next=candidate.snapshot();
-   save({schema:STORY_STATE,studio:next});state=next;return result;};
+ let saving=false;
+ const commit=fn=>{
+   if(saving)throw Error('Wait for the current story review to finish saving.');
+   const candidate=studio(),result=fn(candidate),next=candidate.snapshot(),savedResult=save({schema:STORY_STATE,studio:next});
+   if(savedResult&&typeof savedResult.then==='function'){
+    saving=true;return Promise.resolve(savedResult).then(()=>{state=next;return result;}).finally(()=>{saving=false;});
+   }
+   state=next;return result;
+ };
  const snapshot=()=>studio().snapshot();
  const slotOf=scene=>scene?.slug?.replace(/-r\d+$/,'')||'';
  let selectedSlot='';
