@@ -1,4 +1,5 @@
 import {createStoryPath,STORY_STATE,readStorySourceFile} from './story-path-core-v1.mjs';
+import {loadScreenplay,screenplayBatch,STORY_BATCH_SIZE} from './story-screenplay-bridge-v1.mjs';
 import {createWorldweaver} from '../app/shared/worldweaver-core-v1.mjs';
 import {createOpenSim3DPreview} from '../app/shared/worldweaver-3d-preview-v1.mjs';
 import {projectWorld2D,renderWorldMap2D} from '../app/shared/worldweaver-map-2d-v1.mjs';
@@ -10,7 +11,9 @@ const icon={
  world:'M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3z M9 3v15 M15 6v15',
  film:'M4 9h16v11H4z M4 9l-1-5 16-2 1 5-16 2 M8 4l3 4 M14 3l3 4'};
 const steps=[['source','Pages'],['draft','Script'],['mud','Play'],['world','World'],['film','Film']];
-const key=STORY_STATE;
+let key=STORY_STATE,screenplayProject=null,batchIndex=0,batchScenes=[];
+const params=new URLSearchParams(location.search);
+const requestedSession=params.get('session');
 const button=(label,fn,styles='')=>{const b=document.createElement('button');b.type='button';b.textContent=label;b.className=styles;b.addEventListener('click',fn);return b;};
 const say=message=>$('notice').textContent=message;
 let path,raw=null,fileRead=0,step='',room='door',cue=0,viewer,worldOwner,instance;
@@ -30,6 +33,7 @@ function render(next,{focus=true,edit=false}={}){
  if(viewer){viewer.close();viewer=null;}
  step=next;
  const state=path.snapshot(),scene=path.selected(),has=Boolean(state.project),approved=scene?.status==='approved';
+ renderSceneControls();
  const texts={source:has?'Saved':'Start',draft:approved?'Approved':has?'Draft':'Locked',mud:approved?'Open':'Locked',world:approved?'Open':'Locked',film:approved?'Open':'Locked'};
  $('steps').replaceChildren(...steps.map(([kind,label])=>{
   const b=button(label,()=>render(kind),'step');
@@ -39,13 +43,16 @@ function render(next,{focus=true,edit=false}={}){
   b.dataset.done=(kind==='source'&&has)||(kind==='draft'&&approved);return b; }));
  for(const [kind] of steps)$(kind).hidden=kind!==next;
  $('reset').hidden=!has;
+ $('screenplay-import').hidden=!screenplayProject||has;
+ $('source').hidden=Boolean(screenplayProject)||next!=='source';
  if(has){$('title').value=state.project.title;$('title').readOnly=true;$('source-file').disabled=true;$('rights').value=state.project.rights;$('rights').disabled=true;$('manuscript').value=state.sources[0].text;$('manuscript').readOnly=true;$('source-form').querySelector('button').hidden=true;}
  else {$('title').readOnly=false;$('source-file').disabled=false;$('rights').disabled=false;$('manuscript').readOnly=false;$('source-form').reset();$('source-form').querySelector('button').hidden=false;}
  if(next==='draft'){
-  $('source-preview').textContent=state.sources[0].text;
+  $('source-preview').textContent=screenplayProject?(batchScenes[path.scenes().findIndex(x=>x.id===scene?.id)]?.lines||'Saved screenplay reference'):state.sources[0].text;
   $('draft-form').hidden=(!edit&&Boolean(scene));$('review').hidden=edit||!scene;
   $('screenplay').textContent=path.screenplay();$('approve').hidden=approved;$('revise').hidden=approved;
   $('script-exports').hidden=!approved;
+  $('next-scene').hidden=!screenplayProject||!path.scenes().some(x=>x.status==='review-required');
   if(!$('draft-form').hidden)updateForm();
  }
  if(next==='mud')showMUD();
@@ -53,6 +60,24 @@ function render(next,{focus=true,edit=false}={}){
  if(next==='film')showFilm();
  if(focus)$(next+'-title').focus();
 }
+function renderSceneControls(){
+ const all=path.scenes(),selected=path.selected(),picker=$('scene-picker');
+ $('scene-controls').hidden=!screenplayProject;
+ if(!screenplayProject)return;
+ picker.replaceChildren(...all.map((scene,i)=>{
+  const o=document.createElement('option');o.value=scene.id;o.textContent=(batchIndex*STORY_BATCH_SIZE+i+1)+'. '+scene.title+' · '+(scene.status==='approved'?'Approved':'Review');return o;
+ }));
+ picker.disabled=!all.length;if(selected)picker.value=selected.id;
+ const total=Math.ceil(screenplayProject.scenes.length/STORY_BATCH_SIZE);
+ $('scene-progress').textContent=all.filter(x=>x.status==='approved').length+' of '+batchScenes.length+' scenes approved in batch '+(batchIndex+1)+' of '+total+' · '+screenplayProject.scenes.length+' total scenes';
+ const links=[];
+ for(const [label,target] of [['← Previous batch',batchIndex-1],['Next batch →',batchIndex+1]]){
+  if(target<0||target>=total)continue;
+  const a=document.createElement('a');a.className='story-link';a.textContent=label;a.href='?session='+encodeURIComponent(screenplayProject.id)+'&batch='+target;links.push(a);
+ }
+ $('batch-links').replaceChildren(...links);
+}
+function selectScene(sceneId){path.selectScene(sceneId);cue=0;room='door';render('draft');say('Review this scene before continuing to rehearsal.');}
 function tryAction(fn){
  try{fn();}catch(e){say(e instanceof Error?e.message:'Could not complete that action.');}
 }
@@ -92,11 +117,25 @@ function showFilm(){
 }
 function download(kind){
  const {name,type,body}=path.output(kind),url=URL.createObjectURL(new Blob([body],{type}));
- const a=document.createElement('a');a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
+ const a=document.createElement('a');a.href=url;a.download=screenplayProject?'batch-'+(batchIndex+1)+'-'+(kind==='film'?'':('scene-'+(batchIndex*STORY_BATCH_SIZE+path.scenes().findIndex(x=>x.id===path.selected()?.id)+1)+'-'))+name:name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
  say('Downloaded '+name+'. It was not shared.');
 }
 try{
+ if(requestedSession){
+  const edit=$('edit-screenplay');edit.hidden=false;edit.href='./index.html?mode=story&resume='+encodeURIComponent(requestedSession);
+  screenplayProject=await loadScreenplay(globalThis.CivweaveCreatorStoreV1,requestedSession);
+  batchIndex=Number(params.get('batch')||0);batchScenes=screenplayBatch(screenplayProject,batchIndex);
+  key=STORY_STATE+':'+screenplayProject.id+':r'+screenplayProject.revision+':batch'+batchIndex;
+  $('screenplay-info').textContent=screenplayProject.title+' · '+screenplayProject.scenes.length+' total scenes · review scenes '+(batchIndex*STORY_BATCH_SIZE+1)+'–'+(batchIndex*STORY_BATCH_SIZE+batchScenes.length)+'. Original files and screenplay remain in Creator Suite. Review state is tied to this saved revision.';
+ }
  setup();
+ $('scene-picker').addEventListener('change',()=>tryAction(()=>selectScene($('scene-picker').value)));
+ $('next-scene').addEventListener('click',()=>tryAction(()=>{const next=path.scenes().find(x=>x.status==='review-required');if(next)selectScene(next.id);}));
+ $('screenplay-import-button').addEventListener('click',()=>tryAction(()=>{
+   if(!screenplayProject)throw Error('Open a saved screenplay first.');
+   path.startScreenplay({title:screenplayProject.title,rights:$('screenplay-rights').value,sessionId:screenplayProject.id,revision:screenplayProject.revision,batchIndex,scenes:batchScenes});
+   say('Scenes imported as drafts. Review and approve each one.');render('draft');
+ }));
  for(const [id,to] of [['play-next','mud'],['world-next','world'],['film-next','film']])$(id).addEventListener('click',()=>render(to));
  $('source-file').addEventListener('change',async()=>{
    const pick=$('source-file'),file=pick.files?.[0],token=++fileRead,prior=$('manuscript').value;
@@ -120,11 +159,11 @@ try{
  $('approve').addEventListener('click',()=>tryAction(()=>{path.approve();say('Scene approved for local rehearsal and export.');render('draft');$('play-next').focus();}));
  document.querySelectorAll('[data-download]').forEach(b=>b.addEventListener('click',()=>tryAction(()=>download(b.dataset.download))));
  $('reset').addEventListener('click',()=>tryAction(()=>{
-   if(!confirm('Clear this story from this browser? Existing downloads are kept.'))return;
+   if(!confirm(screenplayProject?'Clear the reviews for this batch? Your saved screenplay, original files and downloads are kept.':'Clear this story from this browser? Existing downloads are kept.'))return;
    if(localStorage.getItem(key)!==raw)throw new Error('Another tab changed this story. Reload before clearing.');
    localStorage.removeItem(key);setup();cue=0;room='door';say('Saved story cleared.');render('source');
  }));
  const saved=path.snapshot().project;
  render(saved?'draft':'source',{focus:false});
- say(saved?'Your saved story is open.':'Start with your own pages or outline.');
-}catch{say('This browser could not open the story workspace. Saved data was not changed.');}
+ say(saved?'Your saved story is open.':screenplayProject?'Confirm your source rights and import this batch for human review.':'Create a screenplay with AI or start with your own pages or outline.');
+}catch(error){say(error?.message||'This browser could not open the story workspace. Saved data was not changed.');}
