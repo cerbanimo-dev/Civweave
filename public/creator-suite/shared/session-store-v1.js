@@ -65,7 +65,22 @@ async function commitMediaChange({session,project,expectedHeadHash=null,expected
   });
 }
 
+// Compare-and-swap a local story review batch. The current review is not
+// replaced by an older tab; no full manuscript needs to fit in localStorage.
+async function saveStoryReview(artifact,expectedVersion){
+  if(!artifact?.id?.startsWith('story-review:')||!Number.isSafeInteger(expectedVersion)||expectedVersion<0||artifact.version!==expectedVersion+1)throw Error('Invalid story review revision.');
+  const database=await db();
+  return new Promise((resolve,reject)=>{
+    const tx=database.transaction(ARTIFACT_STORE,'readwrite'),os=tx.objectStore(ARTIFACT_STORE),prior=os.get(artifact.id);
+    let failure;
+    prior.onsuccess=()=>{try{if((prior.result?.version||0)!==expectedVersion)throw Error('Another editor changed this story review. Reopen it before editing.');os.put(structuredClone(artifact));}catch(error){failure=error;tx.abort();}};
+    tx.oncomplete=()=>resolve(artifact.version);
+    tx.onerror=()=>reject(failure||tx.error||Error('Story review save failed.'));
+    tx.onabort=()=>reject(failure||tx.error||Error('Story review save aborted.'));
+  });
+}
 const api=Object.freeze({
+  saveStoryReview,
   commitMediaChange,
   validateMediaCommit,
   commitDocumentChange,
