@@ -48,7 +48,7 @@ function render(next,{focus=true,edit=false}={}){
  if(has){$('title').value=state.project.title;$('title').readOnly=true;$('source-file').disabled=true;$('rights').value=state.project.rights;$('rights').disabled=true;$('manuscript').value=state.sources[0].text;$('manuscript').readOnly=true;$('source-form').querySelector('button').hidden=true;}
  else {$('title').readOnly=false;$('source-file').disabled=false;$('rights').disabled=false;$('manuscript').readOnly=false;$('source-form').reset();$('source-form').querySelector('button').hidden=false;}
  if(next==='draft'){
-  $('source-preview').textContent=screenplayProject?(batchScenes[path.scenes().findIndex(x=>x.id===scene?.id)]?.lines||'Saved screenplay reference'):state.sources[0].text;
+  $('source-preview').textContent=screenplayProject?((()=>{const original=batchScenes[path.scenes().findIndex(x=>x.id===scene?.id)];return original?[original.title,original.setting,original.action,original.lines].join('\n\n'):'Saved screenplay reference';})()):state.sources[0].text;
   $('draft-form').hidden=(!edit&&Boolean(scene));$('review').hidden=edit||!scene;
   $('screenplay').textContent=path.screenplay();$('approve').hidden=approved;$('revise').hidden=approved;
   $('script-exports').hidden=!approved;
@@ -58,7 +58,7 @@ function render(next,{focus=true,edit=false}={}){
  if(next==='mud')showMUD();
  if(next==='world')tryAction(showWorld);
  if(next==='film')showFilm();
- if(focus)$(next+'-title').focus();
+ if(focus){if(screenplayProject&&next==='source')$('screenplay-import-button').focus();else $(next+'-title').focus();}
 }
 function renderSceneControls(){
  const all=path.scenes(),selected=path.selected(),picker=$('scene-picker');
@@ -112,7 +112,7 @@ function showWorld(){
 }
 function showFilm(){
  const plan=JSON.parse(path.output('film').body);
- const info=[plan.sceneCount+' approved scene'+(plan.sceneCount===1?'':'s'),Math.round(plan.seconds)+' seconds of cues','Shot and audio placeholders; no finished media'];
+ const info=[plan.sceneCount+' approved scene'+(plan.sceneCount===1?'':'s')+(screenplayProject?' in this batch; other batches exported separately':''),Math.round(plan.seconds)+' seconds of cues','Shot and audio placeholders; no finished media'];
  $('film-plan').replaceChildren(...info.map(x=>{const li=document.createElement('li');li.textContent=x;return li;}));
 }
 function download(kind){
