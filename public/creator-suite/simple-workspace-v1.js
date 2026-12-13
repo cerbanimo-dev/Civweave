@@ -171,7 +171,7 @@ globalThis.CivweaveCreatorSimpleWorkspaceV1=Object.freeze({isBusy:()=>busy});
 help();sync();showSimple(simpleDefault);
 if(storyMode){$('cs-simple-story-back').hidden=false;host.querySelector('h2').textContent='Create your screenplay';}
 const resume=params.get('resume');
-if(storyMode&&resume&&/^[a-zA-Z0-9_-]{1,180}$/.test(resume)){
+if(storyMode&&resume&&/^[a-zA-Z0-9_:-]{1,180}$/.test(resume)){
  const reopen=async()=>{try{const savedSession=await store().getSession(resume);const entry=await store().getArtifact('simple-input:'+resume);if(!savedSession||entry?.pipeline!=='story'||entry.sessionId!==resume)throw Error('Saved Story Path project unavailable.');suite()?.select('text',{create:false});await apiFor('text').openSession(savedSession);await restoreSimpleSession(savedSession,{showStory:true});}catch(e){status(e.message,{bad:true})}};
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>void reopen(),{once:true});else void reopen();
 }
