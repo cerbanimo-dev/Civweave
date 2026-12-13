@@ -25,6 +25,17 @@ function community(dbPath, options={}){
  CREATE TABLE IF NOT EXISTS commitments(id TEXT PRIMARY KEY,need_id TEXT NOT NULL REFERENCES needs(id),helper TEXT NOT NULL REFERENCES users(id),status TEXT NOT NULL CHECK(status IN ('proposed','active','reported','confirmed','disputed','released','declined')),mode TEXT NOT NULL,terms TEXT,note TEXT,confirmation TEXT,created INTEGER NOT NULL,updated INTEGER NOT NULL);
  CREATE UNIQUE INDEX IF NOT EXISTS one_live_commitment ON commitments(need_id) WHERE status IN ('active','reported','disputed','confirmed');
  CREATE TABLE IF NOT EXISTS audit(id TEXT PRIMARY KEY,fellowship TEXT NOT NULL REFERENCES fellowships(id),actor TEXT NOT NULL REFERENCES users(id),action TEXT NOT NULL,object_id TEXT NOT NULL,created INTEGER NOT NULL);
+
+ CREATE TABLE IF NOT EXISTS commitment_history(id TEXT PRIMARY KEY,commitment TEXT NOT NULL REFERENCES commitments(id),actor TEXT NOT NULL REFERENCES users(id),action TEXT NOT NULL,note TEXT,confirmation TEXT,created INTEGER NOT NULL);
+ CREATE TABLE IF NOT EXISTS covenant_proposals(id TEXT PRIMARY KEY,fellowship TEXT NOT NULL REFERENCES fellowships(id),author TEXT NOT NULL REFERENCES users(id),body TEXT NOT NULL,status TEXT NOT NULL,created INTEGER NOT NULL);
+ CREATE UNIQUE INDEX IF NOT EXISTS one_pending_covenant ON covenant_proposals(fellowship) WHERE status='pending';
+ CREATE TABLE IF NOT EXISTS covenant_votes(proposal TEXT NOT NULL REFERENCES covenant_proposals(id),actor TEXT NOT NULL REFERENCES users(id),decision TEXT NOT NULL,created INTEGER NOT NULL,PRIMARY KEY(proposal,actor));
+ CREATE TABLE IF NOT EXISTS entrustments(id TEXT PRIMARY KEY,fellowship TEXT NOT NULL REFERENCES fellowships(id),holder TEXT NOT NULL REFERENCES users(id),scope TEXT NOT NULL,purpose TEXT NOT NULL,expires INTEGER NOT NULL,status TEXT NOT NULL,created INTEGER NOT NULL);
+ CREATE TABLE IF NOT EXISTS witness_requests(id TEXT PRIMARY KEY,commitment TEXT NOT NULL REFERENCES commitments(id),requester TEXT NOT NULL REFERENCES users(id),witness TEXT NOT NULL REFERENCES users(id),status TEXT NOT NULL,summary TEXT NOT NULL,attestation TEXT,created INTEGER NOT NULL,updated INTEGER NOT NULL);
+ CREATE UNIQUE INDEX IF NOT EXISTS one_witness_per_receipt ON witness_requests(commitment,witness) WHERE status IN ('proposed','approved','attested');
+ CREATE TABLE IF NOT EXISTS jubilee(id TEXT PRIMARY KEY,commitment TEXT NOT NULL REFERENCES commitments(id),proposer TEXT NOT NULL REFERENCES users(id),kind TEXT NOT NULL,note TEXT NOT NULL,status TEXT NOT NULL,created INTEGER NOT NULL,updated INTEGER NOT NULL);
+ CREATE UNIQUE INDEX IF NOT EXISTS one_pending_jubilee ON jubilee(commitment) WHERE status='pending';
+ CREATE TABLE IF NOT EXISTS moderation(id TEXT PRIMARY KEY,fellowship TEXT NOT NULL REFERENCES fellowships(id),reporter TEXT NOT NULL REFERENCES users(id),detail TEXT NOT NULL,status TEXT NOT NULL,resolution TEXT,reviewer TEXT REFERENCES users(id),created INTEGER NOT NULL,updated INTEGER NOT NULL);
  CREATE TABLE IF NOT EXISTS requests(actor TEXT NOT NULL REFERENCES users(id),request_id TEXT NOT NULL,digest TEXT NOT NULL,result TEXT NOT NULL,PRIMARY KEY(actor,request_id));
  `);
  const get=(q,...args)=>db.prepare(q).get(...args),all=(q,...args)=>db.prepare(q).all(...args),run=(q,...args)=>db.prepare(q).run(...args);
@@ -45,6 +56,13 @@ function community(dbPath, options={}){
  function need(nid,actor){const n=get('SELECT * FROM needs WHERE id=?',nid);requireThat(n,404,'Record not available');membership(n.fellowship,actor);return n;}
  function commitment(cid,actor){const c=get('SELECT * FROM commitments WHERE id=?',cid);requireThat(c,404,'Commitment not available');const n=need(c.need_id,actor);requireThat(actor===n.owner||actor===c.helper,403,'Participant permission required');return {c,n};}
  function audit(fid,actor,action,id){run('INSERT INTO audit VALUES(?,?,?,?,?,?)',randomUUID(),fid,actor,action,id,now());}
+ function scope(fid,actor,permission){const m=membership(fid,actor);return m.role==='owner'||!!get("SELECT 1 FROM entrustments WHERE fellowship=? AND holder=? AND scope=? AND status='active' AND expires>?",fid,actor,permission,now());}
+ function currentCovenant(fid){return get('SELECT covenant FROM fellowships WHERE id=?',fid).covenant;}
+ function reviewCovenant(fid,t){const v=get("SELECT * FROM covenant_proposals WHERE fellowship=? AND status='pending'",fid);if(!v)return;
+  if(!get("SELECT 1 FROM members m WHERE m.fellowship=? AND m.active=1 AND NOT EXISTS (SELECT 1 FROM covenant_votes cv WHERE cv.proposal=? AND cv.actor=m.user_id AND cv.decision='accept')",fid,v.id)){
+   run('UPDATE fellowships SET covenant=? WHERE id=?',v.body,fid);run("UPDATE covenant_proposals SET status='adopted' WHERE id=?",v.id);run('UPDATE invites SET used=1 WHERE fellowship=? AND used=0',fid);audit(fid,v.author,'covenantAdopted',v.id);
+  }
+ }
  function command(actor,input){const action=str(input.action,40),requestId=str(input.requestId,100);requireThat(input.expectedActor===undefined||input.expectedActor===actor,403,'Queued command belongs to a different account');requireThat(/^[a-zA-Z0-9-]{16,100}$/.test(requestId),400,'Invalid request ID');const p=input.payload||{};requireThat(p&&typeof p==='object'&&!Array.isArray(p),400,'Invalid payload');
   const signature=hash(JSON.stringify([action,p]));
   return tx(()=>{const prior=get('SELECT * FROM requests WHERE actor=? AND request_id=?',actor,requestId);if(prior){requireThat(prior.digest===signature,409,'Request ID already used for different content');return JSON.parse(prior.result);}
@@ -59,14 +77,14 @@ function community(dbPath, options={}){
      // Deliver code directly once; do not retain a plaintext invite in replay logs.
      result={code,expires:t+48*3600000};break;}
     case 'acceptInvite':{
-     const i=get('SELECT * FROM invites WHERE digest=?',hash(str(p.code,100)));requireThat(i&&i.target===actor&&!i.used&&i.expires>t,404,'Invitation invalid or expired');requireThat(p.accept===true,400,'Explicit covenant acceptance required');
-     run('INSERT INTO members VALUES(?,?,?,?,1) ON CONFLICT(fellowship,user_id) DO UPDATE SET active=1,accepted=excluded.accepted',i.fellowship,actor,'member',t);run('UPDATE invites SET used=1 WHERE digest=?',i.digest);audit(i.fellowship,actor,action,actor);result={id:i.fellowship};break;}
+     const i=get('SELECT * FROM invites WHERE digest=?',hash(str(p.code,100)));requireThat(i&&i.target===actor&&!i.used&&i.expires>t,404,'Invitation invalid or expired');requireThat(p.accept===true,400,'Explicit covenant acceptance required');requireThat(p.covenant===currentCovenant(i.fellowship),409,'Read and accept the current covenant');
+     run('INSERT INTO members VALUES(?,?,?,?,1) ON CONFLICT(fellowship,user_id) DO UPDATE SET active=1,accepted=excluded.accepted',i.fellowship,actor,'member',t);run('UPDATE invites SET used=1 WHERE digest=?',i.digest);run("UPDATE covenant_proposals SET status='withdrawn' WHERE fellowship=? AND status='pending'",i.fellowship);audit(i.fellowship,actor,action,actor);result={id:i.fellowship};break;}
     case 'revokeMember':{
      requireThat(p.confirm===true,400,'Explicit revocation confirmation required');const fid=str(p.fellowship,100),target=str(p.userId,100);owner(fid,actor);requireThat(target!==actor,400,'Owner cannot revoke themselves');membership(fid,target);
      requireThat(!get("SELECT 1 FROM commitments c JOIN needs n ON n.id=c.need_id WHERE n.fellowship=? AND (c.helper=? OR n.owner=?) AND c.status IN ('active','reported','disputed')",fid,target,target),409,'Resolve active commitments before revocation');
      run("UPDATE commitments SET status='declined',updated=? WHERE status='proposed' AND need_id IN (SELECT id FROM needs WHERE fellowship=?) AND (helper=? OR need_id IN (SELECT id FROM needs WHERE fellowship=? AND owner=?))",t,fid,target,fid,target);
      run("UPDATE needs SET status='closed' WHERE fellowship=? AND owner=? AND status='open'",fid,target);
-     run('UPDATE invites SET used=1 WHERE fellowship=? AND target=?',fid,target);run('UPDATE members SET active=0 WHERE fellowship=? AND user_id=?',fid,target);audit(fid,actor,action,target);result={id:target};break;}
+     run('UPDATE invites SET used=1 WHERE fellowship=? AND target=?',fid,target);run('UPDATE members SET active=0 WHERE fellowship=? AND user_id=?',fid,target);run("UPDATE entrustments SET status='revoked' WHERE fellowship=? AND holder=? AND status IN ('offered','active')",fid,target);run("UPDATE covenant_proposals SET status='withdrawn' WHERE fellowship=? AND status='pending'",fid);run("UPDATE witness_requests SET status='withdrawn',updated=? WHERE witness=? AND status IN ('proposed','approved') AND commitment IN (SELECT c.id FROM commitments c JOIN needs n ON n.id=c.need_id WHERE n.fellowship=?)",t,target,fid);audit(fid,actor,action,target);result={id:target};break;}
     case 'post':{
      const fid=str(p.fellowship,100);membership(fid,actor);requireThat(p.share===true,400,'Confirm sharing with this Fellowship');
      requireThat(['need','service','resource'].includes(p.kind),400,'Invalid record kind');
@@ -78,16 +96,52 @@ function community(dbPath, options={}){
      requireThat(!get("SELECT 1 FROM commitments WHERE need_id=? AND helper=? AND status='proposed'",n.id,actor),409,'Already proposed');
      run('INSERT INTO commitments VALUES(?,?,?,?,?,?,?,?,?,?)',id,n.id,actor,'proposed',n.mode,n.terms,null,null,t,t);audit(n.fellowship,actor,action,id);result={id};break;}
     case 'accept':case 'decline':case 'report':case 'confirm':case 'dispute':case 'release':{
-     const {c,n}=commitment(str(p.commitmentId,100),actor);let status,recordStatus=n.status,note=c.note,confirmation=c.confirmation;
+     const {c,n}=commitment(str(p.commitmentId,100),actor);let status,recordStatus=n.status,note=c.note,confirmation=c.confirmation;requireThat(!get("SELECT 1 FROM jubilee WHERE commitment=? AND status='pending'",c.id),409,'Resolve pending Jubilee review first');
      if(action==='accept'){requireThat(actor===n.owner&&c.status==='proposed'&&n.status==='open',409,'Proposal cannot be accepted');membership(n.fellowship,c.helper);requireThat(p.accept===true,400,'Confirm agreement');status='active';recordStatus='committed';run("UPDATE commitments SET status='declined',updated=? WHERE need_id=? AND id<>? AND status='proposed'",t,n.id,c.id);}
      if(action==='decline'){requireThat(p.confirm===true,400,'Explicit decline confirmation required');requireThat(c.status==='proposed',409,'Proposal is no longer pending');status='declined';}
      if(action==='report'){requireThat(actor===c.helper&&c.status==='active',409,'Only the helper can report an active outcome');note=str(p.note,1000);status='reported';}
      if(action==='confirm'){requireThat(actor===n.owner&&c.status==='reported'&&actor!==c.helper,409,'Only the other participant may confirm a reported outcome');confirmation=str(p.note,1000);status='confirmed';recordStatus='fulfilled';}
      if(action==='dispute'){requireThat(actor===n.owner&&c.status==='reported',409,'Only the other participant may dispute a reported outcome');confirmation=str(p.note,1000);status='disputed';}
-     if(action==='release'){requireThat(c.status==='active',409,'Only an active commitment may be released; reported or disputed outcomes require separate review');confirmation=str(p.note,1000);status='released';recordStatus='open';}
-     run('UPDATE commitments SET status=?,note=?,confirmation=?,updated=? WHERE id=?',status,note,confirmation,t,c.id);run('UPDATE needs SET status=? WHERE id=?',recordStatus,n.id);audit(n.fellowship,actor,action,c.id);result={id:c.id,status};break;}
+     if(action==='release'){requireThat(c.status==='active'&&c.mode!=='paid',409,'Paid or disputed obligations require mutual Jubilee review');confirmation=str(p.note,1000);status='released';recordStatus='open';}
+     run('INSERT INTO commitment_history VALUES(?,?,?,?,?,?,?)',id,c.id,actor,action,note,confirmation,t);run('UPDATE commitments SET status=?,note=?,confirmation=?,updated=? WHERE id=?',status,note,confirmation,t,c.id);run('UPDATE needs SET status=? WHERE id=?',recordStatus,n.id);audit(n.fellowship,actor,action,c.id);result={id:c.id,status};break;}
     case 'close':{
      requireThat(p.confirm===true,400,'Explicit closure confirmation required');const n=need(str(p.needId,100),actor);requireThat(n.owner===actor&&n.status==='open',409,'Only owner can close an open record');run("UPDATE commitments SET status='declined',updated=? WHERE need_id=? AND status='proposed'",t,n.id);run("UPDATE needs SET status='closed' WHERE id=?",n.id);audit(n.fellowship,actor,action,n.id);result={id:n.id};break;}
+
+    case 'proposeCovenant':{
+     const fid=str(p.fellowship,100);owner(fid,actor);requireThat(p.confirm===true,400,'Confirm proposal');const body=str(p.body,2000);requireThat(body!==currentCovenant(fid),400,'Covenant unchanged');requireThat(!get("SELECT 1 FROM covenant_proposals WHERE fellowship=? AND status='pending'",fid),409,'A proposal is already pending');
+     run("INSERT INTO covenant_proposals VALUES(?,?,?,?,'pending',?)",id,fid,actor,body,t);run("INSERT INTO covenant_votes VALUES(?,?,'accept',?)",id,actor,t);audit(fid,actor,action,id);reviewCovenant(fid,t);result={id};break;}
+    case 'voteCovenant':{
+     const v=get("SELECT * FROM covenant_proposals WHERE id=?",str(p.proposalId,100));requireThat(v,404,'Proposal not available');membership(v.fellowship,actor);requireThat(v.status==='pending',409,'Proposal closed');requireThat(['accept','decline'].includes(p.decision)&&p.confirm===true,400,'Explicit decision required');
+     requireThat(p.body===v.body,409,'Read the exact proposed covenant');run('INSERT INTO covenant_votes VALUES(?,?,?,?) ON CONFLICT(proposal,actor) DO UPDATE SET decision=excluded.decision,created=excluded.created',v.id,actor,p.decision,t);
+     if(p.decision==='decline')run("UPDATE covenant_proposals SET status='declined' WHERE id=?",v.id);else reviewCovenant(v.fellowship,t);audit(v.fellowship,actor,action,v.id);result={id:v.id};break;}
+    case 'offerRole':{
+     const fid=str(p.fellowship,100),holder=str(p.userId,100);owner(fid,actor);membership(fid,holder);requireThat(holder!==actor&&p.scope==='moderation-review',400,'Only a limited moderation-review role may be entrusted');const days=Number(p.days);requireThat(Number.isInteger(days)&&days>=1&&days<=90,400,'Role must expire within 1–90 days');requireThat(p.confirm===true,400,'Confirm role offer');
+     run("INSERT INTO entrustments VALUES(?,?,?,?,?,?,'offered',?)",id,fid,holder,p.scope,str(p.purpose,300),t+days*86400000,t);audit(fid,actor,action,id);result={id};break;}
+    case 'acceptRole':case 'revokeRole':{
+     const v=get('SELECT * FROM entrustments WHERE id=?',str(p.roleId,100));requireThat(v,404,'Role not available');membership(v.fellowship,actor);requireThat(p.confirm===true,400,'Confirm role decision');let status;
+     if(action==='acceptRole'){requireThat(v.holder===actor&&v.status==='offered'&&v.expires>t,403,'Role offer not available');status='active';}
+     else{requireThat(actor===v.holder||scope(v.fellowship,actor,'owner-only'),403,'Role revocation not permitted');requireThat(['offered','active'].includes(v.status),409,'Role already closed');status='revoked';}
+     run('UPDATE entrustments SET status=? WHERE id=?',status,v.id);audit(v.fellowship,actor,action,v.id);result={id:v.id,status};break;}
+    case 'requestWitness':{
+     const {c,n}=commitment(str(p.commitmentId,100),actor);requireThat(c.status==='confirmed',409,'Outcome must first be confirmed by both participants');const witness=str(p.userId,100);membership(n.fellowship,witness);requireThat(witness!==c.helper&&witness!==n.owner,400,'Witness must be a third member');requireThat(p.confirm===true,400,'Consent to share the exact witness summary');requireThat(!get("SELECT 1 FROM witness_requests WHERE commitment=? AND witness=? AND status IN ('proposed','approved','attested')",c.id,witness),409,'Witness already requested');
+     run("INSERT INTO witness_requests VALUES(?,?,?,?,'proposed',?,NULL,?,?)",id,c.id,actor,witness,str(p.summary,500),t,t);audit(n.fellowship,actor,action,id);result={id};break;}
+    case 'approveWitness':case 'attestWitness':case 'withdrawWitness':{
+     const w=get('SELECT * FROM witness_requests WHERE id=?',str(p.witnessId,100));requireThat(w,404,'Witness request unavailable');const c=get('SELECT * FROM commitments WHERE id=?',w.commitment),n=need(c.need_id,actor);const participant=actor===n.owner||actor===c.helper;let status,attestation=w.attestation;requireThat(p.confirm===true,400,'Explicit consent required');
+     if(action==='approveWitness'){requireThat(participant&&actor!==w.requester&&w.status==='proposed',403,'Only the other participant may approve');membership(n.fellowship,w.witness);requireThat(p.summary===w.summary,409,'Review the exact summary');status='approved';}
+     if(action==='attestWitness'){requireThat(actor===w.witness&&w.status==='approved',403,'Only the invited independent witness may attest');attestation=str(p.note,1000);status='attested';}
+     if(action==='withdrawWitness'){requireThat((participant||actor===w.witness)&&['proposed','approved'].includes(w.status),403,'Request cannot be withdrawn');status='withdrawn';}
+     run('UPDATE witness_requests SET status=?,attestation=?,updated=? WHERE id=?',status,attestation,t,w.id);audit(n.fellowship,actor,action,w.id);result={id:w.id,status};break;}
+    case 'proposeJubilee':{
+     const {c,n}=commitment(str(p.commitmentId,100),actor);requireThat(['active','disputed','reported'].includes(c.status),409,'Obligation is not reviewable');requireThat(['release','rework','addendum'].includes(p.kind)&&p.confirm===true,400,'Confirm the proposed review');requireThat(p.kind!=='addendum'||c.status==='active',409,'Only an active agreement can receive an addendum');requireThat(!get("SELECT 1 FROM jubilee WHERE commitment=? AND status='pending'",c.id),409,'Review already pending');
+     run("INSERT INTO jubilee VALUES(?,?,?,?,?,'pending',?,?)",id,c.id,actor,p.kind,str(p.note,1000),t,t);audit(n.fellowship,actor,action,id);result={id};break;}
+    case 'decideJubilee':{
+     const j=get('SELECT * FROM jubilee WHERE id=?',str(p.reviewId,100));requireThat(j,404,'Review unavailable');const {c,n}=commitment(j.commitment,actor);requireThat(j.status==='pending'&&actor!==j.proposer,403,'Only the other participant may decide');requireThat(['accept','decline'].includes(p.decision)&&p.confirm===true&&p.note===j.note,400,'Review and explicitly decide on the exact proposal');
+     if(p.decision==='accept'){requireThat(['active','reported','disputed'].includes(c.status),409,'Agreement changed');if(j.kind==='release'){run("UPDATE commitments SET status='released',updated=? WHERE id=?",t,c.id);run("UPDATE needs SET status='open' WHERE id=?",n.id);}if(j.kind==='rework'){run('INSERT INTO commitment_history VALUES(?,?,?,?,?,?,?)',id,c.id,actor,'rework',c.note,c.confirmation,t);run("UPDATE commitments SET status='active',note=NULL,confirmation=NULL,updated=? WHERE id=?",t,c.id);}if(j.kind==='addendum')requireThat(c.status==='active',409,'Agreement changed');}
+     const status=p.decision==='accept'?'accepted':'declined';run('UPDATE jubilee SET status=?,updated=? WHERE id=?',status,t,j.id);audit(n.fellowship,actor,action,j.id);result={id:j.id,status};break;}
+    case 'reportConcern':{
+     const fid=str(p.fellowship,100);membership(fid,actor);requireThat(p.confirm===true,400,'Confirm sharing with authorized reviewers');run("INSERT INTO moderation VALUES(?,?,?,?,'open',NULL,NULL,?,?)",id,fid,actor,str(p.detail,1000),t,t);audit(fid,actor,action,id);result={id};break;}
+    case 'resolveConcern':{
+     const m=get('SELECT * FROM moderation WHERE id=?',str(p.caseId,100));requireThat(m,404,'Case unavailable');requireThat(scope(m.fellowship,actor,'moderation-review')&&actor!==m.reporter,403,'Independent authorized reviewer required');requireThat(m.status==='open'&&p.confirm===true,409,'Confirm an open case');run("UPDATE moderation SET status='reviewed',resolution=?,reviewer=?,updated=? WHERE id=?",str(p.note,1000),actor,t,m.id);audit(m.fellowship,actor,action,m.id);result={id:m.id};break;}
     default:throw new Fault(400,'Unknown command');
    }
    const saved=action==='invite'?{issued:true,expires:result.expires}:result;run('INSERT INTO requests VALUES(?,?,?,?)',actor,requestId,signature,JSON.stringify(saved));return result;
@@ -98,7 +152,13 @@ function community(dbPath, options={}){
   const fellowships=all('SELECT f.*,m.role FROM fellowships f JOIN members m ON m.fellowship=f.id WHERE m.user_id=? AND m.active=1',actor);
   return fellowships.map(f=>({...f,members:all('SELECT u.id,u.username,u.name,m.role FROM members m JOIN users u ON u.id=m.user_id WHERE m.fellowship=? AND m.active=1',f.id),
    needs:all('SELECT * FROM needs WHERE fellowship=? ORDER BY created DESC',f.id),
-   commitments:all('SELECT c.* FROM commitments c JOIN needs n ON n.id=c.need_id WHERE n.fellowship=? AND (n.owner=? OR c.helper=?) ORDER BY c.created DESC',f.id,actor,actor)}));
+   commitments:all('SELECT c.* FROM commitments c JOIN needs n ON n.id=c.need_id WHERE n.fellowship=? AND (n.owner=? OR c.helper=?) ORDER BY c.created DESC',f.id,actor,actor),
+   history:all('SELECT h.* FROM commitment_history h JOIN commitments c ON c.id=h.commitment JOIN needs n ON n.id=c.need_id WHERE n.fellowship=? AND (n.owner=? OR c.helper=?) ORDER BY h.created DESC',f.id,actor,actor),
+   covenants:all('SELECT * FROM covenant_proposals WHERE fellowship=? ORDER BY created DESC',f.id).map(v=>({...v,votes:all('SELECT actor,decision FROM covenant_votes WHERE proposal=?',v.id)})),
+   roles:all('SELECT * FROM entrustments WHERE fellowship=? ORDER BY created DESC',f.id),
+   witnesses:all("SELECT w.*,n.title AS title FROM witness_requests w JOIN commitments c ON c.id=w.commitment JOIN needs n ON n.id=c.need_id WHERE n.fellowship=? AND (n.owner=? OR c.helper=? OR (w.witness=? AND w.status IN ('approved','attested'))) ORDER BY w.created DESC",f.id,actor,actor,actor),
+   jubilee:all('SELECT j.* FROM jubilee j JOIN commitments c ON c.id=j.commitment JOIN needs n ON n.id=c.need_id WHERE n.fellowship=? AND (n.owner=? OR c.helper=?) ORDER BY j.created DESC',f.id,actor,actor),
+   moderation:all('SELECT * FROM moderation WHERE fellowship=? AND (reporter=? OR ?=1) ORDER BY created DESC',f.id,actor,scope(f.id,actor,'moderation-review')?1:0)}));
  }
  return {register,login,identify,logout,command,snapshot,invitePreview,close:()=>db.close()};
 }
