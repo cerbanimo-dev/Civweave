@@ -18,7 +18,18 @@ const button=(label,fn,styles='')=>{const b=document.createElement('button');b.t
 const say=message=>$('notice').textContent=message;
 let path,raw=null,fileRead=0,step='',room='door',cue=0,viewer,worldOwner,instance;
 const id=()=>crypto.randomUUID();
-function setup(){
+let reviewVersion=0;
+const reviewStore=()=>globalThis.CivweaveCreatorStoreV1;
+const reviewId=(index=batchIndex)=>'story-review:'+screenplayProject.id+':r'+screenplayProject.revision+':batch'+index;
+async function setup(){
+ if(screenplayProject){
+  const stored=await reviewStore().getArtifact(reviewId());
+  reviewVersion=stored?.version||0;
+  path=createStoryPath({id,clock:()=>new Date().toISOString(),saved:stored?.state||null,save:async next=>{
+   reviewVersion=await reviewStore().saveStoryReview({id:reviewId(),sessionId:screenplayProject.id,version:reviewVersion+1,state:next},reviewVersion);
+  }});
+  return;
+ }
  raw=localStorage.getItem(key);
  path=createStoryPath({id,clock:()=>new Date().toISOString(),saved:raw?JSON.parse(raw):null,save(next){
   if(localStorage.getItem(key)!==raw)throw new Error('Another tab changed this story. Reload before editing.');
@@ -78,8 +89,8 @@ function renderSceneControls(){
  $('batch-links').replaceChildren(...links);
 }
 function selectScene(sceneId){path.selectScene(sceneId);cue=0;room='door';render('draft');say('Review this scene before continuing to rehearsal.');}
-function tryAction(fn){
- try{fn();}catch(e){say(e instanceof Error?e.message:'Could not complete that action.');}
+async function tryAction(fn){
+ try{await fn();}catch(e){say(e instanceof Error?e.message:'Could not complete that action.');}
 }
 function showMUD(){
  const sample=path.rehearsal();
@@ -128,12 +139,12 @@ try{
   key=STORY_STATE+':'+screenplayProject.id+':r'+screenplayProject.revision+':batch'+batchIndex;
   $('screenplay-info').textContent=screenplayProject.title+' · '+screenplayProject.scenes.length+' total scenes · review scenes '+(batchIndex*STORY_BATCH_SIZE+1)+'–'+(batchIndex*STORY_BATCH_SIZE+batchScenes.length)+'. Original files and screenplay remain in Creator Suite. Review state is tied to this saved revision.';
  }
- setup();
+ await setup();
  $('scene-picker').addEventListener('change',()=>tryAction(()=>selectScene($('scene-picker').value)));
  $('next-scene').addEventListener('click',()=>tryAction(()=>{const next=path.scenes().find(x=>x.status==='review-required');if(next)selectScene(next.id);}));
- $('screenplay-import-button').addEventListener('click',()=>tryAction(()=>{
+ $('screenplay-import-button').addEventListener('click',()=>tryAction(async()=>{
    if(!screenplayProject)throw Error('Open a saved screenplay first.');
-   path.startScreenplay({title:screenplayProject.title,rights:$('screenplay-rights').value,sessionId:screenplayProject.id,revision:screenplayProject.revision,batchIndex,scenes:batchScenes});
+   await path.startScreenplay({title:screenplayProject.title,rights:$('screenplay-rights').value,sessionId:screenplayProject.id,revision:screenplayProject.revision,batchIndex,scenes:batchScenes});
    say('Scenes imported as drafts. Review and approve each one.');render('draft');
  }));
  for(const [id,to] of [['play-next','mud'],['world-next','world'],['film-next','film']])$(id).addEventListener('click',()=>render(to));
@@ -149,19 +160,19 @@ try{
    }catch(e){if(token===fileRead)say(e.message);}
    finally{if(token===fileRead)pick.value='';}
  });
- $('source-form').addEventListener('submit',e=>{e.preventDefault();tryAction(()=>{
-   path.start({title:$('title').value,source:$('manuscript').value,rights:$('rights').value});say('Pages saved here. Your screenplay draft is ready to edit.');render('draft');
+ $('source-form').addEventListener('submit',e=>{e.preventDefault();tryAction(async()=>{
+   await path.start({title:$('title').value,source:$('manuscript').value,rights:$('rights').value});say('Pages saved here. Your screenplay draft is ready to edit.');render('draft');
  });});
- $('draft-form').addEventListener('submit',e=>{e.preventDefault();tryAction(()=>{
-   path.draft({title:$('scene-title').value,setting:$('setting').value,action:$('action').value,lines:$('lines').value});say('Draft saved. Review it before you rehearse or export.');render('draft');
+ $('draft-form').addEventListener('submit',e=>{e.preventDefault();tryAction(async()=>{
+   await path.draft({title:$('scene-title').value,setting:$('setting').value,action:$('action').value,lines:$('lines').value});say('Draft saved. Review it before you rehearse or export.');render('draft');
  });});
  $('revise').addEventListener('click',()=>render('draft',{edit:true}));
- $('approve').addEventListener('click',()=>tryAction(()=>{path.approve();say('Scene approved for local rehearsal and export.');render('draft');$('play-next').focus();}));
+ $('approve').addEventListener('click',()=>tryAction(async()=>{await path.approve();say('Scene approved for local rehearsal and export.');render('draft');$('play-next').focus();}));
  document.querySelectorAll('[data-download]').forEach(b=>b.addEventListener('click',()=>tryAction(()=>download(b.dataset.download))));
- $('reset').addEventListener('click',()=>tryAction(()=>{
+ $('reset').addEventListener('click',()=>tryAction(async()=>{
    if(!confirm(screenplayProject?'Clear the reviews for this batch? Your saved screenplay, original files and downloads are kept.':'Clear this story from this browser? Existing downloads are kept.'))return;
-   if(localStorage.getItem(key)!==raw)throw new Error('Another tab changed this story. Reload before clearing.');
-   localStorage.removeItem(key);setup();cue=0;room='door';say('Saved story cleared.');render('source');
+   if(screenplayProject){await reviewStore().saveStoryReview({id:reviewId(),sessionId:screenplayProject.id,version:reviewVersion+1,state:null},reviewVersion);}else{if(localStorage.getItem(key)!==raw)throw new Error('Another tab changed this story. Reload before clearing.');localStorage.removeItem(key);}
+   await setup();cue=0;room='door';say('Saved story cleared.');render('source');
  }));
  const saved=path.snapshot().project;
  render(saved?'draft':'source',{focus:false});
