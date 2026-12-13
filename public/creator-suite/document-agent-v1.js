@@ -87,6 +87,7 @@ async function runLongform({agent,tools,runtime,value,route,selectedModel,loader
  if(!lib||!store)throw Error('Source tools are unavailable. Reload the Creator Suite.');
  const entry=await store.getArtifact('simple-input:'+sessionId);
  if(entry?.sessionId!==sessionId)throw Error('Saved source project is unavailable.');
+ const storyBridge=entry.pipeline==='story'?await import('/creator-suite/story-screenplay-bridge-v1.mjs'):null;
  const alive=()=>{if(controller.signal.aborted||stopRequested)return false;
    if(agent.getSession()?.id!==sessionId||agent.getSession()?.finalizedAt)throw Error('Output document changed. Reopen your project.');
    if(projectPermission&&route.kind!=='downloaded-local'&&consentRouteKey(runtime.readSharedConfig?.('agentic')||runtime.readSharedConfig?.('interactive'))!==consentRouteKey(value))throw Error('Your selected AI changed. Continue to authorize the new provider.');
@@ -133,10 +134,18 @@ async function runLongform({agent,tools,runtime,value,route,selectedModel,loader
     else if(kind==='notes.list')result=lib.notesList(job,instruction);
     else if(kind==='document.inspect'||kind==='inspect')result=lib.documentView(agent.getDocument(),instruction);
     else if(kind==='section.done'||kind==='done'){
+     if(storyBridge&&unit.role!=='notes')storyBridge.parseScreenplay(agent.getDocument());
      job=lib.completeSection(job,unit,instruction);progress=true;sectionCalls=0;
     }else if(kind==='edit'){
      const edits=lib.checkEdits(instruction.edits,limit);
      if(unit.role==='notes')throw Error('Record the note summary with section.done before editing the output.');
+     if(storyBridge){
+      // Validate the prospective complete screenplay before a durable edit.
+      // A malformed scene returns a tool error for repair, not a broken handoff.
+      if(edits.some(e=>!['append','replaceBlock','setTitle'].includes(e.op)))throw Error('Story Path accepts complete scene appends, targeted scene replacement, or a title change.');
+      const candidate=globalThis.CivweaveStructuredDocumentV1.apply(doc,edits,{expectedRevision:revision,maxEdits:limit}).document;
+      storyBridge.parseScreenplay(candidate);
+     }
      const substantive=edits.some(e=>['append','insertAfter','replaceBlock'].includes(e.op)&&String(e.block?.text||'').trim());
      const batchId=crypto.randomUUID();
      job={...job,pendingEdit:{id:batchId,revision,substantive},revision};await lib.checkpoint(job);
