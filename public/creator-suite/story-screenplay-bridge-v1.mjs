@@ -36,3 +36,22 @@ export function screenplayBatch(project,index){
  if(!Number.isSafeInteger(index)||index<0||index>=Math.ceil(project.scenes.length/STORY_BATCH_SIZE))throw Error('Unknown scene batch.');
  return project.scenes.slice(index*STORY_BATCH_SIZE,(index+1)*STORY_BATCH_SIZE);
 }
+
+ // Combine existing FilmCraft interchange packages only after every scene in
+ // the same screenplay revision has been reviewed by a human.
+export function combineStoryFilmPlans(project,plans){
+ const expected=Math.ceil(project.scenes.length/STORY_BATCH_SIZE);
+ if(!Array.isArray(plans)||plans.length!==expected)throw Error('Approve every screenplay batch before exporting the full film plan.');
+ const rights=plans[0]?.rights,edit=[],mediaRequests=[],subtitles=[],sceneIds=[],batches=[];
+ let seconds=0,count=0;
+ for(let i=0;i<plans.length;i++){
+  const plan=plans[i],size=screenplayBatch(project,i).length;
+  if(plan?.schema!=='civweave.filmcraft-interchange.v1'||plan.sceneCount!==size||plan.rights!==rights||!Number.isFinite(plan.seconds)||plan.seconds<0||!Array.isArray(plan.edit)||!Array.isArray(plan.provenance?.sceneIds)||plan.provenance.sceneIds.length!==size)throw Error('Every scene must be approved and source rights must match across all batches.');
+  for(const id of plan.provenance.sceneIds){if(sceneIds.includes(id))throw Error('Duplicate approved scene reference.');sceneIds.push(id);}
+  edit.push(...plan.edit.map(e=>({...e,start:e.start+seconds})));
+  mediaRequests.push(...plan.mediaRequests);subtitles.push(...plan.subtitles);
+  batches.push({index:i,sourceProject:plan.sourceProject,productionRevision:plan.provenance.productionRevision,sceneCount:size});
+  seconds+=plan.seconds;count+=size;
+ }
+ return {...plans[0],sourceProject:'creator:'+project.id,title:project.title,sourceTitle:project.title,seconds,sceneCount:count,edit,mediaRequests,subtitles,provenance:{sceneIds,screenplayRevision:project.revision,batches}};
+}
