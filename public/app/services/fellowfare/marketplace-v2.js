@@ -174,6 +174,12 @@ function listingCard(listing){
  </article>`;
 }
 
+function trustedExchangeOrigin(value){
+ const raw=String(value??'').trim();if(!raw||raw.length>2048)throw new Error('Enter a trusted HTTPS server origin.');
+ let u;try{u=new URL(raw)}catch{throw new Error('Enter a valid HTTPS server origin.')}
+ if(u.protocol!=='https:'||u.username||u.password||u.pathname!=='/'||u.search||u.hash)throw new Error('Use an HTTPS server origin without credentials, path, query or fragment.');
+ return u.origin+'/';
+}
 function renderMarket(){
  const stats=marketStats(),rewards=rewardProjection(),listings=allListings().filter(row=>state.settings.showClosed||active(row));
  main.innerHTML=`${renderShellTitle('FELLOWFARE MARKET','The market that is actually here.','Products, services, learning, tutoring, materials, needs, and collective work. Every card below comes from stored or explicitly shared data.','<button type="button" class="ffv2-primary" data-open-composer="offer">List something</button>')}
@@ -181,8 +187,18 @@ function renderMarket(){
  <section class="ffv2-toolbar"><label class="ffv2-search"><span>Search</span><input id="ffv2Search" type="search" placeholder="Search actual listings"></label><label><span>Type</span><select id="ffv2Kind"><option value="all">Everything</option>${KINDS.map(kind=>`<option value="${kind}">${esc(KIND_LABELS[kind])}</option>`).join('')}</select></label><label class="ffv2-check"><input id="ffv2Closed" type="checkbox" ${state.settings.showClosed?'checked':''}><span>Show closed</span></label></section>
  <section class="ffv2-wallet-strip"><div><small>Your canonical balances</small><strong>${Number(rewards.buttons||0).toLocaleString()} Buttons · ${Number(rewards.acorns||0).toLocaleString()} Acorns</strong></div><button type="button" data-route-jump="inbox">Open wallet</button></section>
  <section><div class="ffv2-section-head"><div><p class="ffv2-eyebrow">DISCOVERY</p><h2>Available now</h2></div><p id="ffv2ResultCount">${listings.length} listing${listings.length===1?'':'s'}</p></div><div id="ffv2ListingGrid" class="ffv2-listing-grid">${listings.length?listings.map(listingCard).join(''):emptyState('No listings loaded','Nothing is being padded out with sample inventory. Create a listing, import a reviewed handoff, or connect to real marketplace data to populate this screen.','<button type="button" data-open-composer="offer">Create the first listing</button>')}</div></section>
+ <section class="ffv2-node-card" aria-labelledby="ffv2CrossCommunityTitle"><div><p class="ffv2-eyebrow">CROSS-COMMUNITY EXCHANGE</p><h2 id="ffv2CrossCommunityTitle">Find shared community requests</h2><p>Open your trusted community exchange server to review shared Needs, Services and resources. Cross-node proposals, consent and outcomes remain with their authenticated origin services. This does not import local orders, issue rewards or transfer your Guild session.</p><form id="ffv2CrossCommunityForm"><label><span>Trusted exchange server (HTTPS)</span><input name="origin" type="url" maxlength="2048" placeholder="https://exchange.example.org" required></label><button type="submit">Open exchange</button><p role="status" id="ffv2CrossCommunityStatus"></p></form></div></section>
  <section class="ffv2-node-card"><div><p class="ffv2-eyebrow">NODE SERVICES</p><h2>AI compute is a node market, not fake inventory.</h2><p>Node AI services are discovered from signed node advertisements and keep their own balances and pricing. Open Finder to see what is currently reachable.</p></div><button type="button" data-open-node-ai>Open Node Finder</button></section>`;
  bindMarketFilters(listings);
+ const externalForm=document.querySelector('#ffv2CrossCommunityForm');
+ externalForm?.addEventListener('submit',event=>{
+   event.preventDefault();const message=document.querySelector('#ffv2CrossCommunityStatus');
+   try{
+     const target=trustedExchangeOrigin(new FormData(externalForm).get('origin'));
+     const link=document.createElement('a');link.href=target;link.target='_blank';link.rel='noopener noreferrer';link.textContent='Continue to '+new URL(target).host+' (separate sign-in)';
+     message.replaceChildren(document.createTextNode('Verify the address with your community operator. '),link);
+   }catch(error){message.textContent=error.message;}
+ });
 }
 function bindMarketFilters(rows){
  const search=document.querySelector('#ffv2Search'),kind=document.querySelector('#ffv2Kind'),grid=document.querySelector('#ffv2ListingGrid'),count=document.querySelector('#ffv2ResultCount');
