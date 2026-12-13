@@ -151,5 +151,6 @@ addEventListener('creator-suite:longform-progress',event=>{
 });
 picker.addEventListener('change',help);
 const initial=params.get('mode')==='learning'?'teach':({text:'text',image:'image',audio:'audio',video:'video'})[params.get('tool')];if(initial)picker.value=initial;
+globalThis.CivweaveCreatorSimpleWorkspaceV1=Object.freeze({isBusy:()=>busy});
 help();sync();showSimple(simpleDefault);
 })();

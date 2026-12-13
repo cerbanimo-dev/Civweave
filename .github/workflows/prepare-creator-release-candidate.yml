@@ -4,6 +4,9 @@ on:
     branches: [staging]
     paths:
       - '.github/workflows/prepare-creator-release-candidate.yml'
+      - 'scripts/verify-living-school-startup-human-chat-v1.mjs'
+      - 'public/creator-suite/**'
+      - 'public/app/local-ai/**'
   workflow_dispatch:
 permissions:
   contents: read

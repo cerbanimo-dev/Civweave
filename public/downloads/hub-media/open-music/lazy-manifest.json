@@ -1,7 +1,7 @@
 {
   "schema": "civweave.open-music-lazy-manifest.v1",
-  "built_at": "2026-11-30T17:28:03Z",
-  "entry_count": 179,
+  "built_at": "2026-12-07T17:34:07Z",
+  "entry_count": 177,
   "entries": [
     {
       "candidate_id": "openmusic:7189acce0e060fd13b8f61d9",
@@ -5197,68 +5197,6 @@
       "provider": "ccmixter"
     },
     {
-      "candidate_id": "openmusic:95f1678a04736c8611a1f838",
-      "title": "Connections",
-      "artist": "Gabriel Shellington",
-      "source_url": "https://ccmixter.org/files/gabriel_shelligton/71497",
-      "license": {
-        "spdx": "CC-BY",
-        "label": "Attribution (3.0)",
-        "url": "http://creativecommons.org/licenses/by/3.0/",
-        "evidence": "ccMixter Query API lic=by; license=Attribution (3.0); url=http://creativecommons.org/licenses/by/3.0/",
-        "commercial_use": true,
-        "redistribution": true,
-        "derivatives": true,
-        "share_alike": false
-      },
-      "attribution": {
-        "creator": "Gabriel Shellington",
-        "source_title": "Connections",
-        "source_url": "https://ccmixter.org/files/gabriel_shelligton/71497",
-        "license": "Attribution (3.0)",
-        "license_url": "http://creativecommons.org/licenses/by/3.0/"
-      },
-      "files": [
-        {
-          "url": "https://ccmixter.org/content/gabriel_shelligton/gabriel_shelligton_-_Connections_1.mp3",
-          "mime": "",
-          "bytes": 8710312,
-          "role": "source-download"
-        },
-        {
-          "url": "https://ccmixter.org/content/gabriel_shelligton/gabriel_shelligton_-_Connections_1.flac",
-          "mime": "",
-          "bytes": 18324661,
-          "role": "source-download"
-        }
-      ],
-      "content_hash": null,
-      "hash_state": "compute-sha256-on-cache",
-      "cache_policy": "MESH_REDISTRIBUTABLE_LAZY",
-      "vocal_verified": true,
-      "vocal_evidence": "ccMixter source metadata contains an affirmative vocal/voice/lyric marker; audio and lyrics have not been manually audited",
-      "instrumental_only": false,
-      "teeth_score": 0,
-      "themes": [
-        "creative commons",
-        "collaborative music",
-        "sharing",
-        "genre:community-playlist:11087"
-      ],
-      "explicit": null,
-      "curation": "community-playlist-unreviewed",
-      "playlist_id": "civweave",
-      "playlist_matches": [
-        {
-          "playlist_id": "civweave",
-          "matched_query": "community-playlist:11087"
-        }
-      ],
-      "provider": "ccmixter",
-      "carried_forward": true,
-      "last_verified_at": "2026-11-23T16:42:36Z"
-    },
-    {
       "candidate_id": "openmusic:46092db4c79a5b43f1010194",
       "title": "December Nights",
       "artist": "cdk",
@@ -9290,62 +9228,6 @@
       "provider": "ccmixter"
     },
     {
-      "candidate_id": "openmusic:525119c37dd2c7014f6d0d35",
-      "title": "The Humbling Of Honesty",
-      "artist": "Radioontheshelf",
-      "source_url": "https://ccmixter.org/files/Radioontheshelf/71498",
-      "license": {
-        "spdx": "CC-BY",
-        "label": "Attribution (4.0)",
-        "url": "https://creativecommons.org/licenses/by/4.0/",
-        "evidence": "ccMixter Query API lic=by; license=Attribution (4.0); url=https://creativecommons.org/licenses/by/4.0/",
-        "commercial_use": true,
-        "redistribution": true,
-        "derivatives": true,
-        "share_alike": false
-      },
-      "attribution": {
-        "creator": "Radioontheshelf",
-        "source_title": "The Humbling Of Honesty",
-        "source_url": "https://ccmixter.org/files/Radioontheshelf/71498",
-        "license": "Attribution (4.0)",
-        "license_url": "https://creativecommons.org/licenses/by/4.0/"
-      },
-      "files": [
-        {
-          "url": "https://ccmixter.org/content/Radioontheshelf/Radioontheshelf_-_The_Humbling_Of_Honesty_1.mp3",
-          "mime": "",
-          "bytes": 10972518,
-          "role": "source-download"
-        }
-      ],
-      "content_hash": null,
-      "hash_state": "compute-sha256-on-cache",
-      "cache_policy": "MESH_REDISTRIBUTABLE_LAZY",
-      "vocal_verified": true,
-      "vocal_evidence": "ccMixter source metadata contains an affirmative vocal/voice/lyric marker; audio and lyrics have not been manually audited",
-      "instrumental_only": false,
-      "teeth_score": 0,
-      "themes": [
-        "creative commons",
-        "collaborative music",
-        "sharing",
-        "genre:community-playlist:11087"
-      ],
-      "explicit": null,
-      "curation": "community-playlist-unreviewed",
-      "playlist_id": "civweave",
-      "playlist_matches": [
-        {
-          "playlist_id": "civweave",
-          "matched_query": "community-playlist:11087"
-        }
-      ],
-      "provider": "ccmixter",
-      "carried_forward": true,
-      "last_verified_at": "2026-11-23T16:42:36Z"
-    },
-    {
       "candidate_id": "openmusic:3f4162b2ccd21e5334743dab",
       "title": "The Lessness Song",
       "artist": "Jeris",
@@ -9942,13 +9824,11 @@
         {
           "playlist_id": "civweave",
           "matched_query": "community-playlist:11087"
-        },
-        {
-          "playlist_id": "living-school",
-          "matched_query": "community-playlist:9158"
         }
       ],
-      "provider": "ccmixter"
+      "provider": "ccmixter",
+      "carried_forward": true,
+      "last_verified_at": "2026-11-30T17:28:03Z"
     },
     {
       "candidate_id": "openmusic:16113b4f19ba21a7d0631de2",

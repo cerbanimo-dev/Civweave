@@ -550,14 +550,63 @@ body:has(#${ROOT_ID}:not([hidden])) #${LAUNCHER_ID},body:has(#${ROOT_ID}:not([hi
 `;
   document.head.append(style);
 }
+// Creator Suite is a same-origin full-screen page inside the existing Civweave
+// browsing context, just like Living Library. The parent stays mounted.
+function creatorPageHost(){
+  try{if(window.top.location.origin===location.origin)return window.top}catch{}
+  return window;
+}
+function openCreatorPage(href,launcher){
+  const host=creatorPageHost(),doc=host.document,url=new URL(href,location.origin);
+  if(url.origin!==location.origin||!/^\/creator-suite\/(?:index|code|story)\.html$/.test(url.pathname))return false;
+  let api=host.CivweaveCreatorPageV1;
+  if(!api){
+    const panel=doc.createElement('dialog');panel.id='cw-creator-page-v1';
+    panel.setAttribute('aria-labelledby','cw-creator-page-title');
+    panel.style.cssText='position:fixed;inset:0;margin:0;padding:0;border:0;width:100%;height:100%;max-width:none;max-height:none;background:#101a2a;color:#fff;z-index:2147483606;overflow:hidden';
+    const shell=doc.createElement('div');shell.style.cssText='display:grid;grid-template-rows:auto minmax(0,1fr);height:100%;width:100%';
+    const head=doc.createElement('header');head.style.cssText='display:flex;align-items:center;justify-content:space-between;gap:12px;padding:max(10px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) 10px max(12px,env(safe-area-inset-left));background:#101a2a;border-bottom:1px solid #ffffff35';
+    const title=doc.createElement('strong');title.id='cw-creator-page-title';title.textContent='Civweave · Creator Suite';
+    const back=doc.createElement('button');back.type='button';back.textContent='‹ Return to Civweave';back.style.cssText='min-height:44px;padding:8px 12px;border:1px solid #ffffff55;border-radius:12px;background:#20354a;color:#fff;font:inherit;cursor:pointer';
+    const frame=doc.createElement('iframe');frame.title='Creator Suite';frame.style.cssText='display:block;width:100%;height:100%;border:0;background:#101a2a';frame.setAttribute('allow','camera \'self\'; microphone \'self\'');
+    head.append(back,title);shell.append(head,frame);panel.append(shell);doc.body.append(panel);
+    let priorFocus=null,requested='',overflow='';
+    const busy=()=>{try{return Boolean(frame.contentWindow?.CivweaveCreatorDocumentAgentV1?.isRunning?.()||frame.contentWindow?.CivweaveCreatorSimpleWorkspaceV1?.isBusy?.())}catch{return false}};
+    const close=()=>{
+      if(!panel.open)return false;
+      if(typeof panel.close==='function')panel.close();else panel.removeAttribute('open');
+      doc.body.style.overflow=overflow;
+      try{priorFocus?.focus({preventScroll:true})}catch{}
+      return true;
+    };
+    const open=(destination,focus)=>{
+      const next=new URL(destination,host.location.origin);
+      if(next.origin!==host.location.origin||!/^\/creator-suite\/(?:index|code|story)\.html$/.test(next.pathname))return false;
+      try{const here=new URL(host.location.href);if(here.origin===next.origin&&(here.pathname==='/'||here.pathname.startsWith('/app/')))host.sessionStorage.setItem('civweave.creator.return.v1',here.pathname+here.search+here.hash)}catch{}
+      if(requested!==next.href&&!busy()){
+        requested=next.href;frame.src=requested;
+      }
+      if(!panel.open){
+        priorFocus=focus||doc.activeElement;overflow=doc.body.style.overflow;doc.body.style.overflow='hidden';
+        if(typeof panel.showModal==='function')panel.showModal();else panel.setAttribute('open','');
+      }
+      back.focus({preventScroll:true});return true;
+    };
+    back.addEventListener('click',close);panel.addEventListener('cancel',event=>{event.preventDefault();close()});
+    api=Object.freeze({open,close,isOpen:()=>panel.open,version:'creator-page-v1'});
+    host.CivweaveCreatorPageV1=api;
+  }
+  return api.open(url.href,launcher);
+}
+
 function ensureCreatorDock(){
   if(creatorDock?.isConnected)return creatorDock;
   creatorDock=document.createElement('div');creatorDock.id='cw-guide-creator-dock';
-  creatorDock.innerHTML=`<button data-creator-launch type="button" aria-label="Create or open a project" title="Create or open a project" aria-expanded="false" aria-controls="cw-guide-creator-tray"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 2 Q19 13 30 16 Q19 19 16 30 Q13 19 2 16 Q13 13 16 2Z" fill="currentColor"/><path d="M16 10v12M10 16h12" stroke="#182334" stroke-width="2" stroke-linecap="round"/></svg></button><section id="cw-guide-creator-tray" data-creator-tray aria-label="Creative projects" hidden><div class="cw350-creator-head"><strong>Projects</strong><button data-creator-dismiss type="button" aria-label="Close projects">×</button></div><p>New project</p><div class="cw350-creator-grid"><a href="/creator-suite/index.html?tool=text" target="_blank" rel="noopener noreferrer">✎ Document</a><a href="/creator-suite/index.html?tool=text&amp;mode=learning" target="_blank" rel="noopener noreferrer">▣ Learning content</a><a href="/creator-suite/index.html?tool=audio" target="_blank" rel="noopener noreferrer">♫ Audio</a><a href="/creator-suite/index.html?tool=image" target="_blank" rel="noopener noreferrer">▧ Image</a><a href="/creator-suite/index.html?tool=video" target="_blank" rel="noopener noreferrer">▷ Video</a><a href="/creator-suite/code.html" target="_blank" rel="noopener noreferrer">⌘ Code</a><a href="/creator-suite/story.html" target="_blank" rel="noopener noreferrer">▣ Story</a></div><p>Continue working</p><a href="/creator-suite/index.html?tool=text&amp;view=projects" target="_blank" rel="noopener noreferrer">▤ Open saved documents</a><small>Opens Creator Suite separately. Chat stays here. No AI required.</small></section>`;
+  creatorDock.innerHTML=`<button data-creator-launch type="button" aria-label="Create or open a project" title="Create or open a project" aria-expanded="false" aria-controls="cw-guide-creator-tray"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 2 Q19 13 30 16 Q19 19 16 30 Q13 19 2 16 Q13 13 16 2Z" fill="currentColor"/><path d="M16 10v12M10 16h12" stroke="#182334" stroke-width="2" stroke-linecap="round"/></svg></button><section id="cw-guide-creator-tray" data-creator-tray aria-label="Creative projects" hidden><div class="cw350-creator-head"><strong>Projects</strong><button data-creator-dismiss type="button" aria-label="Close projects">×</button></div><p>New project</p><div class="cw350-creator-grid"><a href="/creator-suite/index.html?tool=text" target="_top">✎ Document</a><a href="/creator-suite/index.html?tool=text&amp;mode=learning" target="_top">▣ Learning content</a><a href="/creator-suite/index.html?tool=audio" target="_top">♫ Audio</a><a href="/creator-suite/index.html?tool=image" target="_top">▧ Image</a><a href="/creator-suite/index.html?tool=video" target="_top">▷ Video</a><a href="/creator-suite/code.html" target="_top">⌘ Code</a><a href="/creator-suite/story.html" target="_top">▣ Story</a></div><p>Continue working</p><a href="/creator-suite/index.html?tool=text&amp;view=projects" target="_top">▤ Open saved documents</a><small>Opens here. Return to Civweave whenever you need.</small></section>`;
   creatorToggle=creatorDock.querySelector('[data-creator-launch]');creatorTray=creatorDock.querySelector('[data-creator-tray]');
   creatorToggle.addEventListener('click',()=>setCreatorTray(creatorTray.hidden));
   creatorTray.querySelector('[data-creator-dismiss]').addEventListener('click',()=>setCreatorTray(false));
-  creatorTray.addEventListener('click',event=>{if(event.target.closest?.('a[href]'))setCreatorTray(false)});
+  creatorTray.addEventListener('click',event=>{const link=event.target.closest?.('a[href]');if(!link)return;if(openCreatorPage(link.href,creatorToggle)){event.preventDefault();setCreatorTray(false,{focus:false})}});
   creatorDock.addEventListener('keydown',event=>{if(event.key==='Escape'&&!creatorTray.hidden){event.preventDefault();event.stopPropagation();setCreatorTray(false)}});
   document.body.append(creatorDock);return creatorDock;
 }
