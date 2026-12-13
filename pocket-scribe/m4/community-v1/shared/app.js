@@ -1,22 +1,35 @@
 'use strict';
 const root=document.getElementById('app'),status=document.getElementById('status');
-let state=null,waiting=false;
+let state=null,waiting=false,queuePass=null;
+const outbox=typeof createOutbox==='function'&&globalThis.crypto?.subtle?createOutbox(localStorage,crypto):null;
+let queueActor=null;
 const e=(tag,text,parent)=>{const x=document.createElement(tag);if(text!==undefined)x.textContent=text;if(parent)parent.append(x);return x;};
 function card(parent,title,description){const x=e('section',undefined,parent);e('h2',title,x);if(description)e('p',description,x);return x;}
 async function api(route,data){const r=await fetch('/api/'+route,data===undefined?{cache:'no-store'}:{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});const j=await r.json();if(!r.ok){const err=new Error(j.error||'Request failed');err.status=r.status;throw err;}return j;}
-async function refresh(){try{state=await api('snapshot');}catch(err){if(err.status!==401)throw err;state=null;}render();}
+async function refresh(){try{state=await api('snapshot');}catch(err){if(err.status!==401)throw err;state=null;}if(state?.user.id!==queueActor){queuePass=null;queueActor=state?.user.id||null;}render();}
 function button(parent,label,fn){const b=e('button',label,parent);b.type='button';b.onclick=()=>work(fn);return b;}
-async function work(fn){if(waiting)return;waiting=true;status.textContent='Working…';try{await fn();status.textContent='Confirmed by server.';}catch(err){status.textContent=err.message||'Connection failed. No confirmation received.';}finally{waiting=false;}}
+async function work(fn){if(waiting)return;waiting=true;status.textContent='Working…';try{await fn();if(status.textContent==='Working…')status.textContent='Confirmed by server.';}catch(err){status.textContent=err.message||'Connection failed. No confirmation received.';}finally{waiting=false;}}
 function form(parent,defs,label,fn){const f=e('form',undefined,parent);for(const d of defs){const l=e('label',d.label,f);const x=e(d.options?'select':d.multi?'textarea':'input',undefined,l);x.name=d.name;if(d.options){for(const v of d.options){const o=e('option',v,x);o.value=v;}}else if(!d.multi)x.type=d.type||'text';x.required=d.required!==false;if(d.max)x.maxLength=d.max;}
  const b=e('button',label,f);b.type='submit';let pending=null;
  f.onsubmit=ev=>{ev.preventDefault();const fd=new FormData(f),data=Object.fromEntries(fd);for(const d of defs)if(d.type==='checkbox')data[d.name]=fd.has(d.name);const fingerprint=JSON.stringify(data);if(!pending||pending.fingerprint!==fingerprint)pending={fingerprint,id:crypto.randomUUID()};work(async()=>{await fn(data,pending.id);pending=null;});};
  return f;}
-async function command(action,payload,id){return api('command',{action,payload,requestId:id||crypto.randomUUID()});}
+async function command(action,payload,id){const actor=state?.user.id;if(!actor)throw Error('Sign in first');const cmd={action,payload,requestId:id||crypto.randomUUID(),expectedActor:actor};const durable=outbox&&queuePass&&outbox.canQueue(action);if(durable)await outbox.put(actor,queuePass,cmd);let result;try{result=await api('command',cmd);}catch(err){if(durable){render();throw Error(err.status&&err.status<500?'Server rejected this action; review or discard it in the outbox. '+err.message:'Delivery unconfirmed. Encrypted action kept in the outbox for manual retry.');}throw err;}if(durable)outbox.remove(actor,cmd.requestId);return result;}
 const check=(name,label)=>({name,label,type:'checkbox'}),field=(name,label,max,extra={})=>({name,label,max,...extra});
-function commandForm(p,defs,label,action,extra){return form(p,defs,label,async(data,id)=>{await command(action,{...extra,...data},id);await refresh();});}
+function commandForm(p,defs,label,action,extra){return form(p,defs,label,async(data,id)=>{await command(action,{...extra,...data},id);try{await refresh();}catch{status.textContent='Server accepted the action; refresh failed. Reconnect to see the current state.';render();}});}
+function outboxPanel(p){
+ const c=card(p,'Offline outbox','Optional: encrypt pending community actions on this device. The app never sends them automatically. Only retry after reviewing; signing out locks the outbox. Shared snapshots are not stored offline.');
+ if(!outbox){e('p','Encrypted outbox unavailable; use HTTPS and a supported browser.',c);return;}
+ const actor=state.user.id;let ids;try{ids=outbox.ids(actor);}catch{e('p','Browser storage unavailable.',c);return;}
+ e('p',ids.length+' pending action(s)',c);
+ if(!queuePass){form(c,[field('pass','Outbox passphrase (at least 12 characters, separate from account password)',256,{type:'password'})],'Enable / unlock',async d=>{if(d.pass.length<12)throw Error('Passphrase must have at least 12 characters');if(ids.length)await outbox.get(actor,d.pass,ids[0]);queuePass=d.pass;queueActor=actor;render();status.textContent='Outbox unlocked locally. No action sent.';});return;}
+ button(c,'Lock outbox',async()=>{queuePass=null;render();status.textContent='Outbox locked.';});
+ for(const id of ids){const item=e('article',undefined,c);e('p','Pending request '+id.slice(0,8),item);button(item,'Review action',async()=>{const cmd=await outbox.get(actor,queuePass,id);const detail=e('pre',JSON.stringify({action:cmd.action,payload:cmd.payload},null,2),item);detail.setAttribute('aria-label','Queued action');button(item,'Retry this action',async()=>{if(state?.user.id!==actor)throw Error('Sign in as the original account');await api('command',cmd);outbox.remove(actor,id);try{await refresh();}catch{render();status.textContent='Server acknowledged action; refresh failed.';}});status.textContent='Local preview only. No action sent.';});button(item,'Discard local copy',async()=>{if(!confirm('Discard this queued copy? An earlier attempt may already have reached the server.')){status.textContent='Kept pending action.';return;}outbox.remove(actor,id);render();status.textContent='Local copy discarded; server history unchanged.';});}
+}
+
 function render(){root.replaceChildren();if(!state){const a=card(root,'Sign in','This shared community account is separate from your private Research Companion and local Passport.');form(a,[field('username','Username',40),field('password','Password',256,{type:'password'})],'Sign in',async d=>{await api('login',d);await refresh();});
  const b=card(root,'Create account','Use a unique password of at least 12 characters.');form(b,[field('username','Username',40),field('name','Display name',80),field('password','Password',256,{type:'password'}),field('joinCode','Server registration code (if required)',256,{required:false,type:'password'})],'Create account',async d=>{await api('register',d);await refresh();});return;}
- e('p','Signed in as '+state.user.name,root);button(root,'Refresh',refresh);button(root,'Sign out',async()=>{await api('logout',{});state=null;render();});
+ e('p','Signed in as '+state.user.name,root);button(root,'Refresh',refresh);button(root,'Sign out',async()=>{await api('logout',{});state=null;queuePass=null;queueActor=null;render();});
+ outboxPanel(root);
  const create=card(root,'Start a Fellowship');commandForm(create,[field('name','Fellowship name',120),field('covenant','Covenant',2000,{multi:true}),check('accept','I accept this covenant')],'Create Fellowship','createFellowship',{});
  const join=card(root,'Join by invitation','An invitation is issued to a specific account.');form(join,[field('code','Invitation code',100)],'Read covenant',async d=>{const preview=await api('invite-preview',d);const review=card(join,preview.name,preview.covenant);commandForm(review,[check('accept','I accept this covenant')],'Join Fellowship','acceptInvite',{code:d.code});});
  for(const f of state.fellowships){const p=card(root,f.name,f.covenant);e('p','Role: '+f.role,p);const members=e('ul',undefined,p);for(const m of f.members){const li=e('li',m.name+' (@'+m.username+') · '+m.role,members);if(f.role==='owner'&&m.id!==state.user.id)commandForm(li,[check('confirm','Confirm revocation')],'Revoke membership','revokeMember',{fellowship:f.id,userId:m.id});}
@@ -33,4 +46,5 @@ function render(){root.replaceChildren();if(!state){const a=card(root,'Sign in',
  if(c.status==='disputed')e('p','Dispute recorded. No verified completion; separate review required.',y);
  }}}
 }
+if('serviceWorker' in navigator&&globalThis.isSecureContext)navigator.serviceWorker.register('/sw.js').catch(()=>{});
 work(refresh);

@@ -45,7 +45,7 @@ function community(dbPath, options={}){
  function need(nid,actor){const n=get('SELECT * FROM needs WHERE id=?',nid);requireThat(n,404,'Record not available');membership(n.fellowship,actor);return n;}
  function commitment(cid,actor){const c=get('SELECT * FROM commitments WHERE id=?',cid);requireThat(c,404,'Commitment not available');const n=need(c.need_id,actor);requireThat(actor===n.owner||actor===c.helper,403,'Participant permission required');return {c,n};}
  function audit(fid,actor,action,id){run('INSERT INTO audit VALUES(?,?,?,?,?,?)',randomUUID(),fid,actor,action,id,now());}
- function command(actor,input){const action=str(input.action,40),requestId=str(input.requestId,100);requireThat(/^[a-zA-Z0-9-]{16,100}$/.test(requestId),400,'Invalid request ID');const p=input.payload||{};requireThat(p&&typeof p==='object'&&!Array.isArray(p),400,'Invalid payload');
+ function command(actor,input){const action=str(input.action,40),requestId=str(input.requestId,100);requireThat(input.expectedActor===undefined||input.expectedActor===actor,403,'Queued command belongs to a different account');requireThat(/^[a-zA-Z0-9-]{16,100}$/.test(requestId),400,'Invalid request ID');const p=input.payload||{};requireThat(p&&typeof p==='object'&&!Array.isArray(p),400,'Invalid payload');
   const signature=hash(JSON.stringify([action,p]));
   return tx(()=>{const prior=get('SELECT * FROM requests WHERE actor=? AND request_id=?',actor,requestId);if(prior){requireThat(prior.digest===signature,409,'Request ID already used for different content');return JSON.parse(prior.result);}
    let result;const id=randomUUID(),t=now();
@@ -62,7 +62,7 @@ function community(dbPath, options={}){
      const i=get('SELECT * FROM invites WHERE digest=?',hash(str(p.code,100)));requireThat(i&&i.target===actor&&!i.used&&i.expires>t,404,'Invitation invalid or expired');requireThat(p.accept===true,400,'Explicit covenant acceptance required');
      run('INSERT INTO members VALUES(?,?,?,?,1) ON CONFLICT(fellowship,user_id) DO UPDATE SET active=1,accepted=excluded.accepted',i.fellowship,actor,'member',t);run('UPDATE invites SET used=1 WHERE digest=?',i.digest);audit(i.fellowship,actor,action,actor);result={id:i.fellowship};break;}
     case 'revokeMember':{
-     const fid=str(p.fellowship,100),target=str(p.userId,100);owner(fid,actor);requireThat(target!==actor,400,'Owner cannot revoke themselves');membership(fid,target);
+     requireThat(p.confirm===true,400,'Explicit revocation confirmation required');const fid=str(p.fellowship,100),target=str(p.userId,100);owner(fid,actor);requireThat(target!==actor,400,'Owner cannot revoke themselves');membership(fid,target);
      requireThat(!get("SELECT 1 FROM commitments c JOIN needs n ON n.id=c.need_id WHERE n.fellowship=? AND (c.helper=? OR n.owner=?) AND c.status IN ('active','reported','disputed')",fid,target,target),409,'Resolve active commitments before revocation');
      run("UPDATE commitments SET status='declined',updated=? WHERE status='proposed' AND need_id IN (SELECT id FROM needs WHERE fellowship=?) AND (helper=? OR need_id IN (SELECT id FROM needs WHERE fellowship=? AND owner=?))",t,fid,target,fid,target);
      run("UPDATE needs SET status='closed' WHERE fellowship=? AND owner=? AND status='open'",fid,target);
@@ -72,7 +72,7 @@ function community(dbPath, options={}){
      requireThat(['need','service','resource'].includes(p.kind),400,'Invalid record kind');
      const mode=p.kind==='service'?p.mode:'mutual-aid';requireThat(['mutual-aid','voluntary','paid'].includes(mode),400,'Invalid service mode');
      const terms=mode==='paid'?str(p.terms,500):null;
-     run('INSERT INTO needs VALUES(?,?,?,?,?,?,?,?,?,?,?)',id,fid,actor,p.kind,str(p.title,120),str(p.detail,1200),mode,terms,'open',t);audit(fid,actor,action,id);result={id};break;}
+     run('INSERT INTO needs(id,fellowship,owner,kind,title,detail,mode,terms,status,created) VALUES(?,?,?,?,?,?,?,?,?,?)',id,fid,actor,p.kind,str(p.title,120),str(p.detail,1200),mode,terms,'open',t);audit(fid,actor,action,id);result={id};break;}
     case 'propose':{
      const n=need(str(p.needId,100),actor);requireThat(n.owner!==actor&&n.status==='open',409,'Only another member may answer an open record');requireThat(p.accept===true,400,'Confirm displayed terms');
      requireThat(!get("SELECT 1 FROM commitments WHERE need_id=? AND helper=? AND status='proposed'",n.id,actor),409,'Already proposed');
@@ -80,14 +80,14 @@ function community(dbPath, options={}){
     case 'accept':case 'decline':case 'report':case 'confirm':case 'dispute':case 'release':{
      const {c,n}=commitment(str(p.commitmentId,100),actor);let status,recordStatus=n.status,note=c.note,confirmation=c.confirmation;
      if(action==='accept'){requireThat(actor===n.owner&&c.status==='proposed'&&n.status==='open',409,'Proposal cannot be accepted');membership(n.fellowship,c.helper);requireThat(p.accept===true,400,'Confirm agreement');status='active';recordStatus='committed';run("UPDATE commitments SET status='declined',updated=? WHERE need_id=? AND id<>? AND status='proposed'",t,n.id,c.id);}
-     if(action==='decline'){requireThat(c.status==='proposed',409,'Proposal is no longer pending');status='declined';}
+     if(action==='decline'){requireThat(p.confirm===true,400,'Explicit decline confirmation required');requireThat(c.status==='proposed',409,'Proposal is no longer pending');status='declined';}
      if(action==='report'){requireThat(actor===c.helper&&c.status==='active',409,'Only the helper can report an active outcome');note=str(p.note,1000);status='reported';}
      if(action==='confirm'){requireThat(actor===n.owner&&c.status==='reported'&&actor!==c.helper,409,'Only the other participant may confirm a reported outcome');confirmation=str(p.note,1000);status='confirmed';recordStatus='fulfilled';}
      if(action==='dispute'){requireThat(actor===n.owner&&c.status==='reported',409,'Only the other participant may dispute a reported outcome');confirmation=str(p.note,1000);status='disputed';}
      if(action==='release'){requireThat(c.status==='active',409,'Only an active commitment may be released; reported or disputed outcomes require separate review');confirmation=str(p.note,1000);status='released';recordStatus='open';}
      run('UPDATE commitments SET status=?,note=?,confirmation=?,updated=? WHERE id=?',status,note,confirmation,t,c.id);run('UPDATE needs SET status=? WHERE id=?',recordStatus,n.id);audit(n.fellowship,actor,action,c.id);result={id:c.id,status};break;}
     case 'close':{
-     const n=need(str(p.needId,100),actor);requireThat(n.owner===actor&&n.status==='open',409,'Only owner can close an open record');run("UPDATE commitments SET status='declined',updated=? WHERE need_id=? AND status='proposed'",t,n.id);run("UPDATE needs SET status='closed' WHERE id=?",n.id);audit(n.fellowship,actor,action,n.id);result={id:n.id};break;}
+     requireThat(p.confirm===true,400,'Explicit closure confirmation required');const n=need(str(p.needId,100),actor);requireThat(n.owner===actor&&n.status==='open',409,'Only owner can close an open record');run("UPDATE commitments SET status='declined',updated=? WHERE need_id=? AND status='proposed'",t,n.id);run("UPDATE needs SET status='closed' WHERE id=?",n.id);audit(n.fellowship,actor,action,n.id);result={id:n.id};break;}
     default:throw new Fault(400,'Unknown command');
    }
    const saved=action==='invite'?{issued:true,expires:result.expires}:result;run('INSERT INTO requests VALUES(?,?,?,?)',actor,requestId,signature,JSON.stringify(saved));return result;
@@ -109,8 +109,8 @@ function createApp({dbPath,origin,joinCode,secure=false}){
   const cookie=secret=>'koh_session='+secret+'; Path=/; HttpOnly; SameSite=Strict; '+(secure?'Secure; ':'')+'Max-Age='+(secret?604800:0);
   try{
    const url=new URL(req.url,'http://local');const route=url.pathname;
-   if(req.method==='GET'&&['/','/app.js'].includes(route)){
-    const file=route==='/'?'index.html':'app.js';res.writeHead(200,{'Content-Type':route==='/'?'text/html; charset=utf-8':'application/javascript; charset=utf-8','Cache-Control':'no-store','Content-Security-Policy':"default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; connect-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'",'X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer'});return res.end(readFileSync(path.join(__dirname,file)));
+   if(req.method==='GET'&&['/','/app.js','/outbox.js','/sw.js'].includes(route)){
+    const file=route==='/'?'index.html':route.slice(1);res.writeHead(200,{'Content-Type':route==='/'?'text/html; charset=utf-8':'application/javascript; charset=utf-8','Cache-Control':'no-store','Content-Security-Policy':"default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; connect-src 'self'; worker-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'",'X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer'});return res.end(readFileSync(path.join(__dirname,file)));
    }
    requireThat(route.startsWith('/api/'),404,'Not found');
    const secret=(req.headers.cookie||'').split(';').map(x=>x.trim()).find(x=>x.startsWith('koh_session='))?.slice('koh_session='.length);

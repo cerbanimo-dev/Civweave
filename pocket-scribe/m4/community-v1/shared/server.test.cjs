@@ -35,6 +35,8 @@ test('two separate authenticated people: Fellowship, Need, agreement, independen
  assert.equal((await command(alice,'post',{...payload,terms:''})).status,400);
  assert.equal((await command(alice,'post',{...payload,share:false})).status,400);
  assert.equal((await command(eve,'post',payload)).status,404);
+ const aliceId=(await good(call('snapshot',undefined,alice))).user.id;
+ assert.equal((await call('command',{action:'post',payload,requestId:randomUUID(),expectedActor:aliceId},bob)).status,403);
  const n=(await good(command(alice,'post',payload,rid))).id;
  assert.equal((await good(command(alice,'post',payload,rid))).id,n);
  assert.equal((await command(alice,'post',{...payload,title:'changed'},rid)).status,409);
@@ -45,11 +47,11 @@ test('two separate authenticated people: Fellowship, Need, agreement, independen
  assert.equal((await command(bob,'accept',{commitmentId:c,accept:true})).status,409);
  await good(command(alice,'accept',{commitmentId:c,accept:true}));
  assert.equal((await command(alice,'accept',{commitmentId:other,accept:true})).status,409);
- assert.equal((await command(alice,'close',{needId:n})).status,409);
+ assert.equal((await command(alice,'close',{needId:n,confirm:true})).status,409);
  const b=(await good(call('snapshot',undefined,bob))).fellowships[0];
  assert.equal(b.commitments[0].terms,payload.terms);assert.equal(b.commitments.length,1);
  const bobId=(await good(call('snapshot',undefined,bob))).user.id;
- assert.equal((await command(alice,'revokeMember',{fellowship:f,userId:bobId})).status,409);
+ assert.equal((await command(alice,'revokeMember',{fellowship:f,userId:bobId,confirm:true})).status,409);
  await good(command(bob,'report',{commitmentId:c,note:'Repair finished'}));
  assert.equal((await command(bob,'confirm',{commitmentId:c,note:'self confirmation'})).status,409);
  assert.equal((await command(cara,'confirm',{commitmentId:c,note:'unrelated'})).status,403);
@@ -57,7 +59,7 @@ test('two separate authenticated people: Fellowship, Need, agreement, independen
  assert.equal((await good(call('snapshot',undefined,alice))).fellowships[0].needs[0].status,'fulfilled');
  await stop();await start();
  assert.equal((await good(call('snapshot',undefined,bob))).fellowships[0].commitments[0].status,'confirmed');
- await good(command(alice,'revokeMember',{fellowship:f,userId:bobId}));
+ await good(command(alice,'revokeMember',{fellowship:f,userId:bobId,confirm:true}));
  assert.equal((await good(call('snapshot',undefined,bob))).fellowships.length,0);
  await good(call('logout',{},bob));assert.equal((await call('snapshot',undefined,bob)).status,401);
  }finally{await stop();rmSync(dir,{recursive:true,force:true});}
