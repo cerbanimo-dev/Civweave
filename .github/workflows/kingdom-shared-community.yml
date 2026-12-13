@@ -20,4 +20,4 @@ jobs:
         with:
           node-version: '22'
       - run: node --check pocket-scribe/m4/community-v1/shared/app.js
-      - run: node --test pocket-scribe/m4/community-v1/shared/server.test.cjs pocket-scribe/m4/community-v1/shared/outbox.test.cjs
+      - run: node --test pocket-scribe/m4/community-v1/shared/server.test.cjs pocket-scribe/m4/community-v1/shared/outbox.test.cjs pocket-scribe/m4/community-v1/shared/federation.test.cjs

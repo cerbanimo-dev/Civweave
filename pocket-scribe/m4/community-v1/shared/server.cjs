@@ -4,6 +4,7 @@ const {randomUUID,randomBytes,scryptSync,timingSafeEqual,createHash}=require('no
 const {createServer}=require('node:http');
 const {readFileSync}=require('node:fs');
 const path=require('node:path');
+const federation=require('./federation.cjs');
 const hash=v=>createHash('sha256').update(v).digest('hex');
 const token=()=>randomBytes(32).toString('base64url');
 const now=()=>Date.now();
@@ -36,6 +37,9 @@ function community(dbPath, options={}){
  CREATE TABLE IF NOT EXISTS jubilee(id TEXT PRIMARY KEY,commitment TEXT NOT NULL REFERENCES commitments(id),proposer TEXT NOT NULL REFERENCES users(id),kind TEXT NOT NULL,note TEXT NOT NULL,status TEXT NOT NULL,created INTEGER NOT NULL,updated INTEGER NOT NULL);
  CREATE UNIQUE INDEX IF NOT EXISTS one_pending_jubilee ON jubilee(commitment) WHERE status='pending';
  CREATE TABLE IF NOT EXISTS moderation(id TEXT PRIMARY KEY,fellowship TEXT NOT NULL REFERENCES fellowships(id),reporter TEXT NOT NULL REFERENCES users(id),detail TEXT NOT NULL,status TEXT NOT NULL,resolution TEXT,reviewer TEXT REFERENCES users(id),created INTEGER NOT NULL,updated INTEGER NOT NULL);
+ CREATE TABLE IF NOT EXISTS federation_shares(id TEXT PRIMARY KEY,need_id TEXT NOT NULL REFERENCES needs(id),actor TEXT NOT NULL REFERENCES users(id),peer TEXT NOT NULL,fingerprint TEXT NOT NULL,label TEXT NOT NULL,kind TEXT NOT NULL,title TEXT NOT NULL,summary TEXT NOT NULL,mode TEXT NOT NULL,terms TEXT,desired TEXT NOT NULL,delivery TEXT NOT NULL,event_id TEXT,attempts INTEGER NOT NULL DEFAULT 0,next_attempt INTEGER NOT NULL DEFAULT 0,created INTEGER NOT NULL,updated INTEGER NOT NULL);
+ CREATE UNIQUE INDEX IF NOT EXISTS one_live_federation_share ON federation_shares(need_id,peer) WHERE desired='publish';
+ CREATE TABLE IF NOT EXISTS federation_leases(name TEXT PRIMARY KEY,owner TEXT NOT NULL,expires INTEGER NOT NULL);
  CREATE TABLE IF NOT EXISTS requests(actor TEXT NOT NULL REFERENCES users(id),request_id TEXT NOT NULL,digest TEXT NOT NULL,result TEXT NOT NULL,PRIMARY KEY(actor,request_id));
  `);
  const get=(q,...args)=>db.prepare(q).get(...args),all=(q,...args)=>db.prepare(q).all(...args),run=(q,...args)=>db.prepare(q).run(...args);
@@ -63,6 +67,7 @@ function community(dbPath, options={}){
    run('UPDATE fellowships SET covenant=? WHERE id=?',v.body,fid);run("UPDATE covenant_proposals SET status='adopted' WHERE id=?",v.id);run('UPDATE invites SET used=1 WHERE fellowship=? AND used=0',fid);audit(fid,v.author,'covenantAdopted',v.id);
   }
  }
+ function withdrawRecord(nid,t){run("UPDATE federation_shares SET desired='withdraw',delivery='pending',attempts=0,next_attempt=0,updated=? WHERE need_id=? AND desired='publish'",t,nid);}
  function command(actor,input){const action=str(input.action,40),requestId=str(input.requestId,100);requireThat(input.expectedActor===undefined||input.expectedActor===actor,403,'Queued command belongs to a different account');requireThat(/^[a-zA-Z0-9-]{16,100}$/.test(requestId),400,'Invalid request ID');const p=input.payload||{};requireThat(p&&typeof p==='object'&&!Array.isArray(p),400,'Invalid payload');
   const signature=hash(JSON.stringify([action,p]));
   return tx(()=>{const prior=get('SELECT * FROM requests WHERE actor=? AND request_id=?',actor,requestId);if(prior){requireThat(prior.digest===signature,409,'Request ID already used for different content');return JSON.parse(prior.result);}
@@ -83,7 +88,7 @@ function community(dbPath, options={}){
      requireThat(p.confirm===true,400,'Explicit revocation confirmation required');const fid=str(p.fellowship,100),target=str(p.userId,100);owner(fid,actor);requireThat(target!==actor,400,'Owner cannot revoke themselves');membership(fid,target);
      requireThat(!get("SELECT 1 FROM commitments c JOIN needs n ON n.id=c.need_id WHERE n.fellowship=? AND (c.helper=? OR n.owner=?) AND c.status IN ('active','reported','disputed')",fid,target,target),409,'Resolve active commitments before revocation');
      run("UPDATE commitments SET status='declined',updated=? WHERE status='proposed' AND need_id IN (SELECT id FROM needs WHERE fellowship=?) AND (helper=? OR need_id IN (SELECT id FROM needs WHERE fellowship=? AND owner=?))",t,fid,target,fid,target);
-     run("UPDATE needs SET status='closed' WHERE fellowship=? AND owner=? AND status='open'",fid,target);
+     for(const row of all("SELECT id FROM needs WHERE fellowship=? AND owner=? AND status='open'",fid,target))withdrawRecord(row.id,t);run("UPDATE needs SET status='closed' WHERE fellowship=? AND owner=? AND status='open'",fid,target);
      run('UPDATE invites SET used=1 WHERE fellowship=? AND target=?',fid,target);run('UPDATE members SET active=0 WHERE fellowship=? AND user_id=?',fid,target);run("UPDATE entrustments SET status='revoked' WHERE fellowship=? AND holder=? AND status IN ('offered','active')",fid,target);run("UPDATE covenant_proposals SET status='withdrawn' WHERE fellowship=? AND status='pending'",fid);run("UPDATE witness_requests SET status='withdrawn',updated=? WHERE witness=? AND status IN ('proposed','approved') AND commitment IN (SELECT c.id FROM commitments c JOIN needs n ON n.id=c.need_id WHERE n.fellowship=?)",t,target,fid);audit(fid,actor,action,target);result={id:target};break;}
     case 'post':{
      const fid=str(p.fellowship,100);membership(fid,actor);requireThat(p.share===true,400,'Confirm sharing with this Fellowship');
@@ -103,9 +108,9 @@ function community(dbPath, options={}){
      if(action==='confirm'){requireThat(actor===n.owner&&c.status==='reported'&&actor!==c.helper,409,'Only the other participant may confirm a reported outcome');confirmation=str(p.note,1000);status='confirmed';recordStatus='fulfilled';}
      if(action==='dispute'){requireThat(actor===n.owner&&c.status==='reported',409,'Only the other participant may dispute a reported outcome');confirmation=str(p.note,1000);status='disputed';}
      if(action==='release'){requireThat(c.status==='active'&&c.mode!=='paid',409,'Paid or disputed obligations require mutual Jubilee review');confirmation=str(p.note,1000);status='released';recordStatus='open';}
-     run('INSERT INTO commitment_history VALUES(?,?,?,?,?,?,?)',id,c.id,actor,action,note,confirmation,t);run('UPDATE commitments SET status=?,note=?,confirmation=?,updated=? WHERE id=?',status,note,confirmation,t,c.id);run('UPDATE needs SET status=? WHERE id=?',recordStatus,n.id);audit(n.fellowship,actor,action,c.id);result={id:c.id,status};break;}
+     run('INSERT INTO commitment_history VALUES(?,?,?,?,?,?,?)',id,c.id,actor,action,note,confirmation,t);run('UPDATE commitments SET status=?,note=?,confirmation=?,updated=? WHERE id=?',status,note,confirmation,t,c.id);run('UPDATE needs SET status=? WHERE id=?',recordStatus,n.id);if(recordStatus!=='open')withdrawRecord(n.id,t);audit(n.fellowship,actor,action,c.id);result={id:c.id,status};break;}
     case 'close':{
-     requireThat(p.confirm===true,400,'Explicit closure confirmation required');const n=need(str(p.needId,100),actor);requireThat(n.owner===actor&&n.status==='open',409,'Only owner can close an open record');run("UPDATE commitments SET status='declined',updated=? WHERE need_id=? AND status='proposed'",t,n.id);run("UPDATE needs SET status='closed' WHERE id=?",n.id);audit(n.fellowship,actor,action,n.id);result={id:n.id};break;}
+     requireThat(p.confirm===true,400,'Explicit closure confirmation required');const n=need(str(p.needId,100),actor);requireThat(n.owner===actor&&n.status==='open',409,'Only owner can close an open record');run("UPDATE commitments SET status='declined',updated=? WHERE need_id=? AND status='proposed'",t,n.id);run("UPDATE needs SET status='closed' WHERE id=?",n.id);withdrawRecord(n.id,t);audit(n.fellowship,actor,action,n.id);result={id:n.id};break;}
 
     case 'proposeCovenant':{
      const fid=str(p.fellowship,100);owner(fid,actor);requireThat(p.confirm===true,400,'Confirm proposal');const body=str(p.body,2000);requireThat(body!==currentCovenant(fid),400,'Covenant unchanged');requireThat(!get("SELECT 1 FROM covenant_proposals WHERE fellowship=? AND status='pending'",fid),409,'A proposal is already pending');
@@ -142,6 +147,21 @@ function community(dbPath, options={}){
      const fid=str(p.fellowship,100);membership(fid,actor);requireThat(p.confirm===true,400,'Confirm sharing with authorized reviewers');run("INSERT INTO moderation VALUES(?,?,?,?,'open',NULL,NULL,?,?)",id,fid,actor,str(p.detail,1000),t,t);audit(fid,actor,action,id);result={id};break;}
     case 'resolveConcern':{
      const m=get('SELECT * FROM moderation WHERE id=?',str(p.caseId,100));requireThat(m,404,'Case unavailable');requireThat(scope(m.fellowship,actor,'moderation-review')&&actor!==m.reporter,403,'Independent authorized reviewer required');requireThat(m.status==='open'&&p.confirm===true,409,'Confirm an open case');run("UPDATE moderation SET status='reviewed',resolution=?,reviewer=?,updated=? WHERE id=?",str(p.note,1000),actor,t,m.id);audit(m.fellowship,actor,action,m.id);result={id:m.id};break;}
+
+    case 'publishFederation':{
+     const n=need(str(p.needId,100),actor),cfg=options.federation;
+     requireThat(cfg,409,'No federation peer configured by this server operator');
+     requireThat(n.owner===actor&&n.status==='open',403,'Only the owner of an open record may publish');
+     requireThat(p.peer===cfg.peer&&p.fingerprint===cfg.fingerprint&&p.confirm===true,400,'Explicit consent to the selected peer and fields required');
+     requireThat(p.terms===n.terms,409,'Review exact compensation terms before sharing');
+     requireThat(!get("SELECT 1 FROM federation_shares WHERE need_id=? AND peer=? AND desired='publish'",n.id,cfg.peer),409,'A share already exists for this peer');
+     run("INSERT INTO federation_shares(id,need_id,actor,peer,fingerprint,label,kind,title,summary,mode,terms,desired,delivery,created,updated) VALUES(?,?,?,?,?,?,?,?,?,?,?,'publish','pending',?,?)",id,n.id,actor,cfg.peer,cfg.fingerprint,cfg.label,n.kind,str(p.title,120),str(p.summary,500),n.mode,n.terms,t,t);
+     audit(n.fellowship,actor,action,id);result={id,status:'pending'};break;}
+    case 'withdrawFederation':{
+     const s=get('SELECT * FROM federation_shares WHERE id=?',str(p.shareId,100));requireThat(s,404,'Share unavailable');const n=need(s.need_id,actor);
+     requireThat(s.actor===actor&&s.desired==='publish'&&p.confirm===true,403,'Only the publisher may withdraw with consent');
+     run("UPDATE federation_shares SET desired='withdraw',delivery='pending',attempts=0,next_attempt=0,updated=? WHERE id=?",t,s.id);
+     audit(n.fellowship,actor,action,s.id);result={id:s.id,status:'pending'};break;}
     default:throw new Fault(400,'Unknown command');
    }
    const saved=action==='invite'?{issued:true,expires:result.expires}:result;run('INSERT INTO requests VALUES(?,?,?,?)',actor,requestId,signature,JSON.stringify(saved));return result;
@@ -158,12 +178,22 @@ function community(dbPath, options={}){
    roles:all('SELECT * FROM entrustments WHERE fellowship=? ORDER BY created DESC',f.id),
    witnesses:all("SELECT w.*,n.title AS title FROM witness_requests w JOIN commitments c ON c.id=w.commitment JOIN needs n ON n.id=c.need_id WHERE n.fellowship=? AND (n.owner=? OR c.helper=? OR (w.witness=? AND w.status IN ('approved','attested'))) ORDER BY w.created DESC",f.id,actor,actor,actor),
    jubilee:all('SELECT j.* FROM jubilee j JOIN commitments c ON c.id=j.commitment JOIN needs n ON n.id=c.need_id WHERE n.fellowship=? AND (n.owner=? OR c.helper=?) ORDER BY j.created DESC',f.id,actor,actor),
+   federationPeer:options.federation?{peer:options.federation.peer,fingerprint:options.federation.fingerprint,label:options.federation.label}:null,
+   shares:all('SELECT s.id,s.need_id,s.peer,s.fingerprint,s.label,s.title,s.summary,s.mode,s.terms,s.desired,s.delivery,s.event_id,s.attempts FROM federation_shares s JOIN needs n ON n.id=s.need_id WHERE n.fellowship=? AND s.actor=? ORDER BY s.created DESC',f.id,actor),
    moderation:all('SELECT * FROM moderation WHERE fellowship=? AND (reporter=? OR ?=1) ORDER BY created DESC',f.id,actor,scope(f.id,actor,'moderation-review')?1:0)}));
  }
- return {register,login,identify,logout,command,snapshot,invitePreview,close:()=>db.close()};
+
+ // Operator-only worker functions. No HTTP route exposes the administrator token or dispatch control.
+ function acquireBridge(worker){return tx(()=>{const t=now(),lease=get("SELECT * FROM federation_leases WHERE name='dispatch'");if(lease&&lease.expires>t)return false;run("INSERT INTO federation_leases VALUES('dispatch',?,?) ON CONFLICT(name) DO UPDATE SET owner=excluded.owner,expires=excluded.expires",worker,t+120000);return true;});}
+ function releaseBridge(worker){run("DELETE FROM federation_leases WHERE name='dispatch' AND owner=?",worker);}
+ function pendingBridge(){const cfg=options.federation;if(!cfg)return null;return get("SELECT * FROM federation_shares WHERE peer=? AND fingerprint=? AND delivery='pending' AND next_attempt<=? ORDER BY CASE desired WHEN 'withdraw' THEN 0 ELSE 1 END,created LIMIT 1",cfg.peer,cfg.fingerprint,now());}
+ function completeBridge(row,eventId){return tx(()=>{const current=get('SELECT * FROM federation_shares WHERE id=?',row.id);if(current?.desired!==row.desired)return false;run("UPDATE federation_shares SET delivery='acknowledged',event_id=?,updated=? WHERE id=?",eventId,now(),row.id);return true;});}
+ function failBridge(row){return tx(()=>{const current=get('SELECT * FROM federation_shares WHERE id=?',row.id);if(current?.desired!==row.desired)return false;const t=now(),attempt=current.attempts+1;run('UPDATE federation_shares SET attempts=?,next_attempt=?,updated=? WHERE id=?',attempt,t+Math.min(3600000,5000*2**Math.min(attempt,10)),t,row.id);return true;});}
+ async function dispatchBridge(transport=federation.gateway(options.federation)){const worker=randomUUID();if(!acquireBridge(worker))return {status:'busy'};try{const row=pendingBridge();if(!row)return {status:'idle'};try{const event=await transport.send(federation.packet(row,row.desired));return {status:completeBridge(row,event)?'acknowledged':'superseded',id:row.id};}catch{failBridge(row);return {status:'retry-pending',id:row.id};}}finally{releaseBridge(worker);}}
+ return {register,login,identify,logout,command,snapshot,invitePreview,dispatchBridge,close:()=>db.close()};
 }
-function createApp({dbPath,origin,joinCode,secure=false}){
- const service=community(dbPath,{joinCode});const rates=new Map();
+function createApp({dbPath,origin,joinCode,secure=false,federationConfig=null}){
+ const service=community(dbPath,{joinCode,federation:federationConfig});const rates=new Map();
  const server=createServer(async(req,res)=>{
   const reply=(status,payload,headers={})=>{res.writeHead(status,{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff',...headers});res.end(JSON.stringify(payload));};
   const cookie=secret=>'koh_session='+secret+'; Path=/; HttpOnly; SameSite=Strict; '+(secure?'Secure; ':'')+'Max-Age='+(secret?604800:0);
@@ -199,5 +229,5 @@ module.exports={createApp,community};
 if(require.main===module){
  const port=Number(process.env.PORT||8787),host=process.env.HOST||'127.0.0.1',origin=process.env.KOH_ORIGIN||'http://127.0.0.1:'+port;
  const url=new URL(origin),secure=url.protocol==='https:';if(host!=='127.0.0.1'&&host!=='::1'&&(!secure||!process.env.KOH_JOIN_CODE||process.env.KOH_JOIN_CODE.length<24))throw Error('Non-loopback binding requires HTTPS origin and strong registration code');
- createApp({dbPath:process.env.KOH_DB||'kingdom-community.sqlite',origin,joinCode:process.env.KOH_JOIN_CODE,secure}).listen(port,host,()=>console.log('Community listening on '+host+':'+port));
+ createApp({dbPath:process.env.KOH_DB||'kingdom-community.sqlite',origin,joinCode:process.env.KOH_JOIN_CODE,secure,federationConfig:federation.config()}).listen(port,host,()=>console.log('Community listening on '+host+':'+port));
 }
