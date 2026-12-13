@@ -1,0 +1,23 @@
+name: Kingdom shared community verification
+on:
+  pull_request:
+    paths:
+      - 'pocket-scribe/m4/community-v1/shared/**'
+      - '.github/workflows/kingdom-shared-community.yml'
+  push:
+    branches: [kingdom/community-v1]
+    paths:
+      - 'pocket-scribe/m4/community-v1/shared/**'
+      - '.github/workflows/kingdom-shared-community.yml'
+  workflow_dispatch:
+jobs:
+  two-user-http:
+    runs-on: ubuntu-latest
+    permissions: {contents: read}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --check pocket-scribe/m4/community-v1/shared/app.js
+      - run: node --test pocket-scribe/m4/community-v1/shared/server.test.cjs
