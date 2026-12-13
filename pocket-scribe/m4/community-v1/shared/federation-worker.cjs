@@ -8,7 +8,7 @@ async function main(){
  const mode=process.argv[2]||'dispatch';
  if(mode==='dispatch'){
   const db=process.env.KOH_DB;if(!db)throw Error('Set KOH_DB explicitly to the existing community database');if(!fs.existsSync(db))throw Error('Community database not found');
-  const service=community(db,{federation:cfg});try{for(let i=0;i<100;i++){const r=await service.dispatchBridge();console.log(r.status,r.id||'');if(r.status==='idle'||r.status==='busy')break;}}finally{service.close();}
+  const service=community(db,{federation:cfg});try{if(cfg.localNode){const transport=gateway(cfg);if(!await transport.trusted())throw Error('Peer no longer trusted');const inbox=await transport.events();console.log('Ingested',service.ingestBridge(inbox.events||[]));}for(let i=0;i<100;i++){const r=await service.dispatchBridge();console.log(r.status,r.id||'');if(r.status==='idle'||r.status==='busy')break;}}finally{service.close();}
  }else if(mode==='project'){
   const dest=process.env.KOH_FED_RECEIVER_ID,store=process.env.KOH_FED_PROJECTION;
   if(!dest||!store)throw Error('Set receiving node ID and private projection path');const transport=gateway(cfg);if(!await transport.trusted())throw Error('Sender not trusted with configured pinned key');

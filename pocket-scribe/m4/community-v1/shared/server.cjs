@@ -5,6 +5,7 @@ const {createServer}=require('node:http');
 const {readFileSync}=require('node:fs');
 const path=require('node:path');
 const federation=require('./federation.cjs');
+const crossAgreement=require('./cross-agreement.cjs');
 const hash=v=>createHash('sha256').update(v).digest('hex');
 const token=()=>randomBytes(32).toString('base64url');
 const now=()=>Date.now();
@@ -42,6 +43,7 @@ function community(dbPath, options={}){
  CREATE TABLE IF NOT EXISTS federation_leases(name TEXT PRIMARY KEY,owner TEXT NOT NULL,expires INTEGER NOT NULL);
  CREATE TABLE IF NOT EXISTS requests(actor TEXT NOT NULL REFERENCES users(id),request_id TEXT NOT NULL,digest TEXT NOT NULL,result TEXT NOT NULL,PRIMARY KEY(actor,request_id));
  `);
+ db.exec(crossAgreement.schema);
  const get=(q,...args)=>db.prepare(q).get(...args),all=(q,...args)=>db.prepare(q).all(...args),run=(q,...args)=>db.prepare(q).run(...args);
  function tx(fn){db.exec('BEGIN IMMEDIATE');try{const v=fn();db.exec('COMMIT');return v;}catch(e){db.exec('ROLLBACK');throw e;}}
  function session(userId){const secret=token();run('DELETE FROM sessions WHERE expires<=?',now());run('INSERT INTO sessions VALUES(?,?,?)',hash(secret),userId,now()+7*86400000);return secret;}
@@ -68,6 +70,7 @@ function community(dbPath, options={}){
   }
  }
  function withdrawRecord(nid,t){run("UPDATE federation_shares SET desired='withdraw',delivery='pending',attempts=0,next_attempt=0,updated=? WHERE need_id=? AND desired='publish'",t,nid);}
+ const cross=crossAgreement.create({get,all,run,tx,requireThat,str,now,cfg:options.federation,membership,withdrawRecord,audit,neutralValidate:federation.validate});
  function command(actor,input){const action=str(input.action,40),requestId=str(input.requestId,100);requireThat(input.expectedActor===undefined||input.expectedActor===actor,403,'Queued command belongs to a different account');requireThat(/^[a-zA-Z0-9-]{16,100}$/.test(requestId),400,'Invalid request ID');const p=input.payload||{};requireThat(p&&typeof p==='object'&&!Array.isArray(p),400,'Invalid payload');
   const signature=hash(JSON.stringify([action,p]));
   return tx(()=>{const prior=get('SELECT * FROM requests WHERE actor=? AND request_id=?',actor,requestId);if(prior){requireThat(prior.digest===signature,409,'Request ID already used for different content');return JSON.parse(prior.result);}
@@ -85,7 +88,7 @@ function community(dbPath, options={}){
      const i=get('SELECT * FROM invites WHERE digest=?',hash(str(p.code,100)));requireThat(i&&i.target===actor&&!i.used&&i.expires>t,404,'Invitation invalid or expired');requireThat(p.accept===true,400,'Explicit covenant acceptance required');requireThat(p.covenant===currentCovenant(i.fellowship),409,'Read and accept the current covenant');
      run('INSERT INTO members VALUES(?,?,?,?,1) ON CONFLICT(fellowship,user_id) DO UPDATE SET active=1,accepted=excluded.accepted',i.fellowship,actor,'member',t);run('UPDATE invites SET used=1 WHERE digest=?',i.digest);run("UPDATE covenant_proposals SET status='withdrawn' WHERE fellowship=? AND status='pending'",i.fellowship);audit(i.fellowship,actor,action,actor);result={id:i.fellowship};break;}
     case 'revokeMember':{
-     requireThat(p.confirm===true,400,'Explicit revocation confirmation required');const fid=str(p.fellowship,100),target=str(p.userId,100);owner(fid,actor);requireThat(target!==actor,400,'Owner cannot revoke themselves');membership(fid,target);
+     requireThat(p.confirm===true,400,'Explicit revocation confirmation required');const fid=str(p.fellowship,100),target=str(p.userId,100);owner(fid,actor);requireThat(target!==actor,400,'Owner cannot revoke themselves');membership(fid,target);cross.blockRevocation(fid,target);
      requireThat(!get("SELECT 1 FROM commitments c JOIN needs n ON n.id=c.need_id WHERE n.fellowship=? AND (c.helper=? OR n.owner=?) AND c.status IN ('active','reported','disputed')",fid,target,target),409,'Resolve active commitments before revocation');
      run("UPDATE commitments SET status='declined',updated=? WHERE status='proposed' AND need_id IN (SELECT id FROM needs WHERE fellowship=?) AND (helper=? OR need_id IN (SELECT id FROM needs WHERE fellowship=? AND owner=?))",t,fid,target,fid,target);
      for(const row of all("SELECT id FROM needs WHERE fellowship=? AND owner=? AND status='open'",fid,target))withdrawRecord(row.id,t);run("UPDATE needs SET status='closed' WHERE fellowship=? AND owner=? AND status='open'",fid,target);
@@ -162,6 +165,7 @@ function community(dbPath, options={}){
      requireThat(s.actor===actor&&s.desired==='publish'&&p.confirm===true,403,'Only the publisher may withdraw with consent');
      run("UPDATE federation_shares SET desired='withdraw',delivery='pending',attempts=0,next_attempt=0,updated=? WHERE id=?",t,s.id);
      audit(n.fellowship,actor,action,s.id);result={id:s.id,status:'pending'};break;}
+    case 'crossPropose':case 'crossAccept':case 'crossDecline':case 'crossReport':case 'crossConfirm':case 'crossDispute':result=cross.local(actor,action,p);break;
     default:throw new Fault(400,'Unknown command');
    }
    const saved=action==='invite'?{issued:true,expires:result.expires}:result;run('INSERT INTO requests VALUES(?,?,?,?)',actor,requestId,signature,JSON.stringify(saved));return result;
@@ -189,8 +193,8 @@ function community(dbPath, options={}){
  function pendingBridge(){const cfg=options.federation;if(!cfg)return null;return get("SELECT * FROM federation_shares WHERE peer=? AND fingerprint=? AND delivery='pending' AND next_attempt<=? ORDER BY CASE desired WHEN 'withdraw' THEN 0 ELSE 1 END,created LIMIT 1",cfg.peer,cfg.fingerprint,now());}
  function completeBridge(row,eventId){return tx(()=>{const current=get('SELECT * FROM federation_shares WHERE id=?',row.id);if(current?.desired!==row.desired)return false;run("UPDATE federation_shares SET delivery='acknowledged',event_id=?,updated=? WHERE id=?",eventId,now(),row.id);return true;});}
  function failBridge(row){return tx(()=>{const current=get('SELECT * FROM federation_shares WHERE id=?',row.id);if(current?.desired!==row.desired)return false;const t=now(),attempt=current.attempts+1;run('UPDATE federation_shares SET attempts=?,next_attempt=?,updated=? WHERE id=?',attempt,t+Math.min(3600000,5000*2**Math.min(attempt,10)),t,row.id);return true;});}
- async function dispatchBridge(transport=federation.gateway(options.federation)){const worker=randomUUID();if(!acquireBridge(worker))return {status:'busy'};try{const row=pendingBridge();if(!row)return {status:'idle'};try{const event=await transport.send(federation.packet(row,row.desired));return {status:completeBridge(row,event)?'acknowledged':'superseded',id:row.id};}catch{failBridge(row);return {status:'retry-pending',id:row.id};}}finally{releaseBridge(worker);}}
- return {register,login,identify,logout,command,snapshot,invitePreview,dispatchBridge,close:()=>db.close()};
+ async function dispatchBridge(transport=federation.gateway(options.federation)){const worker=randomUUID();if(!acquireBridge(worker))return {status:'busy'};try{const q=cross.pending();if(q){try{const event=await transport.send(JSON.parse(q.packet));cross.sent(q,event);return {status:'acknowledged',id:q.id};}catch{cross.failed(q);return {status:'retry-pending',id:q.id};}}const row=pendingBridge();if(!row)return {status:'idle'};try{const event=await transport.send(federation.packet(row,row.desired));return {status:completeBridge(row,event)?'acknowledged':'superseded',id:row.id};}catch{failBridge(row);return {status:'retry-pending',id:row.id};}}finally{releaseBridge(worker);}}
+ return {register,login,identify,logout,command,snapshot,invitePreview,dispatchBridge,crossSnapshot:cross.snapshot,ingestBridge:cross.ingest,close:()=>db.close()};
 }
 function createApp({dbPath,origin,joinCode,secure=false,federationConfig=null}){
  const service=community(dbPath,{joinCode,federation:federationConfig});const rates=new Map();
@@ -204,7 +208,7 @@ function createApp({dbPath,origin,joinCode,secure=false,federationConfig=null}){
    }
    requireThat(route.startsWith('/api/'),404,'Not found');
    const secret=(req.headers.cookie||'').split(';').map(x=>x.trim()).find(x=>x.startsWith('koh_session='))?.slice('koh_session='.length);
-   if(req.method==='GET'&&route==='/api/snapshot'){const u=service.identify(secret);return reply(200,{user:u,fellowships:service.snapshot(u.id)});}
+   if(req.method==='GET'&&route==='/api/snapshot'){const u=service.identify(secret);return reply(200,{user:u,fellowships:service.snapshot(u.id),cross:service.crossSnapshot(u.id)});}
    requireThat(req.method==='POST',405,'Method not allowed');
    requireThat(req.headers.origin===origin,403,'Origin not allowed');
    requireThat((req.headers['content-type']||'').split(';')[0]==='application/json',415,'JSON required');

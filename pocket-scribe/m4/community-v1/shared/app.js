@@ -60,10 +60,26 @@ function federationPanel(p,f,n){
  }else if(!cfg)e('p','No receiving peer configured. Nothing can be transmitted.',x);
  for(const s of shares){const v=card(x,s.title,s.summary);e('p',s.label+' · '+(s.desired==='publish'?'Publication':'Withdrawal')+' · '+(s.delivery==='acknowledged'?'Remote node acknowledged receipt':'Awaiting remote acknowledgement'),v);if(s.attempts)e('p','Retry attempts: '+s.attempts,v);if(s.desired==='publish')commandForm(v,[check('confirm','Withdraw consent; remote copies may still exist')],'Queue withdrawal','withdrawFederation',{shareId:s.id});}
 }
+function crossPanel(p){
+ const c=state.cross;if(!c?.enabled)return;
+ const x=card(p,'Cross-community exchange','These neutral listings come from the configured trusted node. Agreements require separate authenticated participants; no Guild role, payment, or faith profile crosses. Delivery acknowledgment is not consent.');
+ e('p','Connected peer: '+c.label,x);
+ for(const n of c.inbox){const v=card(x,n.title,n.summary);e('p',n.kind+' · '+n.mode,v);if(n.terms)e('p','Exact paid terms: '+n.terms,v);
+ if(!c.agreements.some(a=>a.share===n.objectId&&a.side==='helper'&&a.status!=='declined'))commandForm(v,[field('statement','Neutral proposal visible to the other participant',1000,{multi:true}),check('confirm','I reviewed this exact scope and compensation and consent to sharing my proposal')],'Propose agreement','crossPropose',{shareId:n.objectId,title:n.title,summary:n.summary,terms:n.terms});}
+ for(const a of c.agreements){const v=card(x,a.title,a.summary);e('p',(a.side==='origin'?'Origin owner':'Responding participant')+' · '+a.status+(a.pending?' · awaiting remote delivery':''),v);if(a.terms)e('p','Original paid terms: '+a.terms,v);
+ for(const h of a.history)e('p',h.operation+' · '+(h.direction==='inbound'?'Received from trusted node':'Submitted locally')+': '+h.statement,v);
+ const defs=[field('statement','Neutral statement to share',1000,{multi:true}),check('confirm','I consent to this exact statement and the original terms')],extra={agreementId:a.id,terms:a.terms};
+ if(a.side==='origin'&&a.status==='proposed'){commandForm(v,defs,'Accept proposal','crossAccept',extra);commandForm(v,defs,'Decline proposal','crossDecline',extra);}
+ if(a.side==='helper'&&a.status==='accepted')commandForm(v,defs,'Report completion','crossReport',extra);
+ if(a.side==='origin'&&a.status==='reported'){commandForm(v,defs,'Confirm outcome','crossConfirm',extra);commandForm(v,defs,'Dispute outcome','crossDispute',extra);}
+ if(a.status==='confirmed')e('p','Counterparty confirmation recorded. Not a third-party witness or payment receipt.',v);
+ if(a.status==='disputed')e('p','Dispute remains open; operator-assisted resolution required.',v);}
+}
 function render(){root.replaceChildren();if(!state){const a=card(root,'Sign in','This shared community account is separate from your private Research Companion and local Passport.');form(a,[field('username','Username',40),field('password','Password',256,{type:'password'})],'Sign in',async d=>{await api('login',d);await refresh();});
  const b=card(root,'Create account','Use a unique password of at least 12 characters.');form(b,[field('username','Username',40),field('name','Display name',80),field('password','Password',256,{type:'password'}),field('joinCode','Server registration code (if required)',256,{required:false,type:'password'})],'Create account',async d=>{await api('register',d);await refresh();});return;}
  e('p','Signed in as '+state.user.name,root);button(root,'Refresh',refresh);button(root,'Sign out',async()=>{await api('logout',{});state=null;queuePass=null;queueActor=null;render();});
  outboxPanel(root);
+ crossPanel(root);
  const create=card(root,'Start a Fellowship');commandForm(create,[field('name','Fellowship name',120),field('covenant','Covenant',2000,{multi:true}),check('accept','I accept this covenant')],'Create Fellowship','createFellowship',{});
  const join=card(root,'Join by invitation','An invitation is issued to a specific account.');form(join,[field('code','Invitation code',100)],'Read covenant',async d=>{const preview=await api('invite-preview',d);const review=card(join,preview.name,preview.covenant);commandForm(review,[check('accept','I accept this covenant')],'Join Fellowship','acceptInvite',{code:d.code,covenant:preview.covenant});});
  for(const f of state.fellowships){const p=card(root,f.name,f.covenant);e('p','Role: '+f.role,p);const members=e('ul',undefined,p);for(const m of f.members){const li=e('li',m.name+' (@'+m.username+') · '+m.role,members);if(f.role==='owner'&&m.id!==state.user.id)commandForm(li,[check('confirm','Confirm revocation')],'Revoke membership','revokeMember',{fellowship:f.id,userId:m.id});}
