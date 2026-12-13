@@ -37,7 +37,7 @@ export function createStoryPath({id,clock,saved,save}){
    return {title,slug,synopsis:action,sourceIds:[sourceId],dialogue,set:{location:setting,mood:'Author rehearsal',color:'#755687',props:[{id:'lantern',name:'Stage marker',shape:'cylinder',x:1,y:1,height:1,width:.7,depth:.7,color:'#ffcc79'}]},moments:[]};
  }
  function startScreenplay({title,rights,sessionId,revision,batchIndex,scenes:inputs}){
-  if(!/^[a-zA-Z0-9_-]{1,180}$/.test(sessionId)||!Number.isSafeInteger(revision)||!Number.isSafeInteger(batchIndex)||!Array.isArray(inputs)||!inputs.length||inputs.length>20)throw Error('Invalid screenplay batch.');
+  if(!/^[a-zA-Z0-9_:-]{1,180}$/.test(sessionId)||!Number.isSafeInteger(revision)||!Number.isSafeInteger(batchIndex)||!Array.isArray(inputs)||!inputs.length||inputs.length>20)throw Error('Invalid screenplay batch.');
   return commit(s=>{
    s.dispatch({type:'create-project',title,sourceTitle:title,rights,visualBrief:'Imported from a saved Creator Suite screenplay. Human approval is required for every scene.'},actor);
    s.dispatch({type:'add-source',chapter:'Saved screenplay reference',text:'Creator Suite screenplay '+sessionId+' · revision '+revision+' · scene batch '+(batchIndex+1)+'. The full screenplay and original manuscript remain in the Creator project.',sourceRef:'creator:'+sessionId},actor);
