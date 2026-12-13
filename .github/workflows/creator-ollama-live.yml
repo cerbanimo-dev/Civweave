@@ -1,0 +1,26 @@
+name: Creator Ollama live response
+on:
+  pull_request:
+    paths:
+      - 'public/creator-suite/**'
+      - 'public/app/shared/civweave-model-runtime.js'
+      - 'scripts/verify-creator-agentic-inference-config-v1.mjs'
+      - '.github/workflows/creator-ollama-live.yml'
+  push:
+    branches: [staging, main, fix/creator-ollama-streaming-deadline]
+permissions:
+  contents: read
+jobs:
+  live:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.x'
+      - run: node scripts/verify-creator-agentic-inference-config-v1.mjs
+      - run: node scripts/test-creator-simple-workspace-v1.mjs
+      - run: node --check public/creator-suite/document-agent-v1.js
+      - run: node --check public/creator-suite/simple-workspace-v1.js
+      - run: node --check public/creator-suite/shared/code-inference-route-v1.mjs
