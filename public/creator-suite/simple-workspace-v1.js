@@ -80,8 +80,8 @@ function setPhase(next,message){phase=next;status(message);sync();}
 function download(blob,name){const a=document.createElement('a'),url=URL.createObjectURL(blob);a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000)}
 async function readText(file){const reader=globalThis.CivweaveSourceFileReaderV1;if(!reader)throw Error('Source reader unavailable. Reload Creator Suite.');return reader.read(file,file.name)}
 let streamChars=0,streamBuffer='',streamFrame=0;
-function resetStream(){streamChars=0;streamBuffer='';$('cs-simple-stream').textContent='';$('cs-simple-stream-count').textContent='Waiting for first output…';$('cs-simple-live').hidden=false;}
-function paintStream(){streamFrame=0;const out=$('cs-simple-stream');out.textContent=streamBuffer;out.scrollTop=out.scrollHeight;$('cs-simple-stream-count').textContent=streamChars.toLocaleString()+' characters received · validating before saving';}
+function resetStream(){if(streamFrame){cancelAnimationFrame(streamFrame);streamFrame=0;}streamChars=0;streamBuffer='';$('cs-simple-stream').textContent='';$('cs-simple-stream-count').textContent='Waiting for first output…';$('cs-simple-live').hidden=false;}
+function paintStream(){streamFrame=0;const out=$('cs-simple-stream');out.textContent=streamBuffer;out.scrollTop=out.scrollHeight;$('cs-simple-stream-count').textContent=streamChars.toLocaleString()+' characters received · receiving model output';}
 addEventListener('creator-suite:document-stream',event=>{
  const d=event.detail;if(!busy||phase!=='ai'||d?.sessionId!==saved?.id)return;
  if(d.phase==='start'){resetStream();return;}
@@ -95,7 +95,7 @@ async function runAI(objective){
  try{runController=new AbortController();if(stopping)runController.abort();const projectPermission={sessionId:saved.id,localOnly:$('cs-simple-ai-location').value==='local',authorizeExternal:({provider,model,serverAuto})=>window.confirm('Allow external AI for this writing run?\n\n'+(serverAuto?'Your configured Guild / Cloudflare AI routing may use a remote provider.':('Selected provider: '+provider+(model?' · '+model:'')))+'\n\nProject text and notes may be sent outside this device, and your AI budget may be used. This permission applies only to this run. Choose Cancel to keep your work local.')};const result=await agent().run({objective,tier:'auto',signal:runController.signal,projectPermission,longform:true});refreshPreview();if(result?.completed&&!result?.stopped){lastAI=null;status('All source sections processed. Review your saved output.',{done:true})}else{lastAI=objective;status(result?.stopped?'Stopped. Saved edits are kept.':'Paused at a saved section. Continue to resume.')}}finally{runController=null;observer.disconnect();if(streamFrame){cancelAnimationFrame(streamFrame);paintStream()}$('cs-simple-stream-count').textContent=streamChars.toLocaleString()+' characters received · saved edits shown separately below';}
 }
 async function start(){
- if(busy)return;busy=true;stopping=false;phase='prepare';$('cs-simple-progress').removeAttribute('value');$('cs-simple-progress').removeAttribute('max');saved=null;lastAI=null;activeSessionId='';previewKind='';$('cs-simple-source-list').hidden=true;$('cs-simple-preview').hidden=true;$('cs-simple-count').textContent='';status('Checking your files…');sync();
+ if(busy)return;busy=true;stopping=false;phase='prepare';$('cs-simple-live').hidden=true;$('cs-simple-progress').removeAttribute('value');$('cs-simple-progress').removeAttribute('max');saved=null;lastAI=null;activeSessionId='';previewKind='';$('cs-simple-source-list').hidden=true;$('cs-simple-preview').hidden=true;$('cs-simple-count').textContent='';status('Checking your files…');sync();
  try{
   const files=[...$('cs-simple-files').files],notes=[...$('cs-simple-notes').files],prompt=$('cs-simple-prompt').value.trim(),p=validate(picker.value,files,notes,prompt);
   const objective=p.action==='ai'?makeObjective(p):'';
