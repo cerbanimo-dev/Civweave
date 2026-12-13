@@ -62,7 +62,7 @@ test('plain-text import preserves author text and rejects binary, wrong extensio
  await assert.rejects(readStorySourceFile(fake('empty.txt','   ')),/readable/);
  await assert.rejects(readStorySourceFile(fake('big.md','a'.repeat(12001))),/12,000/);
 });
-import {parseScreenplay,loadScreenplay,screenplayBatch} from '../public/creator-suite/story-screenplay-bridge-v1.mjs';
+import {parseScreenplay,loadScreenplay,screenplayBatch,combineStoryFilmPlans} from '../public/creator-suite/story-screenplay-bridge-v1.mjs';
 const sceneText=i=>`SCENE: Scene ${i}\nSETTING: Pier ${i}\nACTION: A lantern glows.\nIONA: Cue ${i}.`;
 const scriptDoc=n=>({sessionId:'story-source-1',revision:3,title:'Lantern relay',blocks:Array.from({length:n},(_,i)=>({type:'paragraph',text:sceneText(i+1)}))});
 test('whole screenplay bridge reads every scene and exposes ordered review batches',async()=>{
@@ -103,4 +103,19 @@ test('asynchronous persistence completes before a scene is credited, and failed 
  fail=true;await assert.rejects(path.approve(),/storage failed/);
  assert.equal(path.selected().status,'review-required');
  fail=false;await path.approve();assert.equal(path.selected().status,'approved');
+});
+
+test('full film timeline combines all approved batches with continuous offsets and rejects partial batches',()=>{
+ const project={...scriptDoc(21),id:'session:story',scenes:parseScreenplay(scriptDoc(21))};
+ const plans=[0,1].map(i=>{
+  const path=make(()=>{});
+  path.startScreenplay({title:project.title,rights:'owned',sessionId:project.id,revision:project.revision,batchIndex:i,scenes:screenplayBatch(project,i)});
+  for(const scene of path.scenes()){path.selectScene(scene.id);path.approve();}
+  return JSON.parse(path.output('film').body);
+ });
+ const merged=combineStoryFilmPlans(project,plans);
+ assert.equal(merged.sceneCount,21);assert.equal(merged.seconds,plans[0].seconds+plans[1].seconds);
+ assert.equal(merged.edit.find(e=>e.title==='Scene 21').start,plans[0].seconds);
+ assert.throws(()=>combineStoryFilmPlans(project,[plans[0]]),/every screenplay batch/);
+ assert.throws(()=>combineStoryFilmPlans(project,[plans[0],{...plans[1],rights:'licensed'}]),/rights/);
 });
