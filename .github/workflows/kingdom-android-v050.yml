@@ -1,4 +1,4 @@
-name: Kingdom Research 0.7.2 — Gospel parallels and Greek vocabulary APK
+name: Kingdom Research 0.7.3 — SBLGNT inline USFM import fix APK
 on:
   workflow_dispatch:
   pull_request:
@@ -11,12 +11,14 @@ on:
       - 'pocket-scribe/m4/kingdom-v070-integrity-overlay.tar.gz.b64'
       - 'pocket-scribe/m4/kingdom-v071-speech-concordance.patch.xz.b64'
       - 'pocket-scribe/m4/kingdom-v072-gospel-parallels.patch.xz.b64'
+      - 'pocket-scribe/m4/kingdom-v073-sblgnt-inline.py'
       - '.github/workflows/kingdom-android-v050.yml'
   push:
-    branches: [kingdom/research-v072-gospel-greek]
+    branches: [kingdom/research-v073-sblgnt-inline-verses]
     paths:
       - 'pocket-scribe/m4/kingdom-v052-optimized-cpu.py'
       - 'pocket-scribe/m4/kingdom-v070-integrity-overlay.tar.gz.b64'
+      - 'pocket-scribe/m4/kingdom-v073-sblgnt-inline.py'
       - '.github/workflows/kingdom-android-v050.yml'
 jobs:
   android:
@@ -56,6 +58,7 @@ jobs:
           (cd pocket-scribe/m4/workspace && patch -p1 --fuzz=0 < kingdom-v070-integrity.patch)
           (cd pocket-scribe/m4/workspace && base64 -d ../kingdom-v071-speech-concordance.patch.xz.b64 | xz -dc | patch -p1 --fuzz=0)
           (cd pocket-scribe/m4/workspace && base64 -d ../kingdom-v072-gospel-parallels.patch.xz.b64 | xz -dc | patch -p1 --fuzz=0)
+          python pocket-scribe/m4/kingdom-v073-sblgnt-inline.py
           node --check pocket-scribe/m4/workspace/android/app/src/main/assets/app.js
       - uses: actions/setup-java@v4
         with: {distribution: temurin, java-version: '17'}
@@ -80,19 +83,19 @@ jobs:
         working-directory: pocket-scribe/m4/workspace/android
         shell: bash
         run: |
-          sed -i "s/applicationId 'org.kingdom.ofheaven'/applicationId 'org.kingdom.ofheaven.greek072'/" app/build.gradle
-          sed -i "s/versionName '0.5.0-Kingdom-Integrated'/versionName '0.7.2-Gospel-Greek'/" app/build.gradle
+          sed -i "s/applicationId 'org.kingdom.ofheaven'/applicationId 'org.kingdom.ofheaven.greek073'/" app/build.gradle
+          sed -i "s/versionName '0.5.0-Kingdom-Integrated'/versionName '0.7.3-SBLGNT-Verses'/" app/build.gradle
           gradle :app:assembleDebug --no-daemon --stacktrace --max-workers=2
           APK=app/build/outputs/apk/debug/app-debug.apk
           test -s "$APK"
           "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$APK" | tee kingdom-package-info.txt
-          grep "package: name='org.kingdom.ofheaven.greek072'" kingdom-package-info.txt
+          grep "package: name='org.kingdom.ofheaven.greek073'" kingdom-package-info.txt
           grep -R -l -m1 -- '-O3' app/.cxx/Debug >/dev/null
           grep -R -l -m1 -- 'GGML_CPU_KLEIDIAI' app/.cxx/Debug >/dev/null
           grep -R -l -m1 -- 'armv8.6-a+dotprod+i8mm+fp16' app/.cxx/Debug >/dev/null
       - uses: actions/upload-artifact@v4
         with:
-          name: kingdom-research-v072-gospel-greek-debug-apk
+          name: kingdom-research-v073-sblgnt-inline-verse-debug-apk
           path: pocket-scribe/m4/workspace/android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 21
