@@ -72,18 +72,25 @@ export async function runCodeInference(config,messages,{selection=null,loadLocal
     const slots=await checkNativeSlots({signal});
     onProgress?.({phase:slots?.state==='idle'?'server-idle':'slot-status-unavailable',detail:slots?.detail||''});
   }
+  // Ollama cold start and a single tool response can exceed the chat
+  // deadline. Keep the selected model, endpoint and consent unchanged.
+  const ollama=route.provider==='ollama';
+  const ollamaBudget=Math.min(mediaType==='text'?3072:4096,Math.max(512,Number(maxTokens)||2048));
   const requestConfig=nativeTermux
     ?{...config,stream:true,maxTokens:Math.min(512,Math.max(128,Number(maxTokens)||512)),timeoutMs:Math.max(480000,Number(config.timeoutMs)||0),temperature:0.2}
-    :{...config,stream:false,maxTokens:Math.max(1024,Math.min(8192,Number(maxTokens)||2048))};
+    :ollama
+      ?{...config,stream:true,maxTokens:ollamaBudget,timeoutMs:600000}
+      :{...config,stream:false,maxTokens:Math.max(1024,Math.min(8192,Number(maxTokens)||2048))};
   return sharedRuntime.generate({
     purpose,executionProfile:'agentic',taskTier,requiresTools,
-    responseFormat:nativeTermux?'text':'json',maxRepairAttempts:nativeTermux?0:1,signal,
+    responseFormat:nativeTermux?'text':'json',maxRepairAttempts:nativeTermux||ollama?0:1,signal,
+    ...(ollama&&/^qwen3(?:[.:-]|$)/i.test(route.model)?{think:false}:{}),
     messages,config:requestConfig,
     onEvent:event=>{
       if(event?.phase==='partial'){
         const fragment=clean(event.text||'',12000);
         if(fragment)onToken?.(fragment);
-      }else if(['connecting','generating','awaiting-first-token','repairing','failed'].includes(event?.phase)){
+      }else if(['connecting','generating','awaiting-first-token','reasoning-progress','repairing','failed'].includes(event?.phase)){
         onProgress?.({phase:event.phase,backend:event.backend||'',detail:clean(event.detail||'',160)});
       }
     },

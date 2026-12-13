@@ -93,11 +93,12 @@ test('native Termux code chunks use streaming text, 512 token ceiling and an ext
  );
  assert.equal(observed,1);assert.equal(response.status,'success');
 });
-test('normal Ollama/Gemini code requests still use schema-backed JSON and no forced native SSE',async()=>{
+test('Ollama streams schema-backed JSON; Gemini retains non-streamed JSON',async()=>{
  for(const config of [{provider:'ollama',model:'qwen3.5:4b'},{provider:'gemini',model:'gemini-3.1-flash-lite'}]){
   await runCodeInference(config,[{role:'user',content:'Write code'}],{sharedRuntime:{generate:async req=>{
-   assert.equal(req.responseFormat,'json');assert.equal(req.config.stream,false);
-   assert.equal(req.maxRepairAttempts,1);return{status:'success',outputJson:{type:'done'}};
+   assert.equal(req.responseFormat,'json');assert.equal(req.config.stream,config.provider==='ollama');
+   assert.equal(req.maxRepairAttempts,config.provider==='ollama'?0:1);
+   if(config.provider==='ollama'){assert.equal(req.config.timeoutMs,600000);assert.equal(req.think,false);}return{status:'success',outputJson:{type:'done'}};
   }}});
  }
 });
