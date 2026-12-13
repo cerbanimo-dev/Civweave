@@ -5,6 +5,7 @@ import {webcrypto} from 'node:crypto';
 import {deflateRawSync} from 'node:zlib';
 import {JSDOM} from 'jsdom';
 import {IDBFactory} from 'fake-indexeddb';
+import * as storyBridge from '../public/creator-suite/story-screenplay-bridge-v1.mjs';
 const dir='public/creator-suite/';
 const scripts=await Promise.all(['public/app/content-provenance-v1.js',dir+'shared/structured-document-v1.js',dir+'shared/session-store-v1.js',dir+'shared/crash-journal-v1.js',dir+'shared/ai-tools-v1.js',dir+'text-editor-v1.js',dir+'shared/source-file-reader-v1.js',dir+'shared/longform-source-tools-v1.js'].map(p=>readFile(p,'utf8')));
 const agentSource=await readFile(dir+'document-agent-v1.js','utf8');
@@ -22,7 +23,7 @@ function harness(){
  const events=[];w.addEventListener('creator-suite:document-stream',e=>events.push(e.detail));
  const run=w.eval('(()=>{let stopRequested=false;const status=()=>{},text=(v,n)=>String(v??"").slice(0,n),parse=r=>r.outputJson;'+agentSource.slice(streamStart,streamEnd)+agentSource.slice(begin,end)+';return runLongform;})()');
  const sessionId=editor.getSession().id;
- const runJob=(infer,controller=new AbortController())=>run({agent:editor,tools:w.CivweaveCreatorToolsV1,runtime:{},value:{provider:'local',model:'fixture'},route:{kind:'downloaded-local'},selectedModel:{},loaders:{},runCodeInference:infer,requestRuntime:{},projectPermission:{sessionId},sessionId,chosen:'Create a complete adaptation',profile:'large',limit:3,native:false,controller});
+ const runJob=(infer,controller=new AbortController())=>run({agent:editor,tools:w.CivweaveCreatorToolsV1,runtime:{},value:{provider:'local',model:'fixture'},route:{kind:'downloaded-local'},selectedModel:{},loaders:{},runCodeInference:infer,requestRuntime:{},projectPermission:{sessionId},sessionId,chosen:'Create a complete adaptation',profile:'large',limit:3,native:false,controller,loadStoryBridge:async()=>storyBridge});
  return{dom,w,editor,store,lib,reader,sessionId,runJob,events};
 }
 const file=(name,text,role='source')=>({name,role,blob:new Blob([text],{type:'text/plain'})});
@@ -97,5 +98,30 @@ test('actual longform loop reads and edits beyond 40 calls; persisted cursor res
   const doc=h.editor.getDocument();assert.equal(doc.blocks.length,23);assert.equal(completed.size,23);assert.match(doc.blocks.at(-1).text,/window 22$/);
   const saved=await h.store.getSession(h.sessionId);assert.equal((await h.w.CivweaveContentProvenanceV1.verifySession(saved)).valid,true);
   assert.equal((await h.lib.sourceRead(final,{sourceId:'source-0',index:0})).text,original.slice(0,1200));
+ }finally{h.dom.window.close()}
+});
+
+test('Story Path uses the same resumable source loop and stream events, rejects malformed scenes before saving, and exposes the saved screenplay',async()=>{
+ const h=harness();try{
+  await h.editor.renameDocument('Lantern relay');
+  await h.store.putArtifact({...entry(h.sessionId,[file('manuscript.txt','Iona checks the lantern.'),file('notes.txt','Keep Iona.','notes')]),pipeline:'story'});
+  let malformed=false,valid=false,done=false;
+  const infer=async(_config,messages,options)=>{
+   const current=JSON.parse(messages.at(-1).content.split('\nCurrent source: ')[1].split('\nRecent notes')[0]);
+   if(current.role==='notes')return reply({type:'section.done',summary:'Keep Iona.'});
+   if(!malformed){malformed=true;options.onToken('Invalid preview');return reply({type:'edit',edits:[{op:'append',block:{type:'paragraph',text:'Not a scene'}}]});}
+   if(!valid){valid=true;assert.equal(h.editor.getDocument().blocks.length,0);options.onToken('SCENE: Lantern relay');return reply({type:'edit',edits:[{op:'append',block:{type:'paragraph',text:'SCENE: Lantern relay\nSETTING: Pier\nACTION: Iona checks the lantern.\nIONA: The flame holds.'}}]});}
+   done=true;return reply({type:'section.done',note:'Adapted'}); 
+  };
+  const result=await h.runJob(infer);
+  assert.equal(result.completed,true);assert.ok(done);
+  const project=await storyBridge.loadScreenplay(h.store,h.sessionId);
+  assert.equal(project.scenes.length,1);assert.equal(project.scenes[0].setting,'Pier');
+  assert.equal(h.editor.getDocument().blocks.length,1);
+  assert.ok(h.events.some(e=>e.phase==='delta'&&e.fragment==='SCENE: Lantern relay'));
+  const record={id:'story-review:'+h.sessionId,sessionId:h.sessionId,version:1,state:{fixture:true}};
+  await h.store.saveStoryReview(record,0);
+  await assert.rejects(h.store.saveStoryReview({...record,state:{stale:true}},0),/Another editor/);
+  assert.deepEqual((await h.store.getArtifact(record.id)).state,{fixture:true});
  }finally{h.dom.window.close()}
 });
