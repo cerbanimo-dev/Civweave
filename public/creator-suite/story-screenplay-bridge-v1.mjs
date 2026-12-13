@@ -1,0 +1,38 @@
+// The screenplay is a saved Creator document, not a second AI engine.
+export const STORY_BATCH_SIZE=20;
+export const STORY_PIPELINE='story';
+const trim=value=>String(value??'').trim();
+export function parseScreenplay(document){
+ if(!Array.isArray(document?.blocks))throw Error('Saved screenplay is unavailable.');
+ const raw=document.blocks.filter(b=>b.type!=='divider').map(b=>String(b.text||'')).join('\n').replace(/\r\n?/g,'\n');
+ const rows=raw.split('\n').map(trim).filter(Boolean);
+ const scenes=[];let scene=null;
+ const finish=()=>{
+  if(!scene)return;
+  if(!scene.title||scene.title.length>140||!scene.setting||scene.setting.length>100||!scene.action||scene.action.length>1100||!scene.lines.length||scene.lines.length>60||scene.lines.join('\n').length>16000)throw Error('Scene '+(scenes.length+1)+' is missing a required field or exceeds the rehearsal field limits. Edit the saved screenplay, then reopen Story Path.');
+  scenes.push({...scene,lines:scene.lines.join('\n')});
+ };
+ for(const row of rows){
+  const marker=row.match(/^SCENE:\s*(.+)$/i);
+  if(marker){finish();scene={title:marker[1].trim(),setting:'',action:'',lines:[]};continue}
+  if(!scene)throw Error('Screenplay must begin with SCENE: title. Edit the saved document before opening rehearsal.');
+  const setting=row.match(/^SETTING:\s*(.+)$/i),action=row.match(/^ACTION:\s*(.+)$/i);
+  if(setting&&!scene.setting&&!scene.action&&!scene.lines.length){scene.setting=setting[1].trim();continue}
+  if(action&&scene.setting&&!scene.action&&!scene.lines.length){scene.action=action[1].trim();continue}
+  const dialogue=row.match(/^([^:]{1,40}):\s*(\S.*)$/);
+  if(!scene.setting||!scene.action||!dialogue||dialogue[2].length>1300||/^(scene|setting|action)$/i.test(dialogue[1].trim()))throw Error('Invalid screenplay line in scene '+(scenes.length+1)+'. Use SCENE, SETTING, ACTION, then SPEAKER: dialogue. No lines were silently dropped.');
+  scene.lines.push(row);
+ }
+ finish();if(!scenes.length)throw Error('No screenplay scenes found. Return to the saved screenplay and edit its format.');
+ return scenes;
+}
+export async function loadScreenplay(store,sessionId){
+ if(typeof sessionId!=='string'||!/^[a-zA-Z0-9_-]{1,180}$/.test(sessionId))throw Error('Invalid screenplay project reference.');
+ const [entry,job,doc,session]=await Promise.all([store.getArtifact('simple-input:'+sessionId),store.getArtifact('longform:'+sessionId),store.getArtifact('document:'+sessionId),store.getSession(sessionId)]);
+ if(entry?.sessionId!==sessionId||entry.pipeline!==STORY_PIPELINE||job?.sessionId!==sessionId||!job.finished||job.cursor!==job.plan?.length||doc?.sessionId!==sessionId||session?.id!==sessionId||session.mediaType!=='text')throw Error('Complete your saved Story Path screenplay in Creator Suite first.');
+ return {id:sessionId,title:trim(doc.title||session.title||'Story').slice(0,140),revision:doc.revision,scenes:parseScreenplay(doc)};
+}
+export function screenplayBatch(project,index){
+ if(!Number.isSafeInteger(index)||index<0||index>=Math.ceil(project.scenes.length/STORY_BATCH_SIZE))throw Error('Unknown scene batch.');
+ return project.scenes.slice(index*STORY_BATCH_SIZE,(index+1)*STORY_BATCH_SIZE);
+}
