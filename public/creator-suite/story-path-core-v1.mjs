@@ -17,7 +17,7 @@ export function createStoryPath({id,clock,saved,save}){
  const snapshot=()=>studio().snapshot();
  const slotOf=scene=>scene?.slug?.replace(/-r\d+$/,'')||'';
  let selectedSlot='';
- const scenes=()=>{const latest=new Map();for(const scene of snapshot().proposals)latest.set(slotOf(scene),scene);return [...latest.values()];};
+ const scenes=()=>{const latest=new Map();for(const scene of snapshot().proposals)latest.set(slotOf(scene),scene);return [...latest.values()].filter(x=>x.status!=='rejected');};
  const selected=()=>{const all=scenes();return all.find(x=>slotOf(x)===selectedSlot)||all[0]||null;};
  function selectScene(sceneId){const scene=scenes().find(x=>x.id===sceneId);if(!scene)throw Error('Unknown scene.');selectedSlot=slotOf(scene);return scene;}
  function proposal(input,slug,sourceId){
