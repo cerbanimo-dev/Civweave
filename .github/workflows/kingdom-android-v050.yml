@@ -1,4 +1,4 @@
-name: Kingdom Research 0.7.4 — tappable Strong's lexicon word study APK
+name: Kingdom Research 0.7.5 — dictionary and voice recovery APK
 on:
   workflow_dispatch:
   pull_request:
@@ -13,13 +13,15 @@ on:
       - 'pocket-scribe/m4/kingdom-v072-gospel-parallels.patch.xz.b64'
       - 'pocket-scribe/m4/kingdom-v073-sblgnt-inline.py'
       - 'pocket-scribe/m4/kingdom-v074-strong-patch.part*'
+      - 'pocket-scribe/m4/kingdom-v075-apply.py'
       - '.github/workflows/kingdom-android-v050.yml'
   push:
-    branches: [kingdom/research-v074-strongs-word-study]
+    branches: [kingdom/research-v075-dictionary-voice-phone-only]
     paths:
       - 'pocket-scribe/m4/kingdom-v052-optimized-cpu.py'
       - 'pocket-scribe/m4/kingdom-v070-integrity-overlay.tar.gz.b64'
       - 'pocket-scribe/m4/kingdom-v073-sblgnt-inline.py'
+      - 'pocket-scribe/m4/kingdom-v075-apply.py'
       - '.github/workflows/kingdom-android-v050.yml'
 jobs:
   android:
@@ -63,6 +65,7 @@ jobs:
           echo 'Scripture importer source around verse normalization'; nl -ba pocket-scribe/m4/workspace/android/app/src/main/java/org/kingdom/pocketscribe/StudyLibrary.java | sed -n '88,175p'
           echo 'Study CSS source tail'; tail -n 22 pocket-scribe/m4/workspace/android/app/src/main/assets/styles.css
           (cd pocket-scribe/m4/workspace && cat ../kingdom-v074-strong-patch.part{1,2,3,4} | base64 -d | xz -dc | patch -p1 --fuzz=3)
+          python pocket-scribe/m4/kingdom-v075-apply.py
           node --check pocket-scribe/m4/workspace/android/app/src/main/assets/app.js
       - uses: actions/setup-java@v4
         with: {distribution: temurin, java-version: '17'}
@@ -84,23 +87,24 @@ jobs:
           python -m unittest discover -s tests -p 'test_*.py' -q
           node tests/js/test_envelope.cjs
           node tests/js/test_verse_word_renderer.cjs
+          node tests/js/test_dictionary_install_status.cjs
       - name: Compile CPU-optimized diagnostic APK
         working-directory: pocket-scribe/m4/workspace/android
         shell: bash
         run: |
-          sed -i "s/applicationId 'org.kingdom.ofheaven'/applicationId 'org.kingdom.ofheaven.strong074'/" app/build.gradle
-          sed -i "s/versionName '0.5.0-Kingdom-Integrated'/versionName '0.7.4-Strongs-Word-Study'/" app/build.gradle
+          sed -i "s/applicationId 'org.kingdom.ofheaven'/applicationId 'org.kingdom.ofheaven.voice075'/" app/build.gradle
+          sed -i "s/versionName '0.5.0-Kingdom-Integrated'/versionName '0.7.5-Dictionary-Voice-Fixes'/" app/build.gradle
           gradle :app:assembleDebug --no-daemon --stacktrace --max-workers=2
           APK=app/build/outputs/apk/debug/app-debug.apk
           test -s "$APK"
           "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$APK" | tee kingdom-package-info.txt
-          grep "package: name='org.kingdom.ofheaven.strong074'" kingdom-package-info.txt
+          grep "package: name='org.kingdom.ofheaven.voice075'" kingdom-package-info.txt
           grep -R -l -m1 -- '-O3' app/.cxx/Debug >/dev/null
           grep -R -l -m1 -- 'GGML_CPU_KLEIDIAI' app/.cxx/Debug >/dev/null
           grep -R -l -m1 -- 'armv8.6-a+dotprod+i8mm+fp16' app/.cxx/Debug >/dev/null
       - uses: actions/upload-artifact@v4
         with:
-          name: kingdom-research-v074-strong-word-study-apk
+          name: kingdom-research-v075-dictionary-voice-fixes-debug-apk
           path: pocket-scribe/m4/workspace/android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 21
