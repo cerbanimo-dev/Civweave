@@ -82,12 +82,12 @@ function projectRemoteRoute(value,runtime,route){
   return true;
 }
 // Source jobs use durable, ordered coverage instead of a fixed number of calls.
-async function runLongform({agent,tools,runtime,value,route,selectedModel,loaders,runCodeInference,requestRuntime,projectPermission,sessionId,chosen,profile,limit,native,controller}){
+async function runLongform({agent,tools,runtime,value,route,selectedModel,loaders,runCodeInference,requestRuntime,projectPermission,sessionId,chosen,profile,limit,native,controller,loadStoryBridge=()=>import('/creator-suite/story-screenplay-bridge-v1.mjs')}){
  const lib=globalThis.CivweaveLongformSourceToolsV1,store=globalThis.CivweaveCreatorStoreV1;
  if(!lib||!store)throw Error('Source tools are unavailable. Reload the Creator Suite.');
  const entry=await store.getArtifact('simple-input:'+sessionId);
  if(entry?.sessionId!==sessionId)throw Error('Saved source project is unavailable.');
- const storyBridge=entry.pipeline==='story'?await import('/creator-suite/story-screenplay-bridge-v1.mjs'):null;
+ const storyBridge=entry.pipeline==='story'?await loadStoryBridge():null;
  const alive=()=>{if(controller.signal.aborted||stopRequested)return false;
    if(agent.getSession()?.id!==sessionId||agent.getSession()?.finalizedAt)throw Error('Output document changed. Reopen your project.');
    if(projectPermission&&route.kind!=='downloaded-local'&&consentRouteKey(runtime.readSharedConfig?.('agentic')||runtime.readSharedConfig?.('interactive'))!==consentRouteKey(value))throw Error('Your selected AI changed. Continue to authorize the new provider.');
