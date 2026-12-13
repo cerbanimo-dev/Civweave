@@ -1,5 +1,5 @@
 import {createStoryPath,STORY_STATE,readStorySourceFile} from './story-path-core-v1.mjs';
-import {loadScreenplay,screenplayBatch,STORY_BATCH_SIZE} from './story-screenplay-bridge-v1.mjs';
+import {loadScreenplay,screenplayBatch,STORY_BATCH_SIZE,combineStoryFilmPlans} from './story-screenplay-bridge-v1.mjs';
 import {createWorldweaver} from '../app/shared/worldweaver-core-v1.mjs';
 import {createOpenSim3DPreview} from '../app/shared/worldweaver-3d-preview-v1.mjs';
 import {projectWorld2D,renderWorldMap2D} from '../app/shared/worldweaver-map-2d-v1.mjs';
@@ -121,16 +121,39 @@ function showWorld(){
  try{viewer=createOpenSim3DPreview({canvas:$('stage-view'),getGeometry:()=>stage.geometry,onSelect:hit=>say('Selected '+hit.objectId)});viewer.update();}
  catch{$('stage-view').hidden=true;$('world-status').textContent='3D preview is unavailable here. Use the stage map below.';}
 }
+async function exportFullFilm(){
+ if(!screenplayProject)throw Error('Open a generated screenplay first.');
+ const latest=await loadScreenplay(reviewStore(),screenplayProject.id);
+ if(latest.revision!==screenplayProject.revision)throw Error('The screenplay has changed. Reopen Story Path for its latest revision.');
+ const plans=[];
+ for(let i=0;i<Math.ceil(screenplayProject.scenes.length/STORY_BATCH_SIZE);i++){
+  const record=await reviewStore().getArtifact(reviewId(i));
+  if(!record?.state)throw Error('Batch '+(i+1)+' has not been reviewed.');
+  const batch=createStoryPath({id,clock:()=>new Date().toISOString(),saved:record.state,save(){throw Error('Export is read-only.')}});
+  const scenes=batch.scenes();
+  if(scenes.length!==screenplayBatch(screenplayProject,i).length||scenes.some(x=>x.status!=='approved'))throw Error('Approve every scene in batch '+(i+1)+' first.');
+  plans.push(JSON.parse(batch.output('film').body));
+ }
+ const plan=combineStoryFilmPlans(screenplayProject,plans);
+ saveDownload('full-film-plan.json','application/json',JSON.stringify(plan,null,2));
+}
 function showFilm(){
  const plan=JSON.parse(path.output('film').body);
  const info=[plan.sceneCount+' approved scene'+(plan.sceneCount===1?'':'s')+(screenplayProject?' in this batch; other batches exported separately':''),Math.round(plan.seconds)+' seconds of cues','Shot and audio placeholders; no finished media'];
+ $('full-film').hidden=!screenplayProject;
  $('film-plan').replaceChildren(...info.map(x=>{const li=document.createElement('li');li.textContent=x;return li;}));
 }
-function download(kind){
- const {name,type,body}=path.output(kind),url=URL.createObjectURL(new Blob([body],{type}));
- const a=document.createElement('a');a.href=url;a.download=screenplayProject?'batch-'+(batchIndex+1)+'-'+(kind==='film'?'':('scene-'+(batchIndex*STORY_BATCH_SIZE+path.scenes().findIndex(x=>x.id===path.selected()?.id)+1)+'-'))+name:name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
+function saveDownload(name,type,body){
+ const url=URL.createObjectURL(new Blob([body],{type}));
+ const a=document.createElement('a');a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
  say('Downloaded '+name+'. It was not shared.');
 }
+function download(kind){
+ const {name,type,body}=path.output(kind);
+ const fileName=screenplayProject?'batch-'+(batchIndex+1)+'-'+(kind==='film'?'':('scene-'+(batchIndex*STORY_BATCH_SIZE+path.scenes().findIndex(x=>x.id===path.selected()?.id)+1)+'-'))+name:name;
+ saveDownload(fileName,type,body);
+}
+
 try{
  if(requestedSession){
   const edit=$('edit-screenplay');edit.hidden=false;edit.href='./index.html?mode=story&resume='+encodeURIComponent(requestedSession);
@@ -168,6 +191,7 @@ try{
  });});
  $('revise').addEventListener('click',()=>render('draft',{edit:true}));
  $('approve').addEventListener('click',()=>tryAction(async()=>{await path.approve();say('Scene approved for local rehearsal and export.');render('draft');$('play-next').focus();}));
+ $('full-film').addEventListener('click',()=>tryAction(exportFullFilm));
  document.querySelectorAll('[data-download]').forEach(b=>b.addEventListener('click',()=>tryAction(()=>download(b.dataset.download))));
  $('reset').addEventListener('click',()=>tryAction(async()=>{
    if(!confirm(screenplayProject?'Clear the reviews for this batch? Your saved screenplay, original files and downloads are kept.':'Clear this story from this browser? Existing downloads are kept.'))return;
