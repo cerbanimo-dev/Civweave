@@ -18,10 +18,12 @@ function harness(){
  const editor=w.CivweaveCreatorTextV1;editor.init();
  const store=w.CivweaveCreatorStoreV1,lib=w.CivweaveLongformSourceToolsV1,reader=w.CivweaveSourceFileReaderV1;
  const begin=agentSource.indexOf('async function runLongform('),end=agentSource.indexOf('async function run({objective',begin);assert.ok(begin>=0&&end>begin);
- const run=w.eval('(()=>{let stopRequested=false;const status=()=>{},text=(v,n)=>String(v??"").slice(0,n),parse=r=>r.outputJson;'+agentSource.slice(begin,end)+';return runLongform;})()');
+ const streamStart=agentSource.indexOf('function streamEvent('),streamEnd=agentSource.indexOf('function parse(',streamStart);assert.ok(streamStart>=0&&streamEnd>streamStart);
+ const events=[];w.addEventListener('creator-suite:document-stream',e=>events.push(e.detail));
+ const run=w.eval('(()=>{let stopRequested=false;const status=()=>{},text=(v,n)=>String(v??"").slice(0,n),parse=r=>r.outputJson;'+agentSource.slice(streamStart,streamEnd)+agentSource.slice(begin,end)+';return runLongform;})()');
  const sessionId=editor.getSession().id;
  const runJob=(infer,controller=new AbortController())=>run({agent:editor,tools:w.CivweaveCreatorToolsV1,runtime:{},value:{provider:'local',model:'fixture'},route:{kind:'downloaded-local'},selectedModel:{},loaders:{},runCodeInference:infer,requestRuntime:{},projectPermission:{sessionId},sessionId,chosen:'Create a complete adaptation',profile:'large',limit:3,native:false,controller});
- return{dom,w,editor,store,lib,reader,sessionId,runJob};
+ return{dom,w,editor,store,lib,reader,sessionId,runJob,events};
 }
 const file=(name,text,role='source')=>({name,role,blob:new Blob([text],{type:'text/plain'})});
 const entry=(id,files,prompt='')=>({id:'simple-input:'+id,sessionId:id,files,prompt,pipeline:'script',longform:true});
