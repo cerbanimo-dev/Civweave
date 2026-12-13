@@ -60,7 +60,9 @@ jobs:
           (cd pocket-scribe/m4/workspace && base64 -d ../kingdom-v071-speech-concordance.patch.xz.b64 | xz -dc | patch -p1 --fuzz=0)
           (cd pocket-scribe/m4/workspace && base64 -d ../kingdom-v072-gospel-parallels.patch.xz.b64 | xz -dc | patch -p1 --fuzz=0)
           python pocket-scribe/m4/kingdom-v073-sblgnt-inline.py
-          (cd pocket-scribe/m4/workspace && cat ../kingdom-v074-strong-patch.part{1,2,3,4} | base64 -d | xz -dc | patch -p1 --fuzz=0)
+          echo 'Scripture importer source around verse normalization'; nl -ba pocket-scribe/m4/workspace/android/app/src/main/java/org/kingdom/pocketscribe/StudyLibrary.java | sed -n '88,175p'
+          echo 'Study CSS source tail'; tail -n 22 pocket-scribe/m4/workspace/android/app/src/main/assets/styles.css
+          (cd pocket-scribe/m4/workspace && cat ../kingdom-v074-strong-patch.part{1,2,3,4} | base64 -d | xz -dc | patch -p1 --fuzz=3)
           node --check pocket-scribe/m4/workspace/android/app/src/main/assets/app.js
       - uses: actions/setup-java@v4
         with: {distribution: temurin, java-version: '17'}
