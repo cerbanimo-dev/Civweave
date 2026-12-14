@@ -23,6 +23,7 @@ on:
       - 'pocket-scribe/m4/kingdom-v070-integrity-overlay.tar.gz.b64'
       - 'pocket-scribe/m4/kingdom-v073-sblgnt-inline.py'
       - 'pocket-scribe/m4/kingdom-v075-apply.py'
+      - 'pocket-scribe/m4/community-v1/**'
       - '.github/workflows/kingdom-android-v050.yml'
 jobs:
   android:
