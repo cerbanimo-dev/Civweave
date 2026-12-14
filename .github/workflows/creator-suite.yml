@@ -22,6 +22,8 @@ on:
       - 'cloudflare/mobile-guild-edge/wrangler.jsonc'
       - 'scripts/test-creator-*.mjs'
       - 'scripts/test-story-path-v1.mjs'
+      - 'scripts/test-story-production-v1.mjs'
+      - 'public/app/shared/worldweaver-filmcraft-interchange-v1.mjs'
       - 'scripts/test-content-provenance-*.mjs'
       - 'scripts/test-cloudflare-creator-*.mjs'
       - 'scripts/test-mobile-guild-provenance-*.mjs'
@@ -46,6 +48,8 @@ on:
       - 'cloudflare/mobile-guild-edge/wrangler.jsonc'
       - 'scripts/test-creator-*.mjs'
       - 'scripts/test-story-path-v1.mjs'
+      - 'scripts/test-story-production-v1.mjs'
+      - 'public/app/shared/worldweaver-filmcraft-interchange-v1.mjs'
       - 'scripts/test-content-provenance-*.mjs'
       - 'scripts/test-cloudflare-creator-*.mjs'
       - 'scripts/test-mobile-guild-provenance-*.mjs'
@@ -73,7 +77,7 @@ jobs:
       - name: Verify longform source library, manuscript import and resumable document editing
         run: node --test scripts/test-creator-longform-v1.mjs
       - name: Verify Story Path screenplay handoff and full film timeline
-        run: node --test scripts/test-story-path-v1.mjs
+        run: node --test scripts/test-story-path-v1.mjs scripts/test-story-production-v1.mjs
       - name: Check Creator Suite and audit scripts
         run: |
           node --check public/creator-suite/service-worker.js
