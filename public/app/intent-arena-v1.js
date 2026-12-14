@@ -5,9 +5,14 @@ const KEY='civweave.intent-arena.seen.v1';
 const TILES=Object.freeze([
   Object.freeze({id:'launch',label:'Launch a Guild',description:'Create your Guild and connect its server',feature:'guild-launch',systems:Object.freeze(['civweave']),art:'/app/assets/guild-symbol.png'}),
   Object.freeze({id:'manage',label:'Manage Guild',description:'Invite members and manage your Guild',feature:'guild-manage',systems:Object.freeze(['civweave']),art:'/app/assets/generated/cerbanimo-icons/state-system.png'}),
-  Object.freeze({id:'tasks',label:'Task board',description:'Choose a task, follow its steps and check progress',feature:'guild-tasks',systems:Object.freeze(['civweave','cerbanimo']),art:'/app/assets/generated/cerbanimo-icons/state-new-task.png'})
+  Object.freeze({id:'tasks',label:'Task board',description:'Choose a task, follow its steps and check progress',feature:'guild-tasks',systems:Object.freeze(['civweave','cerbanimo']),art:'/app/assets/generated/cerbanimo-icons/state-new-task.png'}),
+  Object.freeze({"id":"make","label":"Make","description":"Open the existing project workbench","system":"cerbanimo","feature":"project-workbench","systems":["cerbanimo","civweave","living-school","fellowfare","anarchadia"],"art":"/app/assets/ai/kamiya.png"}),
+  Object.freeze({"id":"learn","label":"Learn","description":"Continue learning with Moss","system":"living-school","feature":"continue","systems":["living-school","civweave","cerbanimo","fellowfare","anarchadia"],"art":"/app/assets/ai/moss.png"}),
+  Object.freeze({"id":"help","label":"Find help","description":"Browse FellowFare","system":"fellowfare","feature":"market","systems":["fellowfare","civweave","living-school","cerbanimo","anarchadia"],"art":"/app/assets/ai/rook.png"}),
+  Object.freeze({"id":"vote","label":"Vote","description":"Review proposals and ballots","system":"anarchadia","feature":"governance","systems":["anarchadia","civweave","living-school","cerbanimo","fellowfare"],"art":"/app/assets/ai/merlin.png"}),
+  Object.freeze({"id":"contribute","label":"Contribute","description":"Open contribution workboard","system":"cerbanimo","feature":"quest","systems":["cerbanimo","civweave","living-school","fellowfare","anarchadia"],"art":"/app/assets/ai/kamiya.png"})
 ]);
-const narrate='Launch a Guild. Manage your Guild and members. Open the task board. Choose a task to see the tools you need in order.';
+const narrate='Launch a Guild. Manage your Guild and members. Open the task board. Make. Learn. Find help. Vote. Contribute. Choose a task to see the tools you need in order.';
 function tiles(){
   return '<div class="cw-intent-tiles" role="group" aria-label="Choose guild work">'+TILES.map(row=>
     '<button type="button" data-cw-intent="'+row.id+'" aria-label="'+row.label+': '+row.description+'"><img src="'+row.art+'" alt="" width="96" height="96"><span>'+row.label+'</span></button>'
@@ -26,7 +31,7 @@ function act(id){
   // Navigation preferences never create a Guild, assign a task or grant access.
   if(nav.setTaskContext({kind:row.id,id:row.id,systems:[...row.systems]})===false)return false;
   try{
-    const result=nav.activateFeature('civweave',row.feature);
+    const result=nav.activateFeature(row.system||'civweave',row.feature);
     return result?.then?Promise.resolve(result).then(Boolean,()=>false):Boolean(result);
   }catch{return false}
 }

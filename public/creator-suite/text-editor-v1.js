@@ -16,8 +16,8 @@ function nameStatus(message,bad=false){
 }
 function syncName(force=false){
   const input=document.getElementById('cs-document-name'),button=document.getElementById('cs-save-document-name');
-  if(input){if(force||document.activeElement!==input)input.value=session?.title||'';input.readOnly=Boolean(session?.finalizedAt);}
-  if(button)button.disabled=Boolean(session?.finalizedAt);
+  if(input){if(force||document.activeElement!==input)input.value=session?.title||'';input.readOnly=!session||Boolean(session.finalizedAt);}
+  if(button)button.disabled=!session||Boolean(session.finalizedAt);
 }
 function notify(){
   syncName();
@@ -35,11 +35,11 @@ function report(error){
   nameStatus(error?.message||String(error),true);
   dispatchEvent(new CustomEvent('creator-suite:document-name-error',{detail:{message:error?.message||String(error)}}));
 }
-function newSession(){
+function newSession({learning=false}={}){
   clearTimeout(saveTimer);epoch++;
-  session=provenance().createSession({mediaType:'text',artifactType:'document',sourceSystem:'creator-suite'});
+  session=provenance().createSession({mediaType:'text',artifactType:learning?'learning-document':'document',sourceSystem:'creator-suite'});
   doc=builder().fresh(session.id);
-  lastText='';if(editor())editor().textContent='';
+  lastText='';if(editor()){editor().textContent='';editor().setAttribute('contenteditable','true')}
   const initial=session,initialDoc=doc;
   pending=Promise.all([store().putSession(initial),store().putArtifact(initialDoc)]).catch(report);
   nameStatus('Name this document to find it in Projects.');
@@ -57,7 +57,7 @@ async function openSession(next){
   doc=savedDoc?.schema===builder().schema?savedDoc:builder().fresh(session.id,text);
   if(!doc.title&&session.title)doc.title=session.title;
   const current=savedDoc?builder().render(doc):text;
-  editor().innerText=current;lastText=current;
+  editor().innerText=current;editor().setAttribute('contenteditable',String(!session.finalizedAt));lastText=current;
   nameStatus(session.finalizedAt?'Finalized document names are locked.':'Document opened from local storage.');
   syncName(true);notify();return true;
 }
@@ -67,7 +67,7 @@ function sealSession(next){
       throw new Error('Finalized session does not match the active document.');
     if(next.headHash!==session.headHash)throw new Error('Document changed before finalization.');
     await store().putSession(next);changed(expected);
-    session=structuredClone(next);nameStatus('Finalized document names are locked.');notify();return session;
+    session=structuredClone(next);editor()?.setAttribute('contenteditable','false');nameStatus('Finalized document names are locked.');notify();return session;
   });
 }
 async function commit(next,nextDoc,content,expected){
@@ -151,7 +151,7 @@ function flush(){
   if(!session||session.finalizedAt)return Promise.resolve(session);
   clearTimeout(saveTimer);return recordHumanSnapshot();
 }
-function init(){
+function init({create=true}={}){
   const node=editor();if(!node||node.dataset.creatorTextBound==='1')return;
   node.dataset.creatorTextBound='1';
   node.addEventListener('input',scheduleSnapshot);
@@ -164,7 +164,7 @@ function init(){
       await store().putSession(next);changed(expected);session=next;notify();
     }).catch(report);
   });
-  document.querySelector('[data-new-session="text"]')?.addEventListener('click',()=>flush().then(newSession).catch(report));
+  document.querySelector('[data-new-session="text"]')?.addEventListener('click',()=>flush().then(()=>newSession({learning:new URLSearchParams(location.search).get('mode')==='learning'})).catch(report));
   document.getElementById('cs-save-document-name')?.addEventListener('click',()=>renameDocument(document.getElementById('cs-document-name')?.value).catch(report));
   document.getElementById('cs-document-name')?.addEventListener('keydown',event=>{
     if(event.key==='Enter'){event.preventDefault();renameDocument(event.currentTarget.value).catch(report);}
@@ -175,7 +175,7 @@ function init(){
   globalThis.CivweaveCreatorToolsV1?.registerEditor('text',{
     actions:['replaceAll','generate','append','document.inspect','document.apply'],execute
   });
-  newSession();
+  if(create)newSession();else{node.setAttribute('contenteditable','false');syncName(true);nameStatus('Open a saved document or choose New document.');}
 }
 globalThis.CivweaveCreatorTextV1=Object.freeze({
   init,newSession,openSession,sealSession,renameDocument,flush,execute,
