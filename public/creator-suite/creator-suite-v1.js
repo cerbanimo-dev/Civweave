@@ -50,7 +50,7 @@ async function openStoryMedia(linkId,kind){
  const panel=document.createElement('section');panel.className='cs-panel';panel.style.cssText='display:block;margin:1rem auto;max-width:860px;padding:1rem';
  const heading=document.createElement('h2');heading.textContent=link.title+' · linked '+kind+' editor';
  const info=document.createElement('p');info.textContent='Import or record actual media, edit it with the existing tools, and export your sequence. The saved shot plan is a reference, not generated footage.';
- const back=document.createElement('a');back.className='cs-button';back.href=target.href;back.textContent='‹ Return to Story Path';
+ const back=document.createElement('a');back.className='cs-button';back.href=target.href;back.textContent='‹ Return to Story Path';back.addEventListener('click',async e=>{e.preventDefault();try{await api.flush();location.href=target.href;}catch(error){setStatus(error.message,'cs-bad');}});
  const details=document.createElement('details'),summary=document.createElement('summary'),pre=document.createElement('pre');summary.textContent='Scene shot plan';pre.style.whiteSpace='pre-wrap';pre.textContent=link.shotPlan.shots.map(s=>s.title+' · cues '+s.firstCue+'–'+s.lastCue+' · '+s.framing+'\n'+s.visual+'\nAudio: '+s.audio).join('\n\n');details.append(summary,pre);
  panel.append(heading,back,info,details);document.querySelector('.cs-header')?.after(panel);
  setStatus('Linked scene project opened. Your media edits and exports are saved in this browser.');
