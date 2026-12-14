@@ -119,3 +119,37 @@ test('full film timeline combines all approved batches with continuous offsets a
  assert.throws(()=>combineStoryFilmPlans(project,[plans[0]]),/every screenplay batch/);
  assert.throws(()=>combineStoryFilmPlans(project,[plans[0],{...plans[1],rights:'licensed'}]),/rights/);
 });
+
+import {resolveStoryProject,listManualStories,listScreenplayStories} from '../public/creator-suite/story-projects-v1.mjs';
+test('new manual paths never reopen or overwrite the legacy first story',()=>{
+ const data=new Map(),storage={get length(){return data.size},key:i=>[...data.keys()][i],getItem:k=>data.get(k)||null,setItem:(k,v)=>data.set(k,v)};
+ const route=query=>resolveStoryProject(new URLSearchParams(query),id);
+ const legacy=route('legacy=1'),newA=route('new=manual'),newB=route('new=manual');
+ assert.equal(route('').kind,'hub');assert.notEqual(newA.key,legacy.key);assert.notEqual(newA.key,newB.key);
+ const open=key=>make(next=>storage.setItem(key,JSON.stringify(next)),JSON.parse(storage.getItem(key)||'null'));
+ const old=open(legacy.key);old.start(input);old.draft(old.suggest());old.approve();
+ const original=storage.getItem(legacy.key);
+ const fresh=open(newA.key);assert.equal(fresh.snapshot().project,null);
+ fresh.start({...input,title:'Second story'});fresh.draft(fresh.suggest());
+ const third=open(newB.key);assert.equal(third.snapshot().project,null);third.start({...input,title:'Third story'});
+ assert.equal(storage.getItem(legacy.key),original);
+ assert.equal(open(route('manual='+newA.manual).key).snapshot().project.title,'Second story');
+ assert.equal(open(legacy.key).selected().status,'approved');
+ assert.deepEqual(listManualStories(storage).map(x=>x.title),['Lantern relay','Second story','Third story']);
+ assert.ok(listManualStories(storage)[0].legacy);
+ assert.equal(route('session=session%3A123').kind,'screenplay');
+ assert.throws(()=>route('manual=../bad'),/Invalid story ID/);
+});
+test('saved story library distinguishes completed screenplays from resumable drafts and excludes unrelated documents',async()=>{
+ const sessions=[{id:'session:ready',title:'Finished',mediaType:'text'},{id:'session:paused',title:'In progress',mediaType:'text'},{id:'session:other',title:'Other',mediaType:'text'}];
+ const artifacts=new Map([
+  ['simple-input:session:ready',{sessionId:'session:ready',pipeline:'story'}],
+  ['longform:session:ready',{sessionId:'session:ready',finished:true,cursor:1,plan:[{}]}],
+  ['simple-input:session:paused',{sessionId:'session:paused',pipeline:'story'}],
+  ['simple-input:session:other',{sessionId:'session:other',pipeline:'write'}]
+ ]);
+ const rows=await listScreenplayStories({listSessions:async()=>sessions,getArtifact:async id=>artifacts.get(id)});
+ assert.equal(rows.length,2);assert.equal(rows[0].href,'?session=session%3Aready');
+ assert.match(rows[1].href,/mode=story&resume=session%3Apaused/);
+ assert.match(rows[0].editHref,/mode=story&resume=session%3Aready/);
+});
