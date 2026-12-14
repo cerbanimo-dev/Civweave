@@ -136,7 +136,7 @@ async function start({human=false}={}){
   }
   checkStop();
   if(p.action==='manual'){manualStory=true;await openSourceLibrary(session.id);status('Sources saved. Write your first scene or open the full screenplay editor.');}
-  else if(p.action==='ai'){lastAI=objective;await runAI(objective);if(story)await openSourceLibrary(session.id);}
+  else if(p.action==='ai'){lastAI=objective;await runAI(objective);if(story&&!stopping){sourceManifest=await store().getArtifact('longform:'+session.id);sourcePosition=0;if(sourceManifest)await showSource();}}
   else if(p.action==='render'){
     setPhase('render','Rendering locally. Keep this page open; rendering cannot be stopped safely once started.');await api.exportMedia();refreshPreview();status('Finished. Your rendered file and project have been saved.',{done:true});
   }else status('Imported and saved. Open your project to continue editing.',{done:true});
@@ -196,7 +196,7 @@ async function restoreSimpleSession(s,{showStory=false}={}){
   const doc=await store().getArtifact('document:'+s.id);
   screenplayReady=p.id==='story'&&(job?.finished===true||ready?.confirmed===true&&ready.revision===doc?.revision);
   pagesReady=p.id==='story-pages'&&job?.finished===true;
-  if(isStoryPipeline(p.id)){ $('cs-story-title').value=s.title||'';$('cs-story-rights').value=entry.rights||'';sourceManifest=job||null;sourcePosition=0;if(sourceManifest)await showSource(); }
+  if(isStoryPipeline(p.id)){ $('cs-story-title').value=s.title||'';$('cs-story-rights').value=entry.rights||'';sourceManifest=job||null;sourcePosition=0;if(sourceManifest)await showSource();else if(manualStory)await openSourceLibrary(s.id); }
   if(isStoryPipeline(p.id)||showStory){showSimple(true);$('cs-simple-story-back').hidden=false;}
   status(manualStory?'Manual screenplay saved. Add or edit scenes, then mark ready for review.':job?.finished?'All source sections processed. Review your saved output.':'Source project saved. Continue to resume at the saved section.');
   if(job){const bar=$('cs-simple-progress');bar.max=job.plan.length;bar.value=job.cursor;}
@@ -215,7 +215,7 @@ picker.addEventListener('change',()=>{help();sync()});
 const initial=storyMode?'story':params.get('mode')==='learning'?'teach':({text:'text',image:'image',audio:'audio',video:'video'})[params.get('tool')];if(initial)picker.value=initial;
 globalThis.CivweaveCreatorSimpleWorkspaceV1=Object.freeze({isBusy:()=>busy});
 help();sync();showSimple(simpleDefault);
-if(storyMode){$('cs-simple-story-back').hidden=false;host.querySelector('h2').textContent='Create your story';if(params.get('stage')==='pages'){picker.value='story-pages';help();sync();}}
+if(storyMode){$('cs-simple-story-back').hidden=false;host.querySelector('h2').textContent='Create your story';if(params.get('stage')==='pages'){picker.value='story-pages';help();sync();}if(params.get('author')==='human')$('cs-story-manual').focus();}
 const source=params.get('source');
 if(storyMode&&source&&/^[a-zA-Z0-9_:-]{1,180}$/.test(source)){
  (async()=>{try{
