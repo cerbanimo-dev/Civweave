@@ -1,0 +1,57 @@
+name: Verify and materialize Story Projects 1.0.177
+on:
+  push:
+    branches: [fix/story-path-project-switcher-177]
+    paths: ['.github/workflows/materialize-story-177-candidate.yml']
+permissions:
+  contents: write
+jobs:
+  materialize:
+    if: github.repository == 'cerbanimo-dev/Civweave' && github.ref == 'refs/heads/fix/story-path-project-switcher-177'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.x'
+      - name: Verify story project isolation
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD^)" = "6d01783cfcbd3b964a5b8c2d5b733d32698237b0"
+          test "$(git diff --name-only HEAD^ HEAD)" = ".github/workflows/materialize-story-177-candidate.yml"
+          test "$(cat VERSION)" = "1.0.176"
+          node --check public/creator-suite/story-path-v1.mjs
+          node --check public/creator-suite/story-projects-v1.mjs
+          node --check public/creator-suite/simple-workspace-v1.js
+          node --check public/creator-suite/service-worker.js
+          node --test scripts/test-story-path-v1.mjs
+          node scripts/test-creator-simple-workspace-v1.mjs
+          node scripts/verify-creator-agentic-inference-config-v1.mjs
+          npm ci --ignore-scripts --omit=optional --no-audit --no-fund
+          node --test scripts/test-creator-longform-v1.mjs
+      - name: Materialize canonical release
+        shell: bash
+        run: |
+          set -euo pipefail
+          npm version 1.0.177 --no-git-tag-version --ignore-scripts
+          printf '1.0.177\n' > VERSION
+          npm run release:materialize
+          node scripts/verify-release-version-sync.mjs
+          node scripts/verify-canonical-launch-release.mjs
+          node scripts/build-service-worker-v211.mjs --check
+          git diff --check
+      - name: Publish generated release assets to candidate only
+        shell: bash
+        run: |
+          set -euo pipefail
+          branch=fix/story-path-project-switcher-177
+          test "$(git ls-remote origin "refs/heads/$branch" | cut -f1)" = "$(git rev-parse HEAD)"
+          git add VERSION package.json package-lock.json config releases/1.0.177 public
+          git diff --exit-code
+          git diff --cached --check
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Materialize verified Story Projects release 1.0.177'
+          git push origin "HEAD:refs/heads/$branch"
