@@ -14,8 +14,10 @@ root = here.parent / "workspace"
 assets = root / "android/app/src/main/assets"
 page = assets / "kingdom.html"
 activity = root / "android/app/src/main/java/org/kingdom/pocketscribe/MainActivity.java"
-test = root / "tests/test_kingdom_merged_apk.py"
-assert page.is_file() and activity.is_file() and test.is_file(), "Reconstruct Research Companion first"
+test_current = root / "tests/test_kingdom_android.py"
+test_archive = root / "tests/test_kingdom_merged_apk.py"
+assert page.is_file() and activity.is_file(), "Reconstruct Research Companion first"
+assert test_current.is_file() or test_archive.is_file(), "Missing Kingdom shell regression test"
 
 html = page.read_text(encoding="utf-8")
 legacy = re.compile(r'<script data-koh="runtime">.*?</script>', flags=re.S)
@@ -39,24 +41,29 @@ html = html.replace('Local prototype · offline-first', 'Local community workspa
 html = html.replace('<span class="notification-dot" aria-hidden="true"></span>', '')
 page.write_text(html, encoding="utf-8")
 
-# Keep explicit existing research regression assertions, but update only those
-# which intentionally checked that simulated community code was still present.
-tests = test.read_text(encoding="utf-8")
-for old, new in (
-    ("'koh.mobile.prototype.state.v1'", "'koh.community.local.v1'"),
-    ("self.assertIn('simulations',p)", "self.assertIn('community-local-v1',p)"),
-    ("self.assertIn('No cloud calls are made by this prototype',html)",
-     "self.assertIn('no shared server connected',html)"),
-):
-    assert tests.count(old) == 1, "Missing expected old-shell assertion: " + old
-    tests = tests.replace(old, new)
-test.write_text(tests, encoding="utf-8")
+# Adapt only the legacy shell checks, not the model / voice tests.
+if test_current.is_file():
+    tests = test_current.read_text(encoding="utf-8")
+    old = "self.assertIn('simulations',h)"
+    assert tests.count(old) == 1, "Expected old community simulation assertion"
+    test_current.write_text(tests.replace(old, "self.assertIn('community-local-v1',h)"), encoding="utf-8")
+if test_archive.is_file():
+    tests = test_archive.read_text(encoding="utf-8")
+    for old, new in (
+        ("'koh.mobile.prototype.state.v1'", "'koh.community.local.v1'"),
+        ("self.assertIn('simulations',p)", "self.assertIn('community-local-v1',p)"),
+        ("self.assertIn('No cloud calls are made by this prototype',html)",
+         "self.assertIn('no shared server connected',html)"),
+    ):
+        assert tests.count(old) == 1, "Expected old-shell assertion: " + old
+        tests = tests.replace(old, new)
+    test_archive.write_text(tests, encoding="utf-8")
 
 # Launch the shared HTTPS *pilot* in the user's external browser. Never load
 # untrusted shared-community pages into the privileged research WebView.
 java = activity.read_text(encoding="utf-8")
-anchor = 'if("file".equals(uri.getScheme()) && uri.getPath()!=null){'
-assert java.count(anchor) == 1, "Expected current Research Companion navigation guard"
+anchor = re.compile(r'if\("file"\.equals\(uri\.getScheme\(\)\)\s*&&\s*uri\.getPath\(\)!=null\)\s*\{')
+assert len(anchor.findall(java)) == 1, "Expected current Research Companion navigation guard"
 bridge = '''
                 if("koh-community".equals(uri.getScheme())){
                     if(!request.isForMainFrame())return true;
@@ -82,7 +89,7 @@ bridge = '''
                     return true;
                 }
                 '''
-activity.write_text(java.replace(anchor, bridge + anchor, 1), encoding="utf-8")
+activity.write_text(anchor.sub(lambda m: bridge + m.group(0), java, count=1), encoding="utf-8")
 
 # Run in the normal workspace test discovery alongside all research contracts.
 shutil.copyfile(here / "integration_research_tests.py",
