@@ -10,12 +10,13 @@ export function createStoryPath({id,clock,saved,save}){
  if(saved&&(saved.schema!==STORY_STATE||!saved.studio?.project||!Array.isArray(saved.studio?.sources)||saved.studio.sources.length!==1))
   throw new Error('Saved story format unavailable. Its data was not changed.');
  let state=saved?.studio;
- const studio=()=>createPerformanceStudio({id,clock,initialState:state,
-  authorize:({actor:who,command})=>who===actor&&TYPES.has(command.type)});
+ const studio=(modelActor=null)=>createPerformanceStudio({id,clock,initialState:state,
+  authorize:({actor:who,command})=>(who===actor&&TYPES.has(command.type))||(who===modelActor&&modelActor!==null&&['propose-scenes','propose-stage'].includes(command.type))});
+ const modelPrincipal=actual=>actual?.provider&&actual?.model?{kind:'model',principalId:('ai:'+actual.provider+':'+actual.model).slice(0,240)}:null;
  let saving=false;
- const commit=fn=>{
+ const commit=(fn,modelActor=null)=>{
    if(saving)throw Error('Wait for the current story review to finish saving.');
-   const candidate=studio(),result=fn(candidate),next=candidate.snapshot(),savedResult=save({schema:STORY_STATE,studio:next});
+   const candidate=studio(modelActor),result=fn(candidate),next=candidate.snapshot(),savedResult=save({schema:STORY_STATE,studio:next});
    if(savedResult&&typeof savedResult.then==='function'){
     saving=true;return Promise.resolve(savedResult).then(()=>{state=next;return result;}).finally(()=>{saving=false;});
    }
@@ -59,22 +60,23 @@ export function createStoryPath({id,clock,saved,save}){
    const lines=source.split('\n').map(x=>x.trim()).filter(x=>/^[a-z0-9][a-z0-9 ._-]{0,39}:\s*\S/i.test(x)).slice(0,60);
    return {title:t.project.title,setting:'Opening location',action,lines:lines.length?lines.join('\n'):'NARRATOR: '+action.replace(/\s+/g,' ')};
  }
- function draft(input,{reviseApproved=false}={}){
+ function draft(input,{reviseApproved=false,actual=null}={}){
+   const modelActor=modelPrincipal(actual);
    return commit(s=>{const t=s.snapshot(),previous=selected();
     if(!t.sources.length)throw Error('Save your pages first.');
     if(previous?.status==='approved'&&!reviseApproved)throw Error('This scene was already approved. Select another scene.');
     const slot=slotOf(previous)||'scene-1';
     const slug=previous?slot+'-r'+(t.proposals.length+1):slot;
     if(previous?.status==='review-required')s.dispatch({type:'review-scene',sceneId:previous.id,decision:'rejected',notes:'Replaced by an edited draft.'},actor);
-    s.dispatch({type:'propose-scenes',scenes:[proposal(input,slug,t.sources[0].id)]},actor);
-   });
+    s.dispatch({type:'propose-scenes',scenes:[proposal(input,slug,t.sources[0].id)]},modelActor||actor);
+   },modelActor);
  }
  function stageSet(){const t=snapshot(),scene=selected();return t.stagePlans?.filter(p=>p.sceneId===scene?.id&&p.status==='approved').at(-1)?.set||scene?.set||null;}
- function saveStage(set,note='Author designed the set.'){return commit(s=>{
+ function saveStage(set,note='Author designed the set.',actual=null){const modelActor=modelPrincipal(actual);return commit(s=>{
   const scene=selected();if(scene?.status!=='approved')throw Error('Approve the screenplay before designing its world.');
-  s.dispatch({type:'propose-stage',sceneId:scene.id,set,note:String(note).slice(0,700)},actor);
+  s.dispatch({type:'propose-stage',sceneId:scene.id,set,note:String(note).slice(0,700)},modelActor||actor);
   const plan=s.snapshot().stagePlans.at(-1);s.dispatch({type:'review-stage',stagePlanId:plan.id,decision:'approved',notes:'Author reviewed the set for local stage preview.'},actor);
- });}
+ },modelActor);}
  function approve(){return commit(s=>s.dispatch({type:'review-scene',sceneId:selected()?.id,decision:'approved',notes:'Author reviewed and approved this preview for local rehearsal and export.'},actor));}
  function screenplay(scene=selected()){
    if(!scene)return '';
