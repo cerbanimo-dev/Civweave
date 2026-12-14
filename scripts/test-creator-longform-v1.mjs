@@ -125,3 +125,27 @@ test('Story Path uses the same resumable source loop and stream events, rejects 
   assert.deepEqual((await h.store.getArtifact(record.id)).state,{fixture:true});
  }finally{h.dom.window.close()}
 });
+
+test('book-length Story source is preserved in full and concepts create multiple saved scenes instead of one sample',async()=>{
+ const h=harness();try{
+  const concept=('Iona and Ren plan the long lantern relay.\n'.repeat(900))+' FINAL STORY DETAIL';
+  await h.editor.renameDocument('Lantern relay');
+  const input={...entry(h.sessionId,[file('concept.txt',concept),file('notes.txt','Preserve names.','notes')]),pipeline:'story',storyInputKind:'concept',targetSections:4};
+  await h.store.putArtifact(input);
+  const job=await h.lib.prepare(h.sessionId,input);
+  assert.ok(job.sources[0].characters>12000);let recovered='';
+  for(let i=0;i<job.sources[0].windows;i++)recovered+=(await h.lib.sourceRead(job,{sourceId:'source-0',index:i})).text;
+  assert.equal(recovered,concept);assert.equal(job.plan.filter(x=>!x.sourceId).length,4);
+  let calls=0;const seen=new Set();
+  const infer=async(_config,messages,options)=>{
+   calls++;const current=JSON.parse(messages.at(-1).content.split('\nCurrent source: ')[1].split('\n')[0]);
+   if(current.role==='notes')return reply({type:'section.done',summary:'Keep the original continuity.'});
+   if(seen.has(current.index))return reply({type:'section.done',note:'Scene written'});
+   seen.add(current.index);options.onToken('Scene '+(current.index+1));
+   return reply({type:'edit',edits:[{op:'append',block:{type:'paragraph',text:'SCENE: Scene '+(current.index+1)+'\nSETTING: Harbour\nACTION: Iona and Ren continue the relay.\nIONA: Keep going.'}}]});
+  };
+  const result=await h.runJob(infer);assert.equal(result.completed,true);assert.ok(calls>12);
+  const project=await storyBridge.loadScreenplay(h.store,h.sessionId);
+  assert.equal(project.scenes.length,4);assert.equal(project.scenes.at(-1).title,'Scene 4');assert.ok(h.events.some(e=>e.fragment==='Scene 4'));
+ }finally{h.dom.window.close()}
+});
