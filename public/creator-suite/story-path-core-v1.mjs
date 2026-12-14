@@ -2,7 +2,7 @@ import {createPerformanceStudio} from '../app/shared/worldweaver-performance-stu
 import {compileStageScene,compilePerformanceScore} from '../app/shared/worldweaver-stagecraft-v1.mjs';
 import {exportFilmCraftInterchange,screenplayToVTT} from '../app/shared/worldweaver-filmcraft-interchange-v1.mjs';
 
-const TYPES=new Set(['create-project','add-source','propose-scenes','review-scene']);
+const TYPES=new Set(['create-project','add-source','propose-scenes','review-scene','propose-stage','review-stage']);
 const trim=x=>String(x??'').trim();
 export const STORY_STATE='civweave.story-path.v1';
 export function createStoryPath({id,clock,saved,save}){
@@ -34,7 +34,7 @@ export function createStoryPath({id,clock,saved,save}){
    const dialogue=rows.map(row=>{const i=row.indexOf(':'),name=trim(row.slice(0,i));
     if(i<1||!name||name.length>40)throw Error('Start each line with SPEAKER: words.');
     const text=trim(row.slice(i+1));return {character:name.normalize('NFKD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'narrator',text,seconds:Math.max(3,Math.min(90,Math.ceil(text.length/15)))};});
-   return {title,slug,synopsis:action,sourceIds:[sourceId],dialogue,set:{location:setting,mood:'Author rehearsal',color:'#755687',props:[{id:'lantern',name:'Stage marker',shape:'cylinder',x:1,y:1,height:1,width:.7,depth:.7,color:'#ffcc79'}]},moments:[]};
+   return {title,slug,synopsis:action,sourceIds:[sourceId],dialogue,set:{location:setting,mood:'Author rehearsal',color:'#755687',props:[]},moments:[]};
  }
  function startScreenplay({title,rights,sessionId,revision,batchIndex,scenes:inputs}){
   if(!/^[a-zA-Z0-9_:-]{1,180}$/.test(sessionId)||!Number.isSafeInteger(revision)||!Number.isSafeInteger(batchIndex)||!Array.isArray(inputs)||!inputs.length||inputs.length>20)throw Error('Invalid screenplay batch.');
@@ -59,16 +59,22 @@ export function createStoryPath({id,clock,saved,save}){
    const lines=source.split('\n').map(x=>x.trim()).filter(x=>/^[a-z0-9][a-z0-9 ._-]{0,39}:\s*\S/i.test(x)).slice(0,60);
    return {title:t.project.title,setting:'Opening location',action,lines:lines.length?lines.join('\n'):'NARRATOR: '+action.replace(/\s+/g,' ')};
  }
- function draft(input){
+ function draft(input,{reviseApproved=false}={}){
    return commit(s=>{const t=s.snapshot(),previous=selected();
     if(!t.sources.length)throw Error('Save your pages first.');
-    if(previous?.status==='approved')throw Error('This scene was already approved. Select another scene.');
+    if(previous?.status==='approved'&&!reviseApproved)throw Error('This scene was already approved. Select another scene.');
     const slot=slotOf(previous)||'scene-1';
     const slug=previous?slot+'-r'+(t.proposals.length+1):slot;
     if(previous?.status==='review-required')s.dispatch({type:'review-scene',sceneId:previous.id,decision:'rejected',notes:'Replaced by an edited draft.'},actor);
     s.dispatch({type:'propose-scenes',scenes:[proposal(input,slug,t.sources[0].id)]},actor);
    });
  }
+ function stageSet(){const t=snapshot(),scene=selected();return t.stagePlans?.filter(p=>p.sceneId===scene?.id&&p.status==='approved').at(-1)?.set||scene?.set||null;}
+ function saveStage(set,note='Author designed the set.'){return commit(s=>{
+  const scene=selected();if(scene?.status!=='approved')throw Error('Approve the screenplay before designing its world.');
+  s.dispatch({type:'propose-stage',sceneId:scene.id,set,note:String(note).slice(0,700)},actor);
+  const plan=s.snapshot().stagePlans.at(-1);s.dispatch({type:'review-stage',stagePlanId:plan.id,decision:'approved',notes:'Author reviewed the set for local stage preview.'},actor);
+ });}
  function approve(){return commit(s=>s.dispatch({type:'review-scene',sceneId:selected()?.id,decision:'approved',notes:'Author reviewed and approved this preview for local rehearsal and export.'},actor));}
  function screenplay(scene=selected()){
    if(!scene)return '';
@@ -88,7 +94,7 @@ export function createStoryPath({id,clock,saved,save}){
    if(scene?.status!=='approved')throw new Error('Approve the scene first.');
    return {location:scene.set.location,action:scene.synopsis,cues:compilePerformanceScore(t,scene.id).events.filter(e=>e.type==='dialogue')};
  }
- return Object.freeze({start,startScreenplay,scenes,selectScene,draft,approve,selected,snapshot,suggest,screenplay,output,rehearsal});
+ return Object.freeze({start,startScreenplay,scenes,selectScene,draft,stageSet,saveStage,approve,selected,snapshot,suggest,screenplay,output,rehearsal});
 }
 
 export async function readStorySourceFile(file){
