@@ -41,7 +41,7 @@ if(typeof document==='undefined')return;
 const $=id=>document.getElementById(id);
 const params=new URLSearchParams(location.search);
 const storyMode=params.get('mode')==='story';
-let screenplayReady=false,pagesReady=false,manualStory=false,manualPages=false,sourceManifest=null,sourcePosition=0,carriedSource=null;
+let screenplayReady=false,pagesReady=false,manualStory=false,manualPages=false,sourceManifest=null,sourcePosition=0,carriedSource=null,manualReadyRevision=null;
 const simpleDefault=params.get('view')!=='editor'&&params.get('view')!=='projects'&&!params.get('quest')&&!params.get('task');
 let busy=false,stopping=false,phase='',saved=null,lastAI=null,previewKind='',activeSessionId='',advanced=false,runController=null;
 const css=document.createElement('style');css.textContent=
@@ -50,7 +50,7 @@ const css=document.createElement('style');css.textContent=
  '#cs-simple .cs-simple-card{border:1px solid #394a48;border-radius:1.2rem;background:#18231f;padding:clamp(1rem,3vw,1.6rem);display:grid;gap:1rem}'+
  '#cs-simple h2,#cs-simple h3,#cs-simple p{margin:0}#cs-simple .cs-simple-files{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:.8rem}'+
  '#cs-simple .cs-simple-upload{min-height:104px;display:grid;align-content:center;gap:.5rem;border:2px dashed #6d9f88;border-radius:1rem;padding:1rem;background:#101a16}'+
- '#cs-simple input[type=file]{width:100%;font:inherit;color:#d6e8df}#cs-simple select,#cs-simple textarea{width:100%;padding:.8rem;background:#101813;color:#f1fff5;border:1px solid #6d9f88;border-radius:.7rem;font:inherit}'+
+ '#cs-simple input[type=file]{width:100%;font:inherit;color:#d6e8df}#cs-simple select,#cs-simple textarea,#cs-story-intake input,#cs-story-author-tools input{width:100%;padding:.8rem;background:#101813;color:#f1fff5;border:1px solid #6d9f88;border-radius:.7rem;font:inherit}'+
  '#cs-simple .cs-simple-start{background:#a7e4bf;color:#102318;border:0;min-height:52px;font-size:1.1rem}#cs-simple .cs-simple-actions{display:flex;gap:.6rem;flex-wrap:wrap}'+
  '#cs-simple .cs-simple-status{white-space:pre-wrap;overflow-wrap:anywhere}#cs-simple-preview{max-height:40vh;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;background:#0f1512;padding:.8rem;border-radius:.7rem}'+
  '#cs-simple-stream{max-height:24vh;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;background:#101813;border:1px solid #43564c;border-radius:.7rem;padding:.8rem;margin:0;font:inherit;font-size:.85rem}'+
@@ -103,14 +103,14 @@ async function runAI(objective){
  try{runController=new AbortController();if(stopping)runController.abort();const projectPermission={sessionId:saved.id,localOnly:$('cs-simple-ai-location').value==='local',authorizeExternal:({provider,model,serverAuto})=>window.confirm('Allow external AI for this writing run?\n\n'+(serverAuto?'Your configured Guild / Cloudflare AI routing may use a remote provider.':('Selected provider: '+provider+(model?' · '+model:'')))+'\n\nProject text and notes may be sent outside this device, and your AI budget may be used. This permission applies only to this run. Choose Cancel to keep your work local.')};const result=await agent().run({objective,tier:'auto',signal:runController.signal,projectPermission,longform:true});refreshPreview();if(result?.completed&&!result?.stopped){lastAI=null;const pipeline=(await store().getArtifact('simple-input:'+saved.id))?.pipeline;screenplayReady=pipeline==='story';pagesReady=pipeline==='story-pages';status(screenplayReady?'Screenplay saved. Review scenes to rehearse, explore and plan the film.':'All source sections processed. Review your saved output.',{done:true})}else{lastAI=objective;status(result?.stopped?'Stopped. Saved edits are kept.':'Paused at a saved section. Continue to resume.')}}finally{runController=null;observer.disconnect();if(streamFrame){cancelAnimationFrame(streamFrame);paintStream()}$('cs-simple-stream-count').textContent=streamChars.toLocaleString()+' characters received · saved edits shown separately below';}
 }
 async function start({human=false}={}){
- if(busy)return;busy=true;stopping=false;phase='prepare';$('cs-simple-live').hidden=true;$('cs-simple-progress').removeAttribute('value');$('cs-simple-progress').removeAttribute('max');saved=null;lastAI=null;screenplayReady=false;pagesReady=false;manualStory=false;manualPages=false;sourceManifest=null;sourcePosition=0;activeSessionId='';previewKind='';$('cs-simple-source-list').hidden=true;$('cs-simple-preview').hidden=true;$('cs-simple-count').textContent='';status('Checking your files…');sync();
+ if(busy)return;busy=true;stopping=false;phase='prepare';$('cs-simple-live').hidden=true;$('cs-simple-progress').removeAttribute('value');$('cs-simple-progress').removeAttribute('max');saved=null;lastAI=null;screenplayReady=false;pagesReady=false;manualStory=false;manualPages=false;manualReadyRevision=null;sourceManifest=null;sourcePosition=0;activeSessionId='';previewKind='';$('cs-simple-source-list').hidden=true;$('cs-simple-preview').hidden=true;$('cs-simple-count').textContent='';status('Checking your files…');sync();
  try{
   const files=[...$('cs-simple-files').files],notes=[...$('cs-simple-notes').files],prompt=$('cs-simple-prompt').value.trim(),story=isStoryPipeline(picker.value),rights=story?$('cs-story-rights').value:'';
   if(story&&!['owned','licensed','public-domain'].includes(rights))throw Error('Confirm your source rights first.');
   if(story&&carriedSource){files.unshift(carriedSource.file);notes.push(...(carriedSource.notes||[]));}
   const pages=story?$('cs-story-pages').value:'';if(pages.trim())files.push(new File([pages],'Author pages.txt',{type:'text/plain'}));
   const p=human&&story?{...byId(picker.value),action:'manual'}:validate(picker.value,files,notes,prompt);
-  const storyInputKind=story?$('cs-story-input-kind').value:'',targetSections=storyInputKind==='concept'?Number($('cs-story-target').value):0;
+  const storyInputKind=story?(!files.length&&!human?'concept':$('cs-story-input-kind').value):'',targetSections=storyInputKind==='concept'?Number($('cs-story-target').value):0;
   if(storyInputKind==='concept'&&(!Number.isSafeInteger(targetSections)||targetSections<1||targetSections>10000))throw Error('Choose a target from 1 to 10,000 scenes or sections.');
   if(human&&(files.some(f=>kindOf(f)!=='text'||!f.size)||notes.some(f=>kindOf(f)!=='text'||!f.size)))throw Error('Choose supported, nonempty story and note files.');
   const objective=p.action==='ai'?makeObjective(p):'';
@@ -121,7 +121,7 @@ async function start({human=false}={}){
   // Keep original inputs as separate local artifacts, not as editable HTML or AI output.
   setPhase('import','Saving your original files and notes…');
   const inputFiles=[...files.map(file=>({role:'source',name:file.name,blob:file})),...notes.map(file=>({role:'notes',name:file.name,blob:file}))];
-  await store().putArtifact({id:'simple-input:'+session.id,sessionId:session.id,schema:'civweave.simple-input.v1',pipeline:p.id,files:inputFiles,prompt,rights,storyInputKind,targetSections,authoring:human?'human':'ai',longform:p.action==='ai'});
+  await store().putArtifact({id:'simple-input:'+session.id,sessionId:session.id,schema:'civweave.simple-input.v1',pipeline:p.id,files:inputFiles,prompt,rights,storyInputKind,targetSections,sourceProjectId:carriedSource?.sourceId||null,authoring:human?'human':'ai',longform:p.action==='ai'});
   checkStop();
   if(p.kind==='text'){
     const title=String(story&&$('cs-story-title').value.trim()||String(files[0]?.name||p.label).replace(/\.[^.]+$/,'')).slice(0,120);
@@ -172,13 +172,13 @@ $('cs-story-manual-ready').addEventListener('click',async()=>{if(busy||!manualSt
  const api=apiFor('text');if(api.getSession()?.id!==saved.id)throw Error('Reopen your screenplay.');
  await api.flush();const bridge=await import('/creator-suite/story-screenplay-bridge-v1.mjs');const doc=api.getDocument();const scenes=bridge.parseScreenplay(doc);
  if(!confirm('Mark all '+scenes.length+' manually written scenes ready for individual review?'))return;
- await store().putArtifact({id:'story-human-ready:'+saved.id,sessionId:saved.id,revision:doc.revision,confirmed:true});screenplayReady=true;status('Human screenplay ready. Review each scene before rehearsal.');
+ await store().putArtifact({id:'story-human-ready:'+saved.id,sessionId:saved.id,revision:doc.revision,confirmed:true});manualReadyRevision=doc.revision;screenplayReady=true;status('Human screenplay ready. Review each scene before rehearsal.');
  }catch(e){status(e.message,{bad:true})}finally{busy=false;sync()}});
 $('cs-story-manuscript-ready').addEventListener('click',async()=>{if(busy||!manualPages||!saved)return;busy=true;sync();try{
  const api=apiFor('text');if(api.getSession()?.id!==saved.id)throw Error('Reopen your manuscript.');
  await api.flush();const doc=api.getDocument();if(!api.getText().trim())throw Error('Write manuscript pages first.');
  if(!confirm('Mark your current manuscript revision ready for screenplay adaptation?'))return;
- await store().putArtifact({id:'story-human-ready:'+saved.id,sessionId:saved.id,revision:doc.revision,confirmed:true});pagesReady=true;status('Manuscript ready. Adapt these pages to a screenplay.');
+ await store().putArtifact({id:'story-human-ready:'+saved.id,sessionId:saved.id,revision:doc.revision,confirmed:true});manualReadyRevision=doc.revision;pagesReady=true;status('Manuscript ready. Adapt these pages to a screenplay.');
  }catch(e){status(e.message,{bad:true})}finally{busy=false;sync()}});
 $('cs-story-pages-next').addEventListener('click',async()=>{if(busy||!pagesReady||!saved)return;try{await apiFor('text').flush();location.href='/creator-suite/index.html?mode=story&new=1&source='+encodeURIComponent(saved.id);}catch(e){status(e.message,{bad:true})}});
 $('cs-simple-story-review').addEventListener('click',async()=>{if(busy||!screenplayReady||!saved)return;try{await apiFor('text').flush();const doc=apiFor('text').getDocument();if(doc?.sessionId!==saved.id)throw Error('Open the saved screenplay first.');const bridge=await import('/creator-suite/story-screenplay-bridge-v1.mjs');await bridge.loadScreenplay(store(),saved.id);location.href='/creator-suite/story.html?session='+encodeURIComponent(saved.id);}catch(e){status(e.message,{bad:true})}});
@@ -202,6 +202,7 @@ async function restoreSimpleSession(s,{showStory=false}={}){
   lastAI=manualStory||manualPages||job?.finished||s.finalizedAt?null:makeObjective(p);
   const ready=entry.authoring==='human'?await store().getArtifact('story-human-ready:'+s.id):null;
   const doc=await store().getArtifact('document:'+s.id);
+  manualReadyRevision=ready?.confirmed===true?ready.revision:null;
   screenplayReady=p.id==='story'&&(job?.finished===true||ready?.confirmed===true&&ready.revision===doc?.revision);
   pagesReady=p.id==='story-pages'&&(job?.finished===true||ready?.confirmed===true&&ready.revision===doc?.revision);
   if(isStoryPipeline(p.id)){ $('cs-story-title').value=s.title||'';$('cs-story-rights').value=entry.rights||'';$('cs-story-input-kind').value=entry.storyInputKind||'manuscript';$('cs-story-target').value=entry.targetSections||12;help();sourceManifest=job||null;sourcePosition=0;if(sourceManifest)await showSource();else if(manualStory||manualPages)await openSourceLibrary(s.id); }
@@ -212,7 +213,7 @@ async function restoreSimpleSession(s,{showStory=false}={}){
  }catch(error){status(error.message,{bad:true})}
 }
 addEventListener('creator-suite:open-session',event=>void restoreSimpleSession(event.detail?.session));
-addEventListener('creator-suite:session-updated',()=>{if(busy||saved)refreshPreview()});
+addEventListener('creator-suite:session-updated',()=>{if(busy||saved)refreshPreview();if(saved&&(manualStory||manualPages)&&apiFor('text').getSession()?.id===saved.id&&manualReadyRevision!==apiFor('text').getDocument()?.revision){screenplayReady=false;pagesReady=false;sync();}});
 addEventListener('creator-suite:longform-progress',event=>{
  const d=event.detail;if(d?.sessionId!==saved?.id)return;
  const bar=$('cs-simple-progress');bar.max=d.total;bar.value=d.completed;
@@ -230,7 +231,19 @@ if(storyMode&&source&&/^[a-zA-Z0-9_:-]{1,180}$/.test(source)){
  const [entry,doc,job,ready]=await Promise.all([store().getArtifact('simple-input:'+source),store().getArtifact('document:'+source),store().getArtifact('longform:'+source),store().getArtifact('story-human-ready:'+source)]);
  if(entry?.pipeline!=='story-pages'||doc?.sessionId!==source||!(job?.finished===true||entry.authoring==='human'&&ready?.confirmed===true&&ready.revision===doc.revision))throw Error('Finish the manuscript project before adapting it.');
  const text=globalThis.CivweaveStructuredDocumentV1.render(doc);
- carriedSource={file:new File([text],(doc.title||'Developed pages')+'.txt',{type:'text/plain'}),notes:(entry.files||[]).filter(f=>f.role==='notes').map(f=>new File([f.blob],f.name,{type:f.blob.type}))};if(entry.prompt)carriedSource.notes.push(new File([entry.prompt],'Original author instructions.txt',{type:'text/plain'}));$('cs-story-title').value=doc.title||'';$('cs-story-rights').value=entry.rights||'';$('cs-story-carried').hidden=false;$('cs-story-carried').textContent='Saved manuscript attached: '+carriedSource.file.name+' ('+text.length.toLocaleString()+' characters).';}catch(e){status(e.message,{bad:true})}})();
+ carriedSource={sourceId:source,file:new File([text],(doc.title||'Developed pages')+'.txt',{type:'text/plain'}),notes:(entry.files||[]).filter(f=>f.role==='notes').map(f=>new File([f.blob],f.name,{type:f.blob.type}))};if(entry.prompt)carriedSource.notes.push(new File([entry.prompt],'Original author instructions.txt',{type:'text/plain'}));$('cs-story-title').value=doc.title||'';$('cs-story-rights').value=entry.rights||'';$('cs-story-carried').hidden=false;$('cs-story-carried').textContent='Saved manuscript attached: '+carriedSource.file.name+' ('+text.length.toLocaleString()+' characters).';}catch(e){status(e.message,{bad:true})}})();
+}
+const legacySource=params.get('legacySource');
+if(storyMode&&legacySource){
+ try{
+  if(!/^civweave\.story-path\.v1(?::manual:[a-zA-Z0-9_-]+)?$/.test(legacySource))throw Error('Invalid old story reference.');
+  const state=JSON.parse(localStorage.getItem(legacySource)||'null'),old=state?.studio;
+  if(state?.schema!=='civweave.story-path.v1'||!old?.project||!old.sources?.length)throw Error('Old story not found.');
+  const text=old.sources.map(x=>x.text).join('\n\n'),approved=old.proposals.filter(x=>x.status==='approved'||x.status==='review-required');
+  carriedSource={file:new File([text],(old.project.title||'Previous story')+'.txt',{type:'text/plain'}),notes:[]};
+  if(approved.length)carriedSource.notes.push(new File([approved.map(s=>[s.title,s.set.location,s.synopsis,...s.dialogue.map(c=>c.character+': '+c.text)].join('\n')).join('\n\n')],'Previous scene drafts.txt',{type:'text/plain'}));
+  $('cs-story-title').value=old.project.title||'';$('cs-story-rights').value=old.project.rights||'';$('cs-story-carried').hidden=false;$('cs-story-carried').textContent='Original story and scene drafts attached. Starting a new project does not change the old story.';
+ }catch(e){status(e.message,{bad:true})}
 }
 const resume=params.get('resume');
 if(storyMode&&params.get('new')!=='1'&&resume&&/^[a-zA-Z0-9_:-]{1,180}$/.test(resume)){
