@@ -58,7 +58,7 @@ export function createProductionEditor({host,onSave,onStatus}){
   title.textContent=({script:'Screenplay authoring',play:'Interactive scene designer',world:'Build the stage',film:'Shot and sound planner'})[kind];
   description.textContent=({script:'Revise the scene by hand or with the selected model. The revised scene requires fresh approval.',play:'Build a reachable graph of rooms and choices. Assign the numbered screenplay cues to rooms.',world:'Place scene-specific props and set colours. Saving updates the actual map, stage preview and exported geometry.',film:'Design a complete sequence of shots across all screenplay cues. Edit the actual film-plan timeline before importing footage.'})[kind];
   const cues=scene.dialogue.map((c,i)=>(i+1)+'. '+c.character+': '+c.text).join('\n');
-  status.textContent=value?'Saved design opened. Edit and save a new revision.':'Starter fields only. Write or generate a design, then save it. No output has been saved.';
+  status.textContent=value&&kind!=='world'?'Saved design opened. Edit and save a new revision.':'Editable fields derived from the scene. Write or generate a design, then save it.';
   if(kind==='play'||kind==='film'){const details=el('details'),summary=el('summary','Read numbered screenplay cues'),pre=el('pre',cues);details.append(summary,pre);fields.before(details);host.querySelectorAll('details[data-cues]').forEach(n=>n.remove());details.dataset.cues='1';}
   else host.querySelectorAll('details[data-cues]').forEach(n=>n.remove());
   instructions.value='';stream.textContent='';stream.hidden=true;host.hidden=false;renderFields();
