@@ -215,6 +215,7 @@ async function openLinkedMedia(kind){
  const scene=path.selected();if(scene?.status!=='approved')throw Error('Approve the scene first.');
  const film=await readProduction(scene.id,'film');if(!film?.draft)throw Error('Save the scene shot plan first.');
  const key='story-review:media:'+scene.id+':'+kind,prior=await reviewStore().getArtifact(key),version=prior?.version||0;
+ if(prior&&(prior.sessionId!==ownerId()||prior.sceneId!==scene.id||prior.kind!==kind))throw Error('Linked project identity does not match this scene.');
  const back=location.pathname+location.search;
  const record={id:key,sessionId:ownerId(),sceneId:scene.id,version:version+1,kind,title:scene.title,storyReturn:back,shotPlan:film.draft,mediaSessionId:prior?.mediaSessionId||null};
  await reviewStore().saveStoryReview(record,version);
@@ -241,6 +242,7 @@ try{
  if(projectRoute.kind==='manual'){
   if(projectRoute.fresh||!localStorage.getItem(projectRoute.key)){location.replace('./index.html?mode=story&new=1&author=human');throw Error('Opening full screenplay workspace…');}
   key=projectRoute.key;
+  const migration=$('migrate-legacy');migration.hidden=false;migration.href='./index.html?mode=story&new=1&legacySource='+encodeURIComponent(key);
   if(projectRoute.fresh)history.replaceState(null,'','?manual='+encodeURIComponent(projectRoute.manual));
  }
  if(requestedSession){
@@ -253,6 +255,7 @@ try{
  }
  await setup();
  for(const [id,kind] of [['author-script','script'],['author-play','play'],['author-world','world'],['author-film','film']])$(id).addEventListener('click',()=>tryAction(()=>openProduction(kind)));
+ $('download-play').addEventListener('click',()=>tryAction(async()=>{const record=await readProduction(path.selected()?.id,'play');if(!record?.draft)throw Error('Save a playable design first.');saveDownload('playable-scene.json','application/json',JSON.stringify({schema:'civweave.story-playable.v1',sceneId:path.selected().id,sceneTitle:path.selected().title,dialogue:path.selected().dialogue,design:record.draft},null,2));}));
  $('open-story-video').addEventListener('click',()=>tryAction(()=>openLinkedMedia('video')));$('open-story-audio').addEventListener('click',()=>tryAction(()=>openLinkedMedia('audio')));
  $('scene-picker').addEventListener('change',()=>tryAction(()=>selectScene($('scene-picker').value)));
  $('next-scene').addEventListener('click',()=>tryAction(()=>{const next=path.scenes().find(x=>x.status==='review-required');if(next)selectScene(next.id);}));
@@ -281,7 +284,7 @@ try{
    await path.draft({title:$('scene-title').value,setting:$('setting').value,action:$('action').value,lines:$('lines').value});say('Draft saved. Review it before you rehearse or export.');render('draft');
  });});
  $('revise').addEventListener('click',()=>navigate('draft',{edit:true}));
- $('approve').addEventListener('click',()=>tryAction(async()=>{await path.approve();say('Scene approved for local rehearsal and export.');render('draft');$('play-next').focus();}));
+ $('approve').addEventListener('click',()=>tryAction(async()=>{if(!production.close())return;await path.approve();say('Scene approved for local rehearsal and export.');render('draft');$('play-next').focus();}));
  $('full-film').addEventListener('click',()=>tryAction(exportFullFilm));
  document.querySelectorAll('[data-download]').forEach(b=>b.addEventListener('click',()=>tryAction(()=>download(b.dataset.download))));
  $('reset').addEventListener('click',()=>tryAction(async()=>{
