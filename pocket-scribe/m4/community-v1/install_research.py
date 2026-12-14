@@ -34,9 +34,13 @@ html, replaced = re.subn(
     r'(<div class="screen active" data-screen="home">).*?(?=<main>)',
     r'\1\n    ', html, count=1, flags=re.S)
 assert replaced == 1, "Unexpected home hero layout"
-old_label = 'Local Kingdom prototype · Service and federation are simulations'
-assert html.count(old_label) == 1, "Unexpected simulated header"
-html = html.replace(old_label, 'Local community workspace · no shared server connected')
+old_labels = (
+    'Local Kingdom prototype · Service and federation are simulations',
+    'Local Kingdom prototype; services and federation are simulations',
+)
+assert sum(html.count(label) for label in old_labels) == 1, "Unexpected simulated header"
+for label in old_labels:
+    html = html.replace(label, 'Local community workspace · no shared server connected')
 html = html.replace('Local prototype · offline-first', 'Local community workspace · offline-first')
 html = html.replace('<span class="notification-dot" aria-hidden="true"></span>', '')
 page.write_text(html, encoding="utf-8")
