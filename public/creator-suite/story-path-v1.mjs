@@ -1,3 +1,4 @@
+import {resolveStoryProject,listManualStories,listScreenplayStories} from './story-projects-v1.mjs';
 import {createStoryPath,STORY_STATE,readStorySourceFile} from './story-path-core-v1.mjs';
 import {loadScreenplay,screenplayBatch,STORY_BATCH_SIZE,combineStoryFilmPlans} from './story-screenplay-bridge-v1.mjs';
 import {createWorldweaver} from '../app/shared/worldweaver-core-v1.mjs';
@@ -44,6 +45,7 @@ function render(next,{focus=true,edit=false}={}){
  if(viewer){viewer.close();viewer=null;}
  step=next;
  const state=path.snapshot(),scene=path.selected(),has=Boolean(state.project),approved=scene?.status==='approved';
+ $('steps').hidden=false;$('active-story').hidden=false;$('active-story').textContent=screenplayProject?.title||state.project?.title||'New manual story';
  renderSceneControls();
  const texts={source:has?'Saved':'Start',draft:approved?'Approved':has?'Draft':'Locked',mud:approved?'Open':'Locked',world:approved?'Open':'Locked',film:approved?'Open':'Locked'};
  $('steps').replaceChildren(...steps.map(([kind,label])=>{
@@ -89,6 +91,25 @@ function renderSceneControls(){
  $('batch-links').replaceChildren(...links);
 }
 function selectScene(sceneId){path.selectScene(sceneId);cue=0;room='door';render('draft');say('Review this scene before continuing to rehearsal.');}
+async function showLibrary(){
+ $('story-library').hidden=false;$('steps').hidden=true;
+ const list=$('story-list');list.textContent='Loading saved stories…';
+ let stories=[],errors=[];
+ try{stories.push(...listManualStories(localStorage));}catch{errors.push('Manual story storage could not be opened.');}
+ try{stories.push(...await listScreenplayStories(reviewStore()));}catch{errors.push('Screenplay storage could not be opened.');}
+ list.replaceChildren();
+ for(const story of stories){
+  const row=document.createElement('article');row.className='story-project-row';
+  const info=document.createElement('div'),title=document.createElement('strong'),status=document.createElement('p');
+  title.textContent=story.title;status.textContent=story.status+(story.legacy?' · First story':'');info.append(title,status);
+  const actions=document.createElement('div');actions.className='actions';
+  const open=document.createElement('a');open.className='story-link';open.href=story.href;open.textContent='Open';actions.append(open);
+  if(story.editHref&&story.editHref!==story.href){const edit=document.createElement('a');edit.className='story-link';edit.href=story.editHref;edit.textContent='Edit screenplay';actions.append(edit);}
+  row.append(info,actions);list.append(row);
+ }
+ if(!stories.length){const empty=document.createElement('p');empty.textContent=errors.length?'No stories could be listed. Existing data has not been removed.':'No saved stories yet. Select New Story to begin.';list.append(empty);}
+ say(errors.join(' ')||'Choose a saved story or start a new one.');
+}
 async function tryAction(fn){
  try{await fn();}catch(e){say(e instanceof Error?e.message:'Could not complete that action.');}
 }
@@ -155,6 +176,12 @@ function download(kind){
 }
 
 try{
+ const projectRoute=resolveStoryProject(params,id);
+ if(projectRoute.kind==='hub'){await showLibrary();}else{
+ if(projectRoute.kind==='manual'){
+  key=projectRoute.key;
+  if(projectRoute.fresh)history.replaceState(null,'','?manual='+encodeURIComponent(projectRoute.manual));
+ }
  if(requestedSession){
   const edit=$('edit-screenplay');edit.hidden=false;edit.href='./index.html?mode=story&resume='+encodeURIComponent(requestedSession);
   screenplayProject=await loadScreenplay(globalThis.CivweaveCreatorStoreV1,requestedSession);
@@ -200,5 +227,6 @@ try{
  }));
  const saved=path.snapshot().project;
  render(saved?'draft':'source',{focus:false});
- say(saved?'Your saved story is open.':screenplayProject?'Confirm your source rights and import this batch for human review.':'Create a screenplay with AI or start with your own pages or outline.');
+ say(saved?'Your saved story is open.':screenplayProject?'Confirm your source rights and import this batch for human review.':'Enter your pages or outline to begin this new manual story.');
+ }
 }catch(error){say(error?.message||'This browser could not open the story workspace. Saved data was not changed.');}
