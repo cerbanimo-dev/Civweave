@@ -179,6 +179,7 @@ try{
  const projectRoute=resolveStoryProject(params,id);
  if(projectRoute.kind==='hub'){await showLibrary();}else{
  if(projectRoute.kind==='manual'){
+  if(projectRoute.fresh){location.replace('./index.html?mode=story&new=1&author=human');throw Error('Opening full screenplay workspace…');}
   key=projectRoute.key;
   if(projectRoute.fresh)history.replaceState(null,'','?manual='+encodeURIComponent(projectRoute.manual));
  }
@@ -187,6 +188,7 @@ try{
   screenplayProject=await loadScreenplay(globalThis.CivweaveCreatorStoreV1,requestedSession);
   batchIndex=Number(params.get('batch')||0);batchScenes=screenplayBatch(screenplayProject,batchIndex);
   key=STORY_STATE+':'+screenplayProject.id+':r'+screenplayProject.revision+':batch'+batchIndex;
+  if(screenplayProject.rights)$('screenplay-rights').value=screenplayProject.rights;
   $('screenplay-info').textContent=screenplayProject.title+' · '+screenplayProject.scenes.length+' total scenes · review scenes '+(batchIndex*STORY_BATCH_SIZE+1)+'–'+(batchIndex*STORY_BATCH_SIZE+batchScenes.length)+'. Original files and screenplay remain in Creator Suite. Review state is tied to this saved revision.';
  }
  await setup();
