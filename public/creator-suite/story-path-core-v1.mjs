@@ -74,7 +74,7 @@ export function createStoryPath({id,clock,saved,save}){
  function stageSet(){const t=snapshot(),scene=selected();return t.stagePlans?.filter(p=>p.sceneId===scene?.id&&p.status==='approved').at(-1)?.set||scene?.set||null;}
  function saveStage(set,note='Author designed the set.',actual=null){const modelActor=modelPrincipal(actual);return commit(s=>{
   const scene=selected();if(scene?.status!=='approved')throw Error('Approve the screenplay before designing its world.');
-  s.dispatch({type:'propose-stage',sceneId:scene.id,set,note:String(note).slice(0,700)},modelActor||actor);
+  s.dispatch({type:'propose-stage',sceneId:scene.id,set:{...set,light:set.light||null,ambience:set.ambience||null},note:String(note).slice(0,700)},modelActor||actor);
   const plan=s.snapshot().stagePlans.at(-1);s.dispatch({type:'review-stage',stagePlanId:plan.id,decision:'approved',notes:'Author reviewed the set for local stage preview.'},actor);
  },modelActor);}
  function approve(){return commit(s=>s.dispatch({type:'review-scene',sceneId:selected()?.id,decision:'approved',notes:'Author reviewed and approved this preview for local rehearsal and export.'},actor));}
