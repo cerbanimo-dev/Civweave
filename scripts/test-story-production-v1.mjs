@@ -90,3 +90,31 @@ test('new story links use full Creator intake; production and linked media asset
  assert.match(entry,/await api.openSession\(mediaSession\)/);assert.match(entry,/await api.newSession\(\)/);
  assert.ok(sw.includes('/creator-suite/story-production-tools-v1.mjs'));assert.ok(sw.includes('/creator-suite/story-production-editor-v1.mjs'));
 });
+
+test('actual Story intake UI saves a full pasted book for human creation and invokes the shared agent for AI creation',async()=>{
+ const dom=new JSDOM('<header class="cs-header"><div class="cs-header-actions"></div></header><div id="cs-agent-status"></div>',{url:'https://creator.example.test/creator-suite/index.html?mode=story&new=1',runScripts:'outside-only',pretendToBeVisual:true});
+ const w=dom.window,records=new Map(),sessions=[],calls=[];
+ Object.assign(w,{File,Blob,TextEncoder,TextDecoder,structuredClone,DecompressionStream,confirm:()=>true});
+ let session=null;
+ w.CivweaveCreatorStoreV1={getArtifact:async key=>records.get(key),putArtifact:async v=>{records.set(v.id,v)},putArtifacts:async items=>{for(const v of items)records.set(v.id,v)}};
+ w.CivweaveCreatorTextV1={newSession:async()=>{session={id:'session:ui-'+(sessions.length+1),mediaType:'text'};sessions.push(session);return session},getSession:()=>session,flush:async()=>{},renameDocument:async title=>{session.title=title},getText:()=>'',getDocumentStatus:()=>({wordCount:0,revision:1}),getDocument:()=>({sessionId:session?.id,revision:1,blocks:[]})};
+ w.CivweaveCreatorSuiteV1={select(){}};
+ w.CivweaveCreatorDocumentAgentV1={isRunning:()=>false,run:async options=>{calls.push(options);w.dispatchEvent(new w.CustomEvent('creator-suite:document-stream',{detail:{sessionId:session.id,phase:'start'}}));w.dispatchEvent(new w.CustomEvent('creator-suite:document-stream',{detail:{sessionId:session.id,phase:'delta',fragment:'Generated scene fragment'}}));return{completed:false,stopped:false}}};
+ try{
+  for(const path of ['public/creator-suite/shared/source-file-reader-v1.js','public/creator-suite/shared/longform-source-tools-v1.js','public/creator-suite/simple-workspace-v1.js'])w.eval(await readFile(path,'utf8'));
+  const $=id=>w.document.getElementById(id);
+  const original='Whole book text. '.repeat(10000)+'END OF BOOK';
+  $('cs-story-title').value='Entire book';$('cs-story-rights').value='owned';$('cs-story-pages').value=original;
+  const settle=async()=>{for(let i=0;i<200&&w.CivweaveCreatorSimpleWorkspaceV1.isBusy();i++)await new Promise(resolve=>setTimeout(resolve,5));assert.equal(w.CivweaveCreatorSimpleWorkspaceV1.isBusy(),false);};
+  $('cs-story-manual').click();await settle();
+  assert.equal(sessions.length,1);const input=records.get('simple-input:'+session.id);
+  assert.equal(input.authoring,'human');assert.equal(await input.files[0].blob.text(),original);assert.ok(!($('cs-story-author-tools').hidden));assert.equal(calls.length,0);
+  const job=records.get('longform:'+session.id);assert.ok(job.sources[0].windows>100);
+  const savedId=session.id;
+  $('cs-simple-start').click();await settle();
+  assert.equal(sessions.length,2);assert.notEqual(session.id,savedId);assert.equal(calls.length,1);
+  assert.equal(calls[0].longform,true);assert.equal(calls[0].projectPermission.sessionId,session.id);assert.match(calls[0].objective,/entire supplied story/);
+  assert.match($('cs-simple-stream').textContent,/Generated scene fragment/);
+  assert.equal(records.get('simple-input:'+savedId).authoring,'human');
+ }finally{dom.window.close()}
+});
