@@ -28,9 +28,11 @@ export function parseScreenplay(document){
 }
 export async function loadScreenplay(store,sessionId){
  if(typeof sessionId!=='string'||!/^[a-zA-Z0-9_:-]{1,180}$/.test(sessionId))throw Error('Invalid screenplay project reference.');
- const [entry,job,doc,session]=await Promise.all([store.getArtifact('simple-input:'+sessionId),store.getArtifact('longform:'+sessionId),store.getArtifact('document:'+sessionId),store.getSession(sessionId)]);
- if(entry?.sessionId!==sessionId||entry.pipeline!==STORY_PIPELINE||job?.sessionId!==sessionId||!job.finished||job.cursor!==job.plan?.length||doc?.sessionId!==sessionId||session?.id!==sessionId||session.mediaType!=='text')throw Error('Complete your saved Story Path screenplay in Creator Suite first.');
- return {id:sessionId,title:trim(doc.title||session.title||'Story').slice(0,140),revision:doc.revision,scenes:parseScreenplay(doc)};
+ const [entry,job,doc,session,human]=await Promise.all([store.getArtifact('simple-input:'+sessionId),store.getArtifact('longform:'+sessionId),store.getArtifact('document:'+sessionId),store.getSession(sessionId),store.getArtifact('story-human-ready:'+sessionId)]);
+ const finished=job?.sessionId===sessionId&&job.finished===true&&job.cursor===job.plan?.length;
+ const humanReady=entry?.authoring==='human'&&human?.sessionId===sessionId&&human.confirmed===true&&human.revision===doc?.revision;
+ if(entry?.sessionId!==sessionId||entry.pipeline!==STORY_PIPELINE||!(finished||humanReady)||doc?.sessionId!==sessionId||session?.id!==sessionId||session.mediaType!=='text')throw Error('Complete your saved Story Path screenplay in Creator Suite first.');
+ return {id:sessionId,title:trim(doc.title||session.title||'Story').slice(0,140),revision:doc.revision,rights:entry.rights||'',scenes:parseScreenplay(doc)};
 }
 export function screenplayBatch(project,index){
  if(!Number.isSafeInteger(index)||index<0||index>=Math.ceil(project.scenes.length/STORY_BATCH_SIZE))throw Error('Unknown scene batch.');
