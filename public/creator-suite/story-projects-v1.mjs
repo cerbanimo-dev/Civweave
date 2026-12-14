@@ -34,11 +34,14 @@ export async function listScreenplayStories(store){
  const sessions=await store.listSessions();
  const stories=await Promise.all(sessions.filter(s=>s.mediaType==='text').map(async s=>{
   const entry=await store.getArtifact('simple-input:'+s.id);
-  if(entry?.sessionId!==s.id||entry.pipeline!=='story')return null;
+  if(entry?.sessionId!==s.id||!['story','story-pages'].includes(entry.pipeline))return null;
   const job=await store.getArtifact('longform:'+s.id);
-  const ready=job?.sessionId===s.id&&job.finished===true&&job.cursor===job.plan?.length;
+  const manual=entry.authoring==='human'?await store.getArtifact('story-human-ready:'+s.id):null;
+  const doc=manual?await store.getArtifact('document:'+s.id):null;
+  const ready=job?.sessionId===s.id&&job.finished===true&&job.cursor===job.plan?.length||manual?.confirmed===true&&manual.sessionId===s.id&&manual.revision===doc?.revision;
+  const review=ready&&entry.pipeline==='story';
   const ref=encodeURIComponent(s.id);
-  return {title:String(s.title||'Untitled screenplay'),kind:'screenplay',status:ready?'Screenplay ready for review':'Draft · resume writing',href:ready?'?session='+ref:'./index.html?mode=story&resume='+ref,editHref:'./index.html?mode=story&resume='+ref};
+  return {title:String(s.title||'Untitled screenplay'),kind:'screenplay',status:entry.pipeline==='story-pages'?(ready?'Manuscript ready to adapt':'Manuscript draft'):review?'Screenplay ready for review':'Draft · resume writing',href:review?'?session='+ref:'./index.html?mode=story&resume='+ref,editHref:'./index.html?mode=story&resume='+ref};
  }));
  return stories.filter(Boolean);
 }

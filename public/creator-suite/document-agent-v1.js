@@ -142,6 +142,7 @@ async function runLongform({agent,tools,runtime,value,route,selectedModel,loader
      if(storyBridge){
       // Validate the prospective complete screenplay before a durable edit.
       // A malformed scene returns a tool error for repair, not a broken handoff.
+      if(unit.role==='create'&&entry.storyInputKind==='concept'&&edits.some(e=>!['append','setTitle'].includes(e.op)))throw Error('For planned concept development, append the next new scene rather than replacing earlier scenes.');
       if(edits.some(e=>!['append','replaceBlock','setTitle'].includes(e.op)))throw Error('Story Path accepts complete scene appends, targeted scene replacement, or a title change.');
       const candidate=globalThis.CivweaveStructuredDocumentV1.apply(doc,edits,{expectedRevision:revision,maxEdits:limit}).document;
       storyBridge.parseScreenplay(candidate);

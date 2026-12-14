@@ -19,6 +19,7 @@ async function prepare(sessionId,entry,{onProgress=()=>{},signal}={}){
  if(!sessionId||entry?.sessionId!==sessionId)throw Error('Source library belongs to another project.');
  const existing=await store().getArtifact(key(sessionId));if(existing){if(existing.sessionId!==sessionId||existing.schema!=='civweave.longform-job.v1')throw Error('Invalid saved source project.');return existing;}
  const sources=[],work=[],notes=[];
+ const concept=['story','story-pages'].includes(entry.pipeline)&&entry.storyInputKind==='concept';
  const inputs=[...(entry.files||[]),...(entry.prompt?[{role:'notes',name:'Custom instructions',blob:new Blob([entry.prompt],{type:'text/plain'})}]:[])];
  for(let i=0;i<inputs.length;i++){
   if(signal?.aborted)throw Error('Source preparation stopped.');
@@ -30,12 +31,16 @@ async function prepare(sessionId,entry,{onProgress=()=>{},signal}={}){
    const batch=parts.slice(first,first+64).map((part,offset)=>({id:key(sessionId)+':'+id+':'+(first+offset),sessionId,sourceId:id,index:first+offset,part}));
    if(store().putArtifacts)await store().putArtifacts(batch);else for(const item of batch)await store().putArtifact(item);
   }
-  sources.push({id,name:String(f.name||id),role:f.role==='notes'?'notes':'source',characters:value.length,windows:parts.length});
-  for(let j=0;j<parts.length;j++)(f.role==='notes'?notes:work).push({sourceId:id,index:j});
+  sources.push({id,name:String(f.name||id),role:f.role==='notes'||concept?'notes':'source',characters:value.length,windows:parts.length});
+  for(let j=0;j<parts.length;j++)(f.role==='notes'||concept?notes:work).push({sourceId:id,index:j});
  }
  const plan=[...notes,...work];
  // With instructions only, add one explicit output-writing unit.
- if(!work.length)plan.push({sourceId:null,index:0});
+ if(!work.length){
+  const planned=concept?Number(entry.targetSections):1;
+  if(!Number.isSafeInteger(planned)||planned<1||planned>10000)throw Error('Choose a valid story development target.');
+  for(let index=0;index<planned;index++)plan.push({sourceId:null,index,planned,pipeline:entry.pipeline});
+ }
  const manifest={id:key(sessionId),sessionId,schema:'civweave.longform-job.v1',sources,plan,cursor:0,sectionEdits:0,notesSummary:'',completed:[],revision:null,lastTool:null,finished:false};
  await store().putArtifact(manifest);return manifest;
 }
@@ -48,7 +53,7 @@ async function sourceRead(job,{sourceId,index=0}={}){
  if(data?.sessionId!==job.sessionId||data.sourceId!==source.id||data.index!==index||!data.part)throw Error('Saved source window is missing.');
  const p=data.part;return{sourceId,name:source.name,role:source.role,index,windows:source.windows,start:p.start,end:p.end,text:p.text};
 }
-async function current(job){const unit=job.plan[job.cursor];if(!unit)return null;if(!unit.sourceId)return{role:'create',name:'Create the requested output',index:0,windows:1,text:''};return sourceRead(job,unit);}
+async function current(job){const unit=job.plan[job.cursor];if(!unit)return null;if(!unit.sourceId)return{role:'create',name:unit.planned>1?(unit.pipeline==='story'?'Write screenplay scene ':'Develop manuscript section ')+(unit.index+1)+' of '+unit.planned:'Create the requested output',index:unit.index,windows:unit.planned||1,text:''};return sourceRead(job,unit);}
 function notesList(job,{start=0,limit=3}={}){
  integer(start,'note offset');integer(limit,'note limit');const notes=job.completed.filter(x=>x.summary),n=Math.min(3,Math.max(1,limit));return{total:notes.length,notes:notes.slice(start,start+n),next:start+n<notes.length?start+n:null};
 }
@@ -99,6 +104,7 @@ function prompt(job,unit,objective,doc,tool,limit){
  'Goal: '+objective,
  'Section '+(job.cursor+1)+'/'+job.plan.length+'; saved edits in this section: '+job.sectionEdits,
  'Current source: '+JSON.stringify(unit),
+ ...(unit.role==='create'&&unit.windows>1?['This is part '+(unit.index+1)+' of '+unit.windows+' of the planned creation. Write the next substantive portion of the same coherent work, not a new standalone sample. Inspect earlier saved output and notes as needed.']:[]),
  'Recent notes (read all originals via source tools as needed): '+JSON.stringify(recentNotes),
  'Output state: '+JSON.stringify(concise),
  'Earlier saved note summaries: use {"type":"notes.list","start":0}. Search all sources with {"type":"source.search","query":"phrase"}; use its continuation cursor if needed.',
