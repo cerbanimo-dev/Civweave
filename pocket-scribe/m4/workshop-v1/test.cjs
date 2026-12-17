@@ -1,4 +1,5 @@
-const assert=require('node:assert/strict'),r=require('./workshop-revision.js');
+const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm'),path=require('node:path');
+const sandbox={};vm.runInNewContext(fs.readFileSync(path.join(__dirname,'workshop-revision.js'),'utf8'),sandbox);const r=sandbox.WorkshopRevision;
 const original='Start\n\n'+('A sentence with words. '.repeat(260))+'\n\nEnd';
 const parts=r.split(original);
 assert.ok(parts.length>1);
