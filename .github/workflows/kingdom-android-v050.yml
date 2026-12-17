@@ -15,6 +15,7 @@ on:
       - 'pocket-scribe/m4/kingdom-v074-strong-patch.part*'
       - 'pocket-scribe/m4/kingdom-v075-apply.py'
       - 'pocket-scribe/m4/community-v1/**'
+      - 'pocket-scribe/m4/workshop-v1/**'
       - '.github/workflows/kingdom-android-v050.yml'
   push:
     branches: [kingdom/research-v076-community-integration]
@@ -24,6 +25,7 @@ on:
       - 'pocket-scribe/m4/kingdom-v073-sblgnt-inline.py'
       - 'pocket-scribe/m4/kingdom-v075-apply.py'
       - 'pocket-scribe/m4/community-v1/**'
+      - 'pocket-scribe/m4/workshop-v1/**'
       - '.github/workflows/kingdom-android-v050.yml'
 jobs:
   android:
@@ -69,11 +71,15 @@ jobs:
           (cd pocket-scribe/m4/workspace && cat ../kingdom-v074-strong-patch.part{1,2,3,4} | base64 -d | xz -dc | patch -p1 --fuzz=3)
           python pocket-scribe/m4/kingdom-v075-apply.py
           python pocket-scribe/m4/community-v1/install_research.py
+          python pocket-scribe/m4/workshop-v1/install.py
           node --check pocket-scribe/m4/workspace/android/app/src/main/assets/app.js
       - uses: actions/setup-node@v4
         with: {node-version: '22'}
       - name: Check local and shared community module
         run: |
+          node --check pocket-scribe/m4/workshop-v1/workshop-ui.js
+          node --check pocket-scribe/m4/workshop-v1/huggingface-ui.js
+          node pocket-scribe/m4/workshop-v1/test.cjs
           node --check pocket-scribe/m4/community-v1/ui.js
           node --check pocket-scribe/m4/community-v1/shared/app.js
           node pocket-scribe/m4/community-v1/test.cjs
