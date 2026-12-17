@@ -72,7 +72,8 @@ bridge = '''
                 if("koh-community".equals(uri.getScheme())){
                     if(!request.isForMainFrame())return true;
                     try {
-                        if(!"open".equals(uri.getHost()))throw new IllegalArgumentException();
+                        boolean pairing="passport".equals(uri.getHost());
+                        if(!pairing&&!"open".equals(uri.getHost()))throw new IllegalArgumentException();
                         String raw=uri.getQueryParameter("url");
                         if(raw==null||raw.length()>2048)throw new IllegalArgumentException();
                         java.net.URI target=new java.net.URI(raw);
@@ -80,7 +81,7 @@ bridge = '''
                         if(!"https".equalsIgnoreCase(target.getScheme())
                             ||target.getHost()==null||target.getUserInfo()!=null
                             ||target.getRawQuery()!=null||target.getRawFragment()!=null
-                            ||!(path==null||path.isEmpty()||"/".equals(path)))
+                            ||!(pairing?"/app/passport-device-pair-v1.html".equals(path):(path==null||path.isEmpty()||"/".equals(path))))
                             throw new IllegalArgumentException();
                         Intent open=new Intent(Intent.ACTION_VIEW,Uri.parse(target.toASCIIString()));
                         open.addCategory(Intent.CATEGORY_BROWSABLE);

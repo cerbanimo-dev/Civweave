@@ -21,6 +21,29 @@ export class CivweaveCloudNode extends BaseCloudNode {
       if (url.pathname === '/api/account/passkey/login/finish') return response(await service.finishLogin(input));
       if (url.pathname === '/api/account/recovery-email/begin') { await this.verifyMemberLogin(nodeId, clean(input.userId, 180), clean(input.credential, 400)); return response(await service.beginRecoveryEmail(input)); }
       if (url.pathname === '/api/account/recovery-email/verify') { await this.verifyMemberLogin(nodeId, clean(input.userId, 180), clean(input.credential, 400)); return response(await service.verifyRecoveryEmail(nodeId, input)); }
+      // Explicit operator opt-in until clients, rate limiting and account reconciliation are validated.
+      if (url.pathname.startsWith('/api/account/passport-device/')) {
+        if (this.env?.CIVWEAVE_PASSPORT_DEVICE_PILOT !== '1') return response({ok:false,error:'Passport device pilot is disabled'},404);
+        const action=url.pathname.slice('/api/account/passport-device/'.length);
+        const auth={'create':'pair-create','approve':'pair-approve','inspect':'pair-inspect','cancel':'pair-cancel','list':'pair-list','revoke':'pair-revoke'};
+        if(action.endsWith('/begin')&&Object.hasOwn(auth,action.slice(0,-6)))return response(await service.beginPairingAuthorization(input,auth[action.slice(0,-6)]));
+        if(action==='create/finish')return response(await service.createDevicePairing(input));
+        if(action==='approve/finish')return response(await service.approveDevicePairing(input));
+        if(action==='inspect/finish')return response(await service.inspectDevicePairing(input));
+        if(action==='cancel/finish')return response(await service.cancelDevicePairing(input));
+        if(action==='list/finish')return response(await service.listPairedDevices(input));
+        if(action==='revoke/finish')return response(await service.revokePairedDevice(input));
+        if(action==='claim')return response(await service.pairing.claim(input.code,input.passportId,input.publicKey,input.signature));
+        if(action==='receiving-challenge')return response(await service.pairing.receivingChallenge(input.code));
+        if(action==='redeem')return response(await service.pairing.redeem(input.code,input.signature));
+        if(action==='authenticate/begin')return response(await service.pairing.beginDeviceAuth(input.deviceId));
+        if(action==='authenticate/finish'){
+          const verified=await service.pairing.finishDeviceAuth(input.deviceId,input.challengeId,input.signature);
+          // A browser receives only a status, not a transferable identity assertion or a Guild login credential.
+          return response({ok:true,deviceId:verified.deviceId,verifiedAt:verified.verifiedAt,scope:verified.scope});
+        }
+        return response({ok:false,error:'Unknown Passport device operation'},404);
+      }
       if (url.pathname === '/api/account/passport-link/begin') return response(await service.beginPassportLink(nodeId, input));
       if (url.pathname === '/api/account/passport-link/authenticate') return response(await service.authenticatePassportLink(input));
       if (url.pathname === '/api/account/passport-link/finish') return response(await service.finishPassportLink(input));
