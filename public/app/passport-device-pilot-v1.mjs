@@ -10,7 +10,7 @@ function db(){return new Promise((resolve,reject)=>{const r=indexedDB.open('civw
 async function storage(authority,value){
  const d=await db();try{return await new Promise((resolve,reject)=>{const t=d.transaction('devices',value===undefined?'readonly':'readwrite'),s=t.objectStore('devices'),r=value===undefined?s.get(authority):s.put(value,authority);let out;r.onsuccess=()=>{out=r.result;};t.oncomplete=()=>resolve(out);t.onabort=t.onerror=()=>reject(t.error||Error('Device key storage failed'));});}finally{d.close();}
 }
-export function mountPairingPilot(root,getAccount){
+export function mountPairingPilot(root,getAccount,{receiverOnly=false}={}){
  const make=(tag,label,parent=root)=>{const e=document.createElement(tag);if(label)e.textContent=label;parent.append(e);return e;};
  const status=make('p','');status.setAttribute('role','status');
  make('p','Both devices must select the same trusted Guild authority first. This pilot links a new device identity only; it does not merge existing Passports, private data, or memberships.');
@@ -18,7 +18,7 @@ export function mountPairingPilot(root,getAccount){
  make('h4','Existing device',owner);const qr=make('canvas','',owner);qr.hidden=true;qr.style.maxWidth='100%';qr.style.height='auto';qr.setAttribute('aria-label','One-time device pairing QR code');
  const codeText=make('p','',owner);codeText.style.overflowWrap='anywhere';
  make('h4','Receiving device',receiver);const input=make('input','',receiver);input.placeholder='64-character pairing code';input.maxLength=64;input.autocomplete='off';input.setAttribute('aria-label','Pairing code');
- const devices=make('section',''),controls=[];
+ const devices=make('section',''),controls=[];if(receiverOnly){owner.hidden=true;devices.hidden=true;}
  let busy=false,active=null,camera=null,stream=null;
  function clearOwner(){active=null;qr.hidden=true;qr.width=0;codeText.textContent='';}
  function stopCamera(){if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;if(camera){camera.remove();camera=null;}}
@@ -52,5 +52,5 @@ export function mountPairingPilot(root,getAccount){
  make('h4','My devices',devices);const list=make('div','',devices);
  button('Refresh registered devices',devices,async()=>{const {api,key}=await authority(),r=await api.pairingOwner('list');list.replaceChildren();for(const d of r.devices||[]){const p=make('p',d.targetPassportId+' · '+(d.revokedAt?'Revoked':'Active'),list);if(!d.revokedAt)button('Revoke device',p,async()=>{if(!confirm('Revoke this device’s pairing authorization?'))return;await authority(key);await api.pairingOwner('revoke',{deviceId:d.deviceId});p.textContent='Revoked';status.textContent='Device revoked; private local files were not deleted.';});}});
  root.addEventListener('toggle',()=>{if(!root.open){stopCamera();clearOwner();}});
- void authority().catch(e=>status.textContent=e.message);
+ if(!receiverOnly)void authority().catch(e=>status.textContent=e.message);
 }

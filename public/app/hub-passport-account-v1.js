@@ -51,7 +51,7 @@ function endpoint(path,h=host(),n=nodeId()){
  return new URL(cloud?`/n/${encodeURIComponent(n)}/api/account/${route}`:`/nodes/${encodeURIComponent(n)}/api/account/${route}`,h)
 }
 async function post(path,body,h=host(),n=nodeId()){
- const response=await fetch(endpoint(path,h,n),{method:'POST',cache:'no-store',headers:{accept:'application/json','content-type':'application/json','x-civweave-node-id':n},body:JSON.stringify(body||{})});
+ const response=await fetch(endpoint(path,h,n),{method:'POST',cache:'no-store',...(path.startsWith('passport-device/')?{redirect:'error'}:{}),headers:{accept:'application/json','content-type':'application/json','x-civweave-node-id':n},body:JSON.stringify(body||{})});
  const packet=await response.json().catch(()=>({}));if(!response.ok||packet?.ok===false){const error=new Error(clean(packet?.error||`Guild returned HTTP ${response.status}.`,1200));error.status=response.status;throw error}return packet
 }
 function authPayload(h=host(),n=nodeId()){
