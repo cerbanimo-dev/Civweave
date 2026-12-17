@@ -80,7 +80,8 @@ jobs:
           node --check pocket-scribe/m4/workshop-v1/workshop-ui.js
           node --check pocket-scribe/m4/workshop-v1/huggingface-ui.js
           node pocket-scribe/m4/workshop-v1/test.cjs
-          node --test cloudflare/account-edge/src/passport-device-pairing-v1.test.mjs
+          node --test cloudflare/account-edge/src/passport-device-pairing-v1.test.mjs public/app/passport-device-qr-v1.test.mjs
+          node --check public/app/passport-device-pilot-v1.mjs
           node --check pocket-scribe/m4/community-v1/ui.js
           node --check pocket-scribe/m4/community-v1/shared/app.js
           node pocket-scribe/m4/community-v1/test.cjs

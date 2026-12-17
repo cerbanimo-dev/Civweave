@@ -90,6 +90,19 @@ async function verifyRecoveryEmail(code){
 function hasPasskey(){const account=current();return Boolean(account&&Number(account.passkeyCount||0)>0)}
 async function bootstrap(){try{passport();const packet=await ensureAccount();if(packet?.passportHasPasskey===false)dispatchEvent(new CustomEvent('civweave:passport-passkey-needed',{detail:{account:packet.account}}));return packet}catch{return null}}
 function boot(){passport();addEventListener('civweave:host-node-logged-in',()=>void bootstrap());addEventListener('civweave:host-node-selected',()=>dispatchEvent(new CustomEvent('civweave:passport-account',{detail:{account:current()}})));if(identity())void bootstrap()}
-const api=Object.freeze({version:VERSION,host,nodeId,passport,identity,current,ensureAccount,registerCurrentPassport,login,beginRecoveryEmail,verifyRecoveryEmail,hasPasskey,bootstrap});
+async function pairingOwner(action,extra={}){
+ if(!['create','inspect','approve','cancel','list','revoke'].includes(action))throw Error('Invalid pairing action');
+ const account=current(),h=host(),n=nodeId();if(!account?.accountName)throw Error('An existing verified Passport passkey is required.');
+ if(!navigator.credentials?.get)throw Error('Passkeys unavailable on this browser.');
+ const begin=await post('passport-device/'+action+'/begin',{...extra,accountName:account.accountName,...rp()},h,n);
+ const assertion=await navigator.credentials.get({publicKey:requestOptions(begin)});
+ if(h!==host()||n!==nodeId())throw Error('Selected authority changed; restart the action.');
+ return post('passport-device/'+action+'/finish',assertionBody(assertion,begin.token),h,n);
+}
+async function pairingDevice(action,payload){
+ if(!['claim','receiving-challenge','redeem','authenticate/begin','authenticate/finish'].includes(action))throw Error('Invalid device action');
+ return post('passport-device/'+action,payload);
+}
+const api=Object.freeze({version:VERSION,host,nodeId,passport,identity,current,ensureAccount,registerCurrentPassport,login,beginRecoveryEmail,verifyRecoveryEmail,hasPasskey,bootstrap,pairingOwner,pairingDevice});
 globalThis.CivweaveHubPassportAccountV1=api;if(document.readyState==='loading')addEventListener('DOMContentLoaded',boot,{once:true});else boot();
 })();
