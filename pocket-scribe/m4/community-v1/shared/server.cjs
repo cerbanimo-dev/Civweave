@@ -183,6 +183,7 @@ function community(dbPath, options={}){
    roles:all('SELECT * FROM entrustments WHERE fellowship=? ORDER BY created DESC',f.id),
    witnesses:all("SELECT w.*,n.title AS title FROM witness_requests w JOIN commitments c ON c.id=w.commitment JOIN needs n ON n.id=c.need_id WHERE n.fellowship=? AND (n.owner=? OR c.helper=? OR (w.witness=? AND w.status IN ('approved','attested'))) ORDER BY w.created DESC",f.id,actor,actor,actor),
    jubilee:all('SELECT j.* FROM jubilee j JOIN commitments c ON c.id=j.commitment JOIN needs n ON n.id=c.need_id WHERE n.fellowship=? AND (n.owner=? OR c.helper=?) ORDER BY j.created DESC',f.id,actor,actor),
+   organiserService: f.role==='owner'?all("SELECT c.id,c.need_id,n.title,c.helper,c.status,c.updated FROM commitments c JOIN needs n ON n.id=c.need_id WHERE n.fellowship=? AND c.status IN ('active','reported','confirmed','disputed') ORDER BY c.updated DESC",f.id):[],
    federationPeer:options.federation?{peer:options.federation.peer,fingerprint:options.federation.fingerprint,label:options.federation.label}:null,
    shares:all('SELECT s.id,s.need_id,s.peer,s.fingerprint,s.label,s.title,s.summary,s.mode,s.terms,s.desired,s.delivery,s.event_id,s.attempts FROM federation_shares s JOIN needs n ON n.id=s.need_id WHERE n.fellowship=? AND s.actor=? ORDER BY s.created DESC',f.id,actor),
    moderation:all('SELECT * FROM moderation WHERE fellowship=? AND (reporter=? OR ?=1) ORDER BY created DESC',f.id,actor,scope(f.id,actor,'moderation-review')?1:0)}));
