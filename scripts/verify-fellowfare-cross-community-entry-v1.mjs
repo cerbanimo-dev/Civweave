@@ -1,0 +1,16 @@
+import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
+import vm from 'node:vm';
+const source=await readFile(new URL('../public/app/services/fellowfare/marketplace-v2.js',import.meta.url),'utf8');
+new vm.Script(source);
+const helper=source.slice(source.indexOf('function trustedExchangeOrigin('),source.indexOf('function renderMarket()'));
+const validate=vm.runInNewContext(helper+';trustedExchangeOrigin',{URL});
+assert.equal(validate('https://exchange.example.org'),'https://exchange.example.org/');
+for(const url of ['http://exchange.example.org','javascript:alert(1)','https://user:pass@example.org','https://example.org/path','https://example.org/?token=secret','https://example.org/#secret','//example.org'])assert.throws(()=>validate(url));
+assert.match(source,/id="ffv2CrossCommunityForm"/);
+assert.match(source,/link\.rel='noopener noreferrer'/);
+assert.match(source,/link\.target='_blank'/);
+assert.match(source,/separate sign-in/);
+const panel=source.slice(source.indexOf("const externalForm="),source.indexOf('function bindMarketFilters('));
+for(const bad of ['publishListing(','startArrangement(','updateOrder(','localStorage.setItem(','fetch('])assert.ok(!panel.includes(bad));
+console.log('FellowFare external exchange launch contract passed.');
