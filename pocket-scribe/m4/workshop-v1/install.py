@@ -16,6 +16,10 @@ patch(app,'''<button type="button" class="secondary mini" data-speak="${esc(item
 patch(app,"  document.querySelectorAll('[data-speak]').forEach", """  document.querySelectorAll('[data-ai-edit]').forEach(btn=>btn.addEventListener('click',()=>{openEntry('drafts',items.find(i=>i.id===btn.dataset.aiEdit));window.KingdomWorkshopEdit.choose(true);}));
   document.querySelectorAll('[data-speak]').forEach""")
 main=J/'MainActivity.java'
+shutil.copyfile(HERE/'HuggingFaceCatalog.java',J/'HuggingFaceCatalog.java')
+patch(main,'else if(path.equals("/api/runtime")&&method.equals("GET"))result=runtimeStatus();','''else if(path.equals("/api/runtime")&&method.equals("GET"))result=runtimeStatus();
+                    else if(path.equals("/api/hf/search")&&method.equals("POST"))result=HuggingFaceCatalog.search(json.optString("query",""));
+                    else if(path.equals("/api/hf/files")&&method.equals("POST"))result=HuggingFaceCatalog.files(json.optString("repo",""));''')
 patch(main,'pendingSpeechTarget=(target!=null&&target.equals("question"))?"question":"entry-body";','pendingSpeechTarget=("question".equals(target)||"workshop-ai-instruction".equals(target))?target:"entry-body";')
 patch(main,'if(inferenceBusy){reply(requestId,null,"AI is already generating. Select Stop first.");return;}','if(inferenceBusy||importingModel){reply(requestId,null,"AI or model installation is already running.");return;}')
 patch(main,'boolean needsEvidence=question.toLowerCase(Locale.ROOT).matches(', 'boolean needsEvidence=!input.optBoolean("workshop_edit",false)&&question.toLowerCase(Locale.ROOT).matches(')

@@ -31,14 +31,14 @@ function create({get,all,run,tx,requireThat,str,now,cfg,membership,withdrawRecor
   ensure();requireThat(p.confirm===true,400,'Explicit consent to share these agreement fields required');
   if(action==='crossPropose'){
    const share=str(p.shareId,100);const item=get('SELECT * FROM cross_inbox WHERE peer=? AND fingerprint=? AND object_id=?',cfg.peer,cfg.fingerprint,share);
-   requireThat(item&&item.revision===1,409,'External record unavailable or withdrawn');const n=JSON.parse(item.packet);requireThat(n.operation==='publish',409,'External record unavailable');requireThat(p.terms===n.terms,409,'Review exact paid terms');requireThat(p.title===n.title&&p.summary===n.summary,409,'Review exact shared scope');
+   requireThat(item&&item.revision===1,409,'External record unavailable or withdrawn');const n=JSON.parse(item.packet);requireThat(n.operation==='publish'&&n.terms===null&&['mutual-aid','voluntary'].includes(n.mode),409,'External voluntary mutual aid record unavailable');requireThat(p.terms===n.terms,409,'Review exact paid terms');requireThat(p.title===n.title&&p.summary===n.summary,409,'Review exact shared scope');
    requireThat(!get("SELECT 1 FROM cross_agreements WHERE side='helper' AND share=? AND actor=? AND peer=? AND fingerprint=? AND status NOT IN ('declined')",share,actor,cfg.peer,cfg.fingerprint),409,'An agreement already exists');
    const r={id:randomUUID(),share,side:'helper',actor,peer:cfg.peer,fingerprint:cfg.fingerprint,local_node:cfg.localNode,title:n.title,summary:n.summary,terms:n.terms};
    run("INSERT INTO cross_agreements VALUES(?,?,?,?,?,?,?,?,?,?,NULL,'proposed',1,?,?)",r.id,r.share,r.side,r.actor,r.peer,r.fingerprint,r.local_node,r.title,r.summary,r.terms,now(),now());
    emit(r,'propose',str(p.statement,1000));return {id:r.id,status:'proposed'};
   }
   const r=rowFor(str(p.agreementId,100),actor),operation={crossAccept:'accept',crossDecline:'decline',crossReport:'report',crossConfirm:'confirm',crossDispute:'dispute'}[action];
-  requireThat(operation,400,'Unknown agreement command');const statement=str(p.statement,1000);requireThat(p.terms===r.terms,409,'Review exact agreed terms');
+  requireThat(operation,400,'Unknown agreement command');requireThat(r.terms===null,409,'Legacy compensated agreement requires operator review');const statement=str(p.statement,1000);requireThat(p.terms===r.terms,409,'Review exact agreed terms');
   if(operation==='accept'||operation==='decline'){
    requireThat(r.side==='origin'&&r.status==='proposed',409,'Only the origin owner can decide a proposal');
    const n=get('SELECT * FROM needs WHERE id=?',r.need_id),s=get('SELECT * FROM federation_shares WHERE id=?',r.share);
@@ -70,11 +70,11 @@ function create({get,all,run,tx,requireThat,str,now,cfg,membership,withdrawRecor
     run('INSERT INTO cross_inbox VALUES(?,?,?,?,?) ON CONFLICT(peer,fingerprint,object_id) DO UPDATE SET revision=excluded.revision,packet=excluded.packet',cfg.peer,cfg.fingerprint,p.objectId,p.revision,JSON.stringify(p));count++;
    }
    // Per-agreement causal revisions; duplicate transport IDs have no domain effect.
-   for(const e of incoming.filter(e=>e.kind===KIND&&validate(e.payload)).sort((a,b)=>a.payload.revision-b.payload.revision)){
+   for(const e of incoming.filter(e=>e.kind===KIND&&validate(e.payload)&&e.payload.terms===null).sort((a,b)=>a.payload.revision-b.payload.revision)){
     const p=e.payload;let r=get('SELECT * FROM cross_agreements WHERE id=?',p.agreement);
     if(r&&(r.peer!==cfg.peer||r.fingerprint!==cfg.fingerprint||r.local_node!==cfg.localNode||r.share!==p.share||r.terms!==p.terms||r.revision>=p.revision))continue;
     if(p.operation==='propose'&&!r){
-     const s=get('SELECT * FROM federation_shares WHERE id=? AND peer=? AND fingerprint=?',p.share,cfg.peer,cfg.fingerprint);if(!s||s.terms!==p.terms)continue;
+     const s=get('SELECT * FROM federation_shares WHERE id=? AND peer=? AND fingerprint=?',p.share,cfg.peer,cfg.fingerprint);if(!s||s.terms!==null||s.terms!==p.terms)continue;
      const n=get('SELECT * FROM needs WHERE id=?',s.need_id);if(!n)continue;
      r={id:p.agreement,share:p.share,side:'origin',actor:s.actor,peer:cfg.peer,fingerprint:cfg.fingerprint,local_node:cfg.localNode,title:s.title,summary:s.summary,terms:s.terms,need_id:n.id};
      run("INSERT INTO cross_agreements VALUES(?,?,?,?,?,?,?,?,?,?,?,'proposed',1,?,?)",r.id,r.share,r.side,r.actor,r.peer,r.fingerprint,r.local_node,r.title,r.summary,r.terms,r.need_id,now(),now());
@@ -90,11 +90,11 @@ function create({get,all,run,tx,requireThat,str,now,cfg,membership,withdrawRecor
   });
  }
  function snapshot(actor){if(!ready())return {enabled:false,inbox:[],agreements:[]};
-  const inbox=all('SELECT packet FROM cross_inbox WHERE peer=? AND fingerprint=? AND revision=1',cfg.peer,cfg.fingerprint).map(x=>JSON.parse(x.packet));
+  const inbox=all('SELECT packet FROM cross_inbox WHERE peer=? AND fingerprint=? AND revision=1',cfg.peer,cfg.fingerprint).map(x=>JSON.parse(x.packet)).filter(neutralValidate);
   const agreements=all("SELECT a.id,a.share,a.side,a.title,a.summary,a.terms,a.status,a.revision FROM cross_agreements a LEFT JOIN needs n ON n.id=a.need_id WHERE a.actor=? AND a.peer=? AND a.fingerprint=? AND a.local_node=? AND (a.side='helper' OR EXISTS (SELECT 1 FROM members m WHERE m.fellowship=n.fellowship AND m.user_id=a.actor AND m.active=1)) ORDER BY a.created DESC",actor,cfg.peer,cfg.fingerprint,cfg.localNode).map(r=>({...r,history:all('SELECT revision,operation,statement,direction FROM cross_history WHERE agreement=? ORDER BY revision',r.id),pending:!!get("SELECT 1 FROM cross_queue WHERE agreement=? AND delivery='pending'",r.id)}));
   return {enabled:true,label:cfg.label,inbox,agreements};
  }
- function pending(){if(!ready())return null;return get("SELECT * FROM cross_queue q WHERE peer=? AND fingerprint=? AND local_node=? AND delivery='pending' AND next_attempt<=? AND NOT EXISTS (SELECT 1 FROM cross_queue p WHERE p.agreement=q.agreement AND p.revision<q.revision AND p.delivery='pending') ORDER BY created LIMIT 1",cfg.peer,cfg.fingerprint,cfg.localNode,now());}
+ function pending(){if(!ready())return null;return get("SELECT * FROM cross_queue q WHERE peer=? AND fingerprint=? AND local_node=? AND delivery='pending' AND json_extract(q.packet,'$.terms') IS NULL AND next_attempt<=? AND NOT EXISTS (SELECT 1 FROM cross_queue p WHERE p.agreement=q.agreement AND p.revision<q.revision AND p.delivery='pending') ORDER BY created LIMIT 1",cfg.peer,cfg.fingerprint,cfg.localNode,now());}
  function sent(q,event){run("UPDATE cross_queue SET delivery='acknowledged',event_id=? WHERE id=?",event,q.id);}
  function failed(q){const t=now();run('UPDATE cross_queue SET attempts=attempts+1,next_attempt=? WHERE id=?',t+Math.min(3600000,5000*2**Math.min(q.attempts+1,10)),q.id);}
  function blockRevocation(fid,actor){requireThat(!get("SELECT 1 FROM cross_agreements a JOIN needs n ON n.id=a.need_id WHERE n.fellowship=? AND a.actor=? AND a.status IN ('accepted','reported','disputed')",fid,actor),409,'Resolve active cross-node agreements before revocation');}

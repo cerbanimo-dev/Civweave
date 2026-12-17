@@ -9,12 +9,14 @@ test('consent, neutral projection, delivery acknowledgment, automatic withdrawal
  const cmd=(a,action,payload)=>s.command(a,{action,payload,requestId:randomUUID()});
  const fid=cmd(actor,'createFellowship',{name:'Private Fellowship',covenant:'Private covenant',accept:true}).id;
  const i=cmd(actor,'invite',{fellowship:fid,username:'bob'}).code;cmd(other,'acceptInvite',{code:i,covenant:'Private covenant',accept:true});
- const n=cmd(actor,'post',{fellowship:fid,kind:'service',mode:'paid',title:'Private title',detail:'Private detail',terms:'$100',share:true}).id;
- const payload={needId:n,peer:cfg.peer,fingerprint:cfg.fingerprint,title:'Table repair',summary:'Repair needed',terms:'$100',confirm:true};
- assert.throws(()=>cmd(other,'publishFederation',payload));assert.throws(()=>cmd(actor,'publishFederation',{...payload,peer:'cw:wrong'}));assert.throws(()=>cmd(actor,'publishFederation',{...payload,terms:null}));assert.throws(()=>cmd(actor,'publishFederation',{...payload,confirm:false}));
+ const n=cmd(actor,'post',{fellowship:fid,kind:'service',mode:'voluntary',title:'Private title',detail:'Private detail',terms:null,share:true}).id;
+ const payload={needId:n,peer:cfg.peer,fingerprint:cfg.fingerprint,title:'Table repair',summary:'Repair needed',terms:null,confirm:true};
+ assert.throws(()=>cmd(other,'publishFederation',payload));assert.throws(()=>cmd(actor,'publishFederation',{...payload,peer:'cw:wrong'}));assert.throws(()=>cmd(actor,'publishFederation',{...payload,terms:'$100'}));assert.throws(()=>cmd(actor,'publishFederation',{...payload,confirm:false}));
+ const paid=cmd(actor,'post',{fellowship:fid,kind:'service',mode:'paid',title:'Paid work',detail:'Paid work',terms:'$100',share:true}).id;
+ assert.throws(()=>cmd(actor,'publishFederation',{...payload,needId:paid,terms:'$100'}),/voluntary mutual aid/);
  const share=cmd(actor,'publishFederation',payload).id;assert.equal(s.snapshot(actor)[0].shares[0].delivery,'pending');assert.equal(s.snapshot(other)[0].shares.length,0);
  let published;const ok={send:async p=>{published=p;return 'event:accepted';}};
- assert.equal((await s.dispatchBridge(ok)).status,'acknowledged');assert.equal(s.snapshot(actor)[0].shares[0].delivery,'acknowledged');assert.ok(validate(published));assert.ok(!JSON.stringify(published).includes('Private'));assert.equal(published.objectId,share);assert.equal(published.terms,'$100');
+ assert.equal((await s.dispatchBridge(ok)).status,'acknowledged');assert.equal(s.snapshot(actor)[0].shares[0].delivery,'acknowledged');assert.ok(validate(published));assert.ok(!JSON.stringify(published).includes('Private'));assert.equal(published.objectId,share);assert.equal(published.terms,null);
  const c=cmd(other,'propose',{needId:n,accept:true}).id;cmd(actor,'accept',{commitmentId:c,accept:true});
  assert.equal(s.snapshot(actor)[0].shares[0].desired,'withdraw');let withdrawn;
  assert.equal((await s.dispatchBridge({send:async p=>{withdrawn=p;return 'event:withdrawn';}})).status,'acknowledged');assert.equal(withdrawn.revision,2);

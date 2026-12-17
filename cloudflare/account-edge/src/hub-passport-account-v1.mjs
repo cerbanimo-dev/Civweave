@@ -1,3 +1,4 @@
+import { PassportPairing } from './passport-device-pairing-v1.mjs';
 const enc = new TextEncoder();
 const dec = new TextDecoder();
 
@@ -184,6 +185,7 @@ function publicAccount(account, passkeyCount = 0) {
 export class PassportAccountService {
   constructor(state, env, { vaultSecret, now = () => Date.now(), directoryOrigin = '' } = {}) {
     this.state = state; this.env = env || {}; this.vaultSecret = vaultSecret; this.now = now;
+    this.pairing = new PassportPairing(state.storage, now);
     this.directoryOrigin = clean(directoryOrigin || env?.CIVWEAVE_ACCOUNT_DIRECTORY_ORIGIN || 'https://civweave-node-cloud.cerbanimo.workers.dev', 1000).replace(/\/+$/, '');
   }
   async secret() { const value = typeof this.vaultSecret === 'function' ? await this.vaultSecret() : this.vaultSecret; return clean(value, 20000); }
@@ -270,6 +272,22 @@ export class PassportAccountService {
     await this.state.storage.put(passkeyKey(hash), Object.freeze({ ...passkey, signCount: Math.max(passkey.signCount || 0, count), lastUsedAt: nowIso(this.now()) }));
     const account = await this.state.storage.get(accountKey(passkey.accountId)); if (!account) throw Object.assign(new Error('Guild account is unavailable.'), { status: 404 });
     return { challenge, account, passkey };
+  }
+  // Pairing is internal until device-scoped authorization and revocation are wired.
+  async beginPairingAuthorization(input = {}, purpose = 'pair-create') {
+    if (!['pair-create','pair-approve'].includes(purpose)) throw Object.assign(new Error('Invalid pairing purpose'),{status:400});
+    const account=await this.accountForName(input.accountName);
+    if(!account)throw Object.assign(new Error('Passport account unavailable'),{status:404});
+    const extra=purpose==='pair-approve'?{pairCode:input.code,confirmation:input.confirmation}:{};
+    return this.beginAuthentication(account,input.rpId,input.origin,purpose,extra);
+  }
+  async createDevicePairing(input = {}) {
+    const {account,passkey}=await this.verifyAssertion(input,'pair-create');
+    return this.pairing.create(account.accountId,passkey.passportId);
+  }
+  async approveDevicePairing(input = {}) {
+    const {account,passkey,challenge}=await this.verifyAssertion(input,'pair-approve');
+    return this.pairing.approve(challenge.pairCode,account.accountId,passkey.passportId,challenge.confirmation);
   }
   async beginLogin(input = {}) {
     const account = await this.accountForName(input.accountName); if (!account) throw Object.assign(new Error('Account or passkey was not available.'), { status: 404 });

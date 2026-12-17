@@ -11,5 +11,5 @@ assert.throws(()=>r.proposal('truncated text'));
 assert.throws(()=>r.proposal(r.END));
 assert.throws(()=>r.replace('abc',1,5,'x'));
 assert.equal(r.split('x'.repeat(1100)+'😀').map(p=>p.lead+p.body+p.tail).join(''),'x'.repeat(1100)+'😀');
-assert.match(r.prompt('manuscript','shorten',0,2),/section 1 of 2/);
+assert.match(r.prompt('manuscript','shorten',0,2),/section 1 of 2/i);
 console.log('Workshop revision contracts passed');

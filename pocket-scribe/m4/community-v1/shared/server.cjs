@@ -70,7 +70,7 @@ function community(dbPath, options={}){
   }
  }
  function withdrawRecord(nid,t){run("UPDATE federation_shares SET desired='withdraw',delivery='pending',attempts=0,next_attempt=0,updated=? WHERE need_id=? AND desired='publish'",t,nid);}
- const cross=crossAgreement.create({get,all,run,tx,requireThat,str,now,cfg:options.federation,membership,withdrawRecord,audit,neutralValidate:federation.validate});
+ const cross=crossAgreement.create({get,all,run,tx,requireThat,str,now,cfg:options.federation,membership,withdrawRecord,audit,neutralValidate:federation.rewardFree});
  function command(actor,input){const action=str(input.action,40),requestId=str(input.requestId,100);requireThat(input.expectedActor===undefined||input.expectedActor===actor,403,'Queued command belongs to a different account');requireThat(/^[a-zA-Z0-9-]{16,100}$/.test(requestId),400,'Invalid request ID');const p=input.payload||{};requireThat(p&&typeof p==='object'&&!Array.isArray(p),400,'Invalid payload');
   const signature=hash(JSON.stringify([action,p]));
   return tx(()=>{const prior=get('SELECT * FROM requests WHERE actor=? AND request_id=?',actor,requestId);if(prior){requireThat(prior.digest===signature,409,'Request ID already used for different content');return JSON.parse(prior.result);}
@@ -155,6 +155,7 @@ function community(dbPath, options={}){
      const n=need(str(p.needId,100),actor),cfg=options.federation;
      requireThat(cfg,409,'No federation peer configured by this server operator');
      requireThat(n.owner===actor&&n.status==='open',403,'Only the owner of an open record may publish');
+     requireThat(n.terms===null&&['mutual-aid','voluntary'].includes(n.mode),400,'FellowFare federation is voluntary mutual aid only; no compensation or spendable rewards');
      requireThat(p.peer===cfg.peer&&p.fingerprint===cfg.fingerprint&&p.confirm===true,400,'Explicit consent to the selected peer and fields required');
      requireThat(p.terms===n.terms,409,'Review exact compensation terms before sharing');
      requireThat(!get("SELECT 1 FROM federation_shares WHERE need_id=? AND peer=? AND desired='publish'",n.id,cfg.peer),409,'A share already exists for this peer');
@@ -190,7 +191,7 @@ function community(dbPath, options={}){
  // Operator-only worker functions. No HTTP route exposes the administrator token or dispatch control.
  function acquireBridge(worker){return tx(()=>{const t=now(),lease=get("SELECT * FROM federation_leases WHERE name='dispatch'");if(lease&&lease.expires>t)return false;run("INSERT INTO federation_leases VALUES('dispatch',?,?) ON CONFLICT(name) DO UPDATE SET owner=excluded.owner,expires=excluded.expires",worker,t+120000);return true;});}
  function releaseBridge(worker){run("DELETE FROM federation_leases WHERE name='dispatch' AND owner=?",worker);}
- function pendingBridge(){const cfg=options.federation;if(!cfg)return null;return get("SELECT * FROM federation_shares WHERE peer=? AND fingerprint=? AND delivery='pending' AND next_attempt<=? ORDER BY CASE desired WHEN 'withdraw' THEN 0 ELSE 1 END,created LIMIT 1",cfg.peer,cfg.fingerprint,now());}
+ function pendingBridge(){const cfg=options.federation;if(!cfg)return null;return get("SELECT * FROM federation_shares WHERE peer=? AND fingerprint=? AND delivery='pending' AND (desired='withdraw' OR (terms IS NULL AND mode IN ('mutual-aid','voluntary'))) AND next_attempt<=? ORDER BY CASE desired WHEN 'withdraw' THEN 0 ELSE 1 END,created LIMIT 1",cfg.peer,cfg.fingerprint,now());}
  function completeBridge(row,eventId){return tx(()=>{const current=get('SELECT * FROM federation_shares WHERE id=?',row.id);if(current?.desired!==row.desired)return false;run("UPDATE federation_shares SET delivery='acknowledged',event_id=?,updated=? WHERE id=?",eventId,now(),row.id);return true;});}
  function failBridge(row){return tx(()=>{const current=get('SELECT * FROM federation_shares WHERE id=?',row.id);if(current?.desired!==row.desired)return false;const t=now(),attempt=current.attempts+1;run('UPDATE federation_shares SET attempts=?,next_attempt=?,updated=? WHERE id=?',attempt,t+Math.min(3600000,5000*2**Math.min(attempt,10)),t,row.id);return true;});}
  async function dispatchBridge(transport=federation.gateway(options.federation)){const worker=randomUUID();if(!acquireBridge(worker))return {status:'busy'};try{const q=cross.pending();if(q){try{const event=await transport.send(JSON.parse(q.packet));cross.sent(q,event);return {status:'acknowledged',id:q.id};}catch{cross.failed(q);return {status:'retry-pending',id:q.id};}}const row=pendingBridge();if(!row)return {status:'idle'};try{const event=await transport.send(federation.packet(row,row.desired));return {status:completeBridge(row,event)?'acknowledged':'superseded',id:row.id};}catch{failBridge(row);return {status:'retry-pending',id:row.id};}}finally{releaseBridge(worker);}}
