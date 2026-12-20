@@ -113,3 +113,34 @@ test('organiser coordination is scoped to the owner and exposes no notes or rewa
  assert.deepEqual(s.snapshot(b)[0].organiserService,[]);assert.deepEqual(s.snapshot(c)[0].organiserService,[]);assert.deepEqual(s.snapshot(d),[]);
  }finally{s.close();}
 });
+
+test('founding Fellowship is reserved, claimed once by an authenticated consenting founder, and survives restart',async()=>{
+ const dir=mkdtempSync(join(tmpdir(),'koh-founding-')),dbPath=join(dir,'test.sqlite');
+ const origin='http://127.0.0.1:8787',founderCode='test-owner-secret-1234567890',name='Kingdom of Heaven — Watertown';
+ let app,base;
+ async function start(){app=createApp({dbPath,origin,founderCode});await new Promise(r=>app.listen(0,'127.0.0.1',r));base='http://127.0.0.1:'+app.address().port;}
+ async function stop(){if(app?.listening)await new Promise(r=>app.close(r));}
+ async function call(route,body,cookie){const headers={};if(cookie)headers.Cookie=cookie;if(body!==undefined){headers.Origin=origin;headers['Content-Type']='application/json';}const r=await fetch(base+'/api/'+route,{method:body===undefined?'GET':'POST',headers,body:body===undefined?undefined:JSON.stringify(body)});return {status:r.status,body:await r.json(),cookie:r.headers.get('set-cookie')?.split(';')[0]};}
+ const command=(cookie,action,payload,requestId=randomUUID())=>call('command',{action,payload,requestId},cookie);
+ try{await start();
+  const founder=(await call('register',{username:'founder',name:'Founder',password:'a-test-password-1234'})).cookie;
+  const other=(await call('register',{username:'other',name:'Other',password:'a-test-password-5678'})).cookie;
+  const payload={covenant:'Care freely, protect privacy, and serve without coercion.',accept:true,founderCode};
+  assert.equal((await call('snapshot',undefined,founder)).body.founding.available,true);
+  assert.equal((await command(undefined,'foundWatertown',payload)).status,401);
+  assert.equal((await command(other,'createFellowship',{name:name.toUpperCase(),covenant:payload.covenant,accept:true})).status,403);
+  assert.equal((await command(other,'foundWatertown',{...payload,founderCode:'incorrect'})).status,403);
+  assert.equal((await command(founder,'foundWatertown',{...payload,accept:false})).status,400);
+  const requestId=randomUUID(),created=await command(founder,'foundWatertown',payload,requestId);
+  assert.equal(created.status,200,JSON.stringify(created.body));assert.ok(created.body.id);
+  assert.deepEqual((await command(founder,'foundWatertown',payload,requestId)).body,created.body);
+  assert.equal((await command(other,'foundWatertown',payload)).status,409);
+  assert.equal((await call('snapshot',undefined,other)).body.fellowships.length,0);
+  await stop();await start();
+  const snap=(await call('snapshot',undefined,founder)).body;
+  assert.equal(snap.founding.available,false);assert.equal(snap.fellowships.length,1);
+  assert.equal(snap.fellowships[0].name,name);assert.equal(snap.fellowships[0].role,'owner');
+  assert.equal(snap.fellowships[0].covenant,payload.covenant);
+  assert.equal(JSON.stringify(snap).includes(founderCode),false);
+ }finally{await stop();rmSync(dir,{recursive:true,force:true});}
+});

@@ -80,6 +80,10 @@ function render(){root.replaceChildren();if(!state){const a=card(root,'Sign in',
  e('p','Signed in as '+state.user.name,root);button(root,'Refresh',refresh);button(root,'Sign out',async()=>{await api('logout',{});state=null;queuePass=null;queueActor=null;render();});
  outboxPanel(root);
  crossPanel(root);
+ if(state.founding?.available){
+  const founding=card(root,state.founding.name,'Found the Watertown Fellowship using the private operator code. Review and write your covenant before accepting. The signed-in account becomes the administrator; this pilot is not yet linked to a verified Civweave Passport.');
+  commandForm(founding,[field('founderCode','Private founding code',256,{type:'password'}),field('covenant','Covenant (review and write before accepting)',2000,{multi:true}),check('accept','I voluntarily accept this exact covenant and the administrator responsibility')],'Found Fellowship','foundWatertown',{});
+ }
  const create=card(root,'Start a Fellowship');commandForm(create,[field('name','Fellowship name',120),field('covenant','Covenant',2000,{multi:true}),check('accept','I accept this covenant')],'Create Fellowship','createFellowship',{});
  const join=card(root,'Join by invitation','An invitation is issued to a specific account.');form(join,[field('code','Invitation code',100)],'Read covenant',async d=>{const preview=await api('invite-preview',d);const review=card(join,preview.name,preview.covenant);commandForm(review,[check('accept','I accept this covenant')],'Join Fellowship','acceptInvite',{code:d.code,covenant:preview.covenant});});
  for(const f of state.fellowships){const p=card(root,f.name,f.covenant);e('p','Role: '+f.role,p);const members=e('ul',undefined,p);for(const m of f.members){const li=e('li',m.name+' (@'+m.username+') · '+m.role,members);if(f.role==='owner'&&m.id!==state.user.id)commandForm(li,[check('confirm','Confirm revocation')],'Revoke membership','revokeMember',{fellowship:f.id,userId:m.id});}
