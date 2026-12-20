@@ -84,6 +84,10 @@ jobs:
           set -euo pipefail
           test -f .cloudflare-pages/index.html
           test -f .cloudflare-pages/app/staging-deployment-v1.json
+          test -f .cloudflare-pages/Kingdom/index.html
+          test -f .cloudflare-pages/Kingdom/manifest.webmanifest
+          test -f .cloudflare-pages/Kingdom/research/research-api.js
+          test -f .cloudflare-pages/Kingdom/kingdom-desktop-server.zip
 
       - name: Upload staging build artifact
         uses: actions/upload-artifact@v4
@@ -280,6 +284,34 @@ jobs:
           }
           console.error(`Staging verification failed: ${lastFailure}`);
           process.exit(4);
+          NODE
+
+      - name: Verify published Kingdom portal and desktop package
+        shell: bash
+        run: |
+          node --input-type=module <<'NODE'
+          import assert from 'node:assert/strict';
+          const origin = 'https://civweave-staging.pages.dev';
+          async function get(path) {
+            const r = await fetch(origin + path + '?verify=' + process.env.GITHUB_SHA, {cache:'no-store'});
+            assert.equal(r.status,200,path);
+            assert.equal(new URL(r.url).origin,origin,path);
+            return r;
+          }
+          const html = await (await get('/Kingdom/')).text();
+          assert.match(html,/Kingdom of Heaven — Watertown/);
+          const manifest = await (await get('/Kingdom/manifest.webmanifest')).json();
+          assert.equal(manifest.scope,'/Kingdom/');
+          assert.equal(manifest.start_url,'/Kingdom/');
+          const worker = await (await get('/Kingdom/sw.js')).text();
+          assert.match(worker,/kingdom-pwa-shell-/);
+          const js = await (await get('/Kingdom/research/research-api.js')).text();
+          assert.match(js,/KingdomBrowserAPI/);
+          const zip = new Uint8Array(await (await get('/Kingdom/kingdom-desktop-server.zip')).arrayBuffer());
+          assert.equal(zip[0],80);
+          assert.equal(zip[1],75);
+          assert.ok(zip.length > 1000);
+          console.log('Kingdom staging portal, scoped worker, research adapter and desktop ZIP verified.');
           NODE
 
       - name: Verify published embedded GGUF engine binaries

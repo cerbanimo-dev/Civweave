@@ -1,0 +1,44 @@
+KINGDOM OF HEAVEN — WATERTOWN
+Desktop server pilot • Windows / macOS / Linux
+
+1. Install Node.js 22.13 or later and unzip the package into a private folder.
+2. In a terminal in that folder, run:
+   node server.cjs
+   Open http://127.0.0.1:8787/Kingdom/ for the same installable web client.
+   Open http://127.0.0.1:8787/ for the shared Fellowship account and tools.
+   The server stores its SQLite DB in this folder by default. Back it up safely
+   with the service stopped. Do not store sensitive pastoral counseling records.
+
+FOUNDING FELLOWSHIP
+For the operator only: before starting, configure an unpredictable private
+KOH_FOUNDER_CODE (24 or more characters, different from KOH_JOIN_CODE).
+Use a password manager or "node -e \"console.log(require('crypto').randomBytes(32).toString('hex'))\""
+to generate a code. Set KOH_FOUNDER_CODE as an environment variable in your
+terminal; never publish it or enter it on a site other than your trusted server.
+Register or sign in to the actual founding account. Under Kingdom of Heaven —
+Watertown, review and write the covenant, accept it and enter the founding code.
+Only that authenticated account becomes administrator. Once founded, the
+same database cannot be claimed again; remove the founding code after setup.
+Invite actual participants by existing username. No automatic Passport merge,
+Civweave Guild affiliation, membership or payment is created.
+
+LOCAL AI
+Run Ollama or llama.cpp on your computer separately and load your chosen
+model. In Research Companion settings, explicitly enter its OpenAI-compatible
+chat completions URL and model name. Common Ollama example:
+http://127.0.0.1:11434/v1/chat/completions and the exact installed model tag.
+Your local AI server must permit the exact Kingdom browser origin
+(http://127.0.0.1:8787). Do not allow all origins or expose an unauthenticated
+model server to the internet. Browser CORS and local-network restrictions
+can vary. No credentials are stored or sent. HTTPS endpoints require a trusted
+server and explicit request consent. iPhone loopback refers to the PHONE,
+not your desktop; for a desktop-hosted model, use a trusted HTTPS endpoint.
+Native Bible/dictionary packs and Kokoro are not browser-ready yet.
+
+REMOTE SHARED FELLOWSHIP
+Default server binding is loopback only. The pilot is not a public production
+service. A remote operator needs a trusted HTTPS reverse proxy, private
+persistent KOH_DB, KOH_ORIGIN matching the public HTTPS origin, explicit HOST,
+and a separate high-entropy KOH_JOIN_CODE (24+ chars). Use a firewall, reverse
+proxy rate limits, DB backups, and an operator security review before inviting
+real participants. Never expose the local model or admin tokens publicly.

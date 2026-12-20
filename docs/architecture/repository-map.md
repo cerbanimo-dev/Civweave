@@ -187,6 +187,10 @@ The shared Guild launcher uses `guild-symbol-v1.js` and the existing `host-node-
 
 Direct audio seeking falls back to a bounded, verified in-memory blob when the static host cannot serve a requested time range. That explicit seek does not persist media; only Save offline writes the audio cache.
 
+## Kingdom browser and desktop distribution
+
+The separate Kingdom research/community product is served under `/Kingdom/`. `public/Kingdom/` owns the portal shell and scoped manifest; `scripts/build-kingdom-pwa.mjs` packages existing Kingdom research and community sources into the Pages output and a desktop ZIP. The Android and browser build share `pocket-scribe/m4/reconstruct-kingdom.sh`. The browser platform adapter in `pocket-scribe/m4/browser-v1/` provides private local research storage and explicitly consented model-server requests without emulating the native Android bridge. The existing `pocket-scribe/m4/community-v1/` local store/UI and `shared/server.cjs` remain the community domain owners. The shared service remains a pilot, with separate password accounts; no verified Civweave membership or automatic Passport merge is granted. The portal delegates creation of a canonical Civweave Guild to the existing `/app/index.html#mobile-guild-create` surface.
+
 ## Hosting and runtime model
 
 Civweave is an offline-first installable family with optional connected services.

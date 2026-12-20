@@ -1,0 +1,94 @@
+name: Kingdom Combined 0.7.6 — research + local community Android APK
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - 'pocket-scribe/m4/kingdom-v052-optimized-cpu.py'
+      - 'pocket-scribe/m4/kingdom-v053-kleidiai.py'
+      - 'pocket-scribe/m4/kingdom-v054-snapdragon.py'
+      - 'pocket-scribe/m4/kingdom-v060-conversation-research.tar.gz.b64'
+      - 'pocket-scribe/m4/kingdom-v061-tool-routing.tar.gz.b64'
+      - 'pocket-scribe/m4/kingdom-v070-integrity-overlay.tar.gz.b64'
+      - 'pocket-scribe/m4/kingdom-v071-speech-concordance.patch.xz.b64'
+      - 'pocket-scribe/m4/kingdom-v072-gospel-parallels.patch.xz.b64'
+      - 'pocket-scribe/m4/kingdom-v073-sblgnt-inline.py'
+      - 'pocket-scribe/m4/kingdom-v074-strong-patch.part*'
+      - 'pocket-scribe/m4/kingdom-v075-apply.py'
+      - 'pocket-scribe/m4/community-v1/**'
+      - 'pocket-scribe/m4/reconstruct-kingdom.sh'
+      - 'pocket-scribe/m4/workshop-v1/**'
+      - '.github/workflows/kingdom-android-v050.yml'
+  push:
+    branches: [kingdom/research-v076-community-integration]
+    paths:
+      - 'pocket-scribe/m4/kingdom-v052-optimized-cpu.py'
+      - 'pocket-scribe/m4/kingdom-v070-integrity-overlay.tar.gz.b64'
+      - 'pocket-scribe/m4/kingdom-v073-sblgnt-inline.py'
+      - 'pocket-scribe/m4/kingdom-v075-apply.py'
+      - 'pocket-scribe/m4/community-v1/**'
+      - 'pocket-scribe/m4/reconstruct-kingdom.sh'
+      - 'pocket-scribe/m4/workshop-v1/**'
+      - '.github/workflows/kingdom-android-v050.yml'
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 70
+    permissions: {contents: read}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Reconstruct combined Kingdom source
+        run: bash pocket-scribe/m4/reconstruct-kingdom.sh
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - name: Check local and shared community module
+        run: |
+          node --check pocket-scribe/m4/workshop-v1/workshop-ui.js
+          node --check pocket-scribe/m4/workshop-v1/huggingface-ui.js
+          node pocket-scribe/m4/workshop-v1/test.cjs
+          node --test cloudflare/account-edge/src/passport-device-pairing-v1.test.mjs public/app/passport-device-qr-v1.test.mjs
+          node --check public/app/passport-device-pilot-v1.mjs
+          node --check pocket-scribe/m4/community-v1/ui.js
+          node --check pocket-scribe/m4/community-v1/shared/app.js
+          node pocket-scribe/m4/community-v1/test.cjs
+          node --test pocket-scribe/m4/community-v1/shared/server.test.cjs pocket-scribe/m4/community-v1/shared/outbox.test.cjs pocket-scribe/m4/community-v1/shared/federation.test.cjs pocket-scribe/m4/community-v1/shared/cross-agreement.test.cjs
+      - uses: actions/setup-java@v4
+        with: {distribution: temurin, java-version: '17'}
+      - name: Install SDK, NDK and CMake
+        shell: bash
+        run: |
+          export ANDROID_HOME="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+          SDKMANAGER="$(find "$ANDROID_HOME/cmdline-tools" -type f -name sdkmanager | head -n 1)"
+          test -x "$SDKMANAGER"
+          yes | "$SDKMANAGER" --licenses >/dev/null || true
+          "$SDKMANAGER" --install 'platforms;android-36' 'build-tools;35.0.0' 'ndk;28.2.13676358' 'cmake;3.22.1'
+      - uses: gradle/actions/setup-gradle@v4
+        with: {gradle-version: '8.13'}
+      - name: Verify pinned native dependencies
+        run: bash pocket-scribe/m4/workspace/android/scripts/prepare-android-deps.sh
+      - name: Run regression contracts
+        working-directory: pocket-scribe/m4/workspace
+        run: |
+          python -m unittest discover -s tests -p 'test_*.py' -q
+          node tests/js/test_envelope.cjs
+          node tests/js/test_verse_word_renderer.cjs
+          node tests/js/test_dictionary_install_status.cjs
+      - name: Compile CPU-optimized diagnostic APK
+        working-directory: pocket-scribe/m4/workspace/android
+        shell: bash
+        run: |
+          sed -i "s/applicationId 'org.kingdom.ofheaven'/applicationId 'org.kingdom.ofheaven.combined076'/" app/build.gradle
+          sed -i "s/versionName '0.5.0-Kingdom-Integrated'/versionName '0.7.6-Research-Community'/" app/build.gradle
+          gradle :app:assembleDebug --no-daemon --stacktrace --max-workers=2
+          APK=app/build/outputs/apk/debug/app-debug.apk
+          test -s "$APK"
+          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$APK" | tee kingdom-package-info.txt
+          grep "package: name='org.kingdom.ofheaven.combined076'" kingdom-package-info.txt
+          grep -R -l -m1 -- '-O3' app/.cxx/Debug >/dev/null
+          grep -R -l -m1 -- 'GGML_CPU_KLEIDIAI' app/.cxx/Debug >/dev/null
+          grep -R -l -m1 -- 'armv8.6-a+dotprod+i8mm+fp16' app/.cxx/Debug >/dev/null
+      - uses: actions/upload-artifact@v4
+        with:
+          name: kingdom-v076-research-community-debug-apk
+          path: pocket-scribe/m4/workspace/android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 21

@@ -237,6 +237,9 @@ cpSync(sourceDir, outputDir, {
   },
 });
 externalizeKnowledgeSchoolZips();
+// Kingdom uses the same reconstructed source as the Android build.
+const {buildKingdom}=await import('./build-kingdom-pwa.mjs');
+withPortableZipFallback(()=>buildKingdom(resolve(outputDir,'Kingdom')));
 
 // Audit the actual publish tree once. The old deploy recursively scanned both
 // source and output, doubling filesystem I/O after already rebuilding artifacts.
