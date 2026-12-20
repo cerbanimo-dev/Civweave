@@ -1,0 +1,15 @@
+const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm'),path=require('node:path');
+const sandbox={};vm.runInNewContext(fs.readFileSync(path.join(__dirname,'workshop-revision.js'),'utf8'),sandbox);const r=sandbox.WorkshopRevision;
+const original='Start\n\n'+('A sentence with words. '.repeat(260))+'\n\nEnd';
+const parts=r.split(original);
+assert.ok(parts.length>1);
+assert.equal(parts.map(p=>p.lead+p.body+p.tail).join(''),original);
+assert.ok(parts.every(p=>p.lead.length+p.body.length+p.tail.length<=1100));
+assert.equal(r.replace('before SELECT after',7,13,'edited'),'before edited after');
+assert.equal(r.proposal('new text\n'+r.END),'new text');
+assert.throws(()=>r.proposal('truncated text'));
+assert.throws(()=>r.proposal(r.END));
+assert.throws(()=>r.replace('abc',1,5,'x'));
+assert.equal(r.split('x'.repeat(1100)+'😀').map(p=>p.lead+p.body+p.tail).join(''),'x'.repeat(1100)+'😀');
+assert.match(r.prompt('manuscript','shorten',0,2),/section 1 of 2/i);
+console.log('Workshop revision contracts passed');

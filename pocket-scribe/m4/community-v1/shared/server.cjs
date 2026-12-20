@@ -9,6 +9,7 @@ const crossAgreement=require('./cross-agreement.cjs');
 const hash=v=>createHash('sha256').update(v).digest('hex');
 const token=()=>randomBytes(32).toString('base64url');
 const now=()=>Date.now();
+const FOUNDING_NAME='Kingdom of Heaven — Watertown';
 class Fault extends Error{constructor(status,message){super(message);this.status=status;}}
 const requireThat=(condition,status,message)=>{if(!condition)throw new Fault(status,message);};
 function str(value,max,min=1){requireThat(typeof value==='string',400,'Text required');const s=value.trim();requireThat(s.length>=min&&s.length<=max,400,'Invalid text length');return s;}
@@ -16,11 +17,13 @@ function password(v){requireThat(typeof v==='string'&&v.length>=12&&v.length<=25
 function username(v){const s=str(v,40).toLowerCase();requireThat(/^[a-z0-9][a-z0-9_.-]{2,39}$/.test(s),400,'Use 3–40 letters, digits, dots, hyphens or underscores');return s;}
 function equal(a,b){const x=Buffer.from(a),y=Buffer.from(b);return x.length===y.length&&timingSafeEqual(x,y);}
 function community(dbPath, options={}){
+ if(options.founderCode!==undefined&&(!options.founderCode||options.founderCode.length<24||options.founderCode===options.joinCode))throw Error('Founding requires a distinct private code of at least 24 characters');
  const db=new DatabaseSync(dbPath);db.exec('PRAGMA foreign_keys=ON; PRAGMA journal_mode=WAL; PRAGMA busy_timeout=5000;');
  db.exec(`
  CREATE TABLE IF NOT EXISTS users(id TEXT PRIMARY KEY,username TEXT UNIQUE NOT NULL,name TEXT NOT NULL,salt TEXT NOT NULL,digest TEXT NOT NULL);
  CREATE TABLE IF NOT EXISTS sessions(digest TEXT PRIMARY KEY,user_id TEXT NOT NULL REFERENCES users(id),expires INTEGER NOT NULL);
  CREATE TABLE IF NOT EXISTS fellowships(id TEXT PRIMARY KEY,name TEXT NOT NULL,covenant TEXT NOT NULL,owner TEXT NOT NULL REFERENCES users(id));
+ CREATE TABLE IF NOT EXISTS kingdom_founding(slot INTEGER PRIMARY KEY CHECK(slot=1),fellowship TEXT NOT NULL UNIQUE REFERENCES fellowships(id));
  CREATE TABLE IF NOT EXISTS members(fellowship TEXT NOT NULL REFERENCES fellowships(id),user_id TEXT NOT NULL REFERENCES users(id),role TEXT NOT NULL CHECK(role IN ('owner','member')),accepted INTEGER NOT NULL,active INTEGER NOT NULL DEFAULT 1,PRIMARY KEY(fellowship,user_id));
  CREATE TABLE IF NOT EXISTS invites(digest TEXT PRIMARY KEY,fellowship TEXT NOT NULL REFERENCES fellowships(id),target TEXT NOT NULL REFERENCES users(id),expires INTEGER NOT NULL,used INTEGER NOT NULL DEFAULT 0);
  CREATE TABLE IF NOT EXISTS needs(id TEXT PRIMARY KEY,fellowship TEXT NOT NULL REFERENCES fellowships(id),owner TEXT NOT NULL REFERENCES users(id),kind TEXT NOT NULL CHECK(kind IN ('need','service','resource')),title TEXT NOT NULL,detail TEXT NOT NULL,mode TEXT NOT NULL CHECK(mode IN ('mutual-aid','voluntary','paid')),terms TEXT,status TEXT NOT NULL CHECK(status IN ('open','committed','fulfilled','closed')),created INTEGER NOT NULL);
@@ -70,15 +73,23 @@ function community(dbPath, options={}){
   }
  }
  function withdrawRecord(nid,t){run("UPDATE federation_shares SET desired='withdraw',delivery='pending',attempts=0,next_attempt=0,updated=? WHERE need_id=? AND desired='publish'",t,nid);}
- const cross=crossAgreement.create({get,all,run,tx,requireThat,str,now,cfg:options.federation,membership,withdrawRecord,audit,neutralValidate:federation.validate});
+ const cross=crossAgreement.create({get,all,run,tx,requireThat,str,now,cfg:options.federation,membership,withdrawRecord,audit,neutralValidate:federation.rewardFree});
+ function founded(){return get('SELECT fellowship FROM kingdom_founding WHERE slot=1');}
+ function foundingStatus(){return options.founderCode||founded()?{name:FOUNDING_NAME,available:!!options.founderCode&&!founded()&&!get('SELECT id FROM fellowships WHERE lower(name)=lower(?)',FOUNDING_NAME)}:null;}
  function command(actor,input){const action=str(input.action,40),requestId=str(input.requestId,100);requireThat(input.expectedActor===undefined||input.expectedActor===actor,403,'Queued command belongs to a different account');requireThat(/^[a-zA-Z0-9-]{16,100}$/.test(requestId),400,'Invalid request ID');const p=input.payload||{};requireThat(p&&typeof p==='object'&&!Array.isArray(p),400,'Invalid payload');
   const signature=hash(JSON.stringify([action,p]));
   return tx(()=>{const prior=get('SELECT * FROM requests WHERE actor=? AND request_id=?',actor,requestId);if(prior){requireThat(prior.digest===signature,409,'Request ID already used for different content');return JSON.parse(prior.result);}
    let result;const id=randomUUID(),t=now();
    switch(action){
-    case 'createFellowship':{
-     const name=str(p.name,120),covenant=str(p.covenant,2000);requireThat(p.accept===true,400,'Explicit covenant acceptance required');
-     run('INSERT INTO fellowships VALUES(?,?,?,?)',id,name,covenant,actor);run('INSERT INTO members VALUES(?,?,?,?,1)',id,actor,'owner',t);audit(id,actor,action,id);result={id};break;}
+    case 'createFellowship':case 'foundWatertown':{
+     const founding=action==='foundWatertown',name=founding?FOUNDING_NAME:str(p.name,120),covenant=str(p.covenant,2000);requireThat(p.accept===true,400,'Explicit covenant acceptance required');
+     if(founding){
+      requireThat(typeof options.founderCode==='string'&&typeof p.founderCode==='string'&&p.founderCode.length<=256&&equal(p.founderCode,options.founderCode),403,'Private founding code required');
+      requireThat(foundingStatus()?.available,409,'Founding Fellowship already exists or requires operator review');
+     }else if(options.founderCode||founded())requireThat(name.toLowerCase()!==FOUNDING_NAME.toLowerCase(),403,'Use the protected founding setup');
+     run('INSERT INTO fellowships VALUES(?,?,?,?)',id,name,covenant,actor);run('INSERT INTO members VALUES(?,?,?,?,1)',id,actor,'owner',t);
+     if(founding)run('INSERT INTO kingdom_founding VALUES(1,?)',id);
+     audit(id,actor,action,id);result={id};break;}
     case 'invite':{
      const fid=str(p.fellowship,100);owner(fid,actor);const target=get('SELECT id FROM users WHERE username=?',username(p.username));requireThat(target&&target.id!==actor,400,'Invite an existing distinct account');requireThat(!get('SELECT 1 FROM members WHERE fellowship=? AND user_id=? AND active=1',fid,target.id),409,'Already a member');
      const code=token();run('INSERT INTO invites VALUES(?,?,?,?,0)',hash(code),fid,target.id,t+48*3600000);audit(fid,actor,action,target.id);
@@ -155,6 +166,7 @@ function community(dbPath, options={}){
      const n=need(str(p.needId,100),actor),cfg=options.federation;
      requireThat(cfg,409,'No federation peer configured by this server operator');
      requireThat(n.owner===actor&&n.status==='open',403,'Only the owner of an open record may publish');
+     requireThat(n.terms===null&&['mutual-aid','voluntary'].includes(n.mode),400,'FellowFare federation is voluntary mutual aid only; no compensation or spendable rewards');
      requireThat(p.peer===cfg.peer&&p.fingerprint===cfg.fingerprint&&p.confirm===true,400,'Explicit consent to the selected peer and fields required');
      requireThat(p.terms===n.terms,409,'Review exact compensation terms before sharing');
      requireThat(!get("SELECT 1 FROM federation_shares WHERE need_id=? AND peer=? AND desired='publish'",n.id,cfg.peer),409,'A share already exists for this peer');
@@ -182,6 +194,7 @@ function community(dbPath, options={}){
    roles:all('SELECT * FROM entrustments WHERE fellowship=? ORDER BY created DESC',f.id),
    witnesses:all("SELECT w.*,n.title AS title FROM witness_requests w JOIN commitments c ON c.id=w.commitment JOIN needs n ON n.id=c.need_id WHERE n.fellowship=? AND (n.owner=? OR c.helper=? OR (w.witness=? AND w.status IN ('approved','attested'))) ORDER BY w.created DESC",f.id,actor,actor,actor),
    jubilee:all('SELECT j.* FROM jubilee j JOIN commitments c ON c.id=j.commitment JOIN needs n ON n.id=c.need_id WHERE n.fellowship=? AND (n.owner=? OR c.helper=?) ORDER BY j.created DESC',f.id,actor,actor),
+   organiserService: f.role==='owner'?all("SELECT c.id,c.need_id,n.title,c.helper,c.status,c.updated FROM commitments c JOIN needs n ON n.id=c.need_id WHERE n.fellowship=? AND c.status IN ('active','reported','confirmed','disputed') ORDER BY c.updated DESC",f.id):[],
    federationPeer:options.federation?{peer:options.federation.peer,fingerprint:options.federation.fingerprint,label:options.federation.label}:null,
    shares:all('SELECT s.id,s.need_id,s.peer,s.fingerprint,s.label,s.title,s.summary,s.mode,s.terms,s.desired,s.delivery,s.event_id,s.attempts FROM federation_shares s JOIN needs n ON n.id=s.need_id WHERE n.fellowship=? AND s.actor=? ORDER BY s.created DESC',f.id,actor),
    moderation:all('SELECT * FROM moderation WHERE fellowship=? AND (reporter=? OR ?=1) ORDER BY created DESC',f.id,actor,scope(f.id,actor,'moderation-review')?1:0)}));
@@ -190,25 +203,34 @@ function community(dbPath, options={}){
  // Operator-only worker functions. No HTTP route exposes the administrator token or dispatch control.
  function acquireBridge(worker){return tx(()=>{const t=now(),lease=get("SELECT * FROM federation_leases WHERE name='dispatch'");if(lease&&lease.expires>t)return false;run("INSERT INTO federation_leases VALUES('dispatch',?,?) ON CONFLICT(name) DO UPDATE SET owner=excluded.owner,expires=excluded.expires",worker,t+120000);return true;});}
  function releaseBridge(worker){run("DELETE FROM federation_leases WHERE name='dispatch' AND owner=?",worker);}
- function pendingBridge(){const cfg=options.federation;if(!cfg)return null;return get("SELECT * FROM federation_shares WHERE peer=? AND fingerprint=? AND delivery='pending' AND next_attempt<=? ORDER BY CASE desired WHEN 'withdraw' THEN 0 ELSE 1 END,created LIMIT 1",cfg.peer,cfg.fingerprint,now());}
+ function pendingBridge(){const cfg=options.federation;if(!cfg)return null;return get("SELECT * FROM federation_shares WHERE peer=? AND fingerprint=? AND delivery='pending' AND (desired='withdraw' OR (terms IS NULL AND mode IN ('mutual-aid','voluntary'))) AND next_attempt<=? ORDER BY CASE desired WHEN 'withdraw' THEN 0 ELSE 1 END,created LIMIT 1",cfg.peer,cfg.fingerprint,now());}
  function completeBridge(row,eventId){return tx(()=>{const current=get('SELECT * FROM federation_shares WHERE id=?',row.id);if(current?.desired!==row.desired)return false;run("UPDATE federation_shares SET delivery='acknowledged',event_id=?,updated=? WHERE id=?",eventId,now(),row.id);return true;});}
  function failBridge(row){return tx(()=>{const current=get('SELECT * FROM federation_shares WHERE id=?',row.id);if(current?.desired!==row.desired)return false;const t=now(),attempt=current.attempts+1;run('UPDATE federation_shares SET attempts=?,next_attempt=?,updated=? WHERE id=?',attempt,t+Math.min(3600000,5000*2**Math.min(attempt,10)),t,row.id);return true;});}
  async function dispatchBridge(transport=federation.gateway(options.federation)){const worker=randomUUID();if(!acquireBridge(worker))return {status:'busy'};try{const q=cross.pending();if(q){try{const event=await transport.send(JSON.parse(q.packet));cross.sent(q,event);return {status:'acknowledged',id:q.id};}catch{cross.failed(q);return {status:'retry-pending',id:q.id};}}const row=pendingBridge();if(!row)return {status:'idle'};try{const event=await transport.send(federation.packet(row,row.desired));return {status:completeBridge(row,event)?'acknowledged':'superseded',id:row.id};}catch{failBridge(row);return {status:'retry-pending',id:row.id};}}finally{releaseBridge(worker);}}
- return {register,login,identify,logout,command,snapshot,invitePreview,dispatchBridge,crossSnapshot:cross.snapshot,ingestBridge:cross.ingest,close:()=>db.close()};
+ return {register,login,identify,logout,command,snapshot,foundingStatus,invitePreview,dispatchBridge,crossSnapshot:cross.snapshot,ingestBridge:cross.ingest,close:()=>db.close()};
 }
-function createApp({dbPath,origin,joinCode,secure=false,federationConfig=null}){
- const service=community(dbPath,{joinCode,federation:federationConfig});const rates=new Map();
+function createApp({dbPath,origin,joinCode,founderCode,secure=false,federationConfig=null,webRoot=null,webFiles=[]}){
+ const service=community(dbPath,{joinCode,founderCode,federation:federationConfig});const rates=new Map();const webAllow=new Set(webFiles);
+ const mime={'.html':'text/html; charset=utf-8','.js':'application/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.png':'image/png','.txt':'text/plain; charset=utf-8','.webmanifest':'application/manifest+json'};
  const server=createServer(async(req,res)=>{
   const reply=(status,payload,headers={})=>{res.writeHead(status,{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff',...headers});res.end(JSON.stringify(payload));};
   const cookie=secret=>'koh_session='+secret+'; Path=/; HttpOnly; SameSite=Strict; '+(secure?'Secure; ':'')+'Max-Age='+(secret?604800:0);
   try{
    const url=new URL(req.url,'http://local');const route=url.pathname;
+   if(req.method==='GET'&&webRoot&&(route==='/Kingdom'||route.startsWith('/Kingdom/'))){
+    if(route==='/Kingdom'){res.writeHead(302,{Location:'/Kingdom/','Cache-Control':'no-store'});return res.end();}
+    if(route==='/Kingdom/research'){res.writeHead(302,{Location:'/Kingdom/research/','Cache-Control':'no-store'});return res.end();}
+    const name=route==='/Kingdom/'?'index.html':route==='/Kingdom/research/'?'research/index.html':route.slice('/Kingdom/'.length);
+    requireThat(webAllow.has(name)&&mime[path.extname(name)],404,'Not found');
+    const bytes=readFileSync(path.join(webRoot,name));
+    res.writeHead(200,{'Content-Type':mime[path.extname(name)],'Cache-Control':'no-cache','Content-Security-Policy':"default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https: http://127.0.0.1:* http://localhost:*; worker-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'",'X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer'});return res.end(bytes);
+   }
    if(req.method==='GET'&&['/','/app.js','/outbox.js','/sw.js'].includes(route)){
     const file=route==='/'?'index.html':route.slice(1);res.writeHead(200,{'Content-Type':route==='/'?'text/html; charset=utf-8':'application/javascript; charset=utf-8','Cache-Control':'no-store','Content-Security-Policy':"default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; connect-src 'self'; worker-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'",'X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer'});return res.end(readFileSync(path.join(__dirname,file)));
    }
    requireThat(route.startsWith('/api/'),404,'Not found');
    const secret=(req.headers.cookie||'').split(';').map(x=>x.trim()).find(x=>x.startsWith('koh_session='))?.slice('koh_session='.length);
-   if(req.method==='GET'&&route==='/api/snapshot'){const u=service.identify(secret);return reply(200,{user:u,fellowships:service.snapshot(u.id),cross:service.crossSnapshot(u.id)});}
+   if(req.method==='GET'&&route==='/api/snapshot'){const u=service.identify(secret);return reply(200,{user:u,fellowships:service.snapshot(u.id),cross:service.crossSnapshot(u.id),founding:service.foundingStatus()});}
    requireThat(req.method==='POST',405,'Method not allowed');
    requireThat(req.headers.origin===origin,403,'Origin not allowed');
    requireThat((req.headers['content-type']||'').split(';')[0]==='application/json',415,'JSON required');
@@ -233,5 +255,6 @@ module.exports={createApp,community};
 if(require.main===module){
  const port=Number(process.env.PORT||8787),host=process.env.HOST||'127.0.0.1',origin=process.env.KOH_ORIGIN||'http://127.0.0.1:'+port;
  const url=new URL(origin),secure=url.protocol==='https:';if(host!=='127.0.0.1'&&host!=='::1'&&(!secure||!process.env.KOH_JOIN_CODE||process.env.KOH_JOIN_CODE.length<24))throw Error('Non-loopback binding requires HTTPS origin and strong registration code');
- createApp({dbPath:process.env.KOH_DB||'kingdom-community.sqlite',origin,joinCode:process.env.KOH_JOIN_CODE,secure,federationConfig:federation.config()}).listen(port,host,()=>console.log('Community listening on '+host+':'+port));
+ const webManifest=path.join(__dirname,'web-manifest.json');const packaged=require('node:fs').existsSync(webManifest);
+ createApp({webRoot:packaged?path.join(__dirname,'web'):null,webFiles:packaged?JSON.parse(readFileSync(webManifest,'utf8')):[],dbPath:process.env.KOH_DB||'kingdom-community.sqlite',origin,joinCode:process.env.KOH_JOIN_CODE,founderCode:process.env.KOH_FOUNDER_CODE,secure,federationConfig:federation.config()}).listen(port,host,()=>console.log('Community listening on '+host+':'+port));
 }

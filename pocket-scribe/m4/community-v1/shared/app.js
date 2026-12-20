@@ -53,19 +53,19 @@ function commitmentReview(y,f,c,n){
 function federationPanel(p,f,n){
  const cfg=f.federationPeer,shares=f.shares.filter(s=>s.need_id===n.id);
  const x=card(p,'Federation','Share only manually written neutral fields. The selected receiving node may retain copies. Never include private faith data, names, contacts or sensitive details.');
- if(cfg&&n.status==='open'&&n.owner===state.user.id&&!shares.some(s=>s.desired==='publish'&&s.peer===cfg.peer)){
+ if(cfg&&n.status==='open'&&n.owner===state.user.id&&n.terms===null&&['mutual-aid','voluntary'].includes(n.mode)&&!shares.some(s=>s.desired==='publish'&&s.peer===cfg.peer)){
   e('p','Destination: '+cfg.label+' · '+cfg.peer,x);e('small','Pinned fingerprint: '+cfg.fingerprint,x);
-  if(n.terms)e('p','Exact paid terms included: '+n.terms,x);
-  commandForm(x,[field('title','Public title',120),field('summary','Public summary',500,{multi:true}),check('confirm','I approve these fields and any displayed paid terms for this specific node')],'Queue federation publication','publishFederation',{needId:n.id,peer:cfg.peer,fingerprint:cfg.fingerprint,terms:n.terms});
- }else if(!cfg)e('p','No receiving peer configured. Nothing can be transmitted.',x);
+  e('p','Voluntary mutual aid only. No spendable rewards or public contribution score.',x);
+  commandForm(x,[field('title','Public title',120),field('summary','Public summary',500,{multi:true}),check('confirm','I approve these neutral fields for this specific FellowFare node')],'Queue federation publication','publishFederation',{needId:n.id,peer:cfg.peer,fingerprint:cfg.fingerprint,terms:n.terms});
+ }else if(!cfg)e('p','No receiving peer configured. Nothing can be transmitted.',x);else if(n.terms!==null||!['mutual-aid','voluntary'].includes(n.mode))e('p','Compensated services stay local; FellowFare federation is voluntary mutual aid only.',x);
  for(const s of shares){const v=card(x,s.title,s.summary);e('p',s.label+' · '+(s.desired==='publish'?'Publication':'Withdrawal')+' · '+(s.delivery==='acknowledged'?'Remote node acknowledged receipt':'Awaiting remote acknowledgement'),v);if(s.attempts)e('p','Retry attempts: '+s.attempts,v);if(s.desired==='publish')commandForm(v,[check('confirm','Withdraw consent; remote copies may still exist')],'Queue withdrawal','withdrawFederation',{shareId:s.id});}
 }
 function crossPanel(p){
  const c=state.cross;if(!c?.enabled)return;
- const x=card(p,'Cross-community exchange','These neutral listings come from the configured trusted node. Agreements require separate authenticated participants; no Guild role, payment, or faith profile crosses. Delivery acknowledgment is not consent.');
+ const x=card(p,'FellowFare mutual aid','These neutral listings come from the configured trusted node. Agreements require separate authenticated participants; no Guild role, payment, or faith profile crosses. Delivery acknowledgment is not consent.');
  e('p','Connected peer: '+c.label,x);
  for(const n of c.inbox){const v=card(x,n.title,n.summary);e('p',n.kind+' · '+n.mode,v);if(n.terms)e('p','Exact paid terms: '+n.terms,v);
- if(!c.agreements.some(a=>a.share===n.objectId&&a.side==='helper'&&a.status!=='declined'))commandForm(v,[field('statement','Neutral proposal visible to the other participant',1000,{multi:true}),check('confirm','I reviewed this exact scope and compensation and consent to sharing my proposal')],'Propose agreement','crossPropose',{shareId:n.objectId,title:n.title,summary:n.summary,terms:n.terms});}
+ if(!c.agreements.some(a=>a.share===n.objectId&&a.side==='helper'&&a.status!=='declined'))commandForm(v,[field('statement','Neutral proposal visible to the other participant',1000,{multi:true}),check('confirm','I reviewed this exact voluntary scope and consent to sharing my proposal')],'Propose agreement','crossPropose',{shareId:n.objectId,title:n.title,summary:n.summary,terms:n.terms});}
  for(const a of c.agreements){const v=card(x,a.title,a.summary);e('p',(a.side==='origin'?'Origin owner':'Responding participant')+' · '+a.status+(a.pending?' · awaiting remote delivery':''),v);if(a.terms)e('p','Original paid terms: '+a.terms,v);
  for(const h of a.history)e('p',h.operation+' · '+(h.direction==='inbound'?'Received from trusted node':'Submitted locally')+': '+h.statement,v);
  const defs=[field('statement','Neutral statement to share',1000,{multi:true}),check('confirm','I consent to this exact statement and the original terms')],extra={agreementId:a.id,terms:a.terms};
@@ -80,12 +80,17 @@ function render(){root.replaceChildren();if(!state){const a=card(root,'Sign in',
  e('p','Signed in as '+state.user.name,root);button(root,'Refresh',refresh);button(root,'Sign out',async()=>{await api('logout',{});state=null;queuePass=null;queueActor=null;render();});
  outboxPanel(root);
  crossPanel(root);
+ if(state.founding?.available){
+  const founding=card(root,state.founding.name,'Found the Watertown Fellowship using the private operator code. Review and write your covenant before accepting. The signed-in account becomes the administrator; this pilot is not yet linked to a verified Civweave Passport.');
+  commandForm(founding,[field('founderCode','Private founding code',256,{type:'password'}),field('covenant','Covenant (review and write before accepting)',2000,{multi:true}),check('accept','I voluntarily accept this exact covenant and the administrator responsibility')],'Found Fellowship','foundWatertown',{});
+ }
  const create=card(root,'Start a Fellowship');commandForm(create,[field('name','Fellowship name',120),field('covenant','Covenant',2000,{multi:true}),check('accept','I accept this covenant')],'Create Fellowship','createFellowship',{});
  const join=card(root,'Join by invitation','An invitation is issued to a specific account.');form(join,[field('code','Invitation code',100)],'Read covenant',async d=>{const preview=await api('invite-preview',d);const review=card(join,preview.name,preview.covenant);commandForm(review,[check('accept','I accept this covenant')],'Join Fellowship','acceptInvite',{code:d.code,covenant:preview.covenant});});
  for(const f of state.fellowships){const p=card(root,f.name,f.covenant);e('p','Role: '+f.role,p);const members=e('ul',undefined,p);for(const m of f.members){const li=e('li',m.name+' (@'+m.username+') · '+m.role,members);if(f.role==='owner'&&m.id!==state.user.id)commandForm(li,[check('confirm','Confirm revocation')],'Revoke membership','revokeMember',{fellowship:f.id,userId:m.id});}
  if(f.role==='owner')form(p,[field('username','Invite an existing username',40)],'Create invitation',async(d,id)=>{const result=await command('invite',{fellowship:f.id,username:d.username},id);e('pre',result.code?'Give this single-use code privately to the invited person: '+result.code:'Invitation was already issued. Create another if the code was lost.',p);});
  governance(p,f);
  const post=e('article',undefined,p);e('h3','Post a Need, Service or Resource',post);commandForm(post,[{name:'kind',label:'Kind',options:['need','service','resource']},field('title','Title',120),field('detail','Details visible to Fellowship members',1200,{multi:true}),{name:'mode',label:'Service terms',options:['mutual-aid','voluntary','paid']},field('terms','Compensation and scope for paid service',500,{required:false}),check('share','Share these details with this Fellowship')],'Post','post',{fellowship:f.id});
+ if(f.role==='owner'&&Array.isArray(f.organiserService)&&f.organiserService.length){const oversight=card(p,'Private organiser coordination','Active or confirmed service records for this Fellowship. No rankings, totals or rewards.');for(const record of f.organiserService)e('p',record.title+' · '+(f.members.find(m=>m.id===record.helper)?.name||'Fellowship member')+' · '+record.status,oversight);}
  for(const n of f.needs){const x=e('article',undefined,p);e('h3',n.title,x);e('p',n.kind+' · '+n.status+' · '+n.mode,x);e('p',n.detail,x);if(n.terms)e('p','Agreed paid terms: '+n.terms,x);const mine=n.owner===state.user.id,cs=f.commitments.filter(c=>c.need_id===n.id);if(mine)federationPanel(x,f,n);
  if(n.status==='open'&&!mine&&!cs.some(c=>c.status==='proposed'))commandForm(x,[check('accept','I accept the scope and terms')],'Offer to help','propose',{needId:n.id});
  if(n.status==='open'&&mine)commandForm(x,[check('confirm','Confirm closure')],'Close record','close',{needId:n.id});

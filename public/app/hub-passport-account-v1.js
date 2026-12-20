@@ -51,7 +51,7 @@ function endpoint(path,h=host(),n=nodeId()){
  return new URL(cloud?`/n/${encodeURIComponent(n)}/api/account/${route}`:`/nodes/${encodeURIComponent(n)}/api/account/${route}`,h)
 }
 async function post(path,body,h=host(),n=nodeId()){
- const response=await fetch(endpoint(path,h,n),{method:'POST',cache:'no-store',headers:{accept:'application/json','content-type':'application/json','x-civweave-node-id':n},body:JSON.stringify(body||{})});
+ const response=await fetch(endpoint(path,h,n),{method:'POST',cache:'no-store',...(path.startsWith('passport-device/')?{redirect:'error'}:{}),headers:{accept:'application/json','content-type':'application/json','x-civweave-node-id':n},body:JSON.stringify(body||{})});
  const packet=await response.json().catch(()=>({}));if(!response.ok||packet?.ok===false){const error=new Error(clean(packet?.error||`Guild returned HTTP ${response.status}.`,1200));error.status=response.status;throw error}return packet
 }
 function authPayload(h=host(),n=nodeId()){
@@ -90,6 +90,19 @@ async function verifyRecoveryEmail(code){
 function hasPasskey(){const account=current();return Boolean(account&&Number(account.passkeyCount||0)>0)}
 async function bootstrap(){try{passport();const packet=await ensureAccount();if(packet?.passportHasPasskey===false)dispatchEvent(new CustomEvent('civweave:passport-passkey-needed',{detail:{account:packet.account}}));return packet}catch{return null}}
 function boot(){passport();addEventListener('civweave:host-node-logged-in',()=>void bootstrap());addEventListener('civweave:host-node-selected',()=>dispatchEvent(new CustomEvent('civweave:passport-account',{detail:{account:current()}})));if(identity())void bootstrap()}
-const api=Object.freeze({version:VERSION,host,nodeId,passport,identity,current,ensureAccount,registerCurrentPassport,login,beginRecoveryEmail,verifyRecoveryEmail,hasPasskey,bootstrap});
+async function pairingOwner(action,extra={}){
+ if(!['create','inspect','approve','cancel','list','revoke'].includes(action))throw Error('Invalid pairing action');
+ const account=current(),h=host(),n=nodeId();if(!account?.accountName)throw Error('An existing verified Passport passkey is required.');
+ if(!navigator.credentials?.get)throw Error('Passkeys unavailable on this browser.');
+ const begin=await post('passport-device/'+action+'/begin',{...extra,accountName:account.accountName,...rp()},h,n);
+ const assertion=await navigator.credentials.get({publicKey:requestOptions(begin)});
+ if(h!==host()||n!==nodeId())throw Error('Selected authority changed; restart the action.');
+ return post('passport-device/'+action+'/finish',assertionBody(assertion,begin.token),h,n);
+}
+async function pairingDevice(action,payload){
+ if(!['claim','receiving-challenge','redeem','authenticate/begin','authenticate/finish'].includes(action))throw Error('Invalid device action');
+ return post('passport-device/'+action,payload);
+}
+const api=Object.freeze({version:VERSION,host,nodeId,passport,identity,current,ensureAccount,registerCurrentPassport,login,beginRecoveryEmail,verifyRecoveryEmail,hasPasskey,bootstrap,pairingOwner,pairingDevice});
 globalThis.CivweaveHubPassportAccountV1=api;if(document.readyState==='loading')addEventListener('DOMContentLoaded',boot,{once:true});else boot();
 })();

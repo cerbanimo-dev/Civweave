@@ -27,10 +27,11 @@ function validate(p){
  if(p.operation==='withdraw')return p.revision===2&&exact(p,common);
  return p.operation==='publish'&&p.revision===1&&exact(p,[...common,'kind','title','summary','mode','terms'])&&['need','service','resource'].includes(p.kind)&&text(p.title,120)&&text(p.summary,500)&&['mutual-aid','voluntary','paid'].includes(p.mode)&&(p.kind==='service'||p.mode==='mutual-aid')&&(p.mode==='paid'?text(p.terms,500):p.terms===null);
 }
+function rewardFree(p){return validate(p)&&(p.operation==='withdraw'||(p.terms===null&&['mutual-aid','voluntary'].includes(p.mode)));}
 function gateway(cfg,fetcher=fetch){
  async function request(route,body){const r=await fetcher(cfg.origin+route,{method:body===undefined?'GET':'POST',headers:{authorization:'Bearer '+cfg.adminToken,...(body===undefined?{}:{'content-type':'application/json'})},...(body===undefined?{}:{body:JSON.stringify(body)}),redirect:'error',signal:AbortSignal.timeout(25000)});if(!r.ok)throw Error('Federation gateway HTTP '+r.status);return r.json();}
  async function trusted(){const result=await request('/api/federation/peers');return Array.isArray(result.peers)&&result.peers.some(x=>x.nodeId===cfg.peer&&x.keyFingerprint===cfg.fingerprint&&x.status==='trusted');}
- async function send(p){if(!(validate(p)||agreement.validate(p))||p.recipient!==cfg.peer)throw Error('Invalid or misdirected neutral packet');if(!await trusted())throw Error('Configured peer is not trusted with the pinned fingerprint');
+ async function send(p){if(!(rewardFree(p)||(agreement.validate(p)&&p.terms===null))||p.recipient!==cfg.peer)throw Error('Invalid or misdirected neutral packet');if(!await trusted())throw Error('Configured peer is not trusted with the pinned fingerprint');
   const result=await request('/api/federation/events',{kind:agreement.validate(p)?agreement.KIND:KIND,visibility:'federated',subject:agreement.validate(p)?'Shared agreement event':p.operation==='withdraw'?'Withdrawal of shared record':'Shared community record',payload:p,targets:[cfg.peer]});
   const delivered=result.ok===true&&Array.isArray(result.deliveries)&&result.deliveries.length===1&&result.deliveries[0].nodeId===cfg.peer&&result.deliveries[0].ok===true&&result.deliveries[0].accepted===true;
   if(!delivered)throw Error('Remote node did not acknowledge receipt');if(typeof result.event?.id!=='string')throw Error('Missing transport event ID');return result.event.id;
@@ -41,10 +42,10 @@ function gateway(cfg,fetcher=fetch){
 // Gateway has already verified signatures; this does not grant authority to the origin.
 function project(events,{sender,recipient},previous=[]){
  const rows=new Map(previous.map(x=>[x.objectId,x]));
- for(const e of events){const p=e?.payload;if(e?.schema!=='civweave.federated-event.v1'||e.kind!==KIND||e.visibility!=='federated'||e.origin!==sender||!validate(p)||p.recipient!==recipient)continue;
+ for(const e of events){const p=e?.payload;if(e?.schema!=='civweave.federated-event.v1'||e.kind!==KIND||e.visibility!=='federated'||e.origin!==sender||!rewardFree(p)||p.recipient!==recipient)continue;
   const current=rows.get(p.objectId);
   if(current&&current.revision>=p.revision)continue;
   rows.set(p.objectId,p.operation==='withdraw'?{objectId:p.objectId,revision:2,withdrawn:true}:{...p,withdrawn:false});
  }return [...rows.values()];
 }
-module.exports={KIND,config,packet,validate,gateway,project};
+module.exports={KIND,config,packet,validate,rewardFree,gateway,project};
