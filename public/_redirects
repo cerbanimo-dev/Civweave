@@ -12,3 +12,7 @@
 /litertlm_wasm_compat_internal.wasm /app/vendor/litert-lm/wasm/litertlm_wasm_compat_internal.wasm 302
 /litertlm_wasm_asyncify_internal.wasm /app/vendor/litert-lm/wasm/litertlm_wasm_asyncify_internal.wasm 302
 /litertlm_wasm_compat_asyncify_internal.wasm /app/vendor/litert-lm/wasm/litertlm_wasm_compat_asyncify_internal.wasm 302
+
+/Kingdom /Kingdom/ 301
+/kingdom /Kingdom/ 301
+/kingdom/ /Kingdom/ 301

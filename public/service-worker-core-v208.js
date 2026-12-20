@@ -609,6 +609,8 @@ self.addEventListener('fetch', event => {
   const request = event.request;
   if (!['GET', 'HEAD'].includes(request.method)) return;
   const url = new URL(request.url);
+  // Kingdom has its own narrowly scoped installer and offline shell.
+  if (url.origin === self.location.origin && /^\/kingdom(?:\/|$)/i.test(url.pathname)) return;
   if (url.origin === self.location.origin && url.pathname.startsWith(OPEN_MEDIA_ROUTE_PREFIX)) {
     event.respondWith((async () => {
       const cache = await caches.open(OPEN_MEDIA_CACHE);
