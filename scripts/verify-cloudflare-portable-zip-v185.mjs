@@ -47,19 +47,24 @@ try {
 
 // Simulate a machine with no system `zip`, but keep unrelated build tools available.
 const nodeOnlyPath = path.dirname(process.execPath);
-const tarLocator = process.platform === 'win32' ? 'where' : 'which';
-const tarProbe = spawnSync(tarLocator, ['tar'], { encoding: 'utf8' });
-assert(!tarProbe.error && tarProbe.status === 0, 'Portable ZIP verifier requires tar for dependency staging.');
-const tarExecutable = String(tarProbe.stdout || '').split(/\r?\n/).map(value => value.trim()).find(Boolean);
-assert(tarExecutable, 'Portable ZIP verifier could not resolve the tar executable.');
+const locator = process.platform === 'win32' ? 'where' : 'which';
+const requiredTools = process.platform === 'win32'
+  ? ['tar']
+  : ['tar','bash','gzip','xz','patch','sed','base64','cat','mkdir','nl','tail','python'];
 const restrictedTools = await fs.mkdtemp(path.join(os.tmpdir(), 'civweave-no-system-zip-'));
 try {
-  if (process.platform === 'win32') {
-    await fs.writeFile(path.join(restrictedTools, 'tar.cmd'), `@"${tarExecutable}" %*\r\n`, 'utf8');
-  } else {
-    await fs.symlink(tarExecutable, path.join(restrictedTools, 'tar'));
+  for (const tool of requiredTools) {
+    const probe=spawnSync(locator,[tool],{encoding:'utf8'});
+    const executable=String(probe.stdout||'').split(/\r?\n/).map(value=>value.trim()).find(Boolean);
+    assert(!probe.error&&probe.status===0&&executable,`Portable ZIP verifier requires ${tool} for source/dependency staging.`);
+    if(process.platform==='win32'){
+      await fs.writeFile(path.join(restrictedTools,tool+'.cmd'), `@"${executable}" %*\r\n`,'utf8');
+    }else{
+      await fs.symlink(executable,path.join(restrictedTools,tool));
+    }
   }
   const restrictedPath = `${restrictedTools}${path.delimiter}${nodeOnlyPath}`;
+  assert(spawnSync('zip',['-v'],{env:{...process.env,PATH:restrictedPath},encoding:'utf8'}).error?.code==='ENOENT','Test environment still exposes system zip.');
   const build = spawnSync(process.execPath, ['scripts/build-cloudflare-pages.mjs'], {
     cwd: root,
     encoding: 'utf8',
@@ -81,6 +86,7 @@ for (const relative of [
   'public/downloads/civweave-pocket-campus.cwseed',
   '.cloudflare-pages/downloads/Civweave-Mobile-Install-Kit.zip',
   '.cloudflare-pages/downloads/civweave-pocket-campus.cwseed',
+  '.cloudflare-pages/Kingdom/kingdom-desktop-server.zip',
 ]) {
   const value = await fs.readFile(path.join(root, relative));
   assert(value.readUInt32LE(0) === 0x04034b50, `${relative} is not a ZIP-compatible archive.`);

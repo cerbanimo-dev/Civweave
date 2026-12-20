@@ -7,6 +7,7 @@ import {resolve,dirname,join,relative} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {spawnSync} from 'node:child_process';
 import {createHash} from 'node:crypto';
+import {gunzipSync} from 'node:zlib';
 const version='6.5.438',spec='pdfjs-dist@'+version;
 const root=resolve(dirname(fileURLToPath(import.meta.url)),'..');
 const target=join(root,'public/creator-suite/vendor/pdfjs-'+version);
@@ -21,7 +22,9 @@ try{
  const packed=rows[0];if(rows.length!==1||packed.name!=='pdfjs-dist'||packed.version!==version||packed.integrity!==integrity)throw Error('PDF runtime package identity mismatch.');
  const archive=join(tmp,packed.filename),bytes=await readFile(archive);
  if('sha512-'+createHash('sha512').update(bytes).digest('base64')!==integrity)throw Error('PDF runtime package checksum mismatch.');
- run('tar',['-xzf',archive]);
+ const tarArchive=join(tmp,'package.tar');
+ await writeFile(tarArchive,gunzipSync(bytes,{maxOutputLength:256*1024*1024}));
+ run('tar',['-xf',tarArchive]);
  const src=join(tmp,'package'),pkg=JSON.parse(await readFile(join(src,'package.json'),'utf8'));
  if(pkg.name!=='pdfjs-dist'||pkg.version!==version)throw Error('PDF runtime package version mismatch.');
  await rm(target,{recursive:true,force:true});await mkdir(target,{recursive:true});
