@@ -33,7 +33,7 @@ assert.match(setup,/function projectAlreadyExists\(output\)/,'Cloudflare setup h
 assert.match(setup,/8000002/,'Cloudflare setup helper does not recognize Cloudflare Pages already-exists error code 8000002.');
 assert.match(setup,/allowFailure: true/,'Cloudflare setup helper cannot recover from an eventually-consistent project-list miss.');
 assert.match(setup,/Continuing with the existing project/,'Cloudflare setup helper does not explicitly resume an existing Pages project.');
-assert.match(setup,/Initial hosting is complete; GitHub authorization is intentionally not a launch-time requirement/,'Community host setup does not preserve non-blocking first deployment.');
+assert.match(setup,/Initial Guild hosting is complete; GitHub authorization is intentionally not a launch-time requirement/,'Community host setup does not preserve non-blocking first deployment.');
 assert.match(setup,/CIVWEAVE_PAGES_PROJECT=/,'Community host setup does not print its automatic-update project variable.');
 assert.match(setup,/Worker \+ 3 starter nodes: Account > Workers Scripts > Edit/,'Setup does not disclose the exact Workers token permission.');
 assert.match(setup,/The helper attempts both layers automatically/,'Setup does not announce automatic Worker and starter-node provisioning.');
