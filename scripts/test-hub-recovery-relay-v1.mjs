@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { webcrypto } from 'node:crypto';
-import { HubAccountRecoveryInboundService } from '../cloudflare/account-edge/src/hub-account-recovery-inbound-v1.mjs';
+import { HubAccountRecoveryInboundService, parseInboundProofSubject } from '../cloudflare/account-edge/src/hub-account-recovery-inbound-v1.mjs';
 
 const cryptoApi = globalThis.crypto || webcrypto;
 const encoder = new TextEncoder();
@@ -57,7 +57,10 @@ try {
   const signup = await service.signup(nodeId, { userId, credential, email, passportId });
   assert.equal(signup.delivery.transport, 'inbound-email-proof');
   assert.equal(signup.delivery.mailbox, mailbox);
-  assert.match(signup.delivery.subject, /^Civweave Hub verify-email /);
+  assert.match(signup.delivery.subject, /^Civweave Guild verify-email /);
+  assert.deepEqual(parseInboundProofSubject(signup.delivery.subject), {purpose:'verify-email',token:signup.delivery.proofToken});
+  assert.deepEqual(parseInboundProofSubject(signup.delivery.subject.replace('Civweave Guild','Civweave Hub')), {purpose:'verify-email',token:signup.delivery.proofToken});
+  assert.equal(parseInboundProofSubject('Civweave Guild verify-email invalid'),null);
   assert.ok(!signup.delivery.subject.includes(nodeId), 'relay message must not expose the Hub/node id');
   await assert.rejects(
     () => service.completeInboundVerification(nodeId, signup.delivery.proofToken),
@@ -111,7 +114,7 @@ try {
   });
   await assert.rejects(
     () => service.completeInboundRecovery(nodeId, unknown.delivery.proofToken),
-    /No recoverable Hub account was confirmed/,
+    /No recoverable Guild account was confirmed/,
   );
 
   const wrong = await service.requestRecoveryForNode(nodeId, { email });
@@ -123,7 +126,7 @@ try {
   });
   await assert.rejects(
     () => service.completeInboundRecovery(nodeId, wrong.delivery.proofToken),
-    /does not match this Hub recovery request/,
+    /does not match this Guild recovery request/,
   );
 
   for (const proof of relay.values()) {

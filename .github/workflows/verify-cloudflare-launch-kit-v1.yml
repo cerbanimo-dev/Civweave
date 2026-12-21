@@ -15,7 +15,7 @@ on:
       - 'scripts/verify-stripe-connect-v2-sample.mjs'
       - '.github/workflows/verify-cloudflare-launch-kit-v1.yml'
   push:
-    branches: [main]
+    branches: [main, staging]
     paths:
       - 'cloudflare/**'
       - 'config/launch-topology-v1.json'
@@ -45,7 +45,7 @@ jobs:
       - name: Verify canonical origin entry
         run: |
           node --check cloudflare/core/src/origin-entry.mjs
-          node --input-type=module -e "import {launchTopologyFor} from './cloudflare/core/src/origin-entry.mjs'; const t=launchTopologyFor({}); if(t.canonicalInstallOrigin!=='https://civweave.pages.dev') process.exit(1)"
+          node --input-type=module -e "import assert from 'node:assert/strict'; import {launchTopologyFor} from './cloudflare/core/src/origin-entry.mjs'; assert.equal(launchTopologyFor({}).canonicalInstallOrigin,'https://civweave.cc'); assert.equal(launchTopologyFor({CIVWEAVE_CANONICAL_INSTALL_ORIGIN:'https://civweave-staging.pages.dev'}).canonicalInstallOrigin,'https://civweave-staging.pages.dev')"
       - name: Verify Cloudflare authority and node fabric
         run: node scripts/verify-cloudflare-launch-kit-v1.mjs
       - name: Verify Stripe Connect v2 sample
