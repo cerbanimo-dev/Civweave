@@ -1,0 +1,37 @@
+name: Publish exact tested Kingdom Android 0.7.6 preview
+on:
+  push:
+    branches: [release/kingdom-android-v076-tested-apk]
+    paths: ['.github/workflows/publish-tested-kingdom-android-v076.yml']
+permissions:
+  contents: read
+jobs:
+  publish:
+    runs-on: ubuntu-24.04
+    permissions:
+      actions: read
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: kingdom-v076-research-community-debug-apk
+          github-token: ${{ github.token }}
+          repository: cerbanimo-dev/Civweave
+          run-id: 50174466492
+          path: apk
+      - name: Verify exact user-tested artifact and publish immutable preview
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: cerbanimo-dev/Civweave
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd apk
+          file=Kingdom-Research-Companion-v0.7.6-Community-Qwen-Experimental.apk
+          mv app-debug.apk "$file"
+          test "$(stat -c%s "$file")" = 21340246
+          echo "95ce92a3fea1ceb779f9591e87f96f68c02efbfee023a33afe974b5192d52b46  $file" | sha256sum -c -
+          unzip -tq "$file"
+          echo "95ce92a3fea1ceb779f9591e87f96f68c02efbfee023a33afe974b5192d52b46  $file" > SHA256SUMS.txt
+          gh release create kingdom-android-v0.7.6-preview "$file" SHA256SUMS.txt --target 953ae77af6367ecabcaf3d0679626343a1464051 --title "Kingdom Research Companion 0.7.6 — experimental Android preview" --prerelease --latest=false --notes "Exact 0.7.6 user-tested Android debug preview from successful run 50174466492. Contains community tools and experimental larger Qwen models. Separate diagnostic package, not an app-store production release. SHA-256 checksum included. Install only if you choose to trust this preview. Verified Civweave Passport and shared Fellowship hosting remain pilot features."
+          gh release view kingdom-android-v0.7.6-preview --json url,assets,isPrerelease
