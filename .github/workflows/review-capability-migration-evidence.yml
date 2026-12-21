@@ -13,7 +13,7 @@ jobs:
     steps:
       - uses: actions/checkout@v5
         with:
-          ref: a8e712598d633263d09fa2fac01e8c41343538e8
+          ref: 61658579ff5947b4097327d48a1b690a12e5617e
           fetch-depth: 0
           persist-credentials: false
       - uses: actions/setup-node@v5
@@ -24,8 +24,8 @@ jobs:
         env:
           MAIN_BASE: e9bac138cd51358d8f628303e2787672837cad78
           APPROVED_STAGING_VERIFIERS: 7179a4fff890154866bafd07386d9f81ba7b8909
-          APPROVED_CANDIDATE: a8e712598d633263d09fa2fac01e8c41343538e8
-          EXPECTED_STAGING: abf27e7a3a58e04c3665ebcfad7c95f471231e93
+          APPROVED_CANDIDATE: 61658579ff5947b4097327d48a1b690a12e5617e
+          EXPECTED_STAGING: 5785b1a4a63f4e20ed5e70810dbb308c68531a7c
         run: |
           set -euo pipefail
           test "$(git rev-parse HEAD)" = "$APPROVED_CANDIDATE"
@@ -33,7 +33,7 @@ jobs:
           git cat-file -e "$APPROVED_STAGING_VERIFIERS^{commit}"
           test "$(git rev-parse HEAD^1)" = "$MAIN_BASE"
           test "$(git rev-parse HEAD^2)" = "$EXPECTED_STAGING"
-          test "$(tr -d '\r\n' < VERSION)" = 1.0.178
+          test "$(tr -d '\r\n' < VERSION)" = 1.0.179
           git diff --exit-code "$MAIN_BASE" HEAD -- config/accepted-capabilities.json scripts/capability-lock-runner.mjs .github/workflows/capability-lock.yml
           files=(
             scripts/verify-local-model-download-v267.mjs
