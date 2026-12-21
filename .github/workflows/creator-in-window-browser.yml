@@ -13,11 +13,12 @@ on:
       - 'public/app/guide-chat-surface-v350.js'
       - 'public/creator-suite/**'
       - 'scripts/test-creator-in-window-browser-v1.mjs'
+      - '.github/workflows/creator-in-window-browser.yml'
 permissions:
   contents: read
 jobs:
   browser:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 12
     steps:
       - uses: actions/checkout@v4
