@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import vm from 'node:vm';
 import {readFile} from 'node:fs/promises';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
@@ -39,11 +40,31 @@ assert.ok(cabinet.includes('/app/cerbanimo-commerce-distribution-v1.js'),'Fail-c
 assert.ok(cabinet.indexOf('marketplace-v2.js')<cabinet.indexOf('fulfillment-economy-v2.js'),'Economy policy must load after the base marketplace.');
 assert.ok(!cabinet.includes('src="app.js"'),'Legacy FellowFare runtime is still the active cabinet entry.');
 assert.ok(parent.includes('/app/services/fellowfare/civweave-quest-path-v266.js'),'FellowFare parent shell does not load the generated Quest work surface.');
-for(const token of ['civweave.fellowfare.quest-work.v1','Prepare need listing','Check marketplace','openComposer','sourceId','evidence-recorded','plan.state===\'review\''])assert.ok(questPath.includes(token),`FellowFare generated Quest work surface is missing ${token}.`);
+for(const token of ['civweave.fellowfare.quest-work.v1','Prepare need listing','Check marketplace','openComposer','sourceId','evidence-recorded'])assert.ok(questPath.includes(token),`FellowFare generated Quest work surface is missing ${token}.`);
 
+// Execute the exact canonical Quest context authority. A review-only plan
+// cannot create a FellowFare work record or open the listing composer.
+const selectedPlan={id:'weave-a',state:'review',paths:[{id:'other',realm:'cerbanimo'},{id:'need-a',realm:'fellowfare'},{id:'need-b',realm:'fellowfare'}]};
+const storage=new Map([['civweave.intentions.v127',JSON.stringify([{id:'weave-a',plan:selectedPlan}])]]);
+const scope={URLSearchParams,location:{search:'?weave=weave-a&path=need-b'},localStorage:{getItem:key=>storage.get(key),setItem:(key,value)=>storage.set(key,value)},document:{readyState:'loading'},addEventListener(){}};
+vm.runInNewContext(questPath,scope);
+const quest=scope.CivweaveFellowFareQuestPathV266;
+assert.equal(quest.resolveContext(),null,'Review-only Quest must not expose marketplace work');
+quest.prepareListing();
+assert.equal(storage.has('civweave.fellowfare.quest-work.v1'),false,'Review-only Quest must not create work');
+for(const state of ['draft','rejected','paused','active','completed']){
+  selectedPlan.state=state;storage.set('civweave.intentions.v127',JSON.stringify([{id:'weave-a',plan:selectedPlan}]));
+  const resolved=quest.resolveContext();
+  if(['active','completed'].includes(state))assert.equal(resolved?.path.id,'need-b','Work must use the exact selected path');
+  else assert.equal(resolved,null,'Inactive Quest cannot expose marketplace work: '+state);
+}
+scope.location.search='?weave=weave-a&path=other';assert.equal(quest.resolveContext(),null,'Non-FellowFare selection must not fall back to a different path');
+scope.location.search='?weave=weave-a&path=unknown';assert.equal(quest.resolveContext(),null,'Unknown path must not fall back to another path');
 assert.match(legacyShim,/import '\.\/live-data-preflight-v3\.js'/);
-assert.match(legacyShim,/import '\.\/marketplace-v2\.js'/);
-assert.match(legacyShim,/import '\.\/marketplace-v2-capabilities\.js'/);
+for(const name of ['marketplace-v2.js','marketplace-v2-capabilities.js']){
+  const pin=[...cabinet.matchAll(/<script\s+src="(marketplace-v2(?:-capabilities)?\.js\?v=[^"]+)"/g)].map(m=>m[1]).find(url=>url.startsWith(name+'?v='));
+  assert.ok(pin&&legacyShim.includes("import './"+pin+"'"),'Cached legacy cabinet must load the same owner as the compatible cabinet: '+name);
+}
 assert.match(legacyShim,/import '\.\/fulfillment-economy-v2\.js'/);
 assert.match(legacyShim,/import '\.\/fulfillment-economy-v1\.js'/);
 assert.doesNotMatch(legacyShim,/cerbanimo-commerce-distribution-v1/,'Legacy app shim should not reactivate old marketplace distribution.');

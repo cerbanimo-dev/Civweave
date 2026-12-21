@@ -11,6 +11,8 @@ const fellowfareGuide=read('public/app/services/fellowfare/marketplace-v2-value-
 const fellowfareCss=read('public/app/services/fellowfare/marketplace-v2-value-guide.css');
 const living=read('public/app/cabinets/living-school/index.html');
 const cerbanimo=read('public/app/realm-console-v140.html');
+const ledgerSource=read('public/app/cw-reward-ledger-v2.js');
+const receiverSource=read('public/app/cw-reward-receivers-v2.js');
 const offline=JSON.parse(read('public/app/offline-package-v208.json'));
 
 for(const [name,source] of [['basic guide',guideSource],['basic value model contract',modelSource],['FellowFare value guide',fellowfareGuide]])assert.doesNotThrow(()=>new Function(source),`${name} has invalid JavaScript`);
@@ -77,7 +79,17 @@ assert.match(valueModel.promptContract,/more granular numeric scale/i);
 for(const token of ['marketplace-v2-value-guide.css?v=basic-value-v1','/app/civweave-basic-value-v1.js?v=acorn-scale-v2','marketplace-v2-value-guide.js?v=acorn-scale-v2'])assert.ok(fellowfare.includes(token),`FellowFare does not load ${token}`);
 for(const token of ['SHARED BASIC VALUE GUIDE','Starting wage first. Market second.','Human-equivalent labor hours','Use wage/value suggestion','live market','do not alter the 5 🔘/h labor wage','notifyMarketplaceStorage','StorageEvent','serialized=JSON.stringify(market)','50–500 🌰 Acorns'])assert.ok(fellowfareGuide.includes(token),`FellowFare guide is missing ${token}`);
 assert.ok(fellowfareCss.includes('.ffv2-value-table'));
-for(const shell of [living,cerbanimo])for(const token of ['/app/cw-reward-ledger-v2.js?v=basic-value-v1','/app/civweave-basic-value-v1.js?v=acorn-scale-v2','/app/cw-reward-receivers-v2.js?v=basic-value-v1','/app/civweave-basic-value-model-v1.js?v=1.4.1-compiled-preview-scope'])assert.ok(shell.includes(token),`Cross-system shell is missing ${token}`);
+const ledgerVersion=ledgerSource.match(/const V='([^']+)'/)?.[1];
+assert.ok(ledgerVersion&&ledgerSource.includes('globalThis.CivweaveCanonicalRewardsV2='),'current canonical ledger must declare its owner version');
+assert.match(receiverSource,/if\(!api\)throw Error\('Canonical reward ledger must load before receivers\.'\)/);
+for(const shell of [living,cerbanimo]){
+  for(const token of ['/app/civweave-basic-value-v1.js?v=acorn-scale-v2','/app/civweave-basic-value-model-v1.js?v=1.4.1-compiled-preview-scope'])assert.ok(shell.includes(token),`Cross-system shell is missing ${token}`);
+  const ledger=[...shell.matchAll(/<script\s+src="\/app\/cw-reward-ledger-v2\.js\?v=([^"]+)"/g)];
+  const receivers=[...shell.matchAll(/<script\s+src="\/app\/cw-reward-receivers-v2\.js\?v=([^"]+)"/g)];
+  assert.ok(ledger.length===1&&(ledger[0][1]===ledgerVersion||ledger[0][1].startsWith(ledgerVersion+'-')),'Cross-system shell must load exactly one current version-pinned canonical ledger');
+  assert.ok(receivers.length===1&&/^basic-value-v1(?:-[a-z0-9-]+)?$/.test(receivers[0][1]),'Cross-system shell must load exactly one versioned basic-value receiver');
+  assert.ok(ledger[0].index<receivers[0].index,'canonical ledger must load before its receiver');
+}
 for(const path of ['/app/civweave-basic-value-v1.js','/app/civweave-basic-value-model-v1.js'])assert.ok(offline.seeds.includes(path),`Offline core omits ${path}`);
 
 console.log(JSON.stringify({ok:true,schema:guide.schema,labor:'uniform starting wage: 5 🔘 / human-equivalent hour for every worker',learning:'10 🌰 completion + 20 🌰 external validation + 5 🌰 validator contribution',education:'100 🌰/hour; curriculum 50–500 🌰',mentorship:['5 🔘 + 50 🌰','15 🔘','200 🌰'],crossSystem:true,valuationPersists:true},null,2));

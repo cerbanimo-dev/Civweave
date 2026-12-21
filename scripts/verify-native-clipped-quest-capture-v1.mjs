@@ -7,8 +7,12 @@ const fast=readFileSync('public/app/local-ai/native-server-guide-fastpath-v1.js'
 const owner=readFileSync('public/extensions/civweave-weaveling-plan-json-v190.js','utf8');
 const campus=readFileSync('public/app/working-campus-v440.html','utf8');
 const shell=readFileSync('public/app/persistent-system-shell-v1.js','utf8');
-assert.match(campus,/guide-chat-surface-v350\.js\?v=1\.0\.200-interwoven-quest-map/);
-assert.match(shell,/guide-chat-surface-v350\.js\?v=1\.0\.200-interwoven-quest-map/);
+const currentVersion=ui.match(/const VERSION='([^']+)'/)?.[1];
+assert.ok(currentVersion,'canonical shared chat surface must declare its version');
+for(const [name,source] of [['campus',campus],['persistent shell',shell]]){
+  const refs=[...source.matchAll(/guide-chat-surface-v350\.js\?v=([^'"\s<]+)/g)];
+  assert.ok(refs.length&&refs.every(ref=>ref[1]===currentVersion),name+' must load the exact current chat owner');
+}
 assert.match(fast,/function plausibleQuestRequest/);
 assert.match(fast,/commune\|community/);
 assert.match(fast,/export async function captureClippedQuest/);

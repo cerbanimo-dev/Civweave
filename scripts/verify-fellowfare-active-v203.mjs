@@ -67,8 +67,6 @@ for(const token of [
   '/app/cerbanimo-commerce-distribution-v1.js',
   '/app/civweave-live-data.js',
   'live-data-preflight-v3.js?v=live-data-r1',
-  'marketplace-v2.js?v=native-v209-owner-state',
-  'marketplace-v2-capabilities.js?v=native-v209-owner-state',
   'cabinet-bridge.js?v=native-v209-owner-state',
   '>Sell<','>Orders<','>Wallet<span'
 ])assert(innerHtml.includes(token),`Active FellowFare marketplace shell is missing ${token}`);
@@ -89,8 +87,8 @@ for(const token of [
 for(const token of ['Pickup truck and hauling help','Reclaimed windows for greenhouse build','Flyer and one-page web design','market.listings=filterRows','legacy.threads=filterRows'])assert(preflight.includes(token),`Live-data preflight is missing ${token}`);
 for(const token of ['data-ff-cap-share','data-ff-need-shortcut','data-ff-order-action','Download ledger snapshot','Share profile summary'])assert(capabilities.includes(token),`Live FellowFare capability layer is missing ${token}`);
 assert(legacyShim.includes("import './live-data-preflight-v3.js'"),'Old cached FellowFare cabinets do not scrub retired demo state.');
-assert(legacyShim.includes("import './marketplace-v2.js'"),'Old cached FellowFare cabinets do not recover into marketplace v2.');
-assert(legacyShim.includes("import './marketplace-v2-capabilities.js'"),'Old cached FellowFare cabinets do not gain current page capabilities.');
+assert(legacyShim.includes("import './marketplace-v2.js?v="),'Old cached FellowFare cabinets do not recover into marketplace v2.');
+assert(legacyShim.includes("import './marketplace-v2-capabilities.js?v="),'Old cached FellowFare cabinets do not gain current page capabilities.');
 for(const retired of ['starterState','Friday bread circle','North Country maker room'])assert(!legacyShim.includes(retired),`Legacy FellowFare app shim still contains retired demo state: ${retired}`);
 assert(bridge.includes("version:'2.0.0-live-market'"),'Cabinet bridge is not announcing marketplace v2.');
 assert(bridge.includes('civweave:exchange-import'),'Reviewed exchange imports no longer reach marketplace v2.');
@@ -106,7 +104,7 @@ for(const token of [
 
 assert(themedNav.includes("const EMBEDDED=window.self!==window.top"),'The realm switcher does not detect iframe embedding.');
 assert(themedNav.includes('if(EMBEDDED)'),'The embedded realm switcher suppression path is missing.');
-assert(themedNav.includes('target="_top"'),'Realm links can still recurse a cabinet inside its iframe.');
+assert((themedNav.includes('target="_top"')||themedNav.includes("link.target='_top'"))&&themedNav.includes('if(EMBEDDED){clearEmbedded();return false}'),'Realm links can still recurse a cabinet inside its iframe.');
 assert(themedNav.includes("glow:'#f5b446'")&&themedNav.includes("shade:'#5a3618'"),'FellowFare navigation accent is not amber.');
 
 assert(legacyWorker.includes("importScripts('/service-worker-v203.js"),'Legacy registrations do not reach the active worker wrapper.');
@@ -124,7 +122,15 @@ for(const token of [
   '/app/fellowfare-native-scroll-v208.js',
   '/app/fellowfare-native-host-v207.js'
 ])assert(outerHtml.includes(token),`FellowFare seed cannot discover ${token}`);
-assert(outerHtml.includes('/app/services/fellowfare/marketplace-v2.js?v=native-v209-owner-state'),'FellowFare seed cannot discover its native marketplace runtime.');
+const marketVersion=marketplaceJs.match(/const VERSION='([^']+)'/)?.[1];
+const capabilityVersion=capabilities.match(/CivweaveFellowFareMarketplaceCapabilities=Object\.freeze\(\{version:'([^']+)'/)?.[1];
+const pins=(html,name)=>[...html.matchAll(/<script\s+src="(?:\/app\/services\/fellowfare\/)?(marketplace-v2(?:-capabilities)?\.js)\?v=([^"]+)"/g)].filter(m=>m[1]===name).map(m=>m[2]);
+for(const [name,version,exact] of [['marketplace-v2.js',marketVersion,true],['marketplace-v2-capabilities.js',capabilityVersion,false]]){
+  const outer=pins(outerHtml,name),inner=pins(innerHtml,name);
+  assert(version&&outer.length===1&&inner.length===1&&outer[0]===inner[0],name+' must have exactly one identical versioned owner in both native and compatibility surfaces');
+  assert(exact?outer[0]===version:outer[0]===version||outer[0].startsWith(version+'-'),name+' pin must match the current runtime version');
+  assert(legacyShim.includes(`import './${name}?v=${outer[0]}'`),name+' legacy shim must load the same pinned owner');
+}
 
 assert(critical.includes("const VERSION='fellowfare-active-v203-parent-mobile-v205-cerbanimo-boundary-v204-memory-bridge-v205'"),'Compatibility coordinator lost the current parent/mobile or memory-bridge revision.');
 assert(critical.includes("const CRITICAL_CACHE='cwboot-critical-fellowfare-active-v203-parent-mobile-v205-cerbanimo-boundary-v204-memory-bridge-v205'"),'Compatibility cache identity changed unexpectedly.');
