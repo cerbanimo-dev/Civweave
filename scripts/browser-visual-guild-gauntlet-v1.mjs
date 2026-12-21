@@ -328,7 +328,7 @@ try{
       await p.getByText('Scene saved. Add another or finish your screenplay.',{exact:true}).waitFor({state:'visible'});
       p.once('dialog',dialog=>{assert.match(dialog.message(),/Mark all 1 manually written scenes ready/);return dialog.accept();});
       await p.locator('#cs-story-manual-ready').click();
-      await p.locator('#cs-simple-story-review').click();
+      try{await p.locator('#cs-simple-story-review').click();}catch(error){console.error('Screenplay readiness status:',await p.locator('#cs-simple-status').textContent());throw error;}
       await p.locator('#screenplay-import-button').waitFor({state:'visible'});
       assert.match(p.url(),/story\.html\?session=/);
       await p.locator('#screenplay-rights').selectOption('owned');
