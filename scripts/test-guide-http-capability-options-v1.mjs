@@ -81,7 +81,7 @@ test('Quest authoring respects saved Ollama over a stale browser-model selection
   const runtime = { generate: async input => {
     generated = input;
     input.onEvent?.({ phase: 'partial', text: 'Quest', accumulatedText: 'Quest' });
-    return { status: 'success', structured: { valid: true }, outputJson: { title: 'QA Quest' }, actual: config };
+    return { status: 'success', structured: { valid: true }, outputJson: { title: 'QA Quest', paths: [{ realm: 'anarchadia', title: 'Record QA', steps: ['Write QA'] }] }, actual: config };
   } };
   const scope = {
     globalThis: {
@@ -97,9 +97,12 @@ test('Quest authoring respects saved Ollama over a stale browser-model selection
     normalizePlan: value => value, planResponse: item => item,
     localStructuredTransport: () => { throw new Error('HTTP Quest must not use downloaded-model transport'); },
   };
-  const start = orchestrator.indexOf('async function createModelPlan(');
+  const start = orchestrator.indexOf('function questProgress(');
   const end = orchestrator.indexOf('\nfunction install(', start);
-  const create = vm.runInNewContext(`${orchestrator.slice(start, end)};createModelPlan`, scope);
+  const guardStart = orchestrator.indexOf('function assertGenerationActive(');
+  const guardEnd = orchestrator.indexOf('function latestItem(', guardStart);
+  assert.ok(start >= 0 && end > start && guardStart >= 0 && guardEnd > guardStart);
+  const create = vm.runInNewContext(`${orchestrator.slice(guardStart, guardEnd)}${orchestrator.slice(start, end)};createModelPlan`, scope);
   await create({ text: 'Create a Quest', history: [], signal: abort.signal, onToken: (...args) => events.push(args) }, { selectedConfig: () => config });
   assert.equal(saved.title, 'QA Quest');
   assert.equal(generated.config.provider, 'ollama');
@@ -134,21 +137,30 @@ for (const systemId of ['civweave','cerbanimo']) {
 
 test('Ollama surface failure stops after one request and keeps the error visible',async()=>{
   const source=read('app/guide-chat-surface-v350.js');
-  let fallbacks=0;
+  let fallbacks=0, requests=0;
   const rows=[],button={},scope={
     activeSystem:'civweave',busy:false,SYSTEMS:['civweave'],AbortController,
     clean:(value,max=12000)=>String(value??'').trim().slice(0,max),ensureRoot(){},
     root:{querySelector:selector=>selector==='textarea'?{value:''}:button},
     activeNativePhoneServer:()=>false,configuredRoute:()=> 'ollama',nativeApiRoute:()=>false,
     append:(system,row)=>rows.push(row),uid:()=> 'pending-1',render(){},emitAvatar(){},emitState(){},
-    historyFor:()=>[],globalThis:{CivweaveFamilyAILoaderV105:{respondOllama:async()=>{throw new Error('Ollama endpoint unavailable')}}},
+    historyFor:()=>[],globalThis:{
+      CivweaveGuideGenerationTrackerV1:{version:'1.2.23-guide-generation-tracker-v1-universal-artifact-rail', install:()=>true},
+      CivweaveFamilyAILoaderV105:{respondOllama:async()=>{requests++;throw new Error('Ollama endpoint unavailable')}}
+    },
+    localStorage:{getItem:key=>key==='civweave-model-profiles-v1'?JSON.stringify({interactive:config}):null},
+    parse:(value,fallback)=>{try{return JSON.parse(value)||fallback}catch{return fallback}},
     guide:()=>({name:'Weaveling'}),fallbackReply:async()=>{fallbacks++;return{text:'second request',provider:'ollama'}},
     readThread:()=>({messages:rows}),writeThread(){},now:()=> 'today',nativeAbortController:null,
     dispatchEvent(){},CustomEvent:class{},
   };
   const start=source.indexOf('async function submitActive('),end=source.indexOf('\nfunction switchGuide(',start);
-  const submit=vm.runInNewContext(`${source.slice(start,end)};submitActive`,scope);
+  const routeStart=source.indexOf('function browserGGUFRequested('),routeEnd=source.indexOf('function selectedLocal(',routeStart);
+  const trackerStart=source.indexOf('let generationTrackerPromise='),trackerEnd=source.indexOf('function nativeApiRoute(',trackerStart);
+  assert.ok(start>=0&&end>start&&routeStart>=0&&routeEnd>routeStart&&trackerStart>=0&&trackerEnd>trackerStart);
+  const submit=vm.runInNewContext(`${source.slice(routeStart,routeEnd)}${source.slice(trackerStart,trackerEnd)}${source.slice(start,end)};submitActive`,scope);
   await submit('Say hello');
+  assert.equal(requests,1,'Exactly one selected HTTP request reaches the provider');
   assert.equal(fallbacks,0,'Retry requires a new explicit user request');
   assert.equal(rows.at(-1).provider,'model-error');
   assert.match(rows.at(-1).text,/Ollama endpoint unavailable/);
