@@ -13,7 +13,7 @@ jobs:
     steps:
       - uses: actions/checkout@v5
         with:
-          ref: 902337d9b1592e8f2f6548c303b6d8cb31b15e28
+          ref: a8e712598d633263d09fa2fac01e8c41343538e8
           fetch-depth: 0
           persist-credentials: false
       - uses: actions/setup-node@v5
@@ -24,8 +24,8 @@ jobs:
         env:
           MAIN_BASE: e9bac138cd51358d8f628303e2787672837cad78
           APPROVED_STAGING_VERIFIERS: 7179a4fff890154866bafd07386d9f81ba7b8909
-          APPROVED_CANDIDATE: 902337d9b1592e8f2f6548c303b6d8cb31b15e28
-          EXPECTED_STAGING: 3537396a7371d03094d8d642c0094d00f97df24c
+          APPROVED_CANDIDATE: a8e712598d633263d09fa2fac01e8c41343538e8
+          EXPECTED_STAGING: abf27e7a3a58e04c3665ebcfad7c95f471231e93
         run: |
           set -euo pipefail
           test "$(git rev-parse HEAD)" = "$APPROVED_CANDIDATE"
