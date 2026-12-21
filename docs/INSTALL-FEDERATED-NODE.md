@@ -209,7 +209,7 @@ A delivery result is successful only when the remote node acknowledges `accepted
 
 ## Raspberry Pi
 
-Use a 64-bit Raspberry Pi OS release and a current Docker installation. The image is based on Node 22 Alpine and supports common 64-bit ARM hosts. Store Docker's data directory on reliable storage rather than a disposable SD-card partition when possible.
+Use a 64-bit Raspberry Pi OS release and a current Docker installation. The federated image uses Node 22 on Debian Bookworm with the native CPU ONNX runtime. CUDA is not required for this portable default. Verify the image on the target 64-bit ARM host before deploying. Store Docker's data directory on reliable storage rather than a disposable SD-card partition when possible.
 
 ## NAS systems
 
