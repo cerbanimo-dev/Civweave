@@ -1,6 +1,6 @@
 {
   "schema": "civweave.open-music-curated-playlists.v1",
-  "built_at": "2026-12-07T17:34:07Z",
+  "built_at": "2026-12-21T13:35:52Z",
   "vocal_required": true,
   "instrumental_only_rejected": true,
   "playlists": [
@@ -369,98 +369,6 @@
           "curation": "web-source-candidate"
         },
         {
-          "candidate_id": "openmusic:50d2be30400a36d307ecad5c",
-          "title": "Power To Strike",
-          "artist": "Aussens@iter",
-          "provider": "ccmixter",
-          "provider_id": "56593",
-          "source_url": "https://ccmixter.org/files/tobias_weber/56593",
-          "license": {
-            "spdx": "CC-BY-SA",
-            "label": "Attribution Share-Alike (3.0)",
-            "url": "http://creativecommons.org/licenses/by-sa/3.0/",
-            "evidence": "ccMixter Query API lic=sa; license=Attribution Share-Alike (3.0); url=http://creativecommons.org/licenses/by-sa/3.0/",
-            "commercial_use": true,
-            "redistribution": true,
-            "derivatives": true,
-            "share_alike": true
-          },
-          "files": [
-            {
-              "url": "https://ccmixter.org/content/tobias_weber/tobias_weber_-_Power_To_Strike.mp3",
-              "mime": "",
-              "bytes": 9563994,
-              "role": "source-download"
-            },
-            {
-              "url": "https://ccmixter.org/content/tobias_weber/tobias_weber_-_Power_To_Strike.flac",
-              "mime": "",
-              "bytes": 51580141,
-              "role": "source-download"
-            }
-          ],
-          "attribution": {
-            "creator": "Aussens@iter",
-            "source_title": "Power To Strike",
-            "source_url": "https://ccmixter.org/files/tobias_weber/56593",
-            "license": "Attribution Share-Alike (3.0)",
-            "license_url": "http://creativecommons.org/licenses/by-sa/3.0/"
-          },
-          "vocal_verified": true,
-          "instrumental_only": false,
-          "teeth_score": 2,
-          "themes": [
-            "share",
-            "power",
-            "genre:vocal-pool:spoken_word"
-          ],
-          "explicit": null,
-          "curation": "vocal-pool-unreviewed"
-        },
-        {
-          "candidate_id": "openmusic:ca7bbc0f023dc9412d952ce5",
-          "title": "The Power To Strike Ft. Mind Map That!",
-          "artist": "coruscate",
-          "provider": "ccmixter",
-          "provider_id": "35439",
-          "source_url": "https://ccmixter.org/files/Coruscate/35439",
-          "license": {
-            "spdx": "CC-BY-SA",
-            "label": "Attribution Share-Alike (3.0)",
-            "url": "http://creativecommons.org/licenses/by-sa/3.0/",
-            "evidence": "ccMixter Query API lic=sa; license=Attribution Share-Alike (3.0); url=http://creativecommons.org/licenses/by-sa/3.0/",
-            "commercial_use": true,
-            "redistribution": true,
-            "derivatives": true,
-            "share_alike": true
-          },
-          "files": [
-            {
-              "url": "https://ccmixter.org/content/Coruscate/Coruscate_-_The_Power_To_Strike_Ft._Mind_Map_That_.mp3",
-              "mime": "",
-              "bytes": 11675734,
-              "role": "source-download"
-            }
-          ],
-          "attribution": {
-            "creator": "coruscate",
-            "source_title": "The Power To Strike Ft. Mind Map That!",
-            "source_url": "https://ccmixter.org/files/Coruscate/35439",
-            "license": "Attribution Share-Alike (3.0)",
-            "license_url": "http://creativecommons.org/licenses/by-sa/3.0/"
-          },
-          "vocal_verified": true,
-          "instrumental_only": false,
-          "teeth_score": 2,
-          "themes": [
-            "share",
-            "power",
-            "genre:vocal-pool:spoken_word"
-          ],
-          "explicit": null,
-          "curation": "vocal-pool-unreviewed"
-        },
-        {
           "candidate_id": "openmusic:692c5d382734c4c2c9b051d5",
           "title": "Just Dreams",
           "artist": "Kara Square",
@@ -610,48 +518,6 @@
           "curation": "vocal-pool-unreviewed"
         },
         {
-          "candidate_id": "openmusic:50b02aff25eae68022a847cc",
-          "title": "700 Billion Dollar Belief",
-          "artist": "annabloom",
-          "provider": "ccmixter",
-          "provider_id": "31538",
-          "source_url": "https://ccmixter.org/files/annabloom/31538",
-          "license": {
-            "spdx": "CC-BY-SA",
-            "label": "Attribution Share-Alike (3.0)",
-            "url": "http://creativecommons.org/licenses/by-sa/3.0/",
-            "evidence": "ccMixter Query API lic=sa; license=Attribution Share-Alike (3.0); url=http://creativecommons.org/licenses/by-sa/3.0/",
-            "commercial_use": true,
-            "redistribution": true,
-            "derivatives": true,
-            "share_alike": true
-          },
-          "files": [
-            {
-              "url": "https://ccmixter.org/content/annabloom/annabloom_-_700_Billion_Dollar_Belief_1.mp3",
-              "mime": "",
-              "bytes": 10533870,
-              "role": "source-download"
-            }
-          ],
-          "attribution": {
-            "creator": "annabloom",
-            "source_title": "700 Billion Dollar Belief",
-            "source_url": "https://ccmixter.org/files/annabloom/31538",
-            "license": "Attribution Share-Alike (3.0)",
-            "license_url": "http://creativecommons.org/licenses/by-sa/3.0/"
-          },
-          "vocal_verified": true,
-          "instrumental_only": false,
-          "teeth_score": 1,
-          "themes": [
-            "share",
-            "genre:vocal-pool:spoken_word"
-          ],
-          "explicit": null,
-          "curation": "vocal-pool-unreviewed"
-        },
-        {
           "candidate_id": "openmusic:d87c2f010f4c78442398cc0b",
           "title": "A Story of Striking the Root: Striking Down Public Unions",
           "artist": "Papa_Zulu",
@@ -705,59 +571,10 @@
           "instrumental_only": false,
           "teeth_score": 1,
           "themes": [
-            "share",
-            "genre:vocal-pool:spoken_word"
+            "share"
           ],
           "explicit": null,
-          "curation": "vocal-pool-unreviewed"
-        },
-        {
-          "candidate_id": "openmusic:8debf37b433af2cf7fb25728",
-          "title": "America Mad & Naked",
-          "artist": "Calling Sister Midnight",
-          "provider": "ccmixter",
-          "provider_id": "42993",
-          "source_url": "https://ccmixter.org/files/romancito/42993",
-          "license": {
-            "spdx": "CC-BY-SA",
-            "label": "Attribution Share-Alike (3.0)",
-            "url": "http://creativecommons.org/licenses/by-sa/3.0/",
-            "evidence": "ccMixter Query API lic=sa; license=Attribution Share-Alike (3.0); url=http://creativecommons.org/licenses/by-sa/3.0/",
-            "commercial_use": true,
-            "redistribution": true,
-            "derivatives": true,
-            "share_alike": true
-          },
-          "files": [
-            {
-              "url": "https://ccmixter.org/content/romancito/romancito_-_America_Mad_Naked.mp3",
-              "mime": "",
-              "bytes": 3892596,
-              "role": "source-download"
-            },
-            {
-              "url": "https://ccmixter.org/content/romancito/romancito_-_America_Mad_Naked_1.mp3",
-              "mime": "",
-              "bytes": 1995061,
-              "role": "source-download"
-            }
-          ],
-          "attribution": {
-            "creator": "Calling Sister Midnight",
-            "source_title": "America Mad & Naked",
-            "source_url": "https://ccmixter.org/files/romancito/42993",
-            "license": "Attribution Share-Alike (3.0)",
-            "license_url": "http://creativecommons.org/licenses/by-sa/3.0/"
-          },
-          "vocal_verified": true,
-          "instrumental_only": false,
-          "teeth_score": 1,
-          "themes": [
-            "share",
-            "genre:vocal-pool:spoken_word"
-          ],
-          "explicit": null,
-          "curation": "vocal-pool-unreviewed"
+          "curation": "metadata-discovered"
         },
         {
           "candidate_id": "openmusic:9f6c7dad2e1a73d6957c6d9c",
@@ -985,6 +802,48 @@
           "curation": "community-playlist-unreviewed"
         },
         {
+          "candidate_id": "openmusic:7d9342f7ec2bebf23ccbe0aa",
+          "title": "I Feel Like Dancing",
+          "artist": "Steven M Bryant",
+          "provider": "ccmixter",
+          "provider_id": "35149",
+          "source_url": "https://ccmixter.org/files/stevieb357/35149",
+          "license": {
+            "spdx": "CC-BY-SA",
+            "label": "Attribution Share-Alike (3.0)",
+            "url": "http://creativecommons.org/licenses/by-sa/3.0/",
+            "evidence": "ccMixter Query API lic=sa; license=Attribution Share-Alike (3.0); url=http://creativecommons.org/licenses/by-sa/3.0/",
+            "commercial_use": true,
+            "redistribution": true,
+            "derivatives": true,
+            "share_alike": true
+          },
+          "files": [
+            {
+              "url": "https://ccmixter.org/content/stevieb357/stevieb357_-_I_Feel_Like_Dancing.mp3",
+              "mime": "",
+              "bytes": 5563082,
+              "role": "source-download"
+            }
+          ],
+          "attribution": {
+            "creator": "Steven M Bryant",
+            "source_title": "I Feel Like Dancing",
+            "source_url": "https://ccmixter.org/files/stevieb357/35149",
+            "license": "Attribution Share-Alike (3.0)",
+            "license_url": "http://creativecommons.org/licenses/by-sa/3.0/"
+          },
+          "vocal_verified": true,
+          "instrumental_only": false,
+          "teeth_score": 1,
+          "themes": [
+            "share",
+            "genre:vocal-pool:vocals"
+          ],
+          "explicit": null,
+          "curation": "vocal-pool-unreviewed"
+        },
+        {
           "candidate_id": "openmusic:2e8ecfcd0dc55196f4fc9483",
           "title": "Ignite the EMP (feat. morgantj and snowflake)",
           "artist": "spinningmerkaba",
@@ -1034,6 +893,66 @@
           ],
           "explicit": null,
           "curation": "community-playlist-unreviewed"
+        },
+        {
+          "candidate_id": "openmusic:1a18c603676f255edc2886b3",
+          "title": "Je ne peux pas le retenir",
+          "artist": "Bluemillenium",
+          "provider": "ccmixter",
+          "provider_id": "62208",
+          "source_url": "https://ccmixter.org/files/Bluemillenium/62208",
+          "license": {
+            "spdx": "CC-BY-SA",
+            "label": "Attribution Share-Alike (3.0)",
+            "url": "http://creativecommons.org/licenses/by-sa/3.0/",
+            "evidence": "ccMixter Query API lic=sa; license=Attribution Share-Alike (3.0); url=http://creativecommons.org/licenses/by-sa/3.0/",
+            "commercial_use": true,
+            "redistribution": true,
+            "derivatives": true,
+            "share_alike": true
+          },
+          "files": [
+            {
+              "url": "https://ccmixter.org/content/Bluemillenium/Bluemillenium_-_Je_ne_peux_pas_le_retenir_1.mp3",
+              "mime": "",
+              "bytes": 7686314,
+              "role": "source-download"
+            },
+            {
+              "url": "https://ccmixter.org/content/Bluemillenium/Bluemillenium_-_Je_ne_peux_pas_le_retenir.flac",
+              "mime": "",
+              "bytes": 17472728,
+              "role": "source-download"
+            },
+            {
+              "url": "https://ccmixter.org/content/Bluemillenium/Bluemillenium_-_Je_ne_peux_pas_le_retenir_1.flac",
+              "mime": "",
+              "bytes": 27410552,
+              "role": "source-download"
+            },
+            {
+              "url": "https://ccmixter.org/content/Bluemillenium/Bluemillenium_-_Je_ne_peux_pas_le_retenir_2.flac",
+              "mime": "",
+              "bytes": 24630340,
+              "role": "source-download"
+            }
+          ],
+          "attribution": {
+            "creator": "Bluemillenium",
+            "source_title": "Je ne peux pas le retenir",
+            "source_url": "https://ccmixter.org/files/Bluemillenium/62208",
+            "license": "Attribution Share-Alike (3.0)",
+            "license_url": "http://creativecommons.org/licenses/by-sa/3.0/"
+          },
+          "vocal_verified": true,
+          "instrumental_only": false,
+          "teeth_score": 1,
+          "themes": [
+            "share",
+            "genre:vocal-pool:vocals"
+          ],
+          "explicit": null,
+          "curation": "vocal-pool-unreviewed"
         },
         {
           "candidate_id": "openmusic:29a3747e9b48a3d2c306100f",
@@ -1164,6 +1083,48 @@
           "curation": "metadata-discovered"
         },
         {
+          "candidate_id": "openmusic:fc2eeac2d5a07a6fa2235d56",
+          "title": "Melange",
+          "artist": "musikpirat",
+          "provider": "ccmixter",
+          "provider_id": "65481",
+          "source_url": "https://ccmixter.org/files/musikpirat/65481",
+          "license": {
+            "spdx": "CC-BY-SA",
+            "label": "Attribution Share-Alike (3.0)",
+            "url": "http://creativecommons.org/licenses/by-sa/3.0/",
+            "evidence": "ccMixter Query API lic=sa; license=Attribution Share-Alike (3.0); url=http://creativecommons.org/licenses/by-sa/3.0/",
+            "commercial_use": true,
+            "redistribution": true,
+            "derivatives": true,
+            "share_alike": true
+          },
+          "files": [
+            {
+              "url": "https://ccmixter.org/content/musikpirat/musikpirat_-_Melange.mp3",
+              "mime": "",
+              "bytes": 13348615,
+              "role": "source-download"
+            }
+          ],
+          "attribution": {
+            "creator": "musikpirat",
+            "source_title": "Melange",
+            "source_url": "https://ccmixter.org/files/musikpirat/65481",
+            "license": "Attribution Share-Alike (3.0)",
+            "license_url": "http://creativecommons.org/licenses/by-sa/3.0/"
+          },
+          "vocal_verified": true,
+          "instrumental_only": false,
+          "teeth_score": 1,
+          "themes": [
+            "share",
+            "genre:vocal-pool:vocals"
+          ],
+          "explicit": null,
+          "curation": "vocal-pool-unreviewed"
+        },
+        {
           "candidate_id": "openmusic:a867d261c1261699a060058d",
           "title": "Norleans Lovas",
           "artist": "Jeris",
@@ -1254,132 +1215,6 @@
           "curation": "community-playlist-unreviewed"
         },
         {
-          "candidate_id": "openmusic:bd5c21f423ffec59aa02e451",
-          "title": "Strike",
-          "artist": "Cezary Ostrowski",
-          "provider": "ccmixter",
-          "provider_id": "33004",
-          "source_url": "https://ccmixter.org/files/ditri23/33004",
-          "license": {
-            "spdx": "CC-BY-SA",
-            "label": "Attribution Share-Alike (3.0)",
-            "url": "http://creativecommons.org/licenses/by-sa/3.0/",
-            "evidence": "ccMixter Query API lic=sa; license=Attribution Share-Alike (3.0); url=http://creativecommons.org/licenses/by-sa/3.0/",
-            "commercial_use": true,
-            "redistribution": true,
-            "derivatives": true,
-            "share_alike": true
-          },
-          "files": [
-            {
-              "url": "https://ccmixter.org/content/ditri23/ditri23_-_Strike.mp3",
-              "mime": "",
-              "bytes": 1760488,
-              "role": "source-download"
-            }
-          ],
-          "attribution": {
-            "creator": "Cezary Ostrowski",
-            "source_title": "Strike",
-            "source_url": "https://ccmixter.org/files/ditri23/33004",
-            "license": "Attribution Share-Alike (3.0)",
-            "license_url": "http://creativecommons.org/licenses/by-sa/3.0/"
-          },
-          "vocal_verified": true,
-          "instrumental_only": false,
-          "teeth_score": 1,
-          "themes": [
-            "share",
-            "genre:vocal-pool:spoken_word"
-          ],
-          "explicit": null,
-          "curation": "vocal-pool-unreviewed"
-        },
-        {
-          "candidate_id": "openmusic:7fe3389984cd1c1dbc5fb6df",
-          "title": "Striking At The Corrupted Root",
-          "artist": "Mana Junkie",
-          "provider": "ccmixter",
-          "provider_id": "31576",
-          "source_url": "https://ccmixter.org/files/mana_junkie/31576",
-          "license": {
-            "spdx": "CC-BY-SA",
-            "label": "Attribution Share-Alike (3.0)",
-            "url": "http://creativecommons.org/licenses/by-sa/3.0/",
-            "evidence": "ccMixter Query API lic=sa; license=Attribution Share-Alike (3.0); url=http://creativecommons.org/licenses/by-sa/3.0/",
-            "commercial_use": true,
-            "redistribution": true,
-            "derivatives": true,
-            "share_alike": true
-          },
-          "files": [
-            {
-              "url": "https://ccmixter.org/content/mana_junkie/mana_junkie_-_Striking_At_The_Corrupted_Root.mp3",
-              "mime": "",
-              "bytes": 7477961,
-              "role": "source-download"
-            }
-          ],
-          "attribution": {
-            "creator": "Mana Junkie",
-            "source_title": "Striking At The Corrupted Root",
-            "source_url": "https://ccmixter.org/files/mana_junkie/31576",
-            "license": "Attribution Share-Alike (3.0)",
-            "license_url": "http://creativecommons.org/licenses/by-sa/3.0/"
-          },
-          "vocal_verified": true,
-          "instrumental_only": false,
-          "teeth_score": 1,
-          "themes": [
-            "share",
-            "genre:vocal-pool:spoken_word"
-          ],
-          "explicit": null,
-          "curation": "vocal-pool-unreviewed"
-        },
-        {
-          "candidate_id": "openmusic:e0c19a182316ca41fa144fd0",
-          "title": "The Ring of Money (Income & Expenditure)",
-          "artist": "annabloom",
-          "provider": "ccmixter",
-          "provider_id": "31476",
-          "source_url": "https://ccmixter.org/files/annabloom/31476",
-          "license": {
-            "spdx": "CC-BY-SA",
-            "label": "Attribution Share-Alike (3.0)",
-            "url": "http://creativecommons.org/licenses/by-sa/3.0/",
-            "evidence": "ccMixter Query API lic=sa; license=Attribution Share-Alike (3.0); url=http://creativecommons.org/licenses/by-sa/3.0/",
-            "commercial_use": true,
-            "redistribution": true,
-            "derivatives": true,
-            "share_alike": true
-          },
-          "files": [
-            {
-              "url": "https://ccmixter.org/content/annabloom/annabloom_-_The_Ring_of_Money_(Income_Expenditure).mp3",
-              "mime": "",
-              "bytes": 8436230,
-              "role": "source-download"
-            }
-          ],
-          "attribution": {
-            "creator": "annabloom",
-            "source_title": "The Ring of Money (Income & Expenditure)",
-            "source_url": "https://ccmixter.org/files/annabloom/31476",
-            "license": "Attribution Share-Alike (3.0)",
-            "license_url": "http://creativecommons.org/licenses/by-sa/3.0/"
-          },
-          "vocal_verified": true,
-          "instrumental_only": false,
-          "teeth_score": 1,
-          "themes": [
-            "share",
-            "genre:vocal-pool:spoken_word"
-          ],
-          "explicit": null,
-          "curation": "vocal-pool-unreviewed"
-        },
-        {
           "candidate_id": "openmusic:4ef39c8e26d3577ef48f3949",
           "title": "Twilight of the Cinema",
           "artist": "septahelix",
@@ -1423,48 +1258,6 @@
           ],
           "explicit": null,
           "curation": "community-playlist-unreviewed"
-        },
-        {
-          "candidate_id": "openmusic:7677f6ae83b8d4787eac3be5",
-          "title": "What We Know CSoul Remix",
-          "artist": "CSoul",
-          "provider": "ccmixter",
-          "provider_id": "31817",
-          "source_url": "https://ccmixter.org/files/CSoul/31817",
-          "license": {
-            "spdx": "CC-BY-SA",
-            "label": "Attribution Share-Alike (3.0)",
-            "url": "http://creativecommons.org/licenses/by-sa/3.0/",
-            "evidence": "ccMixter Query API lic=sa; license=Attribution Share-Alike (3.0); url=http://creativecommons.org/licenses/by-sa/3.0/",
-            "commercial_use": true,
-            "redistribution": true,
-            "derivatives": true,
-            "share_alike": true
-          },
-          "files": [
-            {
-              "url": "https://ccmixter.org/content/CSoul/CSoul_-_What_We_Know_CSoul_Remix.mp3",
-              "mime": "",
-              "bytes": 4010760,
-              "role": "source-download"
-            }
-          ],
-          "attribution": {
-            "creator": "CSoul",
-            "source_title": "What We Know CSoul Remix",
-            "source_url": "https://ccmixter.org/files/CSoul/31817",
-            "license": "Attribution Share-Alike (3.0)",
-            "license_url": "http://creativecommons.org/licenses/by-sa/3.0/"
-          },
-          "vocal_verified": true,
-          "instrumental_only": false,
-          "teeth_score": 1,
-          "themes": [
-            "share",
-            "genre:vocal-pool:spoken_word"
-          ],
-          "explicit": null,
-          "curation": "vocal-pool-unreviewed"
         },
         {
           "candidate_id": "openmusic:7c7319052079d66db2083237",
@@ -1593,6 +1386,50 @@
           "curation": "vocal-pool-unreviewed"
         },
         {
+          "candidate_id": "openmusic:fd01229772df6b489872a145",
+          "title": "FL Experiment",
+          "artist": "Gabriel Shellington",
+          "provider": "ccmixter",
+          "provider_id": "71593",
+          "source_url": "https://ccmixter.org/files/gabriel_shelligton/71593",
+          "license": {
+            "spdx": "CC-BY",
+            "label": "Attribution (4.0)",
+            "url": "https://creativecommons.org/licenses/by/4.0/",
+            "evidence": "ccMixter Query API lic=by; license=Attribution (4.0); url=https://creativecommons.org/licenses/by/4.0/",
+            "commercial_use": true,
+            "redistribution": true,
+            "derivatives": true,
+            "share_alike": false
+          },
+          "files": [
+            {
+              "url": "https://ccmixter.org/content/gabriel_shelligton/gabriel_shelligton_-_FL_Experiment.mp3",
+              "mime": "",
+              "bytes": 419047,
+              "role": "source-download"
+            }
+          ],
+          "attribution": {
+            "creator": "Gabriel Shellington",
+            "source_title": "FL Experiment",
+            "source_url": "https://ccmixter.org/files/gabriel_shelligton/71593",
+            "license": "Attribution (4.0)",
+            "license_url": "https://creativecommons.org/licenses/by/4.0/"
+          },
+          "vocal_verified": true,
+          "instrumental_only": false,
+          "teeth_score": 0,
+          "themes": [
+            "creative commons",
+            "collaborative music",
+            "sharing",
+            "genre:community-playlist:11087"
+          ],
+          "explicit": null,
+          "curation": "community-playlist-unreviewed"
+        },
+        {
           "candidate_id": "openmusic:e37793d5f3dbc8c4ff61220c",
           "title": "Free Hearts",
           "artist": "Mana Junkie",
@@ -1718,6 +1555,50 @@
           ],
           "explicit": null,
           "curation": "vocal-pool-unreviewed"
+        },
+        {
+          "candidate_id": "openmusic:aeebc3099b3eb41d15179d01",
+          "title": "Happy Holidays ccMixter!",
+          "artist": "Madam Snowflake",
+          "provider": "ccmixter",
+          "provider_id": "71571",
+          "source_url": "https://ccmixter.org/files/snowflake/71571",
+          "license": {
+            "spdx": "CC-BY",
+            "label": "Attribution (4.0)",
+            "url": "https://creativecommons.org/licenses/by/4.0/",
+            "evidence": "ccMixter Query API lic=by; license=Attribution (4.0); url=https://creativecommons.org/licenses/by/4.0/",
+            "commercial_use": true,
+            "redistribution": true,
+            "derivatives": true,
+            "share_alike": false
+          },
+          "files": [
+            {
+              "url": "https://ccmixter.org/content/snowflake/snowflake_-_Happy_Holidays_ccMixter_.mp3",
+              "mime": "",
+              "bytes": 2319816,
+              "role": "source-download"
+            }
+          ],
+          "attribution": {
+            "creator": "Madam Snowflake",
+            "source_title": "Happy Holidays ccMixter!",
+            "source_url": "https://ccmixter.org/files/snowflake/71571",
+            "license": "Attribution (4.0)",
+            "license_url": "https://creativecommons.org/licenses/by/4.0/"
+          },
+          "vocal_verified": true,
+          "instrumental_only": false,
+          "teeth_score": 0,
+          "themes": [
+            "creative commons",
+            "collaborative music",
+            "sharing",
+            "genre:community-playlist:11087"
+          ],
+          "explicit": null,
+          "curation": "community-playlist-unreviewed"
         },
         {
           "candidate_id": "openmusic:9207572afc54cb42de9bb973",
@@ -2245,6 +2126,383 @@
           "curation": "community-playlist-unreviewed"
         },
         {
+          "candidate_id": "openmusic:c6933739b67456b5b4dae234",
+          "title": "Pyrrhic",
+          "artist": "Heuristics Inc.",
+          "provider": "ccmixter",
+          "provider_id": "33832",
+          "source_url": "https://ccmixter.org/files/heuristicsinc/33832",
+          "license": {
+            "spdx": "CC-BY",
+            "label": "Attribution (3.0)",
+            "url": "http://creativecommons.org/licenses/by/3.0/",
+            "evidence": "ccMixter Query API lic=by; license=Attribution (3.0); url=http://creativecommons.org/licenses/by/3.0/",
+            "commercial_use": true,
+            "redistribution": true,
+            "derivatives": true,
+            "share_alike": false
+          },
+          "files": [
+            {
+              "url": "https://ccmixter.org/content/heuristicsinc/heuristicsinc_-_Pyrrhic.mp3",
+              "mime": "",
+              "bytes": 5224986,
+              "role": "source-download"
+            }
+          ],
+          "attribution": {
+            "creator": "Heuristics Inc.",
+            "source_title": "Pyrrhic",
+            "source_url": "https://ccmixter.org/files/heuristicsinc/33832",
+            "license": "Attribution (3.0)",
+            "license_url": "http://creativecommons.org/licenses/by/3.0/"
+          },
+          "vocal_verified": true,
+          "instrumental_only": false,
+          "teeth_score": 0,
+          "themes": [
+            "creative commons",
+            "collaborative music",
+            "sharing",
+            "genre:community-playlist:11087"
+          ],
+          "explicit": null,
+          "curation": "community-playlist-unreviewed"
+        },
+        {
+          "candidate_id": "openmusic:ff603499d1f095537030f787",
+          "title": "Rock Me Baby (Move Like This)",
+          "artist": "CSoul",
+          "provider": "ccmixter",
+          "provider_id": "33429",
+          "source_url": "https://ccmixter.org/files/CSoul/33429",
+          "license": {
+            "spdx": "CC-BY",
+            "label": "Attribution (3.0)",
+            "url": "http://creativecommons.org/licenses/by/3.0/",
+            "evidence": "ccMixter Query API lic=by; license=Attribution (3.0); url=http://creativecommons.org/licenses/by/3.0/",
+            "commercial_use": true,
+            "redistribution": true,
+            "derivatives": true,
+            "share_alike": false
+          },
+          "files": [
+            {
+              "url": "https://ccmixter.org/content/CSoul/CSoul_-_Rock_Me_Baby_(Move_Like_This).mp3",
+              "mime": "",
+              "bytes": 5349138,
+              "role": "source-download"
+            }
+          ],
+          "attribution": {
+            "creator": "CSoul",
+            "source_title": "Rock Me Baby (Move Like This)",
+            "source_url": "https://ccmixter.org/files/CSoul/33429",
+            "license": "Attribution (3.0)",
+            "license_url": "http://creativecommons.org/licenses/by/3.0/"
+          },
+          "vocal_verified": true,
+          "instrumental_only": false,
+          "teeth_score": 0,
+          "themes": [
+            "creative commons",
+            "collaborative music",
+            "sharing",
+            "genre:community-playlist:11087"
+          ],
+          "explicit": null,
+          "curation": "community-playlist-unreviewed"
+        },
+        {
+          "candidate_id": "openmusic:c0f0a6b92f55946b6b188969",
+          "title": "Romanes eunt Domus",
+          "artist": "annabloom",
+          "provider": "ccmixter",
+          "provider_id": "33727",
+          "source_url": "https://ccmixter.org/files/annabloom/33727",
+          "license": {
+            "spdx": "CC-BY",
+            "label": "Attribution (3.0)",
+            "url": "http://creativecommons.org/licenses/by/3.0/",
+            "evidence": "ccMixter Query API lic=by; license=Attribution (3.0); url=http://creativecommons.org/licenses/by/3.0/",
+            "commercial_use": true,
+            "redistribution": true,
+            "derivatives": true,
+            "share_alike": false
+          },
+          "files": [
+            {
+              "url": "https://ccmixter.org/content/annabloom/annabloom_-_Romanes_eunt_Domus.mp3",
+              "mime": "",
+              "bytes": 10686487,
+              "role": "source-download"
+            }
+          ],
+          "attribution": {
+            "creator": "annabloom",
+            "source_title": "Romanes eunt Domus",
+            "source_url": "https://ccmixter.org/files/annabloom/33727",
+            "license": "Attribution (3.0)",
+            "license_url": "http://creativecommons.org/licenses/by/3.0/"
+          },
+          "vocal_verified": true,
+          "instrumental_only": false,
+          "teeth_score": 0,
+          "themes": [
+            "creative commons",
+            "collaborative music",
+            "sharing",
+            "genre:community-playlist:11087"
+          ],
+          "explicit": null,
+          "curation": "community-playlist-unreviewed"
+        },
+        {
+          "candidate_id": "openmusic:7e5f73126f48042ff992c0d6",
+          "title": "Shades Of Glass",
+          "artist": "onlymeith",
+          "provider": "ccmixter",
+          "provider_id": "33814",
+          "source_url": "https://ccmixter.org/files/onlymeith/33814",
+          "license": {
+            "spdx": "CC-BY",
+            "label": "Attribution (3.0)",
+            "url": "http://creativecommons.org/licenses/by/3.0/",
+            "evidence": "ccMixter Query API lic=by; license=Attribution (3.0); url=http://creativecommons.org/licenses/by/3.0/",
+            "commercial_use": true,
+            "redistribution": true,
+            "derivatives": true,
+            "share_alike": false
+          },
+          "files": [
+            {
+              "url": "https://ccmixter.org/content/onlymeith/onlymeith_-_Shades_Of_Glass.mp3",
+              "mime": "",
+              "bytes": 8165922,
+              "role": "source-download"
+            }
+          ],
+          "attribution": {
+            "creator": "onlymeith",
+            "source_title": "Shades Of Glass",
+            "source_url": "https://ccmixter.org/files/onlymeith/33814",
+            "license": "Attribution (3.0)",
+            "license_url": "http://creativecommons.org/licenses/by/3.0/"
+          },
+          "vocal_verified": true,
+          "instrumental_only": false,
+          "teeth_score": 0,
+          "themes": [
+            "creative commons",
+            "collaborative music",
+            "sharing",
+            "genre:community-playlist:11087"
+          ],
+          "explicit": null,
+          "curation": "community-playlist-unreviewed"
+        },
+        {
+          "candidate_id": "openmusic:3f4162b2ccd21e5334743dab",
+          "title": "The Lessness Song",
+          "artist": "Jeris",
+          "provider": "ccmixter",
+          "provider_id": "33898",
+          "source_url": "https://ccmixter.org/files/VJ_Memes/33898",
+          "license": {
+            "spdx": "CC-BY",
+            "label": "Attribution (3.0)",
+            "url": "http://creativecommons.org/licenses/by/3.0/",
+            "evidence": "ccMixter Query API lic=by; license=Attribution (3.0); url=http://creativecommons.org/licenses/by/3.0/",
+            "commercial_use": true,
+            "redistribution": true,
+            "derivatives": true,
+            "share_alike": false
+          },
+          "files": [
+            {
+              "url": "https://ccmixter.org/content/VJ_Memes/VJ_Memes_-_The_Lessness_Song_2.mp3",
+              "mime": "",
+              "bytes": 7125726,
+              "role": "source-download"
+            },
+            {
+              "url": "https://ccmixter.org/content/VJ_Memes/VJ_Memes_-_The_Lessness_Song_1.mp3",
+              "mime": "",
+              "bytes": 7125726,
+              "role": "source-download"
+            }
+          ],
+          "attribution": {
+            "creator": "Jeris",
+            "source_title": "The Lessness Song",
+            "source_url": "https://ccmixter.org/files/VJ_Memes/33898",
+            "license": "Attribution (3.0)",
+            "license_url": "http://creativecommons.org/licenses/by/3.0/"
+          },
+          "vocal_verified": true,
+          "instrumental_only": false,
+          "teeth_score": 0,
+          "themes": [
+            "creative commons",
+            "collaborative music",
+            "sharing",
+            "genre:community-playlist:11087"
+          ],
+          "explicit": null,
+          "curation": "community-playlist-unreviewed"
+        },
+        {
+          "candidate_id": "openmusic:98869c7f676efe1e9a58c8af",
+          "title": "Turn Up the Peace",
+          "artist": "Mr_Yesterday",
+          "provider": "ccmixter",
+          "provider_id": "58199",
+          "source_url": "https://ccmixter.org/files/Mr_Yesterday/58199",
+          "license": {
+            "spdx": "CC-BY",
+            "label": "Attribution (3.0)",
+            "url": "http://creativecommons.org/licenses/by/3.0/",
+            "evidence": "ccMixter Query API lic=by; license=Attribution (3.0); url=http://creativecommons.org/licenses/by/3.0/",
+            "commercial_use": true,
+            "redistribution": true,
+            "derivatives": true,
+            "share_alike": false
+          },
+          "files": [
+            {
+              "url": "https://ccmixter.org/content/Mr_Yesterday/Mr_Yesterday_-_Turn_Up_the_Peace_2.mp3",
+              "mime": "",
+              "bytes": 3296064,
+              "role": "source-download"
+            },
+            {
+              "url": "https://ccmixter.org/content/Mr_Yesterday/Mr_Yesterday_-_Turn_Up_the_Peace.mp3",
+              "mime": "",
+              "bytes": 3176256,
+              "role": "source-download"
+            }
+          ],
+          "attribution": {
+            "creator": "Mr_Yesterday",
+            "source_title": "Turn Up the Peace",
+            "source_url": "https://ccmixter.org/files/Mr_Yesterday/58199",
+            "license": "Attribution (3.0)",
+            "license_url": "http://creativecommons.org/licenses/by/3.0/"
+          },
+          "vocal_verified": true,
+          "instrumental_only": false,
+          "teeth_score": 0,
+          "themes": [
+            "peace",
+            "hope",
+            "cooperation"
+          ],
+          "explicit": null,
+          "curation": "web-source-candidate"
+        },
+        {
+          "candidate_id": "openmusic:394c0d39e3b7c807486c5abc",
+          "title": "Twas The Night Before Christmas (90 BPM)",
+          "artist": "coruscate",
+          "provider": "ccmixter",
+          "provider_id": "40228",
+          "source_url": "https://ccmixter.org/files/Coruscate/40228",
+          "license": {
+            "spdx": "CC-BY",
+            "label": "Attribution (3.0)",
+            "url": "http://creativecommons.org/licenses/by/3.0/",
+            "evidence": "ccMixter Query API lic=by; license=Attribution (3.0); url=http://creativecommons.org/licenses/by/3.0/",
+            "commercial_use": true,
+            "redistribution": true,
+            "derivatives": true,
+            "share_alike": false
+          },
+          "files": [
+            {
+              "url": "https://ccmixter.org/content/Coruscate/Coruscate_-_Twas_The_Night_Before_Christmas_(90_BPM)_4.mp3",
+              "mime": "",
+              "bytes": 5769360,
+              "role": "source-download"
+            },
+            {
+              "url": "https://ccmixter.org/content/Coruscate/Coruscate_-_Twas_The_Night_Before_Christmas_(90_BPM).mp3",
+              "mime": "",
+              "bytes": 4931424,
+              "role": "source-download"
+            },
+            {
+              "url": "https://ccmixter.org/content/Coruscate/Coruscate_-_Twas_The_Night_Before_Christmas_(90_BPM)_3.mp3",
+              "mime": "",
+              "bytes": 4788720,
+              "role": "source-download"
+            },
+            {
+              "url": "https://ccmixter.org/content/Coruscate/Coruscate_-_Twas_The_Night_Before_Christmas_(90_BPM)_1.mp3",
+              "mime": "",
+              "bytes": 4793328,
+              "role": "source-download"
+            }
+          ],
+          "attribution": {
+            "creator": "coruscate",
+            "source_title": "Twas The Night Before Christmas (90 BPM)",
+            "source_url": "https://ccmixter.org/files/Coruscate/40228",
+            "license": "Attribution (3.0)",
+            "license_url": "http://creativecommons.org/licenses/by/3.0/"
+          },
+          "vocal_verified": true,
+          "instrumental_only": false,
+          "teeth_score": 0,
+          "themes": [
+            "genre:vocal-pool:rap"
+          ],
+          "explicit": null,
+          "curation": "vocal-pool-unreviewed"
+        },
+        {
+          "candidate_id": "openmusic:16113b4f19ba21a7d0631de2",
+          "title": "Unify",
+          "artist": "Madam Snowflake",
+          "provider": "ccmixter",
+          "provider_id": "59709",
+          "source_url": "https://ccmixter.org/files/snowflake/59709",
+          "license": {
+            "spdx": "CC-BY",
+            "label": "Attribution (3.0)",
+            "url": "http://creativecommons.org/licenses/by/3.0/",
+            "evidence": "ccMixter Query API lic=by; license=Attribution (3.0); url=http://creativecommons.org/licenses/by/3.0/",
+            "commercial_use": true,
+            "redistribution": true,
+            "derivatives": true,
+            "share_alike": false
+          },
+          "files": [
+            {
+              "url": "https://ccmixter.org/content/snowflake/snowflake_-_Unify.mp3",
+              "mime": "",
+              "bytes": 5078040,
+              "role": "source-download"
+            }
+          ],
+          "attribution": {
+            "creator": "Madam Snowflake",
+            "source_title": "Unify",
+            "source_url": "https://ccmixter.org/files/snowflake/59709",
+            "license": "Attribution (3.0)",
+            "license_url": "http://creativecommons.org/licenses/by/3.0/"
+          },
+          "vocal_verified": true,
+          "instrumental_only": false,
+          "teeth_score": 0,
+          "themes": [
+            "unity",
+            "respect",
+            "collective action"
+          ],
+          "explicit": null,
+          "curation": "web-source-candidate"
+        },
+        {
           "candidate_id": "openmusic:a867d261c1261699a060058d",
           "title": "Norleans Lovas",
           "artist": "Jeris",
@@ -2290,53 +2548,92 @@
           "curation": "community-playlist-unreviewed"
         },
         {
-          "candidate_id": "openmusic:50d2be30400a36d307ecad5c",
-          "title": "Power To Strike",
-          "artist": "Aussens@iter",
+          "candidate_id": "openmusic:fd01229772df6b489872a145",
+          "title": "FL Experiment",
+          "artist": "Gabriel Shellington",
           "provider": "ccmixter",
-          "provider_id": "56593",
-          "source_url": "https://ccmixter.org/files/tobias_weber/56593",
+          "provider_id": "71593",
+          "source_url": "https://ccmixter.org/files/gabriel_shelligton/71593",
           "license": {
-            "spdx": "CC-BY-SA",
-            "label": "Attribution Share-Alike (3.0)",
-            "url": "http://creativecommons.org/licenses/by-sa/3.0/",
-            "evidence": "ccMixter Query API lic=sa; license=Attribution Share-Alike (3.0); url=http://creativecommons.org/licenses/by-sa/3.0/",
+            "spdx": "CC-BY",
+            "label": "Attribution (4.0)",
+            "url": "https://creativecommons.org/licenses/by/4.0/",
+            "evidence": "ccMixter Query API lic=by; license=Attribution (4.0); url=https://creativecommons.org/licenses/by/4.0/",
             "commercial_use": true,
             "redistribution": true,
             "derivatives": true,
-            "share_alike": true
+            "share_alike": false
           },
           "files": [
             {
-              "url": "https://ccmixter.org/content/tobias_weber/tobias_weber_-_Power_To_Strike.mp3",
+              "url": "https://ccmixter.org/content/gabriel_shelligton/gabriel_shelligton_-_FL_Experiment.mp3",
               "mime": "",
-              "bytes": 9563994,
-              "role": "source-download"
-            },
-            {
-              "url": "https://ccmixter.org/content/tobias_weber/tobias_weber_-_Power_To_Strike.flac",
-              "mime": "",
-              "bytes": 51580141,
+              "bytes": 419047,
               "role": "source-download"
             }
           ],
           "attribution": {
-            "creator": "Aussens@iter",
-            "source_title": "Power To Strike",
-            "source_url": "https://ccmixter.org/files/tobias_weber/56593",
-            "license": "Attribution Share-Alike (3.0)",
-            "license_url": "http://creativecommons.org/licenses/by-sa/3.0/"
+            "creator": "Gabriel Shellington",
+            "source_title": "FL Experiment",
+            "source_url": "https://ccmixter.org/files/gabriel_shelligton/71593",
+            "license": "Attribution (4.0)",
+            "license_url": "https://creativecommons.org/licenses/by/4.0/"
           },
           "vocal_verified": true,
           "instrumental_only": false,
-          "teeth_score": 2,
+          "teeth_score": 0,
           "themes": [
-            "share",
-            "power",
-            "genre:vocal-pool:spoken_word"
+            "creative commons",
+            "collaborative music",
+            "sharing",
+            "genre:community-playlist:11087"
           ],
           "explicit": null,
-          "curation": "vocal-pool-unreviewed"
+          "curation": "community-playlist-unreviewed"
+        },
+        {
+          "candidate_id": "openmusic:aeebc3099b3eb41d15179d01",
+          "title": "Happy Holidays ccMixter!",
+          "artist": "Madam Snowflake",
+          "provider": "ccmixter",
+          "provider_id": "71571",
+          "source_url": "https://ccmixter.org/files/snowflake/71571",
+          "license": {
+            "spdx": "CC-BY",
+            "label": "Attribution (4.0)",
+            "url": "https://creativecommons.org/licenses/by/4.0/",
+            "evidence": "ccMixter Query API lic=by; license=Attribution (4.0); url=https://creativecommons.org/licenses/by/4.0/",
+            "commercial_use": true,
+            "redistribution": true,
+            "derivatives": true,
+            "share_alike": false
+          },
+          "files": [
+            {
+              "url": "https://ccmixter.org/content/snowflake/snowflake_-_Happy_Holidays_ccMixter_.mp3",
+              "mime": "",
+              "bytes": 2319816,
+              "role": "source-download"
+            }
+          ],
+          "attribution": {
+            "creator": "Madam Snowflake",
+            "source_title": "Happy Holidays ccMixter!",
+            "source_url": "https://ccmixter.org/files/snowflake/71571",
+            "license": "Attribution (4.0)",
+            "license_url": "https://creativecommons.org/licenses/by/4.0/"
+          },
+          "vocal_verified": true,
+          "instrumental_only": false,
+          "teeth_score": 0,
+          "themes": [
+            "creative commons",
+            "collaborative music",
+            "sharing",
+            "genre:community-playlist:11087"
+          ],
+          "explicit": null,
+          "curation": "community-playlist-unreviewed"
         },
         {
           "candidate_id": "openmusic:692c5d382734c4c2c9b051d5",
@@ -2618,6 +2915,66 @@
           "curation": "community-playlist-unreviewed"
         },
         {
+          "candidate_id": "openmusic:1a18c603676f255edc2886b3",
+          "title": "Je ne peux pas le retenir",
+          "artist": "Bluemillenium",
+          "provider": "ccmixter",
+          "provider_id": "62208",
+          "source_url": "https://ccmixter.org/files/Bluemillenium/62208",
+          "license": {
+            "spdx": "CC-BY-SA",
+            "label": "Attribution Share-Alike (3.0)",
+            "url": "http://creativecommons.org/licenses/by-sa/3.0/",
+            "evidence": "ccMixter Query API lic=sa; license=Attribution Share-Alike (3.0); url=http://creativecommons.org/licenses/by-sa/3.0/",
+            "commercial_use": true,
+            "redistribution": true,
+            "derivatives": true,
+            "share_alike": true
+          },
+          "files": [
+            {
+              "url": "https://ccmixter.org/content/Bluemillenium/Bluemillenium_-_Je_ne_peux_pas_le_retenir_1.mp3",
+              "mime": "",
+              "bytes": 7686314,
+              "role": "source-download"
+            },
+            {
+              "url": "https://ccmixter.org/content/Bluemillenium/Bluemillenium_-_Je_ne_peux_pas_le_retenir.flac",
+              "mime": "",
+              "bytes": 17472728,
+              "role": "source-download"
+            },
+            {
+              "url": "https://ccmixter.org/content/Bluemillenium/Bluemillenium_-_Je_ne_peux_pas_le_retenir_1.flac",
+              "mime": "",
+              "bytes": 27410552,
+              "role": "source-download"
+            },
+            {
+              "url": "https://ccmixter.org/content/Bluemillenium/Bluemillenium_-_Je_ne_peux_pas_le_retenir_2.flac",
+              "mime": "",
+              "bytes": 24630340,
+              "role": "source-download"
+            }
+          ],
+          "attribution": {
+            "creator": "Bluemillenium",
+            "source_title": "Je ne peux pas le retenir",
+            "source_url": "https://ccmixter.org/files/Bluemillenium/62208",
+            "license": "Attribution Share-Alike (3.0)",
+            "license_url": "http://creativecommons.org/licenses/by-sa/3.0/"
+          },
+          "vocal_verified": true,
+          "instrumental_only": false,
+          "teeth_score": 1,
+          "themes": [
+            "share",
+            "genre:vocal-pool:vocals"
+          ],
+          "explicit": null,
+          "curation": "vocal-pool-unreviewed"
+        },
+        {
           "candidate_id": "openmusic:29a3747e9b48a3d2c306100f",
           "title": "Lamadio Tiado",
           "artist": "Admiral Bob",
@@ -2661,6 +3018,48 @@
           ],
           "explicit": null,
           "curation": "community-playlist-unreviewed"
+        },
+        {
+          "candidate_id": "openmusic:fc2eeac2d5a07a6fa2235d56",
+          "title": "Melange",
+          "artist": "musikpirat",
+          "provider": "ccmixter",
+          "provider_id": "65481",
+          "source_url": "https://ccmixter.org/files/musikpirat/65481",
+          "license": {
+            "spdx": "CC-BY-SA",
+            "label": "Attribution Share-Alike (3.0)",
+            "url": "http://creativecommons.org/licenses/by-sa/3.0/",
+            "evidence": "ccMixter Query API lic=sa; license=Attribution Share-Alike (3.0); url=http://creativecommons.org/licenses/by-sa/3.0/",
+            "commercial_use": true,
+            "redistribution": true,
+            "derivatives": true,
+            "share_alike": true
+          },
+          "files": [
+            {
+              "url": "https://ccmixter.org/content/musikpirat/musikpirat_-_Melange.mp3",
+              "mime": "",
+              "bytes": 13348615,
+              "role": "source-download"
+            }
+          ],
+          "attribution": {
+            "creator": "musikpirat",
+            "source_title": "Melange",
+            "source_url": "https://ccmixter.org/files/musikpirat/65481",
+            "license": "Attribution Share-Alike (3.0)",
+            "license_url": "http://creativecommons.org/licenses/by-sa/3.0/"
+          },
+          "vocal_verified": true,
+          "instrumental_only": false,
+          "teeth_score": 1,
+          "themes": [
+            "share",
+            "genre:vocal-pool:vocals"
+          ],
+          "explicit": null,
+          "curation": "vocal-pool-unreviewed"
         },
         {
           "candidate_id": "openmusic:097b58402e76a542a6ffad23",
@@ -3202,93 +3601,6 @@
           "curation": "community-playlist-unreviewed"
         },
         {
-          "candidate_id": "openmusic:9f6c7dad2e1a73d6957c6d9c",
-          "title": "Can't Hold It Back (How it is)",
-          "artist": "Admiral Bob",
-          "provider": "ccmixter",
-          "provider_id": "33873",
-          "source_url": "https://ccmixter.org/files/admiralbob77/33873",
-          "license": {
-            "spdx": "CC-BY-SA",
-            "label": "Attribution Share-Alike (3.0)",
-            "url": "http://creativecommons.org/licenses/by-sa/3.0/",
-            "evidence": "ccMixter Query API lic=by; license=Attribution Share-Alike (3.0); url=http://creativecommons.org/licenses/by-sa/3.0/",
-            "commercial_use": true,
-            "redistribution": true,
-            "derivatives": true,
-            "share_alike": true
-          },
-          "files": [
-            {
-              "url": "https://ccmixter.org/content/admiralbob77/admiralbob77_-_Can_t_Hold_It_Back_(How_it_is).mp3",
-              "mime": "",
-              "bytes": 5478027,
-              "role": "source-download"
-            },
-            {
-              "url": "https://ccmixter.org/content/admiralbob77/admiralbob77_-_Can_t_Hold_It_Back_(How_it_is)_8.mp3",
-              "mime": "",
-              "bytes": 5478027,
-              "role": "source-download"
-            },
-            {
-              "url": "https://ccmixter.org/content/admiralbob77/admiralbob77_-_Can_t_Hold_It_Back_(How_it_is)_9.mp3",
-              "mime": "",
-              "bytes": 5478027,
-              "role": "source-download"
-            },
-            {
-              "url": "https://ccmixter.org/content/admiralbob77/admiralbob77_-_Can_t_Hold_It_Back_(How_it_is)_1.mp3",
-              "mime": "",
-              "bytes": 5478027,
-              "role": "source-download"
-            },
-            {
-              "url": "https://ccmixter.org/content/admiralbob77/admiralbob77_-_Can_t_Hold_It_Back_(How_it_is)_2.mp3",
-              "mime": "",
-              "bytes": 5478027,
-              "role": "source-download"
-            },
-            {
-              "url": "https://ccmixter.org/content/admiralbob77/admiralbob77_-_Can_t_Hold_It_Back_(How_it_is)_3.mp3",
-              "mime": "",
-              "bytes": 5478027,
-              "role": "source-download"
-            },
-            {
-              "url": "https://ccmixter.org/content/admiralbob77/admiralbob77_-_Can_t_Hold_It_Back_(How_it_is)_4.mp3",
-              "mime": "",
-              "bytes": 5478027,
-              "role": "source-download"
-            },
-            {
-              "url": "https://ccmixter.org/content/admiralbob77/admiralbob77_-_Can_t_Hold_It_Back_(How_it_is)_5.mp3",
-              "mime": "",
-              "bytes": 5478027,
-              "role": "source-download"
-            }
-          ],
-          "attribution": {
-            "creator": "Admiral Bob",
-            "source_title": "Can't Hold It Back (How it is)",
-            "source_url": "https://ccmixter.org/files/admiralbob77/33873",
-            "license": "Attribution Share-Alike (3.0)",
-            "license_url": "http://creativecommons.org/licenses/by-sa/3.0/"
-          },
-          "vocal_verified": true,
-          "instrumental_only": false,
-          "teeth_score": 1,
-          "themes": [
-            "creative commons",
-            "collaborative music",
-            "sharing",
-            "share",
-            "genre:community-playlist:11087"
-          ],
-          "explicit": null,
-          "curation": "community-playlist-unreviewed"
-        },
-        {
           "candidate_id": "openmusic:0a1ab12344bea8831b2521d9",
           "title": "Funk It: How It Is (ft Alex & unreal_dm)",
           "artist": "SackJo22",
@@ -3317,57 +3629,6 @@
             "creator": "SackJo22",
             "source_title": "Funk It: How It Is (ft Alex & unreal_dm)",
             "source_url": "https://ccmixter.org/files/SackJo22/33807",
-            "license": "Attribution Share-Alike (3.0)",
-            "license_url": "http://creativecommons.org/licenses/by-sa/3.0/"
-          },
-          "vocal_verified": true,
-          "instrumental_only": false,
-          "teeth_score": 1,
-          "themes": [
-            "creative commons",
-            "collaborative music",
-            "sharing",
-            "share",
-            "genre:community-playlist:11087"
-          ],
-          "explicit": null,
-          "curation": "community-playlist-unreviewed"
-        },
-        {
-          "candidate_id": "openmusic:7f1dce8eeba57f9e36086ec5",
-          "title": "Groovenator Rex",
-          "artist": "spinningmerkaba",
-          "provider": "ccmixter",
-          "provider_id": "33834",
-          "source_url": "https://ccmixter.org/files/jlbrock44/33834",
-          "license": {
-            "spdx": "CC-BY-SA",
-            "label": "Attribution Share-Alike (3.0)",
-            "url": "http://creativecommons.org/licenses/by-sa/3.0/",
-            "evidence": "ccMixter Query API lic=by; license=Attribution Share-Alike (3.0); url=http://creativecommons.org/licenses/by-sa/3.0/",
-            "commercial_use": true,
-            "redistribution": true,
-            "derivatives": true,
-            "share_alike": true
-          },
-          "files": [
-            {
-              "url": "https://ccmixter.org/content/jlbrock44/jlbrock44_-_Groovenator_Rex.mp3",
-              "mime": "",
-              "bytes": 4855893,
-              "role": "source-download"
-            },
-            {
-              "url": "https://ccmixter.org/content/jlbrock44/jlbrock44_-_Groovenator_Rex.flac",
-              "mime": "",
-              "bytes": 11780632,
-              "role": "source-download"
-            }
-          ],
-          "attribution": {
-            "creator": "spinningmerkaba",
-            "source_title": "Groovenator Rex",
-            "source_url": "https://ccmixter.org/files/jlbrock44/33834",
             "license": "Attribution Share-Alike (3.0)",
             "license_url": "http://creativecommons.org/licenses/by-sa/3.0/"
           },
@@ -3833,55 +4094,6 @@
           "curation": "web-source-candidate"
         },
         {
-          "candidate_id": "openmusic:50d2be30400a36d307ecad5c",
-          "title": "Power To Strike",
-          "artist": "Aussens@iter",
-          "provider": "ccmixter",
-          "provider_id": "56593",
-          "source_url": "https://ccmixter.org/files/tobias_weber/56593",
-          "license": {
-            "spdx": "CC-BY-SA",
-            "label": "Attribution Share-Alike (3.0)",
-            "url": "http://creativecommons.org/licenses/by-sa/3.0/",
-            "evidence": "ccMixter Query API lic=sa; license=Attribution Share-Alike (3.0); url=http://creativecommons.org/licenses/by-sa/3.0/",
-            "commercial_use": true,
-            "redistribution": true,
-            "derivatives": true,
-            "share_alike": true
-          },
-          "files": [
-            {
-              "url": "https://ccmixter.org/content/tobias_weber/tobias_weber_-_Power_To_Strike.mp3",
-              "mime": "",
-              "bytes": 9563994,
-              "role": "source-download"
-            },
-            {
-              "url": "https://ccmixter.org/content/tobias_weber/tobias_weber_-_Power_To_Strike.flac",
-              "mime": "",
-              "bytes": 51580141,
-              "role": "source-download"
-            }
-          ],
-          "attribution": {
-            "creator": "Aussens@iter",
-            "source_title": "Power To Strike",
-            "source_url": "https://ccmixter.org/files/tobias_weber/56593",
-            "license": "Attribution Share-Alike (3.0)",
-            "license_url": "http://creativecommons.org/licenses/by-sa/3.0/"
-          },
-          "vocal_verified": true,
-          "instrumental_only": false,
-          "teeth_score": 2,
-          "themes": [
-            "share",
-            "power",
-            "genre:vocal-pool:spoken_word"
-          ],
-          "explicit": null,
-          "curation": "vocal-pool-unreviewed"
-        },
-        {
           "candidate_id": "openmusic:d87c2f010f4c78442398cc0b",
           "title": "A Story of Striking the Root: Striking Down Public Unions",
           "artist": "Papa_Zulu",
@@ -3935,11 +4147,10 @@
           "instrumental_only": false,
           "teeth_score": 1,
           "themes": [
-            "share",
-            "genre:vocal-pool:spoken_word"
+            "share"
           ],
           "explicit": null,
-          "curation": "vocal-pool-unreviewed"
+          "curation": "metadata-discovered"
         },
         {
           "candidate_id": "openmusic:729b3951f4837a0078354778",
@@ -4033,96 +4244,6 @@
       "name": "Living School",
       "entries": [
         {
-          "candidate_id": "openmusic:0284a7078fa2894918b9a54b",
-          "title": "America Mad & Naked",
-          "artist": "Stefan Kartenberg",
-          "provider": "ccmixter",
-          "provider_id": "52291",
-          "source_url": "https://ccmixter.org/files/JeffSpeed68/52291",
-          "license": {
-            "spdx": "CC-BY-SA",
-            "label": "Attribution Share-Alike (3.0)",
-            "url": "http://creativecommons.org/licenses/by-sa/3.0/",
-            "evidence": "ccMixter Query API lic=sa; license=Attribution Share-Alike (3.0); url=http://creativecommons.org/licenses/by-sa/3.0/",
-            "commercial_use": true,
-            "redistribution": true,
-            "derivatives": true,
-            "share_alike": true
-          },
-          "files": [
-            {
-              "url": "https://ccmixter.org/content/JeffSpeed68/JeffSpeed68_-_America_Mad_Naked.mp3",
-              "mime": "",
-              "bytes": 11795904,
-              "role": "source-download"
-            },
-            {
-              "url": "https://ccmixter.org/content/JeffSpeed68/JeffSpeed68_-_America_Mad_Naked.flac",
-              "mime": "",
-              "bytes": 33642144,
-              "role": "source-download"
-            }
-          ],
-          "attribution": {
-            "creator": "Stefan Kartenberg",
-            "source_title": "America Mad & Naked",
-            "source_url": "https://ccmixter.org/files/JeffSpeed68/52291",
-            "license": "Attribution Share-Alike (3.0)",
-            "license_url": "http://creativecommons.org/licenses/by-sa/3.0/"
-          },
-          "vocal_verified": true,
-          "instrumental_only": false,
-          "teeth_score": 1,
-          "themes": [
-            "share",
-            "genre:jazz"
-          ],
-          "explicit": null,
-          "curation": "genre-discovered"
-        },
-        {
-          "candidate_id": "openmusic:7d9342f7ec2bebf23ccbe0aa",
-          "title": "I Feel Like Dancing",
-          "artist": "Steven M Bryant",
-          "provider": "ccmixter",
-          "provider_id": "35149",
-          "source_url": "https://ccmixter.org/files/stevieb357/35149",
-          "license": {
-            "spdx": "CC-BY-SA",
-            "label": "Attribution Share-Alike (3.0)",
-            "url": "http://creativecommons.org/licenses/by-sa/3.0/",
-            "evidence": "ccMixter Query API lic=sa; license=Attribution Share-Alike (3.0); url=http://creativecommons.org/licenses/by-sa/3.0/",
-            "commercial_use": true,
-            "redistribution": true,
-            "derivatives": true,
-            "share_alike": true
-          },
-          "files": [
-            {
-              "url": "https://ccmixter.org/content/stevieb357/stevieb357_-_I_Feel_Like_Dancing.mp3",
-              "mime": "",
-              "bytes": 5563082,
-              "role": "source-download"
-            }
-          ],
-          "attribution": {
-            "creator": "Steven M Bryant",
-            "source_title": "I Feel Like Dancing",
-            "source_url": "https://ccmixter.org/files/stevieb357/35149",
-            "license": "Attribution Share-Alike (3.0)",
-            "license_url": "http://creativecommons.org/licenses/by-sa/3.0/"
-          },
-          "vocal_verified": true,
-          "instrumental_only": false,
-          "teeth_score": 1,
-          "themes": [
-            "share",
-            "genre:jazz"
-          ],
-          "explicit": null,
-          "curation": "genre-discovered"
-        },
-        {
           "candidate_id": "openmusic:4144ecb7e063412cf119216c",
           "title": "In Peace",
           "artist": "phasenwandler",
@@ -4161,6 +4282,49 @@
             "peace",
             "environment",
             "restoration"
+          ],
+          "explicit": null,
+          "curation": "web-source-candidate"
+        },
+        {
+          "candidate_id": "openmusic:43e98d118c01f05832e94196",
+          "title": "The Right Voice",
+          "artist": "SackJo22",
+          "provider": "ccmixter",
+          "provider_id": "33699",
+          "source_url": "https://ccmixter.org/files/SackJo22/33699",
+          "license": {
+            "spdx": "CC-BY",
+            "label": "Attribution (3.0)",
+            "url": "http://creativecommons.org/licenses/by/3.0/",
+            "evidence": "ccMixter Query API lic=by; license=Attribution (3.0); url=http://creativecommons.org/licenses/by/3.0/",
+            "commercial_use": true,
+            "redistribution": true,
+            "derivatives": true,
+            "share_alike": false
+          },
+          "files": [
+            {
+              "url": "https://ccmixter.org/content/SackJo22/SackJo22_-_The_Right_Voice.mp3",
+              "mime": "",
+              "bytes": 4992000,
+              "role": "source-download"
+            }
+          ],
+          "attribution": {
+            "creator": "SackJo22",
+            "source_title": "The Right Voice",
+            "source_url": "https://ccmixter.org/files/SackJo22/33699",
+            "license": "Attribution (3.0)",
+            "license_url": "http://creativecommons.org/licenses/by/3.0/"
+          },
+          "vocal_verified": true,
+          "instrumental_only": false,
+          "teeth_score": 0,
+          "themes": [
+            "learning",
+            "choices",
+            "self-reflection"
           ],
           "explicit": null,
           "curation": "web-source-candidate"
@@ -4454,52 +4618,6 @@
           "curation": "community-playlist-unreviewed"
         },
         {
-          "candidate_id": "openmusic:09f59b3e45082124428f0ec7",
-          "title": "Funk Change",
-          "artist": "texasradiofish",
-          "provider": "ccmixter",
-          "provider_id": "29922",
-          "source_url": "https://ccmixter.org/files/texasradiofish/29922",
-          "license": {
-            "spdx": "CC-BY",
-            "label": "Attribution (3.0)",
-            "url": "http://creativecommons.org/licenses/by/3.0/",
-            "evidence": "ccMixter Query API lic=by; license=Attribution (3.0); url=http://creativecommons.org/licenses/by/3.0/",
-            "commercial_use": true,
-            "redistribution": true,
-            "derivatives": true,
-            "share_alike": false
-          },
-          "files": [
-            {
-              "url": "https://ccmixter.org/content/texasradiofish/texasradiofish_-_Funk_Change.mp3",
-              "mime": "",
-              "bytes": 8670607,
-              "role": "source-download"
-            }
-          ],
-          "attribution": {
-            "creator": "texasradiofish",
-            "source_title": "Funk Change",
-            "source_url": "https://ccmixter.org/files/texasradiofish/29922",
-            "license": "Attribution (3.0)",
-            "license_url": "http://creativecommons.org/licenses/by/3.0/"
-          },
-          "vocal_verified": true,
-          "instrumental_only": false,
-          "teeth_score": 1,
-          "themes": [
-            "transformation",
-            "resilience",
-            "hope",
-            "creative commons",
-            "change",
-            "genre:community-playlist:9158"
-          ],
-          "explicit": null,
-          "curation": "community-playlist-unreviewed"
-        },
-        {
           "candidate_id": "openmusic:8a5fad0a00d21ba0de18ecfc",
           "title": "You're the Change",
           "artist": "unreal_dm",
@@ -4589,144 +4707,6 @@
           "themes": [
             "share",
             "genre:acoustic"
-          ],
-          "explicit": null,
-          "curation": "genre-discovered"
-        },
-        {
-          "candidate_id": "openmusic:0284a7078fa2894918b9a54b",
-          "title": "America Mad & Naked",
-          "artist": "Stefan Kartenberg",
-          "provider": "ccmixter",
-          "provider_id": "52291",
-          "source_url": "https://ccmixter.org/files/JeffSpeed68/52291",
-          "license": {
-            "spdx": "CC-BY-SA",
-            "label": "Attribution Share-Alike (3.0)",
-            "url": "http://creativecommons.org/licenses/by-sa/3.0/",
-            "evidence": "ccMixter Query API lic=sa; license=Attribution Share-Alike (3.0); url=http://creativecommons.org/licenses/by-sa/3.0/",
-            "commercial_use": true,
-            "redistribution": true,
-            "derivatives": true,
-            "share_alike": true
-          },
-          "files": [
-            {
-              "url": "https://ccmixter.org/content/JeffSpeed68/JeffSpeed68_-_America_Mad_Naked.mp3",
-              "mime": "",
-              "bytes": 11795904,
-              "role": "source-download"
-            },
-            {
-              "url": "https://ccmixter.org/content/JeffSpeed68/JeffSpeed68_-_America_Mad_Naked.flac",
-              "mime": "",
-              "bytes": 33642144,
-              "role": "source-download"
-            }
-          ],
-          "attribution": {
-            "creator": "Stefan Kartenberg",
-            "source_title": "America Mad & Naked",
-            "source_url": "https://ccmixter.org/files/JeffSpeed68/52291",
-            "license": "Attribution Share-Alike (3.0)",
-            "license_url": "http://creativecommons.org/licenses/by-sa/3.0/"
-          },
-          "vocal_verified": true,
-          "instrumental_only": false,
-          "teeth_score": 1,
-          "themes": [
-            "share",
-            "genre:jazz"
-          ],
-          "explicit": null,
-          "curation": "genre-discovered"
-        },
-        {
-          "candidate_id": "openmusic:64440c7e11114879d9855b8c",
-          "title": "How it is",
-          "artist": "Jeris",
-          "provider": "ccmixter",
-          "provider_id": "33819",
-          "source_url": "https://ccmixter.org/files/VJ_Memes/33819",
-          "license": {
-            "spdx": "CC-BY-SA",
-            "label": "Attribution Share-Alike (3.0)",
-            "url": "http://creativecommons.org/licenses/by-sa/3.0/",
-            "evidence": "ccMixter Query API lic=sa; license=Attribution Share-Alike (3.0); url=http://creativecommons.org/licenses/by-sa/3.0/",
-            "commercial_use": true,
-            "redistribution": true,
-            "derivatives": true,
-            "share_alike": true
-          },
-          "files": [
-            {
-              "url": "https://ccmixter.org/content/VJ_Memes/VJ_Memes_-_How_it_is.mp3",
-              "mime": "",
-              "bytes": 4684322,
-              "role": "source-download"
-            },
-            {
-              "url": "https://ccmixter.org/content/VJ_Memes/VJ_Memes_-_How_it_is_2.mp3",
-              "mime": "",
-              "bytes": 4684322,
-              "role": "source-download"
-            }
-          ],
-          "attribution": {
-            "creator": "Jeris",
-            "source_title": "How it is",
-            "source_url": "https://ccmixter.org/files/VJ_Memes/33819",
-            "license": "Attribution Share-Alike (3.0)",
-            "license_url": "http://creativecommons.org/licenses/by-sa/3.0/"
-          },
-          "vocal_verified": true,
-          "instrumental_only": false,
-          "teeth_score": 1,
-          "themes": [
-            "share",
-            "genre:jazz"
-          ],
-          "explicit": null,
-          "curation": "genre-discovered"
-        },
-        {
-          "candidate_id": "openmusic:7d9342f7ec2bebf23ccbe0aa",
-          "title": "I Feel Like Dancing",
-          "artist": "Steven M Bryant",
-          "provider": "ccmixter",
-          "provider_id": "35149",
-          "source_url": "https://ccmixter.org/files/stevieb357/35149",
-          "license": {
-            "spdx": "CC-BY-SA",
-            "label": "Attribution Share-Alike (3.0)",
-            "url": "http://creativecommons.org/licenses/by-sa/3.0/",
-            "evidence": "ccMixter Query API lic=sa; license=Attribution Share-Alike (3.0); url=http://creativecommons.org/licenses/by-sa/3.0/",
-            "commercial_use": true,
-            "redistribution": true,
-            "derivatives": true,
-            "share_alike": true
-          },
-          "files": [
-            {
-              "url": "https://ccmixter.org/content/stevieb357/stevieb357_-_I_Feel_Like_Dancing.mp3",
-              "mime": "",
-              "bytes": 5563082,
-              "role": "source-download"
-            }
-          ],
-          "attribution": {
-            "creator": "Steven M Bryant",
-            "source_title": "I Feel Like Dancing",
-            "source_url": "https://ccmixter.org/files/stevieb357/35149",
-            "license": "Attribution Share-Alike (3.0)",
-            "license_url": "http://creativecommons.org/licenses/by-sa/3.0/"
-          },
-          "vocal_verified": true,
-          "instrumental_only": false,
-          "teeth_score": 1,
-          "themes": [
-            "share",
-            "genre:jazz"
           ],
           "explicit": null,
           "curation": "genre-discovered"
@@ -6271,96 +6251,6 @@
           "curation": "hand-seeded"
         },
         {
-          "candidate_id": "openmusic:9165c70a542e88fa26a0b4d9",
-          "title": "100 Paper Washingtons",
-          "artist": "Pitx",
-          "provider": "ccmixter",
-          "provider_id": "34033",
-          "source_url": "https://ccmixter.org/files/Pitx/34033",
-          "license": {
-            "spdx": "CC-BY-SA",
-            "label": "Attribution Share-Alike (3.0)",
-            "url": "http://creativecommons.org/licenses/by-sa/3.0/",
-            "evidence": "ccMixter Query API lic=sa; license=Attribution Share-Alike (3.0); url=http://creativecommons.org/licenses/by-sa/3.0/",
-            "commercial_use": true,
-            "redistribution": true,
-            "derivatives": true,
-            "share_alike": true
-          },
-          "files": [
-            {
-              "url": "https://ccmixter.org/content/Pitx/Pitx_-_100_Paper_Washingtons.mp3",
-              "mime": "",
-              "bytes": 4571647,
-              "role": "source-download"
-            }
-          ],
-          "attribution": {
-            "creator": "Pitx",
-            "source_title": "100 Paper Washingtons",
-            "source_url": "https://ccmixter.org/files/Pitx/34033",
-            "license": "Attribution Share-Alike (3.0)",
-            "license_url": "http://creativecommons.org/licenses/by-sa/3.0/"
-          },
-          "vocal_verified": true,
-          "instrumental_only": false,
-          "teeth_score": 1,
-          "themes": [
-            "share",
-            "genre:acoustic"
-          ],
-          "explicit": null,
-          "curation": "genre-discovered"
-        },
-        {
-          "candidate_id": "openmusic:64440c7e11114879d9855b8c",
-          "title": "How it is",
-          "artist": "Jeris",
-          "provider": "ccmixter",
-          "provider_id": "33819",
-          "source_url": "https://ccmixter.org/files/VJ_Memes/33819",
-          "license": {
-            "spdx": "CC-BY-SA",
-            "label": "Attribution Share-Alike (3.0)",
-            "url": "http://creativecommons.org/licenses/by-sa/3.0/",
-            "evidence": "ccMixter Query API lic=sa; license=Attribution Share-Alike (3.0); url=http://creativecommons.org/licenses/by-sa/3.0/",
-            "commercial_use": true,
-            "redistribution": true,
-            "derivatives": true,
-            "share_alike": true
-          },
-          "files": [
-            {
-              "url": "https://ccmixter.org/content/VJ_Memes/VJ_Memes_-_How_it_is.mp3",
-              "mime": "",
-              "bytes": 4684322,
-              "role": "source-download"
-            },
-            {
-              "url": "https://ccmixter.org/content/VJ_Memes/VJ_Memes_-_How_it_is_2.mp3",
-              "mime": "",
-              "bytes": 4684322,
-              "role": "source-download"
-            }
-          ],
-          "attribution": {
-            "creator": "Jeris",
-            "source_title": "How it is",
-            "source_url": "https://ccmixter.org/files/VJ_Memes/33819",
-            "license": "Attribution Share-Alike (3.0)",
-            "license_url": "http://creativecommons.org/licenses/by-sa/3.0/"
-          },
-          "vocal_verified": true,
-          "instrumental_only": false,
-          "teeth_score": 1,
-          "themes": [
-            "share",
-            "genre:jazz"
-          ],
-          "explicit": null,
-          "curation": "genre-discovered"
-        },
-        {
           "candidate_id": "openmusic:4144ecb7e063412cf119216c",
           "title": "In Peace",
           "artist": "phasenwandler",
@@ -6540,54 +6430,6 @@
           "curation": "hand-seeded"
         },
         {
-          "candidate_id": "openmusic:64440c7e11114879d9855b8c",
-          "title": "How it is",
-          "artist": "Jeris",
-          "provider": "ccmixter",
-          "provider_id": "33819",
-          "source_url": "https://ccmixter.org/files/VJ_Memes/33819",
-          "license": {
-            "spdx": "CC-BY-SA",
-            "label": "Attribution Share-Alike (3.0)",
-            "url": "http://creativecommons.org/licenses/by-sa/3.0/",
-            "evidence": "ccMixter Query API lic=sa; license=Attribution Share-Alike (3.0); url=http://creativecommons.org/licenses/by-sa/3.0/",
-            "commercial_use": true,
-            "redistribution": true,
-            "derivatives": true,
-            "share_alike": true
-          },
-          "files": [
-            {
-              "url": "https://ccmixter.org/content/VJ_Memes/VJ_Memes_-_How_it_is.mp3",
-              "mime": "",
-              "bytes": 4684322,
-              "role": "source-download"
-            },
-            {
-              "url": "https://ccmixter.org/content/VJ_Memes/VJ_Memes_-_How_it_is_2.mp3",
-              "mime": "",
-              "bytes": 4684322,
-              "role": "source-download"
-            }
-          ],
-          "attribution": {
-            "creator": "Jeris",
-            "source_title": "How it is",
-            "source_url": "https://ccmixter.org/files/VJ_Memes/33819",
-            "license": "Attribution Share-Alike (3.0)",
-            "license_url": "http://creativecommons.org/licenses/by-sa/3.0/"
-          },
-          "vocal_verified": true,
-          "instrumental_only": false,
-          "teeth_score": 1,
-          "themes": [
-            "share",
-            "genre:jazz"
-          ],
-          "explicit": null,
-          "curation": "genre-discovered"
-        },
-        {
           "candidate_id": "openmusic:1175d1d998ddff4c46fd7f59",
           "title": "A Better Way",
           "artist": "Rataxes",
@@ -6733,48 +6575,6 @@
           ],
           "explicit": false,
           "curation": "hand-seeded"
-        },
-        {
-          "candidate_id": "openmusic:9165c70a542e88fa26a0b4d9",
-          "title": "100 Paper Washingtons",
-          "artist": "Pitx",
-          "provider": "ccmixter",
-          "provider_id": "34033",
-          "source_url": "https://ccmixter.org/files/Pitx/34033",
-          "license": {
-            "spdx": "CC-BY-SA",
-            "label": "Attribution Share-Alike (3.0)",
-            "url": "http://creativecommons.org/licenses/by-sa/3.0/",
-            "evidence": "ccMixter Query API lic=sa; license=Attribution Share-Alike (3.0); url=http://creativecommons.org/licenses/by-sa/3.0/",
-            "commercial_use": true,
-            "redistribution": true,
-            "derivatives": true,
-            "share_alike": true
-          },
-          "files": [
-            {
-              "url": "https://ccmixter.org/content/Pitx/Pitx_-_100_Paper_Washingtons.mp3",
-              "mime": "",
-              "bytes": 4571647,
-              "role": "source-download"
-            }
-          ],
-          "attribution": {
-            "creator": "Pitx",
-            "source_title": "100 Paper Washingtons",
-            "source_url": "https://ccmixter.org/files/Pitx/34033",
-            "license": "Attribution Share-Alike (3.0)",
-            "license_url": "http://creativecommons.org/licenses/by-sa/3.0/"
-          },
-          "vocal_verified": true,
-          "instrumental_only": false,
-          "teeth_score": 1,
-          "themes": [
-            "share",
-            "genre:acoustic"
-          ],
-          "explicit": null,
-          "curation": "genre-discovered"
         }
       ]
     },
@@ -6782,106 +6582,6 @@
       "id": "cerbanimo",
       "name": "Cerbanimo",
       "entries": [
-        {
-          "candidate_id": "openmusic:1a18c603676f255edc2886b3",
-          "title": "Je ne peux pas le retenir",
-          "artist": "Bluemillenium",
-          "provider": "ccmixter",
-          "provider_id": "62208",
-          "source_url": "https://ccmixter.org/files/Bluemillenium/62208",
-          "license": {
-            "spdx": "CC-BY-SA",
-            "label": "Attribution Share-Alike (3.0)",
-            "url": "http://creativecommons.org/licenses/by-sa/3.0/",
-            "evidence": "ccMixter Query API lic=sa; license=Attribution Share-Alike (3.0); url=http://creativecommons.org/licenses/by-sa/3.0/",
-            "commercial_use": true,
-            "redistribution": true,
-            "derivatives": true,
-            "share_alike": true
-          },
-          "files": [
-            {
-              "url": "https://ccmixter.org/content/Bluemillenium/Bluemillenium_-_Je_ne_peux_pas_le_retenir_1.mp3",
-              "mime": "",
-              "bytes": 7686314,
-              "role": "source-download"
-            },
-            {
-              "url": "https://ccmixter.org/content/Bluemillenium/Bluemillenium_-_Je_ne_peux_pas_le_retenir.flac",
-              "mime": "",
-              "bytes": 17472728,
-              "role": "source-download"
-            },
-            {
-              "url": "https://ccmixter.org/content/Bluemillenium/Bluemillenium_-_Je_ne_peux_pas_le_retenir_1.flac",
-              "mime": "",
-              "bytes": 27410552,
-              "role": "source-download"
-            },
-            {
-              "url": "https://ccmixter.org/content/Bluemillenium/Bluemillenium_-_Je_ne_peux_pas_le_retenir_2.flac",
-              "mime": "",
-              "bytes": 24630340,
-              "role": "source-download"
-            }
-          ],
-          "attribution": {
-            "creator": "Bluemillenium",
-            "source_title": "Je ne peux pas le retenir",
-            "source_url": "https://ccmixter.org/files/Bluemillenium/62208",
-            "license": "Attribution Share-Alike (3.0)",
-            "license_url": "http://creativecommons.org/licenses/by-sa/3.0/"
-          },
-          "vocal_verified": true,
-          "instrumental_only": false,
-          "teeth_score": 1,
-          "themes": [
-            "share"
-          ],
-          "explicit": null,
-          "curation": "metadata-discovered"
-        },
-        {
-          "candidate_id": "openmusic:fc2eeac2d5a07a6fa2235d56",
-          "title": "Melange",
-          "artist": "musikpirat",
-          "provider": "ccmixter",
-          "provider_id": "65481",
-          "source_url": "https://ccmixter.org/files/musikpirat/65481",
-          "license": {
-            "spdx": "CC-BY-SA",
-            "label": "Attribution Share-Alike (3.0)",
-            "url": "http://creativecommons.org/licenses/by-sa/3.0/",
-            "evidence": "ccMixter Query API lic=sa; license=Attribution Share-Alike (3.0); url=http://creativecommons.org/licenses/by-sa/3.0/",
-            "commercial_use": true,
-            "redistribution": true,
-            "derivatives": true,
-            "share_alike": true
-          },
-          "files": [
-            {
-              "url": "https://ccmixter.org/content/musikpirat/musikpirat_-_Melange.mp3",
-              "mime": "",
-              "bytes": 13348615,
-              "role": "source-download"
-            }
-          ],
-          "attribution": {
-            "creator": "musikpirat",
-            "source_title": "Melange",
-            "source_url": "https://ccmixter.org/files/musikpirat/65481",
-            "license": "Attribution Share-Alike (3.0)",
-            "license_url": "http://creativecommons.org/licenses/by-sa/3.0/"
-          },
-          "vocal_verified": true,
-          "instrumental_only": false,
-          "teeth_score": 1,
-          "themes": [
-            "share"
-          ],
-          "explicit": null,
-          "curation": "metadata-discovered"
-        },
         {
           "candidate_id": "openmusic:1203b215c04a63c86d197be1",
           "title": "Singularity",
@@ -7024,340 +6724,6 @@
           ],
           "explicit": false,
           "curation": "hand-seeded"
-        },
-        {
-          "candidate_id": "openmusic:6d847ffb65ace84f775f7497",
-          "title": "100 Paper Washingtons",
-          "artist": "unreal_dm",
-          "provider": "ccmixter",
-          "provider_id": "31534",
-          "source_url": "https://ccmixter.org/files/unreal_dm/31534",
-          "license": {
-            "spdx": "CC-BY-SA",
-            "label": "Attribution Share-Alike (3.0)",
-            "url": "http://creativecommons.org/licenses/by-sa/3.0/",
-            "evidence": "ccMixter Query API lic=sa; license=Attribution Share-Alike (3.0); url=http://creativecommons.org/licenses/by-sa/3.0/",
-            "commercial_use": true,
-            "redistribution": true,
-            "derivatives": true,
-            "share_alike": true
-          },
-          "files": [
-            {
-              "url": "https://ccmixter.org/content/unreal_dm/unreal_dm_-_100_Paper_Washingtons.mp3",
-              "mime": "",
-              "bytes": 8823913,
-              "role": "source-download"
-            }
-          ],
-          "attribution": {
-            "creator": "unreal_dm",
-            "source_title": "100 Paper Washingtons",
-            "source_url": "https://ccmixter.org/files/unreal_dm/31534",
-            "license": "Attribution Share-Alike (3.0)",
-            "license_url": "http://creativecommons.org/licenses/by-sa/3.0/"
-          },
-          "vocal_verified": true,
-          "instrumental_only": false,
-          "teeth_score": 1,
-          "themes": [
-            "share",
-            "genre:rock"
-          ],
-          "explicit": null,
-          "curation": "genre-discovered"
-        },
-        {
-          "candidate_id": "openmusic:b786b3d551ff681614e03785",
-          "title": "100 Paper Washingtons",
-          "artist": "Stefan Kartenberg",
-          "provider": "ccmixter",
-          "provider_id": "53133",
-          "source_url": "https://ccmixter.org/files/JeffSpeed68/53133",
-          "license": {
-            "spdx": "CC-BY-SA",
-            "label": "Attribution Share-Alike (3.0)",
-            "url": "http://creativecommons.org/licenses/by-sa/3.0/",
-            "evidence": "ccMixter Query API lic=sa; license=Attribution Share-Alike (3.0); url=http://creativecommons.org/licenses/by-sa/3.0/",
-            "commercial_use": true,
-            "redistribution": true,
-            "derivatives": true,
-            "share_alike": true
-          },
-          "files": [
-            {
-              "url": "https://ccmixter.org/content/JeffSpeed68/JeffSpeed68_-_100_Paper_Washingtons.mp3",
-              "mime": "",
-              "bytes": 10933824,
-              "role": "source-download"
-            },
-            {
-              "url": "https://ccmixter.org/content/JeffSpeed68/JeffSpeed68_-_100_Paper_Washingtons.flac",
-              "mime": "",
-              "bytes": 33156664,
-              "role": "source-download"
-            }
-          ],
-          "attribution": {
-            "creator": "Stefan Kartenberg",
-            "source_title": "100 Paper Washingtons",
-            "source_url": "https://ccmixter.org/files/JeffSpeed68/53133",
-            "license": "Attribution Share-Alike (3.0)",
-            "license_url": "http://creativecommons.org/licenses/by-sa/3.0/"
-          },
-          "vocal_verified": true,
-          "instrumental_only": false,
-          "teeth_score": 1,
-          "themes": [
-            "share",
-            "genre:rock"
-          ],
-          "explicit": null,
-          "curation": "genre-discovered"
-        },
-        {
-          "candidate_id": "openmusic:db7211a775298f8e3e72e788",
-          "title": "100 Paper Washingtons by Scomber",
-          "artist": "BeatMachine",
-          "provider": "ccmixter",
-          "provider_id": "62141",
-          "source_url": "https://ccmixter.org/files/BeatMachine/62141",
-          "license": {
-            "spdx": "CC-BY-SA",
-            "label": "Attribution Share-Alike (3.0)",
-            "url": "http://creativecommons.org/licenses/by-sa/3.0/",
-            "evidence": "ccMixter Query API lic=sa; license=Attribution Share-Alike (3.0); url=http://creativecommons.org/licenses/by-sa/3.0/",
-            "commercial_use": true,
-            "redistribution": true,
-            "derivatives": true,
-            "share_alike": true
-          },
-          "files": [
-            {
-              "url": "https://ccmixter.org/content/BeatMachine/BeatMachine_-_100_Paper_Washingtons_by_Scomber.mp3",
-              "mime": "",
-              "bytes": 3698982,
-              "role": "source-download"
-            },
-            {
-              "url": "https://ccmixter.org/content/BeatMachine/BeatMachine_-_100_Paper_Washingtons_by_Scomber_1.mp3",
-              "mime": "",
-              "bytes": 3698982,
-              "role": "source-download"
-            }
-          ],
-          "attribution": {
-            "creator": "BeatMachine",
-            "source_title": "100 Paper Washingtons by Scomber",
-            "source_url": "https://ccmixter.org/files/BeatMachine/62141",
-            "license": "Attribution Share-Alike (3.0)",
-            "license_url": "http://creativecommons.org/licenses/by-sa/3.0/"
-          },
-          "vocal_verified": true,
-          "instrumental_only": false,
-          "teeth_score": 1,
-          "themes": [
-            "share",
-            "genre:rock"
-          ],
-          "explicit": null,
-          "curation": "genre-discovered"
-        },
-        {
-          "candidate_id": "openmusic:80a750778c06f1157a34a7aa",
-          "title": "Can't Hold It Back",
-          "artist": "Stefan Kartenberg",
-          "provider": "ccmixter",
-          "provider_id": "52953",
-          "source_url": "https://ccmixter.org/files/JeffSpeed68/52953",
-          "license": {
-            "spdx": "CC-BY-SA",
-            "label": "Attribution Share-Alike (3.0)",
-            "url": "http://creativecommons.org/licenses/by-sa/3.0/",
-            "evidence": "ccMixter Query API lic=sa; license=Attribution Share-Alike (3.0); url=http://creativecommons.org/licenses/by-sa/3.0/",
-            "commercial_use": true,
-            "redistribution": true,
-            "derivatives": true,
-            "share_alike": true
-          },
-          "files": [
-            {
-              "url": "https://ccmixter.org/content/JeffSpeed68/JeffSpeed68_-_Can_t_Hold_It_Back.mp3",
-              "mime": "",
-              "bytes": 14073024,
-              "role": "source-download"
-            },
-            {
-              "url": "https://ccmixter.org/content/JeffSpeed68/JeffSpeed68_-_Can_t_Hold_It_Back.flac",
-              "mime": "",
-              "bytes": 41815312,
-              "role": "source-download"
-            }
-          ],
-          "attribution": {
-            "creator": "Stefan Kartenberg",
-            "source_title": "Can't Hold It Back",
-            "source_url": "https://ccmixter.org/files/JeffSpeed68/52953",
-            "license": "Attribution Share-Alike (3.0)",
-            "license_url": "http://creativecommons.org/licenses/by-sa/3.0/"
-          },
-          "vocal_verified": true,
-          "instrumental_only": false,
-          "teeth_score": 1,
-          "themes": [
-            "share",
-            "genre:rock"
-          ],
-          "explicit": null,
-          "curation": "genre-discovered"
-        },
-        {
-          "candidate_id": "openmusic:67428b002bc563392fea3623",
-          "title": "Funk It: How It Is",
-          "artist": "Aussens@iter",
-          "provider": "ccmixter",
-          "provider_id": "56698",
-          "source_url": "https://ccmixter.org/files/tobias_weber/56698",
-          "license": {
-            "spdx": "CC-BY-SA",
-            "label": "Attribution Share-Alike (3.0)",
-            "url": "http://creativecommons.org/licenses/by-sa/3.0/",
-            "evidence": "ccMixter Query API lic=sa; license=Attribution Share-Alike (3.0); url=http://creativecommons.org/licenses/by-sa/3.0/",
-            "commercial_use": true,
-            "redistribution": true,
-            "derivatives": true,
-            "share_alike": true
-          },
-          "files": [
-            {
-              "url": "https://ccmixter.org/content/tobias_weber/tobias_weber_-_Funk_It_How_It_Is.mp3",
-              "mime": "",
-              "bytes": 6393774,
-              "role": "source-download"
-            },
-            {
-              "url": "https://ccmixter.org/content/tobias_weber/tobias_weber_-_Funk_It_How_It_Is.flac",
-              "mime": "",
-              "bytes": 29779249,
-              "role": "source-download"
-            }
-          ],
-          "attribution": {
-            "creator": "Aussens@iter",
-            "source_title": "Funk It: How It Is",
-            "source_url": "https://ccmixter.org/files/tobias_weber/56698",
-            "license": "Attribution Share-Alike (3.0)",
-            "license_url": "http://creativecommons.org/licenses/by-sa/3.0/"
-          },
-          "vocal_verified": true,
-          "instrumental_only": false,
-          "teeth_score": 1,
-          "themes": [
-            "share",
-            "genre:funk"
-          ],
-          "explicit": null,
-          "curation": "genre-discovered"
-        },
-        {
-          "candidate_id": "openmusic:1a18c603676f255edc2886b3",
-          "title": "Je ne peux pas le retenir",
-          "artist": "Bluemillenium",
-          "provider": "ccmixter",
-          "provider_id": "62208",
-          "source_url": "https://ccmixter.org/files/Bluemillenium/62208",
-          "license": {
-            "spdx": "CC-BY-SA",
-            "label": "Attribution Share-Alike (3.0)",
-            "url": "http://creativecommons.org/licenses/by-sa/3.0/",
-            "evidence": "ccMixter Query API lic=sa; license=Attribution Share-Alike (3.0); url=http://creativecommons.org/licenses/by-sa/3.0/",
-            "commercial_use": true,
-            "redistribution": true,
-            "derivatives": true,
-            "share_alike": true
-          },
-          "files": [
-            {
-              "url": "https://ccmixter.org/content/Bluemillenium/Bluemillenium_-_Je_ne_peux_pas_le_retenir_1.mp3",
-              "mime": "",
-              "bytes": 7686314,
-              "role": "source-download"
-            },
-            {
-              "url": "https://ccmixter.org/content/Bluemillenium/Bluemillenium_-_Je_ne_peux_pas_le_retenir.flac",
-              "mime": "",
-              "bytes": 17472728,
-              "role": "source-download"
-            },
-            {
-              "url": "https://ccmixter.org/content/Bluemillenium/Bluemillenium_-_Je_ne_peux_pas_le_retenir_1.flac",
-              "mime": "",
-              "bytes": 27410552,
-              "role": "source-download"
-            },
-            {
-              "url": "https://ccmixter.org/content/Bluemillenium/Bluemillenium_-_Je_ne_peux_pas_le_retenir_2.flac",
-              "mime": "",
-              "bytes": 24630340,
-              "role": "source-download"
-            }
-          ],
-          "attribution": {
-            "creator": "Bluemillenium",
-            "source_title": "Je ne peux pas le retenir",
-            "source_url": "https://ccmixter.org/files/Bluemillenium/62208",
-            "license": "Attribution Share-Alike (3.0)",
-            "license_url": "http://creativecommons.org/licenses/by-sa/3.0/"
-          },
-          "vocal_verified": true,
-          "instrumental_only": false,
-          "teeth_score": 1,
-          "themes": [
-            "share"
-          ],
-          "explicit": null,
-          "curation": "metadata-discovered"
-        },
-        {
-          "candidate_id": "openmusic:fc2eeac2d5a07a6fa2235d56",
-          "title": "Melange",
-          "artist": "musikpirat",
-          "provider": "ccmixter",
-          "provider_id": "65481",
-          "source_url": "https://ccmixter.org/files/musikpirat/65481",
-          "license": {
-            "spdx": "CC-BY-SA",
-            "label": "Attribution Share-Alike (3.0)",
-            "url": "http://creativecommons.org/licenses/by-sa/3.0/",
-            "evidence": "ccMixter Query API lic=sa; license=Attribution Share-Alike (3.0); url=http://creativecommons.org/licenses/by-sa/3.0/",
-            "commercial_use": true,
-            "redistribution": true,
-            "derivatives": true,
-            "share_alike": true
-          },
-          "files": [
-            {
-              "url": "https://ccmixter.org/content/musikpirat/musikpirat_-_Melange.mp3",
-              "mime": "",
-              "bytes": 13348615,
-              "role": "source-download"
-            }
-          ],
-          "attribution": {
-            "creator": "musikpirat",
-            "source_title": "Melange",
-            "source_url": "https://ccmixter.org/files/musikpirat/65481",
-            "license": "Attribution Share-Alike (3.0)",
-            "license_url": "http://creativecommons.org/licenses/by-sa/3.0/"
-          },
-          "vocal_verified": true,
-          "instrumental_only": false,
-          "teeth_score": 1,
-          "themes": [
-            "share"
-          ],
-          "explicit": null,
-          "curation": "metadata-discovered"
         },
         {
           "candidate_id": "openmusic:5e7980377cd7bd6bcf119b37",
@@ -7692,154 +7058,6 @@
           "curation": "hand-seeded"
         },
         {
-          "candidate_id": "openmusic:67428b002bc563392fea3623",
-          "title": "Funk It: How It Is",
-          "artist": "Aussens@iter",
-          "provider": "ccmixter",
-          "provider_id": "56698",
-          "source_url": "https://ccmixter.org/files/tobias_weber/56698",
-          "license": {
-            "spdx": "CC-BY-SA",
-            "label": "Attribution Share-Alike (3.0)",
-            "url": "http://creativecommons.org/licenses/by-sa/3.0/",
-            "evidence": "ccMixter Query API lic=sa; license=Attribution Share-Alike (3.0); url=http://creativecommons.org/licenses/by-sa/3.0/",
-            "commercial_use": true,
-            "redistribution": true,
-            "derivatives": true,
-            "share_alike": true
-          },
-          "files": [
-            {
-              "url": "https://ccmixter.org/content/tobias_weber/tobias_weber_-_Funk_It_How_It_Is.mp3",
-              "mime": "",
-              "bytes": 6393774,
-              "role": "source-download"
-            },
-            {
-              "url": "https://ccmixter.org/content/tobias_weber/tobias_weber_-_Funk_It_How_It_Is.flac",
-              "mime": "",
-              "bytes": 29779249,
-              "role": "source-download"
-            }
-          ],
-          "attribution": {
-            "creator": "Aussens@iter",
-            "source_title": "Funk It: How It Is",
-            "source_url": "https://ccmixter.org/files/tobias_weber/56698",
-            "license": "Attribution Share-Alike (3.0)",
-            "license_url": "http://creativecommons.org/licenses/by-sa/3.0/"
-          },
-          "vocal_verified": true,
-          "instrumental_only": false,
-          "teeth_score": 1,
-          "themes": [
-            "share",
-            "genre:funk"
-          ],
-          "explicit": null,
-          "curation": "genre-discovered"
-        },
-        {
-          "candidate_id": "openmusic:1a18c603676f255edc2886b3",
-          "title": "Je ne peux pas le retenir",
-          "artist": "Bluemillenium",
-          "provider": "ccmixter",
-          "provider_id": "62208",
-          "source_url": "https://ccmixter.org/files/Bluemillenium/62208",
-          "license": {
-            "spdx": "CC-BY-SA",
-            "label": "Attribution Share-Alike (3.0)",
-            "url": "http://creativecommons.org/licenses/by-sa/3.0/",
-            "evidence": "ccMixter Query API lic=sa; license=Attribution Share-Alike (3.0); url=http://creativecommons.org/licenses/by-sa/3.0/",
-            "commercial_use": true,
-            "redistribution": true,
-            "derivatives": true,
-            "share_alike": true
-          },
-          "files": [
-            {
-              "url": "https://ccmixter.org/content/Bluemillenium/Bluemillenium_-_Je_ne_peux_pas_le_retenir_1.mp3",
-              "mime": "",
-              "bytes": 7686314,
-              "role": "source-download"
-            },
-            {
-              "url": "https://ccmixter.org/content/Bluemillenium/Bluemillenium_-_Je_ne_peux_pas_le_retenir.flac",
-              "mime": "",
-              "bytes": 17472728,
-              "role": "source-download"
-            },
-            {
-              "url": "https://ccmixter.org/content/Bluemillenium/Bluemillenium_-_Je_ne_peux_pas_le_retenir_1.flac",
-              "mime": "",
-              "bytes": 27410552,
-              "role": "source-download"
-            },
-            {
-              "url": "https://ccmixter.org/content/Bluemillenium/Bluemillenium_-_Je_ne_peux_pas_le_retenir_2.flac",
-              "mime": "",
-              "bytes": 24630340,
-              "role": "source-download"
-            }
-          ],
-          "attribution": {
-            "creator": "Bluemillenium",
-            "source_title": "Je ne peux pas le retenir",
-            "source_url": "https://ccmixter.org/files/Bluemillenium/62208",
-            "license": "Attribution Share-Alike (3.0)",
-            "license_url": "http://creativecommons.org/licenses/by-sa/3.0/"
-          },
-          "vocal_verified": true,
-          "instrumental_only": false,
-          "teeth_score": 1,
-          "themes": [
-            "share"
-          ],
-          "explicit": null,
-          "curation": "metadata-discovered"
-        },
-        {
-          "candidate_id": "openmusic:fc2eeac2d5a07a6fa2235d56",
-          "title": "Melange",
-          "artist": "musikpirat",
-          "provider": "ccmixter",
-          "provider_id": "65481",
-          "source_url": "https://ccmixter.org/files/musikpirat/65481",
-          "license": {
-            "spdx": "CC-BY-SA",
-            "label": "Attribution Share-Alike (3.0)",
-            "url": "http://creativecommons.org/licenses/by-sa/3.0/",
-            "evidence": "ccMixter Query API lic=sa; license=Attribution Share-Alike (3.0); url=http://creativecommons.org/licenses/by-sa/3.0/",
-            "commercial_use": true,
-            "redistribution": true,
-            "derivatives": true,
-            "share_alike": true
-          },
-          "files": [
-            {
-              "url": "https://ccmixter.org/content/musikpirat/musikpirat_-_Melange.mp3",
-              "mime": "",
-              "bytes": 13348615,
-              "role": "source-download"
-            }
-          ],
-          "attribution": {
-            "creator": "musikpirat",
-            "source_title": "Melange",
-            "source_url": "https://ccmixter.org/files/musikpirat/65481",
-            "license": "Attribution Share-Alike (3.0)",
-            "license_url": "http://creativecommons.org/licenses/by-sa/3.0/"
-          },
-          "vocal_verified": true,
-          "instrumental_only": false,
-          "teeth_score": 1,
-          "themes": [
-            "share"
-          ],
-          "explicit": null,
-          "curation": "metadata-discovered"
-        },
-        {
           "candidate_id": "openmusic:68857722998f65e49ac879c1",
           "title": "Turning Into Normal (What Once Felt Strange)",
           "artist": "SackJo22",
@@ -7881,192 +7099,6 @@
           ],
           "explicit": null,
           "curation": "web-source-candidate"
-        },
-        {
-          "candidate_id": "openmusic:6d847ffb65ace84f775f7497",
-          "title": "100 Paper Washingtons",
-          "artist": "unreal_dm",
-          "provider": "ccmixter",
-          "provider_id": "31534",
-          "source_url": "https://ccmixter.org/files/unreal_dm/31534",
-          "license": {
-            "spdx": "CC-BY-SA",
-            "label": "Attribution Share-Alike (3.0)",
-            "url": "http://creativecommons.org/licenses/by-sa/3.0/",
-            "evidence": "ccMixter Query API lic=sa; license=Attribution Share-Alike (3.0); url=http://creativecommons.org/licenses/by-sa/3.0/",
-            "commercial_use": true,
-            "redistribution": true,
-            "derivatives": true,
-            "share_alike": true
-          },
-          "files": [
-            {
-              "url": "https://ccmixter.org/content/unreal_dm/unreal_dm_-_100_Paper_Washingtons.mp3",
-              "mime": "",
-              "bytes": 8823913,
-              "role": "source-download"
-            }
-          ],
-          "attribution": {
-            "creator": "unreal_dm",
-            "source_title": "100 Paper Washingtons",
-            "source_url": "https://ccmixter.org/files/unreal_dm/31534",
-            "license": "Attribution Share-Alike (3.0)",
-            "license_url": "http://creativecommons.org/licenses/by-sa/3.0/"
-          },
-          "vocal_verified": true,
-          "instrumental_only": false,
-          "teeth_score": 1,
-          "themes": [
-            "share",
-            "genre:rock"
-          ],
-          "explicit": null,
-          "curation": "genre-discovered"
-        },
-        {
-          "candidate_id": "openmusic:b786b3d551ff681614e03785",
-          "title": "100 Paper Washingtons",
-          "artist": "Stefan Kartenberg",
-          "provider": "ccmixter",
-          "provider_id": "53133",
-          "source_url": "https://ccmixter.org/files/JeffSpeed68/53133",
-          "license": {
-            "spdx": "CC-BY-SA",
-            "label": "Attribution Share-Alike (3.0)",
-            "url": "http://creativecommons.org/licenses/by-sa/3.0/",
-            "evidence": "ccMixter Query API lic=sa; license=Attribution Share-Alike (3.0); url=http://creativecommons.org/licenses/by-sa/3.0/",
-            "commercial_use": true,
-            "redistribution": true,
-            "derivatives": true,
-            "share_alike": true
-          },
-          "files": [
-            {
-              "url": "https://ccmixter.org/content/JeffSpeed68/JeffSpeed68_-_100_Paper_Washingtons.mp3",
-              "mime": "",
-              "bytes": 10933824,
-              "role": "source-download"
-            },
-            {
-              "url": "https://ccmixter.org/content/JeffSpeed68/JeffSpeed68_-_100_Paper_Washingtons.flac",
-              "mime": "",
-              "bytes": 33156664,
-              "role": "source-download"
-            }
-          ],
-          "attribution": {
-            "creator": "Stefan Kartenberg",
-            "source_title": "100 Paper Washingtons",
-            "source_url": "https://ccmixter.org/files/JeffSpeed68/53133",
-            "license": "Attribution Share-Alike (3.0)",
-            "license_url": "http://creativecommons.org/licenses/by-sa/3.0/"
-          },
-          "vocal_verified": true,
-          "instrumental_only": false,
-          "teeth_score": 1,
-          "themes": [
-            "share",
-            "genre:rock"
-          ],
-          "explicit": null,
-          "curation": "genre-discovered"
-        },
-        {
-          "candidate_id": "openmusic:db7211a775298f8e3e72e788",
-          "title": "100 Paper Washingtons by Scomber",
-          "artist": "BeatMachine",
-          "provider": "ccmixter",
-          "provider_id": "62141",
-          "source_url": "https://ccmixter.org/files/BeatMachine/62141",
-          "license": {
-            "spdx": "CC-BY-SA",
-            "label": "Attribution Share-Alike (3.0)",
-            "url": "http://creativecommons.org/licenses/by-sa/3.0/",
-            "evidence": "ccMixter Query API lic=sa; license=Attribution Share-Alike (3.0); url=http://creativecommons.org/licenses/by-sa/3.0/",
-            "commercial_use": true,
-            "redistribution": true,
-            "derivatives": true,
-            "share_alike": true
-          },
-          "files": [
-            {
-              "url": "https://ccmixter.org/content/BeatMachine/BeatMachine_-_100_Paper_Washingtons_by_Scomber.mp3",
-              "mime": "",
-              "bytes": 3698982,
-              "role": "source-download"
-            },
-            {
-              "url": "https://ccmixter.org/content/BeatMachine/BeatMachine_-_100_Paper_Washingtons_by_Scomber_1.mp3",
-              "mime": "",
-              "bytes": 3698982,
-              "role": "source-download"
-            }
-          ],
-          "attribution": {
-            "creator": "BeatMachine",
-            "source_title": "100 Paper Washingtons by Scomber",
-            "source_url": "https://ccmixter.org/files/BeatMachine/62141",
-            "license": "Attribution Share-Alike (3.0)",
-            "license_url": "http://creativecommons.org/licenses/by-sa/3.0/"
-          },
-          "vocal_verified": true,
-          "instrumental_only": false,
-          "teeth_score": 1,
-          "themes": [
-            "share",
-            "genre:rock"
-          ],
-          "explicit": null,
-          "curation": "genre-discovered"
-        },
-        {
-          "candidate_id": "openmusic:80a750778c06f1157a34a7aa",
-          "title": "Can't Hold It Back",
-          "artist": "Stefan Kartenberg",
-          "provider": "ccmixter",
-          "provider_id": "52953",
-          "source_url": "https://ccmixter.org/files/JeffSpeed68/52953",
-          "license": {
-            "spdx": "CC-BY-SA",
-            "label": "Attribution Share-Alike (3.0)",
-            "url": "http://creativecommons.org/licenses/by-sa/3.0/",
-            "evidence": "ccMixter Query API lic=sa; license=Attribution Share-Alike (3.0); url=http://creativecommons.org/licenses/by-sa/3.0/",
-            "commercial_use": true,
-            "redistribution": true,
-            "derivatives": true,
-            "share_alike": true
-          },
-          "files": [
-            {
-              "url": "https://ccmixter.org/content/JeffSpeed68/JeffSpeed68_-_Can_t_Hold_It_Back.mp3",
-              "mime": "",
-              "bytes": 14073024,
-              "role": "source-download"
-            },
-            {
-              "url": "https://ccmixter.org/content/JeffSpeed68/JeffSpeed68_-_Can_t_Hold_It_Back.flac",
-              "mime": "",
-              "bytes": 41815312,
-              "role": "source-download"
-            }
-          ],
-          "attribution": {
-            "creator": "Stefan Kartenberg",
-            "source_title": "Can't Hold It Back",
-            "source_url": "https://ccmixter.org/files/JeffSpeed68/52953",
-            "license": "Attribution Share-Alike (3.0)",
-            "license_url": "http://creativecommons.org/licenses/by-sa/3.0/"
-          },
-          "vocal_verified": true,
-          "instrumental_only": false,
-          "teeth_score": 1,
-          "themes": [
-            "share",
-            "genre:rock"
-          ],
-          "explicit": null,
-          "curation": "genre-discovered"
         }
       ]
     },
@@ -8116,51 +7148,6 @@
           ],
           "explicit": null,
           "curation": "metadata-discovered"
-        },
-        {
-          "candidate_id": "openmusic:7ec8f974c2a7c48d9092f8f2",
-          "title": "We Are Free",
-          "artist": "Zep Hurme",
-          "provider": "ccmixter",
-          "provider_id": "31607",
-          "source_url": "https://ccmixter.org/files/zep_hurme/31607",
-          "license": {
-            "spdx": "CC-BY-SA",
-            "label": "Attribution Share-Alike (3.0)",
-            "url": "http://creativecommons.org/licenses/by-sa/3.0/",
-            "evidence": "ccMixter Query API lic=by; license=Attribution Share-Alike (3.0); url=http://creativecommons.org/licenses/by-sa/3.0/",
-            "commercial_use": true,
-            "redistribution": true,
-            "derivatives": true,
-            "share_alike": true
-          },
-          "files": [
-            {
-              "url": "https://ccmixter.org/content/zep_hurme/zep_hurme_-_We_Are_Free.mp3",
-              "mime": "",
-              "bytes": 4153202,
-              "role": "source-download"
-            }
-          ],
-          "attribution": {
-            "creator": "Zep Hurme",
-            "source_title": "We Are Free",
-            "source_url": "https://ccmixter.org/files/zep_hurme/31607",
-            "license": "Attribution Share-Alike (3.0)",
-            "license_url": "http://creativecommons.org/licenses/by-sa/3.0/"
-          },
-          "vocal_verified": true,
-          "instrumental_only": false,
-          "teeth_score": 1,
-          "themes": [
-            "community",
-            "music",
-            "connection",
-            "share",
-            "genre:community-playlist:43545"
-          ],
-          "explicit": null,
-          "curation": "community-playlist-unreviewed"
         },
         {
           "candidate_id": "openmusic:70c01ad3a2d479485b7fe223",
@@ -8641,6 +7628,54 @@
           "curation": "community-playlist-unreviewed"
         },
         {
+          "candidate_id": "openmusic:64440c7e11114879d9855b8c",
+          "title": "How it is",
+          "artist": "Jeris",
+          "provider": "ccmixter",
+          "provider_id": "33819",
+          "source_url": "https://ccmixter.org/files/VJ_Memes/33819",
+          "license": {
+            "spdx": "CC-BY-SA",
+            "label": "Attribution Share-Alike (3.0)",
+            "url": "http://creativecommons.org/licenses/by-sa/3.0/",
+            "evidence": "ccMixter Query API lic=sa; license=Attribution Share-Alike (3.0); url=http://creativecommons.org/licenses/by-sa/3.0/",
+            "commercial_use": true,
+            "redistribution": true,
+            "derivatives": true,
+            "share_alike": true
+          },
+          "files": [
+            {
+              "url": "https://ccmixter.org/content/VJ_Memes/VJ_Memes_-_How_it_is.mp3",
+              "mime": "",
+              "bytes": 4684322,
+              "role": "source-download"
+            },
+            {
+              "url": "https://ccmixter.org/content/VJ_Memes/VJ_Memes_-_How_it_is_2.mp3",
+              "mime": "",
+              "bytes": 4684322,
+              "role": "source-download"
+            }
+          ],
+          "attribution": {
+            "creator": "Jeris",
+            "source_title": "How it is",
+            "source_url": "https://ccmixter.org/files/VJ_Memes/33819",
+            "license": "Attribution Share-Alike (3.0)",
+            "license_url": "http://creativecommons.org/licenses/by-sa/3.0/"
+          },
+          "vocal_verified": true,
+          "instrumental_only": false,
+          "teeth_score": 1,
+          "themes": [
+            "share",
+            "genre:soul"
+          ],
+          "explicit": null,
+          "curation": "genre-discovered"
+        },
+        {
           "candidate_id": "openmusic:7ec8f974c2a7c48d9092f8f2",
           "title": "We Are Free",
           "artist": "Zep Hurme",
@@ -8680,50 +7715,6 @@
             "music",
             "connection",
             "share",
-            "genre:community-playlist:43545"
-          ],
-          "explicit": null,
-          "curation": "community-playlist-unreviewed"
-        },
-        {
-          "candidate_id": "openmusic:af2f3d3041777b832d7bb9ad",
-          "title": "\"Stop\" (blue mix)",
-          "artist": "Ghost_k (Ghost Kollective)",
-          "provider": "ccmixter",
-          "provider_id": "8721",
-          "source_url": "https://ccmixter.org/files/Ghost_k/8721",
-          "license": {
-            "spdx": "CC-BY",
-            "label": "Attribution",
-            "url": "http://creativecommons.org/licenses/by/2.5/",
-            "evidence": "ccMixter Query API lic=by; license=Attribution; url=http://creativecommons.org/licenses/by/2.5/",
-            "commercial_use": true,
-            "redistribution": true,
-            "derivatives": true,
-            "share_alike": false
-          },
-          "files": [
-            {
-              "url": "https://ccmixter.org/content/Ghost_k/Ghost_k_-_Stop_(blue_mix).mp3",
-              "mime": "",
-              "bytes": 8646575,
-              "role": "source-download"
-            }
-          ],
-          "attribution": {
-            "creator": "Ghost_k (Ghost Kollective)",
-            "source_title": "\"Stop\" (blue mix)",
-            "source_url": "https://ccmixter.org/files/Ghost_k/8721",
-            "license": "Attribution",
-            "license_url": "http://creativecommons.org/licenses/by/2.5/"
-          },
-          "vocal_verified": true,
-          "instrumental_only": false,
-          "teeth_score": 0,
-          "themes": [
-            "community",
-            "music",
-            "connection",
             "genre:community-playlist:43545"
           ],
           "explicit": null,
@@ -9442,50 +8433,6 @@
           "curation": "community-playlist-unreviewed"
         },
         {
-          "candidate_id": "openmusic:63b49058a62d2516e711e967",
-          "title": "Parametaphoriquement",
-          "artist": "gmz",
-          "provider": "ccmixter",
-          "provider_id": "19367",
-          "source_url": "https://ccmixter.org/files/gmz/19367",
-          "license": {
-            "spdx": "CC-BY",
-            "label": "Attribution (3.0)",
-            "url": "http://creativecommons.org/licenses/by/3.0/",
-            "evidence": "ccMixter Query API lic=by; license=Attribution (3.0); url=http://creativecommons.org/licenses/by/3.0/",
-            "commercial_use": true,
-            "redistribution": true,
-            "derivatives": true,
-            "share_alike": false
-          },
-          "files": [
-            {
-              "url": "https://ccmixter.org/content/gmz/gmz_-_Parametaphoriquement.mp3",
-              "mime": "",
-              "bytes": 7526722,
-              "role": "source-download"
-            }
-          ],
-          "attribution": {
-            "creator": "gmz",
-            "source_title": "Parametaphoriquement",
-            "source_url": "https://ccmixter.org/files/gmz/19367",
-            "license": "Attribution (3.0)",
-            "license_url": "http://creativecommons.org/licenses/by/3.0/"
-          },
-          "vocal_verified": true,
-          "instrumental_only": false,
-          "teeth_score": 0,
-          "themes": [
-            "community",
-            "music",
-            "connection",
-            "genre:community-playlist:43545"
-          ],
-          "explicit": null,
-          "curation": "community-playlist-unreviewed"
-        },
-        {
           "candidate_id": "openmusic:7ab16a5c89412adbd5ec6870",
           "title": "Please Don't Wish Me A Merry Christmas",
           "artist": "Kara Square",
@@ -10142,6 +9089,194 @@
           "curation": "community-playlist-unreviewed"
         },
         {
+          "candidate_id": "openmusic:b531ef436f80aea52676d333",
+          "title": "Where You Are Now",
+          "artist": "Alex",
+          "provider": "ccmixter",
+          "provider_id": "33065",
+          "source_url": "https://ccmixter.org/files/AlexBeroza/33065",
+          "license": {
+            "spdx": "CC-BY",
+            "label": "Attribution (3.0)",
+            "url": "http://creativecommons.org/licenses/by/3.0/",
+            "evidence": "ccMixter Query API lic=by; license=Attribution (3.0); url=http://creativecommons.org/licenses/by/3.0/",
+            "commercial_use": true,
+            "redistribution": true,
+            "derivatives": true,
+            "share_alike": false
+          },
+          "files": [
+            {
+              "url": "https://ccmixter.org/content/AlexBeroza/AlexBeroza_-_Where_You_Are_Now.mp3",
+              "mime": "",
+              "bytes": 7230738,
+              "role": "source-download"
+            },
+            {
+              "url": "https://ccmixter.org/content/AlexBeroza/AlexBeroza_-_Where_You_Are_Now_1.mp3",
+              "mime": "",
+              "bytes": 7230738,
+              "role": "source-download"
+            }
+          ],
+          "attribution": {
+            "creator": "Alex",
+            "source_title": "Where You Are Now",
+            "source_url": "https://ccmixter.org/files/AlexBeroza/33065",
+            "license": "Attribution (3.0)",
+            "license_url": "http://creativecommons.org/licenses/by/3.0/"
+          },
+          "vocal_verified": true,
+          "instrumental_only": false,
+          "teeth_score": 0,
+          "themes": [
+            "community",
+            "music",
+            "connection",
+            "genre:community-playlist:43545"
+          ],
+          "explicit": null,
+          "curation": "community-playlist-unreviewed"
+        },
+        {
+          "candidate_id": "openmusic:63bb11e48b18e71e668d5088",
+          "title": "Whiskey Down (The Hidden Blues)",
+          "artist": "SackJo22",
+          "provider": "ccmixter",
+          "provider_id": "27041",
+          "source_url": "https://ccmixter.org/files/SackJo22/27041",
+          "license": {
+            "spdx": "CC-BY",
+            "label": "Attribution (3.0)",
+            "url": "http://creativecommons.org/licenses/by/3.0/",
+            "evidence": "ccMixter Query API lic=by; license=Attribution (3.0); url=http://creativecommons.org/licenses/by/3.0/",
+            "commercial_use": true,
+            "redistribution": true,
+            "derivatives": true,
+            "share_alike": false
+          },
+          "files": [
+            {
+              "url": "https://ccmixter.org/content/SackJo22/SackJo22_-_Whiskey_Down_(The_Hidden_Blues).mp3",
+              "mime": "",
+              "bytes": 3472449,
+              "role": "source-download"
+            }
+          ],
+          "attribution": {
+            "creator": "SackJo22",
+            "source_title": "Whiskey Down (The Hidden Blues)",
+            "source_url": "https://ccmixter.org/files/SackJo22/27041",
+            "license": "Attribution (3.0)",
+            "license_url": "http://creativecommons.org/licenses/by/3.0/"
+          },
+          "vocal_verified": true,
+          "instrumental_only": false,
+          "teeth_score": 0,
+          "themes": [
+            "community",
+            "music",
+            "connection",
+            "genre:community-playlist:43545"
+          ],
+          "explicit": null,
+          "curation": "community-playlist-unreviewed"
+        },
+        {
+          "candidate_id": "openmusic:6620616e006d966f579fc4ee",
+          "title": "White Cube Beat Boxing",
+          "artist": "Tenny",
+          "provider": "ccmixter",
+          "provider_id": "23748",
+          "source_url": "https://ccmixter.org/files/Tenny/23748",
+          "license": {
+            "spdx": "CC-BY",
+            "label": "Attribution (3.0)",
+            "url": "http://creativecommons.org/licenses/by/3.0/",
+            "evidence": "ccMixter Query API lic=by; license=Attribution (3.0); url=http://creativecommons.org/licenses/by/3.0/",
+            "commercial_use": true,
+            "redistribution": true,
+            "derivatives": true,
+            "share_alike": false
+          },
+          "files": [
+            {
+              "url": "https://ccmixter.org/content/Tenny/Tenny_-_White_Cube_Beat_Boxing.mp3",
+              "mime": "",
+              "bytes": 4239114,
+              "role": "source-download"
+            }
+          ],
+          "attribution": {
+            "creator": "Tenny",
+            "source_title": "White Cube Beat Boxing",
+            "source_url": "https://ccmixter.org/files/Tenny/23748",
+            "license": "Attribution (3.0)",
+            "license_url": "http://creativecommons.org/licenses/by/3.0/"
+          },
+          "vocal_verified": true,
+          "instrumental_only": false,
+          "teeth_score": 0,
+          "themes": [
+            "community",
+            "music",
+            "connection",
+            "genre:community-playlist:43545"
+          ],
+          "explicit": null,
+          "curation": "community-playlist-unreviewed"
+        },
+        {
+          "candidate_id": "openmusic:0a3252e1e6deaf8b82e41b4b",
+          "title": "Who We Are",
+          "artist": "Hans Atom",
+          "provider": "ccmixter",
+          "provider_id": "55486",
+          "source_url": "https://ccmixter.org/files/hansatom/55486",
+          "license": {
+            "spdx": "CC-BY",
+            "label": "Attribution (3.0)",
+            "url": "http://creativecommons.org/licenses/by/3.0/",
+            "evidence": "ccMixter Query API lic=by; license=Attribution (3.0); url=http://creativecommons.org/licenses/by/3.0/",
+            "commercial_use": true,
+            "redistribution": true,
+            "derivatives": true,
+            "share_alike": false
+          },
+          "files": [
+            {
+              "url": "https://ccmixter.org/content/hansatom/hansatom_-_Who_We_Are.mp3",
+              "mime": "",
+              "bytes": 10521049,
+              "role": "source-download"
+            },
+            {
+              "url": "https://ccmixter.org/content/hansatom/hansatom_-_Who_We_Are_1.mp3",
+              "mime": "",
+              "bytes": 10521049,
+              "role": "source-download"
+            }
+          ],
+          "attribution": {
+            "creator": "Hans Atom",
+            "source_title": "Who We Are",
+            "source_url": "https://ccmixter.org/files/hansatom/55486",
+            "license": "Attribution (3.0)",
+            "license_url": "http://creativecommons.org/licenses/by/3.0/"
+          },
+          "vocal_verified": true,
+          "instrumental_only": false,
+          "teeth_score": 0,
+          "themes": [
+            "community",
+            "music",
+            "connection",
+            "genre:community-playlist:43545"
+          ],
+          "explicit": null,
+          "curation": "community-playlist-unreviewed"
+        },
+        {
           "candidate_id": "openmusic:70c01ad3a2d479485b7fe223",
           "title": "Freedom in my Voice (the cover)",
           "artist": "ditto ditto",
@@ -10326,51 +9461,6 @@
           ],
           "explicit": null,
           "curation": "community-playlist-unreviewed"
-        },
-        {
-          "candidate_id": "openmusic:7ec8f974c2a7c48d9092f8f2",
-          "title": "We Are Free",
-          "artist": "Zep Hurme",
-          "provider": "ccmixter",
-          "provider_id": "31607",
-          "source_url": "https://ccmixter.org/files/zep_hurme/31607",
-          "license": {
-            "spdx": "CC-BY-SA",
-            "label": "Attribution Share-Alike (3.0)",
-            "url": "http://creativecommons.org/licenses/by-sa/3.0/",
-            "evidence": "ccMixter Query API lic=by; license=Attribution Share-Alike (3.0); url=http://creativecommons.org/licenses/by-sa/3.0/",
-            "commercial_use": true,
-            "redistribution": true,
-            "derivatives": true,
-            "share_alike": true
-          },
-          "files": [
-            {
-              "url": "https://ccmixter.org/content/zep_hurme/zep_hurme_-_We_Are_Free.mp3",
-              "mime": "",
-              "bytes": 4153202,
-              "role": "source-download"
-            }
-          ],
-          "attribution": {
-            "creator": "Zep Hurme",
-            "source_title": "We Are Free",
-            "source_url": "https://ccmixter.org/files/zep_hurme/31607",
-            "license": "Attribution Share-Alike (3.0)",
-            "license_url": "http://creativecommons.org/licenses/by-sa/3.0/"
-          },
-          "vocal_verified": true,
-          "instrumental_only": false,
-          "teeth_score": 1,
-          "themes": [
-            "community",
-            "music",
-            "connection",
-            "share",
-            "genre:community-playlist:43545"
-          ],
-          "explicit": null,
-          "curation": "community-playlist-unreviewed"
         }
       ]
     },
@@ -10417,6 +9507,92 @@
             "peace",
             "restoration",
             "solidarity"
+          ],
+          "explicit": null,
+          "curation": "web-source-candidate"
+        },
+        {
+          "candidate_id": "openmusic:e7a2409812c167b088a02d12",
+          "title": "Rooted In Peace",
+          "artist": "Admiral Bob",
+          "provider": "ccmixter",
+          "provider_id": "33646",
+          "source_url": "https://ccmixter.org/files/admiralbob77/33646",
+          "license": {
+            "spdx": "CC-BY",
+            "label": "Attribution (3.0)",
+            "url": "http://creativecommons.org/licenses/by/3.0/",
+            "evidence": "ccMixter Query API lic=by; license=Attribution (3.0); url=http://creativecommons.org/licenses/by/3.0/",
+            "commercial_use": true,
+            "redistribution": true,
+            "derivatives": true,
+            "share_alike": false
+          },
+          "files": [
+            {
+              "url": "https://ccmixter.org/content/admiralbob77/admiralbob77_-_Rooted_In_Peace.mp3",
+              "mime": "",
+              "bytes": 5724612,
+              "role": "source-download"
+            }
+          ],
+          "attribution": {
+            "creator": "Admiral Bob",
+            "source_title": "Rooted In Peace",
+            "source_url": "https://ccmixter.org/files/admiralbob77/33646",
+            "license": "Attribution (3.0)",
+            "license_url": "http://creativecommons.org/licenses/by/3.0/"
+          },
+          "vocal_verified": true,
+          "instrumental_only": false,
+          "teeth_score": 0,
+          "themes": [
+            "peace",
+            "ecology",
+            "mutual care"
+          ],
+          "explicit": null,
+          "curation": "web-source-candidate"
+        },
+        {
+          "candidate_id": "openmusic:555d0ee0683e3f7f502de5bb",
+          "title": "Spinning",
+          "artist": "Kara Square",
+          "provider": "ccmixter",
+          "provider_id": "33634",
+          "source_url": "https://ccmixter.org/files/mindmapthat/33634",
+          "license": {
+            "spdx": "CC-BY",
+            "label": "Attribution (3.0)",
+            "url": "http://creativecommons.org/licenses/by/3.0/",
+            "evidence": "ccMixter Query API lic=by; license=Attribution (3.0); url=http://creativecommons.org/licenses/by/3.0/",
+            "commercial_use": true,
+            "redistribution": true,
+            "derivatives": true,
+            "share_alike": false
+          },
+          "files": [
+            {
+              "url": "https://ccmixter.org/content/mindmapthat/mindmapthat_-_Spinning_1.mp3",
+              "mime": "",
+              "bytes": 5731310,
+              "role": "source-download"
+            }
+          ],
+          "attribution": {
+            "creator": "Kara Square",
+            "source_title": "Spinning",
+            "source_url": "https://ccmixter.org/files/mindmapthat/33634",
+            "license": "Attribution (3.0)",
+            "license_url": "http://creativecommons.org/licenses/by/3.0/"
+          },
+          "vocal_verified": true,
+          "instrumental_only": false,
+          "teeth_score": 0,
+          "themes": [
+            "climate",
+            "corporate accountability",
+            "peace"
           ],
           "explicit": null,
           "curation": "web-source-candidate"

@@ -1,8 +1,8 @@
 {
   "schema": "civweave.open-music-catalog.v1",
-  "built_at": "2026-12-07T17:34:07Z",
-  "record_count": 177,
-  "failure_count": 23,
+  "built_at": "2026-12-21T13:35:52Z",
+  "record_count": 161,
+  "failure_count": 30,
   "failures": [
     {
       "provider": "ccmixter",
@@ -34,7 +34,7 @@
       "query": "genre:folk",
       "license_class": "by",
       "offset": 0,
-      "error": "request failed: https://ccmixter.org/api/query?f=json&dataview=default&limit=35&offset=0&tags=folk&type=any&lic=by&sort=num_scores&ord=desc: got more than 65536 bytes when reading header line"
+      "error": "request failed: https://ccmixter.org/api/query?f=json&dataview=default&limit=35&offset=0&tags=folk&type=any&lic=by&sort=num_scores&ord=desc: HTTP Error 502: Bad Gateway"
     },
     {
       "provider": "ccmixter",
@@ -42,7 +42,7 @@
       "query": "genre:acoustic",
       "license_class": "by",
       "offset": 0,
-      "error": "request failed: https://ccmixter.org/api/query?f=json&dataview=default&limit=35&offset=0&tags=acoustic&type=any&lic=by&sort=num_scores&ord=desc: got more than 65536 bytes when reading header line"
+      "error": "request failed: https://ccmixter.org/api/query?f=json&dataview=default&limit=35&offset=0&tags=acoustic&type=any&lic=by&sort=num_scores&ord=desc: HTTP Error 502: Bad Gateway"
     },
     {
       "provider": "ccmixter",
@@ -50,7 +50,15 @@
       "query": "genre:jazz",
       "license_class": "by",
       "offset": 0,
-      "error": "request failed: https://ccmixter.org/api/query?f=json&dataview=default&limit=35&offset=0&tags=jazz&type=any&lic=by&sort=num_scores&ord=desc: got more than 65536 bytes when reading header line"
+      "error": "request failed: https://ccmixter.org/api/query?f=json&dataview=default&limit=35&offset=0&tags=jazz&type=any&lic=by&sort=num_scores&ord=desc: HTTP Error 502: Bad Gateway"
+    },
+    {
+      "provider": "ccmixter",
+      "playlist_id": "living-school",
+      "query": "genre:jazz",
+      "license_class": "sa",
+      "offset": 0,
+      "error": "request failed: https://ccmixter.org/api/query?f=json&dataview=default&limit=35&offset=0&tags=jazz&type=any&lic=sa&sort=num_scores&ord=desc: HTTP Error 502: Bad Gateway"
     },
     {
       "provider": "ccmixter",
@@ -58,7 +66,7 @@
       "query": "vocal-pool:vocals",
       "license_class": "by",
       "offset": 0,
-      "error": "request failed: https://ccmixter.org/api/query?f=json&dataview=default&limit=35&offset=0&tags=vocals&lic=by&sort=date&ord=desc: got more than 65536 bytes when reading header line"
+      "error": "request failed: https://ccmixter.org/api/query?f=json&dataview=default&limit=35&offset=0&tags=vocals&lic=by&sort=date&ord=desc: HTTP Error 502: Bad Gateway"
     },
     {
       "provider": "ccmixter",
@@ -66,7 +74,15 @@
       "query": "vocal-pool:spoken_word",
       "license_class": "by",
       "offset": 0,
-      "error": "request failed: https://ccmixter.org/api/query?f=json&dataview=default&limit=35&offset=0&tags=spoken_word&lic=by&sort=date&ord=desc: got more than 65536 bytes when reading header line"
+      "error": "request failed: https://ccmixter.org/api/query?f=json&dataview=default&limit=35&offset=0&tags=spoken_word&lic=by&sort=date&ord=desc: HTTP Error 502: Bad Gateway"
+    },
+    {
+      "provider": "ccmixter",
+      "playlist_id": "civweave",
+      "query": "vocal-pool:spoken_word",
+      "license_class": "sa",
+      "offset": 0,
+      "error": "request failed: https://ccmixter.org/api/query?f=json&dataview=default&limit=35&offset=0&tags=spoken_word&lic=sa&sort=date&ord=desc: HTTP Error 502: Bad Gateway"
     },
     {
       "provider": "ccmixter",
@@ -74,7 +90,15 @@
       "query": "genre:chill",
       "license_class": "by",
       "offset": 0,
-      "error": "request failed: https://ccmixter.org/api/query?f=json&dataview=default&limit=35&offset=0&tags=chill&type=any&lic=by&sort=num_scores&ord=desc: got more than 65536 bytes when reading header line"
+      "error": "request failed: https://ccmixter.org/api/query?f=json&dataview=default&limit=35&offset=0&tags=chill&type=any&lic=by&sort=num_scores&ord=desc: HTTP Error 502: Bad Gateway"
+    },
+    {
+      "provider": "ccmixter",
+      "playlist_id": "civweave",
+      "query": "genre:chill",
+      "license_class": "sa",
+      "offset": 0,
+      "error": "request failed: https://ccmixter.org/api/query?f=json&dataview=default&limit=35&offset=0&tags=chill&type=any&lic=sa&sort=num_scores&ord=desc: HTTP Error 502: Bad Gateway"
     },
     {
       "provider": "ccmixter",
@@ -82,7 +106,7 @@
       "query": "genre:indie",
       "license_class": "by",
       "offset": 0,
-      "error": "request failed: https://ccmixter.org/api/query?f=json&dataview=default&limit=35&offset=0&tags=indie&type=any&lic=by&sort=num_scores&ord=desc: got more than 65536 bytes when reading header line"
+      "error": "request failed: https://ccmixter.org/api/query?f=json&dataview=default&limit=35&offset=0&tags=indie&type=any&lic=by&sort=num_scores&ord=desc: HTTP Error 502: Bad Gateway"
     },
     {
       "provider": "ccmixter",
@@ -90,7 +114,7 @@
       "query": "genre:electronic",
       "license_class": "by",
       "offset": 0,
-      "error": "request failed: https://ccmixter.org/api/query?f=json&dataview=default&limit=35&offset=0&tags=electronic&type=any&lic=by&sort=num_scores&ord=desc: got more than 65536 bytes when reading header line"
+      "error": "request failed: https://ccmixter.org/api/query?f=json&dataview=default&limit=35&offset=0&tags=electronic&type=any&lic=by&sort=num_scores&ord=desc: HTTP Error 502: Bad Gateway"
     },
     {
       "provider": "ccmixter",
@@ -98,7 +122,7 @@
       "query": "genre:electronic",
       "license_class": "sa",
       "offset": 0,
-      "error": "request failed: https://ccmixter.org/api/query?f=json&dataview=default&limit=35&offset=0&tags=electronic&type=any&lic=sa&sort=num_scores&ord=desc: got more than 65536 bytes when reading header line"
+      "error": "request failed: https://ccmixter.org/api/query?f=json&dataview=default&limit=35&offset=0&tags=electronic&type=any&lic=sa&sort=num_scores&ord=desc: HTTP Error 502: Bad Gateway"
     },
     {
       "provider": "ccmixter",
@@ -106,7 +130,7 @@
       "query": "genre:electronic",
       "license_class": "by",
       "offset": 0,
-      "error": "request failed: https://ccmixter.org/api/query?f=json&dataview=default&limit=35&offset=0&tags=electronic&type=any&lic=by&sort=num_scores&ord=desc: got more than 65536 bytes when reading header line"
+      "error": "request failed: https://ccmixter.org/api/query?f=json&dataview=default&limit=35&offset=0&tags=electronic&type=any&lic=by&sort=num_scores&ord=desc: HTTP Error 502: Bad Gateway"
     },
     {
       "provider": "ccmixter",
@@ -114,7 +138,7 @@
       "query": "genre:electronic",
       "license_class": "sa",
       "offset": 0,
-      "error": "request failed: https://ccmixter.org/api/query?f=json&dataview=default&limit=35&offset=0&tags=electronic&type=any&lic=sa&sort=num_scores&ord=desc: got more than 65536 bytes when reading header line"
+      "error": "request failed: https://ccmixter.org/api/query?f=json&dataview=default&limit=35&offset=0&tags=electronic&type=any&lic=sa&sort=num_scores&ord=desc: HTTP Error 502: Bad Gateway"
     },
     {
       "provider": "ccmixter",
@@ -122,7 +146,15 @@
       "query": "genre:rock",
       "license_class": "by",
       "offset": 0,
-      "error": "request failed: https://ccmixter.org/api/query?f=json&dataview=default&limit=35&offset=0&tags=rock&type=any&lic=by&sort=num_scores&ord=desc: got more than 65536 bytes when reading header line"
+      "error": "request failed: https://ccmixter.org/api/query?f=json&dataview=default&limit=35&offset=0&tags=rock&type=any&lic=by&sort=num_scores&ord=desc: HTTP Error 502: Bad Gateway"
+    },
+    {
+      "provider": "ccmixter",
+      "playlist_id": "cerbanimo",
+      "query": "genre:rock",
+      "license_class": "sa",
+      "offset": 0,
+      "error": "request failed: https://ccmixter.org/api/query?f=json&dataview=default&limit=35&offset=0&tags=rock&type=any&lic=sa&sort=num_scores&ord=desc: HTTP Error 502: Bad Gateway"
     },
     {
       "provider": "ccmixter",
@@ -130,7 +162,15 @@
       "query": "genre:funk",
       "license_class": "by",
       "offset": 0,
-      "error": "request failed: https://ccmixter.org/api/query?f=json&dataview=default&limit=35&offset=0&tags=funk&type=any&lic=by&sort=num_scores&ord=desc: got more than 65536 bytes when reading header line"
+      "error": "request failed: https://ccmixter.org/api/query?f=json&dataview=default&limit=35&offset=0&tags=funk&type=any&lic=by&sort=num_scores&ord=desc: HTTP Error 502: Bad Gateway"
+    },
+    {
+      "provider": "ccmixter",
+      "playlist_id": "cerbanimo",
+      "query": "genre:funk",
+      "license_class": "sa",
+      "offset": 0,
+      "error": "request failed: https://ccmixter.org/api/query?f=json&dataview=default&limit=35&offset=0&tags=funk&type=any&lic=sa&sort=num_scores&ord=desc: HTTP Error 502: Bad Gateway"
     },
     {
       "provider": "ccmixter",
@@ -138,7 +178,15 @@
       "query": "genre:funk",
       "license_class": "by",
       "offset": 0,
-      "error": "request failed: https://ccmixter.org/api/query?f=json&dataview=default&limit=35&offset=0&tags=funk&type=any&lic=by&sort=num_scores&ord=desc: got more than 65536 bytes when reading header line"
+      "error": "request failed: https://ccmixter.org/api/query?f=json&dataview=default&limit=35&offset=0&tags=funk&type=any&lic=by&sort=num_scores&ord=desc: HTTP Error 502: Bad Gateway"
+    },
+    {
+      "provider": "ccmixter",
+      "playlist_id": "fellowfare",
+      "query": "genre:funk",
+      "license_class": "sa",
+      "offset": 0,
+      "error": "request failed: https://ccmixter.org/api/query?f=json&dataview=default&limit=35&offset=0&tags=funk&type=any&lic=sa&sort=num_scores&ord=desc: HTTP Error 502: Bad Gateway"
     },
     {
       "provider": "ccmixter",
@@ -146,7 +194,7 @@
       "query": "genre:soul",
       "license_class": "by",
       "offset": 0,
-      "error": "request failed: https://ccmixter.org/api/query?f=json&dataview=default&limit=35&offset=0&tags=soul&type=any&lic=by&sort=num_scores&ord=desc: got more than 65536 bytes when reading header line"
+      "error": "request failed: https://ccmixter.org/api/query?f=json&dataview=default&limit=35&offset=0&tags=soul&type=any&lic=by&sort=num_scores&ord=desc: HTTP Error 502: Bad Gateway"
     },
     {
       "provider": "ccmixter",
@@ -154,7 +202,7 @@
       "query": "genre:reggae",
       "license_class": "by",
       "offset": 0,
-      "error": "request failed: https://ccmixter.org/api/query?f=json&dataview=default&limit=35&offset=0&tags=reggae&type=any&lic=by&sort=num_scores&ord=desc: got more than 65536 bytes when reading header line"
+      "error": "request failed: https://ccmixter.org/api/query?f=json&dataview=default&limit=35&offset=0&tags=reggae&type=any&lic=by&sort=num_scores&ord=desc: HTTP Error 502: Bad Gateway"
     },
     {
       "provider": "ccmixter",
@@ -162,7 +210,15 @@
       "query": "genre:rock",
       "license_class": "by",
       "offset": 0,
-      "error": "request failed: https://ccmixter.org/api/query?f=json&dataview=default&limit=35&offset=0&tags=rock&type=any&lic=by&sort=num_scores&ord=desc: got more than 65536 bytes when reading header line"
+      "error": "request failed: https://ccmixter.org/api/query?f=json&dataview=default&limit=35&offset=0&tags=rock&type=any&lic=by&sort=num_scores&ord=desc: HTTP Error 502: Bad Gateway"
+    },
+    {
+      "provider": "ccmixter",
+      "playlist_id": "anarchadia",
+      "query": "genre:rock",
+      "license_class": "sa",
+      "offset": 0,
+      "error": "request failed: https://ccmixter.org/api/query?f=json&dataview=default&limit=35&offset=0&tags=rock&type=any&lic=sa&sort=num_scores&ord=desc: HTTP Error 502: Bad Gateway"
     },
     {
       "provider": "ccmixter",
@@ -170,7 +226,7 @@
       "query": "genre:punk",
       "license_class": "by",
       "offset": 0,
-      "error": "request failed: https://ccmixter.org/api/query?f=json&dataview=default&limit=35&offset=0&tags=punk&type=any&lic=by&sort=num_scores&ord=desc: got more than 65536 bytes when reading header line"
+      "error": "request failed: https://ccmixter.org/api/query?f=json&dataview=default&limit=35&offset=0&tags=punk&type=any&lic=by&sort=num_scores&ord=desc: HTTP Error 502: Bad Gateway"
     },
     {
       "provider": "ccmixter",
@@ -178,11 +234,11 @@
       "query": "genre:hip_hop",
       "license_class": "by",
       "offset": 0,
-      "error": "request failed: https://ccmixter.org/api/query?f=json&dataview=default&limit=35&offset=0&tags=hip_hop&type=any&lic=by&sort=num_scores&ord=desc: got more than 65536 bytes when reading header line"
+      "error": "request failed: https://ccmixter.org/api/query?f=json&dataview=default&limit=35&offset=0&tags=hip_hop&type=any&lic=by&sort=num_scores&ord=desc: HTTP Error 502: Bad Gateway"
     }
   ],
   "provider_counts": {
-    "ccmixter": 177
+    "ccmixter": 161
   },
   "records": [
     {
@@ -2086,142 +2142,6 @@
     {
       "schema": "civweave.open-music-track.v1",
       "provider": "ccmixter",
-      "provider_id": "56593",
-      "playlist_id": "civweave",
-      "matched_query": "vocal-pool:spoken_word",
-      "title": "Power To Strike",
-      "artist": "Aussens@iter",
-      "album": "",
-      "duration_seconds": 0,
-      "source_url": "https://ccmixter.org/files/tobias_weber/56593",
-      "license": {
-        "spdx": "CC-BY-SA",
-        "label": "Attribution Share-Alike (3.0)",
-        "url": "http://creativecommons.org/licenses/by-sa/3.0/",
-        "evidence": "ccMixter Query API lic=sa; license=Attribution Share-Alike (3.0); url=http://creativecommons.org/licenses/by-sa/3.0/",
-        "commercial_use": true,
-        "redistribution": true,
-        "derivatives": true,
-        "share_alike": true
-      },
-      "files": [
-        {
-          "url": "https://ccmixter.org/content/tobias_weber/tobias_weber_-_Power_To_Strike.mp3",
-          "mime": "",
-          "bytes": 9563994,
-          "role": "source-download"
-        },
-        {
-          "url": "https://ccmixter.org/content/tobias_weber/tobias_weber_-_Power_To_Strike.flac",
-          "mime": "",
-          "bytes": 51580141,
-          "role": "source-download"
-        }
-      ],
-      "attribution": {
-        "creator": "Aussens@iter",
-        "source_title": "Power To Strike",
-        "source_url": "https://ccmixter.org/files/tobias_weber/56593",
-        "license": "Attribution Share-Alike (3.0)",
-        "license_url": "http://creativecommons.org/licenses/by-sa/3.0/"
-      },
-      "cache_policy": "MESH_REDISTRIBUTABLE_LAZY",
-      "mesh_redistributable": true,
-      "download_enabled": true,
-      "content_hash": null,
-      "hash_state": "compute-sha256-on-cache",
-      "vocal_verified": true,
-      "vocal_evidence": "ccMixter source metadata contains an affirmative vocal/voice/lyric marker; audio and lyrics have not been manually audited",
-      "instrumental_only": false,
-      "teeth_score": 2,
-      "themes": [
-        "share",
-        "power",
-        "genre:vocal-pool:spoken_word"
-      ],
-      "explicit": null,
-      "curation": "vocal-pool-unreviewed",
-      "playlist_matches": [
-        {
-          "playlist_id": "civweave",
-          "matched_query": "vocal-pool:spoken_word"
-        },
-        {
-          "playlist_id": "cerbanimo",
-          "matched_query": "genre:rock"
-        },
-        {
-          "playlist_id": "anarchadia",
-          "matched_query": "genre:rock"
-        }
-      ],
-      "candidate_id": "openmusic:50d2be30400a36d307ecad5c",
-      "quality_score": 77
-    },
-    {
-      "schema": "civweave.open-music-track.v1",
-      "provider": "ccmixter",
-      "provider_id": "35439",
-      "playlist_id": "civweave",
-      "matched_query": "vocal-pool:spoken_word",
-      "title": "The Power To Strike Ft. Mind Map That!",
-      "artist": "coruscate",
-      "album": "",
-      "duration_seconds": 0,
-      "source_url": "https://ccmixter.org/files/Coruscate/35439",
-      "license": {
-        "spdx": "CC-BY-SA",
-        "label": "Attribution Share-Alike (3.0)",
-        "url": "http://creativecommons.org/licenses/by-sa/3.0/",
-        "evidence": "ccMixter Query API lic=sa; license=Attribution Share-Alike (3.0); url=http://creativecommons.org/licenses/by-sa/3.0/",
-        "commercial_use": true,
-        "redistribution": true,
-        "derivatives": true,
-        "share_alike": true
-      },
-      "files": [
-        {
-          "url": "https://ccmixter.org/content/Coruscate/Coruscate_-_The_Power_To_Strike_Ft._Mind_Map_That_.mp3",
-          "mime": "",
-          "bytes": 11675734,
-          "role": "source-download"
-        }
-      ],
-      "attribution": {
-        "creator": "coruscate",
-        "source_title": "The Power To Strike Ft. Mind Map That!",
-        "source_url": "https://ccmixter.org/files/Coruscate/35439",
-        "license": "Attribution Share-Alike (3.0)",
-        "license_url": "http://creativecommons.org/licenses/by-sa/3.0/"
-      },
-      "cache_policy": "MESH_REDISTRIBUTABLE_LAZY",
-      "mesh_redistributable": true,
-      "download_enabled": true,
-      "content_hash": null,
-      "hash_state": "compute-sha256-on-cache",
-      "vocal_verified": true,
-      "vocal_evidence": "ccMixter source metadata contains an affirmative vocal/voice/lyric marker; audio and lyrics have not been manually audited",
-      "instrumental_only": false,
-      "teeth_score": 2,
-      "themes": [
-        "share",
-        "power",
-        "genre:vocal-pool:spoken_word"
-      ],
-      "explicit": null,
-      "curation": "vocal-pool-unreviewed",
-      "playlist_matches": [
-        {
-          "playlist_id": "civweave",
-          "matched_query": "vocal-pool:spoken_word"
-        }
-      ],
-      "candidate_id": "openmusic:ca7bbc0f023dc9412d952ce5",
-      "quality_score": 77
-    },
-    {
-      "schema": "civweave.open-music-track.v1",
-      "provider": "ccmixter",
       "provider_id": "46164",
       "playlist_id": "fellowfare",
       "matched_query": "community-playlist:43545",
@@ -2416,70 +2336,6 @@
         }
       ],
       "candidate_id": "openmusic:91d21bc3122635a8bdef1641",
-      "quality_score": 74
-    },
-    {
-      "schema": "civweave.open-music-track.v1",
-      "provider": "ccmixter",
-      "provider_id": "29922",
-      "playlist_id": "living-school",
-      "matched_query": "community-playlist:9158",
-      "title": "Funk Change",
-      "artist": "texasradiofish",
-      "album": "",
-      "duration_seconds": 0,
-      "source_url": "https://ccmixter.org/files/texasradiofish/29922",
-      "license": {
-        "spdx": "CC-BY",
-        "label": "Attribution (3.0)",
-        "url": "http://creativecommons.org/licenses/by/3.0/",
-        "evidence": "ccMixter Query API lic=by; license=Attribution (3.0); url=http://creativecommons.org/licenses/by/3.0/",
-        "commercial_use": true,
-        "redistribution": true,
-        "derivatives": true,
-        "share_alike": false
-      },
-      "files": [
-        {
-          "url": "https://ccmixter.org/content/texasradiofish/texasradiofish_-_Funk_Change.mp3",
-          "mime": "",
-          "bytes": 8670607,
-          "role": "source-download"
-        }
-      ],
-      "attribution": {
-        "creator": "texasradiofish",
-        "source_title": "Funk Change",
-        "source_url": "https://ccmixter.org/files/texasradiofish/29922",
-        "license": "Attribution (3.0)",
-        "license_url": "http://creativecommons.org/licenses/by/3.0/"
-      },
-      "cache_policy": "MESH_REDISTRIBUTABLE_LAZY",
-      "mesh_redistributable": true,
-      "download_enabled": true,
-      "content_hash": null,
-      "hash_state": "compute-sha256-on-cache",
-      "vocal_verified": true,
-      "vocal_evidence": "ccMixter source metadata contains an affirmative vocal/voice/lyric marker; audio and lyrics have not been manually audited",
-      "instrumental_only": false,
-      "teeth_score": 1,
-      "themes": [
-        "transformation",
-        "resilience",
-        "hope",
-        "creative commons",
-        "change",
-        "genre:community-playlist:9158"
-      ],
-      "explicit": null,
-      "curation": "community-playlist-unreviewed",
-      "playlist_matches": [
-        {
-          "playlist_id": "living-school",
-          "matched_query": "community-playlist:9158"
-        }
-      ],
-      "candidate_id": "openmusic:09f59b3e45082124428f0ec7",
       "quality_score": 74
     },
     {
@@ -2906,221 +2762,9 @@
         {
           "playlist_id": "living-school",
           "matched_query": "genre:acoustic"
-        },
-        {
-          "playlist_id": "cerbanimo",
-          "matched_query": "genre:rock"
-        },
-        {
-          "playlist_id": "anarchadia",
-          "matched_query": "genre:rock"
         }
       ],
       "candidate_id": "openmusic:9165c70a542e88fa26a0b4d9",
-      "quality_score": 73
-    },
-    {
-      "schema": "civweave.open-music-track.v1",
-      "provider": "ccmixter",
-      "provider_id": "31534",
-      "playlist_id": "cerbanimo",
-      "matched_query": "genre:rock",
-      "title": "100 Paper Washingtons",
-      "artist": "unreal_dm",
-      "album": "",
-      "duration_seconds": 0,
-      "source_url": "https://ccmixter.org/files/unreal_dm/31534",
-      "license": {
-        "spdx": "CC-BY-SA",
-        "label": "Attribution Share-Alike (3.0)",
-        "url": "http://creativecommons.org/licenses/by-sa/3.0/",
-        "evidence": "ccMixter Query API lic=sa; license=Attribution Share-Alike (3.0); url=http://creativecommons.org/licenses/by-sa/3.0/",
-        "commercial_use": true,
-        "redistribution": true,
-        "derivatives": true,
-        "share_alike": true
-      },
-      "files": [
-        {
-          "url": "https://ccmixter.org/content/unreal_dm/unreal_dm_-_100_Paper_Washingtons.mp3",
-          "mime": "",
-          "bytes": 8823913,
-          "role": "source-download"
-        }
-      ],
-      "attribution": {
-        "creator": "unreal_dm",
-        "source_title": "100 Paper Washingtons",
-        "source_url": "https://ccmixter.org/files/unreal_dm/31534",
-        "license": "Attribution Share-Alike (3.0)",
-        "license_url": "http://creativecommons.org/licenses/by-sa/3.0/"
-      },
-      "cache_policy": "MESH_REDISTRIBUTABLE_LAZY",
-      "mesh_redistributable": true,
-      "download_enabled": true,
-      "content_hash": null,
-      "hash_state": "compute-sha256-on-cache",
-      "vocal_verified": true,
-      "vocal_evidence": "ccMixter source metadata contains an affirmative vocal/voice/lyric marker; audio and lyrics have not been manually audited",
-      "instrumental_only": false,
-      "teeth_score": 1,
-      "themes": [
-        "share",
-        "genre:rock"
-      ],
-      "explicit": null,
-      "curation": "genre-discovered",
-      "playlist_matches": [
-        {
-          "playlist_id": "cerbanimo",
-          "matched_query": "genre:rock"
-        },
-        {
-          "playlist_id": "anarchadia",
-          "matched_query": "genre:rock"
-        }
-      ],
-      "candidate_id": "openmusic:6d847ffb65ace84f775f7497",
-      "quality_score": 73
-    },
-    {
-      "schema": "civweave.open-music-track.v1",
-      "provider": "ccmixter",
-      "provider_id": "53133",
-      "playlist_id": "cerbanimo",
-      "matched_query": "genre:rock",
-      "title": "100 Paper Washingtons",
-      "artist": "Stefan Kartenberg",
-      "album": "",
-      "duration_seconds": 0,
-      "source_url": "https://ccmixter.org/files/JeffSpeed68/53133",
-      "license": {
-        "spdx": "CC-BY-SA",
-        "label": "Attribution Share-Alike (3.0)",
-        "url": "http://creativecommons.org/licenses/by-sa/3.0/",
-        "evidence": "ccMixter Query API lic=sa; license=Attribution Share-Alike (3.0); url=http://creativecommons.org/licenses/by-sa/3.0/",
-        "commercial_use": true,
-        "redistribution": true,
-        "derivatives": true,
-        "share_alike": true
-      },
-      "files": [
-        {
-          "url": "https://ccmixter.org/content/JeffSpeed68/JeffSpeed68_-_100_Paper_Washingtons.mp3",
-          "mime": "",
-          "bytes": 10933824,
-          "role": "source-download"
-        },
-        {
-          "url": "https://ccmixter.org/content/JeffSpeed68/JeffSpeed68_-_100_Paper_Washingtons.flac",
-          "mime": "",
-          "bytes": 33156664,
-          "role": "source-download"
-        }
-      ],
-      "attribution": {
-        "creator": "Stefan Kartenberg",
-        "source_title": "100 Paper Washingtons",
-        "source_url": "https://ccmixter.org/files/JeffSpeed68/53133",
-        "license": "Attribution Share-Alike (3.0)",
-        "license_url": "http://creativecommons.org/licenses/by-sa/3.0/"
-      },
-      "cache_policy": "MESH_REDISTRIBUTABLE_LAZY",
-      "mesh_redistributable": true,
-      "download_enabled": true,
-      "content_hash": null,
-      "hash_state": "compute-sha256-on-cache",
-      "vocal_verified": true,
-      "vocal_evidence": "ccMixter source metadata contains an affirmative vocal/voice/lyric marker; audio and lyrics have not been manually audited",
-      "instrumental_only": false,
-      "teeth_score": 1,
-      "themes": [
-        "share",
-        "genre:rock"
-      ],
-      "explicit": null,
-      "curation": "genre-discovered",
-      "playlist_matches": [
-        {
-          "playlist_id": "cerbanimo",
-          "matched_query": "genre:rock"
-        },
-        {
-          "playlist_id": "anarchadia",
-          "matched_query": "genre:rock"
-        }
-      ],
-      "candidate_id": "openmusic:b786b3d551ff681614e03785",
-      "quality_score": 73
-    },
-    {
-      "schema": "civweave.open-music-track.v1",
-      "provider": "ccmixter",
-      "provider_id": "62141",
-      "playlist_id": "cerbanimo",
-      "matched_query": "genre:rock",
-      "title": "100 Paper Washingtons by Scomber",
-      "artist": "BeatMachine",
-      "album": "",
-      "duration_seconds": 0,
-      "source_url": "https://ccmixter.org/files/BeatMachine/62141",
-      "license": {
-        "spdx": "CC-BY-SA",
-        "label": "Attribution Share-Alike (3.0)",
-        "url": "http://creativecommons.org/licenses/by-sa/3.0/",
-        "evidence": "ccMixter Query API lic=sa; license=Attribution Share-Alike (3.0); url=http://creativecommons.org/licenses/by-sa/3.0/",
-        "commercial_use": true,
-        "redistribution": true,
-        "derivatives": true,
-        "share_alike": true
-      },
-      "files": [
-        {
-          "url": "https://ccmixter.org/content/BeatMachine/BeatMachine_-_100_Paper_Washingtons_by_Scomber.mp3",
-          "mime": "",
-          "bytes": 3698982,
-          "role": "source-download"
-        },
-        {
-          "url": "https://ccmixter.org/content/BeatMachine/BeatMachine_-_100_Paper_Washingtons_by_Scomber_1.mp3",
-          "mime": "",
-          "bytes": 3698982,
-          "role": "source-download"
-        }
-      ],
-      "attribution": {
-        "creator": "BeatMachine",
-        "source_title": "100 Paper Washingtons by Scomber",
-        "source_url": "https://ccmixter.org/files/BeatMachine/62141",
-        "license": "Attribution Share-Alike (3.0)",
-        "license_url": "http://creativecommons.org/licenses/by-sa/3.0/"
-      },
-      "cache_policy": "MESH_REDISTRIBUTABLE_LAZY",
-      "mesh_redistributable": true,
-      "download_enabled": true,
-      "content_hash": null,
-      "hash_state": "compute-sha256-on-cache",
-      "vocal_verified": true,
-      "vocal_evidence": "ccMixter source metadata contains an affirmative vocal/voice/lyric marker; audio and lyrics have not been manually audited",
-      "instrumental_only": false,
-      "teeth_score": 1,
-      "themes": [
-        "share",
-        "genre:rock"
-      ],
-      "explicit": null,
-      "curation": "genre-discovered",
-      "playlist_matches": [
-        {
-          "playlist_id": "cerbanimo",
-          "matched_query": "genre:rock"
-        },
-        {
-          "playlist_id": "anarchadia",
-          "matched_query": "genre:rock"
-        }
-      ],
-      "candidate_id": "openmusic:db7211a775298f8e3e72e788",
       "quality_score": 73
     },
     {
@@ -3178,10 +2822,6 @@
         {
           "playlist_id": "civweave",
           "matched_query": "vocal-pool:vocals"
-        },
-        {
-          "playlist_id": "civweave",
-          "matched_query": "genre:chill"
         }
       ],
       "candidate_id": "openmusic:b2f30c76f8fdff4039211ac6",
@@ -3190,69 +2830,9 @@
     {
       "schema": "civweave.open-music-track.v1",
       "provider": "ccmixter",
-      "provider_id": "31538",
-      "playlist_id": "civweave",
-      "matched_query": "vocal-pool:spoken_word",
-      "title": "700 Billion Dollar Belief",
-      "artist": "annabloom",
-      "album": "",
-      "duration_seconds": 0,
-      "source_url": "https://ccmixter.org/files/annabloom/31538",
-      "license": {
-        "spdx": "CC-BY-SA",
-        "label": "Attribution Share-Alike (3.0)",
-        "url": "http://creativecommons.org/licenses/by-sa/3.0/",
-        "evidence": "ccMixter Query API lic=sa; license=Attribution Share-Alike (3.0); url=http://creativecommons.org/licenses/by-sa/3.0/",
-        "commercial_use": true,
-        "redistribution": true,
-        "derivatives": true,
-        "share_alike": true
-      },
-      "files": [
-        {
-          "url": "https://ccmixter.org/content/annabloom/annabloom_-_700_Billion_Dollar_Belief_1.mp3",
-          "mime": "",
-          "bytes": 10533870,
-          "role": "source-download"
-        }
-      ],
-      "attribution": {
-        "creator": "annabloom",
-        "source_title": "700 Billion Dollar Belief",
-        "source_url": "https://ccmixter.org/files/annabloom/31538",
-        "license": "Attribution Share-Alike (3.0)",
-        "license_url": "http://creativecommons.org/licenses/by-sa/3.0/"
-      },
-      "cache_policy": "MESH_REDISTRIBUTABLE_LAZY",
-      "mesh_redistributable": true,
-      "download_enabled": true,
-      "content_hash": null,
-      "hash_state": "compute-sha256-on-cache",
-      "vocal_verified": true,
-      "vocal_evidence": "ccMixter source metadata contains an affirmative vocal/voice/lyric marker; audio and lyrics have not been manually audited",
-      "instrumental_only": false,
-      "teeth_score": 1,
-      "themes": [
-        "share",
-        "genre:vocal-pool:spoken_word"
-      ],
-      "explicit": null,
-      "curation": "vocal-pool-unreviewed",
-      "playlist_matches": [
-        {
-          "playlist_id": "civweave",
-          "matched_query": "vocal-pool:spoken_word"
-        }
-      ],
-      "candidate_id": "openmusic:50b02aff25eae68022a847cc",
-      "quality_score": 73
-    },
-    {
-      "schema": "civweave.open-music-track.v1",
-      "provider": "ccmixter",
       "provider_id": "31513",
       "playlist_id": "civweave",
-      "matched_query": "vocal-pool:spoken_word",
+      "matched_query": "freedom",
       "title": "A Story of Striking the Root: Striking Down Public Unions",
       "artist": "Papa_Zulu",
       "album": "",
@@ -3311,16 +2891,11 @@
       "instrumental_only": false,
       "teeth_score": 1,
       "themes": [
-        "share",
-        "genre:vocal-pool:spoken_word"
+        "share"
       ],
       "explicit": null,
-      "curation": "vocal-pool-unreviewed",
+      "curation": "metadata-discovered",
       "playlist_matches": [
-        {
-          "playlist_id": "civweave",
-          "matched_query": "vocal-pool:spoken_word"
-        },
         {
           "playlist_id": "civweave",
           "matched_query": "freedom"
@@ -3331,212 +2906,6 @@
         }
       ],
       "candidate_id": "openmusic:d87c2f010f4c78442398cc0b",
-      "quality_score": 73
-    },
-    {
-      "schema": "civweave.open-music-track.v1",
-      "provider": "ccmixter",
-      "provider_id": "52291",
-      "playlist_id": "living-school",
-      "matched_query": "genre:jazz",
-      "title": "America Mad & Naked",
-      "artist": "Stefan Kartenberg",
-      "album": "",
-      "duration_seconds": 0,
-      "source_url": "https://ccmixter.org/files/JeffSpeed68/52291",
-      "license": {
-        "spdx": "CC-BY-SA",
-        "label": "Attribution Share-Alike (3.0)",
-        "url": "http://creativecommons.org/licenses/by-sa/3.0/",
-        "evidence": "ccMixter Query API lic=sa; license=Attribution Share-Alike (3.0); url=http://creativecommons.org/licenses/by-sa/3.0/",
-        "commercial_use": true,
-        "redistribution": true,
-        "derivatives": true,
-        "share_alike": true
-      },
-      "files": [
-        {
-          "url": "https://ccmixter.org/content/JeffSpeed68/JeffSpeed68_-_America_Mad_Naked.mp3",
-          "mime": "",
-          "bytes": 11795904,
-          "role": "source-download"
-        },
-        {
-          "url": "https://ccmixter.org/content/JeffSpeed68/JeffSpeed68_-_America_Mad_Naked.flac",
-          "mime": "",
-          "bytes": 33642144,
-          "role": "source-download"
-        }
-      ],
-      "attribution": {
-        "creator": "Stefan Kartenberg",
-        "source_title": "America Mad & Naked",
-        "source_url": "https://ccmixter.org/files/JeffSpeed68/52291",
-        "license": "Attribution Share-Alike (3.0)",
-        "license_url": "http://creativecommons.org/licenses/by-sa/3.0/"
-      },
-      "cache_policy": "MESH_REDISTRIBUTABLE_LAZY",
-      "mesh_redistributable": true,
-      "download_enabled": true,
-      "content_hash": null,
-      "hash_state": "compute-sha256-on-cache",
-      "vocal_verified": true,
-      "vocal_evidence": "ccMixter source metadata contains an affirmative vocal/voice/lyric marker; audio and lyrics have not been manually audited",
-      "instrumental_only": false,
-      "teeth_score": 1,
-      "themes": [
-        "share",
-        "genre:jazz"
-      ],
-      "explicit": null,
-      "curation": "genre-discovered",
-      "playlist_matches": [
-        {
-          "playlist_id": "living-school",
-          "matched_query": "genre:jazz"
-        },
-        {
-          "playlist_id": "civweave",
-          "matched_query": "genre:chill"
-        }
-      ],
-      "candidate_id": "openmusic:0284a7078fa2894918b9a54b",
-      "quality_score": 73
-    },
-    {
-      "schema": "civweave.open-music-track.v1",
-      "provider": "ccmixter",
-      "provider_id": "42993",
-      "playlist_id": "civweave",
-      "matched_query": "vocal-pool:spoken_word",
-      "title": "America Mad & Naked",
-      "artist": "Calling Sister Midnight",
-      "album": "",
-      "duration_seconds": 0,
-      "source_url": "https://ccmixter.org/files/romancito/42993",
-      "license": {
-        "spdx": "CC-BY-SA",
-        "label": "Attribution Share-Alike (3.0)",
-        "url": "http://creativecommons.org/licenses/by-sa/3.0/",
-        "evidence": "ccMixter Query API lic=sa; license=Attribution Share-Alike (3.0); url=http://creativecommons.org/licenses/by-sa/3.0/",
-        "commercial_use": true,
-        "redistribution": true,
-        "derivatives": true,
-        "share_alike": true
-      },
-      "files": [
-        {
-          "url": "https://ccmixter.org/content/romancito/romancito_-_America_Mad_Naked.mp3",
-          "mime": "",
-          "bytes": 3892596,
-          "role": "source-download"
-        },
-        {
-          "url": "https://ccmixter.org/content/romancito/romancito_-_America_Mad_Naked_1.mp3",
-          "mime": "",
-          "bytes": 1995061,
-          "role": "source-download"
-        }
-      ],
-      "attribution": {
-        "creator": "Calling Sister Midnight",
-        "source_title": "America Mad & Naked",
-        "source_url": "https://ccmixter.org/files/romancito/42993",
-        "license": "Attribution Share-Alike (3.0)",
-        "license_url": "http://creativecommons.org/licenses/by-sa/3.0/"
-      },
-      "cache_policy": "MESH_REDISTRIBUTABLE_LAZY",
-      "mesh_redistributable": true,
-      "download_enabled": true,
-      "content_hash": null,
-      "hash_state": "compute-sha256-on-cache",
-      "vocal_verified": true,
-      "vocal_evidence": "ccMixter source metadata contains an affirmative vocal/voice/lyric marker; audio and lyrics have not been manually audited",
-      "instrumental_only": false,
-      "teeth_score": 1,
-      "themes": [
-        "share",
-        "genre:vocal-pool:spoken_word"
-      ],
-      "explicit": null,
-      "curation": "vocal-pool-unreviewed",
-      "playlist_matches": [
-        {
-          "playlist_id": "civweave",
-          "matched_query": "vocal-pool:spoken_word"
-        }
-      ],
-      "candidate_id": "openmusic:8debf37b433af2cf7fb25728",
-      "quality_score": 73
-    },
-    {
-      "schema": "civweave.open-music-track.v1",
-      "provider": "ccmixter",
-      "provider_id": "52953",
-      "playlist_id": "cerbanimo",
-      "matched_query": "genre:rock",
-      "title": "Can't Hold It Back",
-      "artist": "Stefan Kartenberg",
-      "album": "",
-      "duration_seconds": 0,
-      "source_url": "https://ccmixter.org/files/JeffSpeed68/52953",
-      "license": {
-        "spdx": "CC-BY-SA",
-        "label": "Attribution Share-Alike (3.0)",
-        "url": "http://creativecommons.org/licenses/by-sa/3.0/",
-        "evidence": "ccMixter Query API lic=sa; license=Attribution Share-Alike (3.0); url=http://creativecommons.org/licenses/by-sa/3.0/",
-        "commercial_use": true,
-        "redistribution": true,
-        "derivatives": true,
-        "share_alike": true
-      },
-      "files": [
-        {
-          "url": "https://ccmixter.org/content/JeffSpeed68/JeffSpeed68_-_Can_t_Hold_It_Back.mp3",
-          "mime": "",
-          "bytes": 14073024,
-          "role": "source-download"
-        },
-        {
-          "url": "https://ccmixter.org/content/JeffSpeed68/JeffSpeed68_-_Can_t_Hold_It_Back.flac",
-          "mime": "",
-          "bytes": 41815312,
-          "role": "source-download"
-        }
-      ],
-      "attribution": {
-        "creator": "Stefan Kartenberg",
-        "source_title": "Can't Hold It Back",
-        "source_url": "https://ccmixter.org/files/JeffSpeed68/52953",
-        "license": "Attribution Share-Alike (3.0)",
-        "license_url": "http://creativecommons.org/licenses/by-sa/3.0/"
-      },
-      "cache_policy": "MESH_REDISTRIBUTABLE_LAZY",
-      "mesh_redistributable": true,
-      "download_enabled": true,
-      "content_hash": null,
-      "hash_state": "compute-sha256-on-cache",
-      "vocal_verified": true,
-      "vocal_evidence": "ccMixter source metadata contains an affirmative vocal/voice/lyric marker; audio and lyrics have not been manually audited",
-      "instrumental_only": false,
-      "teeth_score": 1,
-      "themes": [
-        "share",
-        "genre:rock"
-      ],
-      "explicit": null,
-      "curation": "genre-discovered",
-      "playlist_matches": [
-        {
-          "playlist_id": "cerbanimo",
-          "matched_query": "genre:rock"
-        },
-        {
-          "playlist_id": "anarchadia",
-          "matched_query": "genre:rock"
-        }
-      ],
-      "candidate_id": "openmusic:80a750778c06f1157a34a7aa",
       "quality_score": 73
     },
     {
@@ -3643,14 +3012,6 @@
         {
           "playlist_id": "cerbanimo",
           "matched_query": "community-playlist:10742"
-        },
-        {
-          "playlist_id": "cerbanimo",
-          "matched_query": "genre:funk"
-        },
-        {
-          "playlist_id": "fellowfare",
-          "matched_query": "genre:funk"
         }
       ],
       "candidate_id": "openmusic:9f6c7dad2e1a73d6957c6d9c",
@@ -3723,76 +3084,6 @@
     {
       "schema": "civweave.open-music-track.v1",
       "provider": "ccmixter",
-      "provider_id": "56698",
-      "playlist_id": "cerbanimo",
-      "matched_query": "genre:funk",
-      "title": "Funk It: How It Is",
-      "artist": "Aussens@iter",
-      "album": "",
-      "duration_seconds": 0,
-      "source_url": "https://ccmixter.org/files/tobias_weber/56698",
-      "license": {
-        "spdx": "CC-BY-SA",
-        "label": "Attribution Share-Alike (3.0)",
-        "url": "http://creativecommons.org/licenses/by-sa/3.0/",
-        "evidence": "ccMixter Query API lic=sa; license=Attribution Share-Alike (3.0); url=http://creativecommons.org/licenses/by-sa/3.0/",
-        "commercial_use": true,
-        "redistribution": true,
-        "derivatives": true,
-        "share_alike": true
-      },
-      "files": [
-        {
-          "url": "https://ccmixter.org/content/tobias_weber/tobias_weber_-_Funk_It_How_It_Is.mp3",
-          "mime": "",
-          "bytes": 6393774,
-          "role": "source-download"
-        },
-        {
-          "url": "https://ccmixter.org/content/tobias_weber/tobias_weber_-_Funk_It_How_It_Is.flac",
-          "mime": "",
-          "bytes": 29779249,
-          "role": "source-download"
-        }
-      ],
-      "attribution": {
-        "creator": "Aussens@iter",
-        "source_title": "Funk It: How It Is",
-        "source_url": "https://ccmixter.org/files/tobias_weber/56698",
-        "license": "Attribution Share-Alike (3.0)",
-        "license_url": "http://creativecommons.org/licenses/by-sa/3.0/"
-      },
-      "cache_policy": "MESH_REDISTRIBUTABLE_LAZY",
-      "mesh_redistributable": true,
-      "download_enabled": true,
-      "content_hash": null,
-      "hash_state": "compute-sha256-on-cache",
-      "vocal_verified": true,
-      "vocal_evidence": "ccMixter source metadata contains an affirmative vocal/voice/lyric marker; audio and lyrics have not been manually audited",
-      "instrumental_only": false,
-      "teeth_score": 1,
-      "themes": [
-        "share",
-        "genre:funk"
-      ],
-      "explicit": null,
-      "curation": "genre-discovered",
-      "playlist_matches": [
-        {
-          "playlist_id": "cerbanimo",
-          "matched_query": "genre:funk"
-        },
-        {
-          "playlist_id": "fellowfare",
-          "matched_query": "genre:funk"
-        }
-      ],
-      "candidate_id": "openmusic:67428b002bc563392fea3623",
-      "quality_score": 73
-    },
-    {
-      "schema": "civweave.open-music-track.v1",
-      "provider": "ccmixter",
       "provider_id": "33807",
       "playlist_id": "civweave",
       "matched_query": "community-playlist:11087",
@@ -3856,14 +3147,6 @@
         {
           "playlist_id": "cerbanimo",
           "matched_query": "community-playlist:10742"
-        },
-        {
-          "playlist_id": "cerbanimo",
-          "matched_query": "genre:funk"
-        },
-        {
-          "playlist_id": "fellowfare",
-          "matched_query": "genre:funk"
         }
       ],
       "candidate_id": "openmusic:0a1ab12344bea8831b2521d9",
@@ -4030,14 +3313,6 @@
         {
           "playlist_id": "cerbanimo",
           "matched_query": "community-playlist:10742"
-        },
-        {
-          "playlist_id": "cerbanimo",
-          "matched_query": "genre:funk"
-        },
-        {
-          "playlist_id": "fellowfare",
-          "matched_query": "genre:funk"
         }
       ],
       "candidate_id": "openmusic:7f1dce8eeba57f9e36086ec5",
@@ -4047,8 +3322,8 @@
       "schema": "civweave.open-music-track.v1",
       "provider": "ccmixter",
       "provider_id": "33819",
-      "playlist_id": "living-school",
-      "matched_query": "genre:jazz",
+      "playlist_id": "fellowfare",
+      "matched_query": "genre:soul",
       "title": "How it is",
       "artist": "Jeris",
       "album": "",
@@ -4096,23 +3371,11 @@
       "teeth_score": 1,
       "themes": [
         "share",
-        "genre:jazz"
+        "genre:soul"
       ],
       "explicit": null,
       "curation": "genre-discovered",
       "playlist_matches": [
-        {
-          "playlist_id": "living-school",
-          "matched_query": "genre:jazz"
-        },
-        {
-          "playlist_id": "cerbanimo",
-          "matched_query": "genre:funk"
-        },
-        {
-          "playlist_id": "fellowfare",
-          "matched_query": "genre:funk"
-        },
         {
           "playlist_id": "fellowfare",
           "matched_query": "genre:soul"
@@ -4125,8 +3388,8 @@
       "schema": "civweave.open-music-track.v1",
       "provider": "ccmixter",
       "provider_id": "35149",
-      "playlist_id": "living-school",
-      "matched_query": "genre:jazz",
+      "playlist_id": "civweave",
+      "matched_query": "vocal-pool:vocals",
       "title": "I Feel Like Dancing",
       "artist": "Steven M Bryant",
       "album": "",
@@ -4168,15 +3431,11 @@
       "teeth_score": 1,
       "themes": [
         "share",
-        "genre:jazz"
+        "genre:vocal-pool:vocals"
       ],
       "explicit": null,
-      "curation": "genre-discovered",
+      "curation": "vocal-pool-unreviewed",
       "playlist_matches": [
-        {
-          "playlist_id": "living-school",
-          "matched_query": "genre:jazz"
-        },
         {
           "playlist_id": "civweave",
           "matched_query": "vocal-pool:vocals"
@@ -4322,8 +3581,8 @@
       "schema": "civweave.open-music-track.v1",
       "provider": "ccmixter",
       "provider_id": "62208",
-      "playlist_id": "cerbanimo",
-      "matched_query": "labor",
+      "playlist_id": "civweave",
+      "matched_query": "vocal-pool:vocals",
       "title": "Je ne peux pas le retenir",
       "artist": "Bluemillenium",
       "album": "",
@@ -4382,30 +3641,23 @@
       "instrumental_only": false,
       "teeth_score": 1,
       "themes": [
-        "share"
+        "share",
+        "genre:vocal-pool:vocals"
       ],
       "explicit": null,
-      "curation": "metadata-discovered",
+      "curation": "vocal-pool-unreviewed",
       "playlist_matches": [
+        {
+          "playlist_id": "civweave",
+          "matched_query": "vocal-pool:vocals"
+        },
         {
           "playlist_id": "cerbanimo",
           "matched_query": "labor"
         },
         {
           "playlist_id": "civweave",
-          "matched_query": "vocal-pool:vocals"
-        },
-        {
-          "playlist_id": "civweave",
           "matched_query": "collaboration"
-        },
-        {
-          "playlist_id": "cerbanimo",
-          "matched_query": "genre:funk"
-        },
-        {
-          "playlist_id": "fellowfare",
-          "matched_query": "genre:funk"
         }
       ],
       "candidate_id": "openmusic:1a18c603676f255edc2886b3",
@@ -4473,10 +3725,6 @@
         {
           "playlist_id": "cerbanimo",
           "matched_query": "community-playlist:10742"
-        },
-        {
-          "playlist_id": "civweave",
-          "matched_query": "genre:chill"
         }
       ],
       "candidate_id": "openmusic:29a3747e9b48a3d2c306100f",
@@ -4605,8 +3853,8 @@
       "schema": "civweave.open-music-track.v1",
       "provider": "ccmixter",
       "provider_id": "65481",
-      "playlist_id": "cerbanimo",
-      "matched_query": "energy",
+      "playlist_id": "civweave",
+      "matched_query": "vocal-pool:vocals",
       "title": "Melange",
       "artist": "musikpirat",
       "album": "",
@@ -4647,26 +3895,19 @@
       "instrumental_only": false,
       "teeth_score": 1,
       "themes": [
-        "share"
+        "share",
+        "genre:vocal-pool:vocals"
       ],
       "explicit": null,
-      "curation": "metadata-discovered",
+      "curation": "vocal-pool-unreviewed",
       "playlist_matches": [
-        {
-          "playlist_id": "cerbanimo",
-          "matched_query": "energy"
-        },
         {
           "playlist_id": "civweave",
           "matched_query": "vocal-pool:vocals"
         },
         {
           "playlist_id": "cerbanimo",
-          "matched_query": "genre:funk"
-        },
-        {
-          "playlist_id": "fellowfare",
-          "matched_query": "genre:funk"
+          "matched_query": "energy"
         }
       ],
       "candidate_id": "openmusic:fc2eeac2d5a07a6fa2235d56",
@@ -4730,10 +3971,6 @@
         {
           "playlist_id": "civweave",
           "matched_query": "community-playlist:11087"
-        },
-        {
-          "playlist_id": "living-school",
-          "matched_query": "genre:jazz"
         },
         {
           "playlist_id": "living-school",
@@ -4873,186 +4110,6 @@
     {
       "schema": "civweave.open-music-track.v1",
       "provider": "ccmixter",
-      "provider_id": "33004",
-      "playlist_id": "civweave",
-      "matched_query": "vocal-pool:spoken_word",
-      "title": "Strike",
-      "artist": "Cezary Ostrowski",
-      "album": "",
-      "duration_seconds": 0,
-      "source_url": "https://ccmixter.org/files/ditri23/33004",
-      "license": {
-        "spdx": "CC-BY-SA",
-        "label": "Attribution Share-Alike (3.0)",
-        "url": "http://creativecommons.org/licenses/by-sa/3.0/",
-        "evidence": "ccMixter Query API lic=sa; license=Attribution Share-Alike (3.0); url=http://creativecommons.org/licenses/by-sa/3.0/",
-        "commercial_use": true,
-        "redistribution": true,
-        "derivatives": true,
-        "share_alike": true
-      },
-      "files": [
-        {
-          "url": "https://ccmixter.org/content/ditri23/ditri23_-_Strike.mp3",
-          "mime": "",
-          "bytes": 1760488,
-          "role": "source-download"
-        }
-      ],
-      "attribution": {
-        "creator": "Cezary Ostrowski",
-        "source_title": "Strike",
-        "source_url": "https://ccmixter.org/files/ditri23/33004",
-        "license": "Attribution Share-Alike (3.0)",
-        "license_url": "http://creativecommons.org/licenses/by-sa/3.0/"
-      },
-      "cache_policy": "MESH_REDISTRIBUTABLE_LAZY",
-      "mesh_redistributable": true,
-      "download_enabled": true,
-      "content_hash": null,
-      "hash_state": "compute-sha256-on-cache",
-      "vocal_verified": true,
-      "vocal_evidence": "ccMixter source metadata contains an affirmative vocal/voice/lyric marker; audio and lyrics have not been manually audited",
-      "instrumental_only": false,
-      "teeth_score": 1,
-      "themes": [
-        "share",
-        "genre:vocal-pool:spoken_word"
-      ],
-      "explicit": null,
-      "curation": "vocal-pool-unreviewed",
-      "playlist_matches": [
-        {
-          "playlist_id": "civweave",
-          "matched_query": "vocal-pool:spoken_word"
-        }
-      ],
-      "candidate_id": "openmusic:bd5c21f423ffec59aa02e451",
-      "quality_score": 73
-    },
-    {
-      "schema": "civweave.open-music-track.v1",
-      "provider": "ccmixter",
-      "provider_id": "31576",
-      "playlist_id": "civweave",
-      "matched_query": "vocal-pool:spoken_word",
-      "title": "Striking At The Corrupted Root",
-      "artist": "Mana Junkie",
-      "album": "",
-      "duration_seconds": 0,
-      "source_url": "https://ccmixter.org/files/mana_junkie/31576",
-      "license": {
-        "spdx": "CC-BY-SA",
-        "label": "Attribution Share-Alike (3.0)",
-        "url": "http://creativecommons.org/licenses/by-sa/3.0/",
-        "evidence": "ccMixter Query API lic=sa; license=Attribution Share-Alike (3.0); url=http://creativecommons.org/licenses/by-sa/3.0/",
-        "commercial_use": true,
-        "redistribution": true,
-        "derivatives": true,
-        "share_alike": true
-      },
-      "files": [
-        {
-          "url": "https://ccmixter.org/content/mana_junkie/mana_junkie_-_Striking_At_The_Corrupted_Root.mp3",
-          "mime": "",
-          "bytes": 7477961,
-          "role": "source-download"
-        }
-      ],
-      "attribution": {
-        "creator": "Mana Junkie",
-        "source_title": "Striking At The Corrupted Root",
-        "source_url": "https://ccmixter.org/files/mana_junkie/31576",
-        "license": "Attribution Share-Alike (3.0)",
-        "license_url": "http://creativecommons.org/licenses/by-sa/3.0/"
-      },
-      "cache_policy": "MESH_REDISTRIBUTABLE_LAZY",
-      "mesh_redistributable": true,
-      "download_enabled": true,
-      "content_hash": null,
-      "hash_state": "compute-sha256-on-cache",
-      "vocal_verified": true,
-      "vocal_evidence": "ccMixter source metadata contains an affirmative vocal/voice/lyric marker; audio and lyrics have not been manually audited",
-      "instrumental_only": false,
-      "teeth_score": 1,
-      "themes": [
-        "share",
-        "genre:vocal-pool:spoken_word"
-      ],
-      "explicit": null,
-      "curation": "vocal-pool-unreviewed",
-      "playlist_matches": [
-        {
-          "playlist_id": "civweave",
-          "matched_query": "vocal-pool:spoken_word"
-        }
-      ],
-      "candidate_id": "openmusic:7fe3389984cd1c1dbc5fb6df",
-      "quality_score": 73
-    },
-    {
-      "schema": "civweave.open-music-track.v1",
-      "provider": "ccmixter",
-      "provider_id": "31476",
-      "playlist_id": "civweave",
-      "matched_query": "vocal-pool:spoken_word",
-      "title": "The Ring of Money (Income & Expenditure)",
-      "artist": "annabloom",
-      "album": "",
-      "duration_seconds": 0,
-      "source_url": "https://ccmixter.org/files/annabloom/31476",
-      "license": {
-        "spdx": "CC-BY-SA",
-        "label": "Attribution Share-Alike (3.0)",
-        "url": "http://creativecommons.org/licenses/by-sa/3.0/",
-        "evidence": "ccMixter Query API lic=sa; license=Attribution Share-Alike (3.0); url=http://creativecommons.org/licenses/by-sa/3.0/",
-        "commercial_use": true,
-        "redistribution": true,
-        "derivatives": true,
-        "share_alike": true
-      },
-      "files": [
-        {
-          "url": "https://ccmixter.org/content/annabloom/annabloom_-_The_Ring_of_Money_(Income_Expenditure).mp3",
-          "mime": "",
-          "bytes": 8436230,
-          "role": "source-download"
-        }
-      ],
-      "attribution": {
-        "creator": "annabloom",
-        "source_title": "The Ring of Money (Income & Expenditure)",
-        "source_url": "https://ccmixter.org/files/annabloom/31476",
-        "license": "Attribution Share-Alike (3.0)",
-        "license_url": "http://creativecommons.org/licenses/by-sa/3.0/"
-      },
-      "cache_policy": "MESH_REDISTRIBUTABLE_LAZY",
-      "mesh_redistributable": true,
-      "download_enabled": true,
-      "content_hash": null,
-      "hash_state": "compute-sha256-on-cache",
-      "vocal_verified": true,
-      "vocal_evidence": "ccMixter source metadata contains an affirmative vocal/voice/lyric marker; audio and lyrics have not been manually audited",
-      "instrumental_only": false,
-      "teeth_score": 1,
-      "themes": [
-        "share",
-        "genre:vocal-pool:spoken_word"
-      ],
-      "explicit": null,
-      "curation": "vocal-pool-unreviewed",
-      "playlist_matches": [
-        {
-          "playlist_id": "civweave",
-          "matched_query": "vocal-pool:spoken_word"
-        }
-      ],
-      "candidate_id": "openmusic:e0c19a182316ca41fa144fd0",
-      "quality_score": 73
-    },
-    {
-      "schema": "civweave.open-music-track.v1",
-      "provider": "ccmixter",
       "provider_id": "33343",
       "playlist_id": "civweave",
       "matched_query": "community-playlist:11087",
@@ -5108,10 +4165,6 @@
         {
           "playlist_id": "civweave",
           "matched_query": "community-playlist:11087"
-        },
-        {
-          "playlist_id": "civweave",
-          "matched_query": "genre:chill"
         }
       ],
       "candidate_id": "openmusic:4ef39c8e26d3577ef48f3949",
@@ -5175,140 +4228,10 @@
         {
           "playlist_id": "fellowfare",
           "matched_query": "community-playlist:43545"
-        },
-        {
-          "playlist_id": "cerbanimo",
-          "matched_query": "genre:rock"
-        },
-        {
-          "playlist_id": "anarchadia",
-          "matched_query": "genre:rock"
         }
       ],
       "candidate_id": "openmusic:7ec8f974c2a7c48d9092f8f2",
       "quality_score": 73
-    },
-    {
-      "schema": "civweave.open-music-track.v1",
-      "provider": "ccmixter",
-      "provider_id": "31817",
-      "playlist_id": "civweave",
-      "matched_query": "vocal-pool:spoken_word",
-      "title": "What We Know CSoul Remix",
-      "artist": "CSoul",
-      "album": "",
-      "duration_seconds": 0,
-      "source_url": "https://ccmixter.org/files/CSoul/31817",
-      "license": {
-        "spdx": "CC-BY-SA",
-        "label": "Attribution Share-Alike (3.0)",
-        "url": "http://creativecommons.org/licenses/by-sa/3.0/",
-        "evidence": "ccMixter Query API lic=sa; license=Attribution Share-Alike (3.0); url=http://creativecommons.org/licenses/by-sa/3.0/",
-        "commercial_use": true,
-        "redistribution": true,
-        "derivatives": true,
-        "share_alike": true
-      },
-      "files": [
-        {
-          "url": "https://ccmixter.org/content/CSoul/CSoul_-_What_We_Know_CSoul_Remix.mp3",
-          "mime": "",
-          "bytes": 4010760,
-          "role": "source-download"
-        }
-      ],
-      "attribution": {
-        "creator": "CSoul",
-        "source_title": "What We Know CSoul Remix",
-        "source_url": "https://ccmixter.org/files/CSoul/31817",
-        "license": "Attribution Share-Alike (3.0)",
-        "license_url": "http://creativecommons.org/licenses/by-sa/3.0/"
-      },
-      "cache_policy": "MESH_REDISTRIBUTABLE_LAZY",
-      "mesh_redistributable": true,
-      "download_enabled": true,
-      "content_hash": null,
-      "hash_state": "compute-sha256-on-cache",
-      "vocal_verified": true,
-      "vocal_evidence": "ccMixter source metadata contains an affirmative vocal/voice/lyric marker; audio and lyrics have not been manually audited",
-      "instrumental_only": false,
-      "teeth_score": 1,
-      "themes": [
-        "share",
-        "genre:vocal-pool:spoken_word"
-      ],
-      "explicit": null,
-      "curation": "vocal-pool-unreviewed",
-      "playlist_matches": [
-        {
-          "playlist_id": "civweave",
-          "matched_query": "vocal-pool:spoken_word"
-        }
-      ],
-      "candidate_id": "openmusic:7677f6ae83b8d4787eac3be5",
-      "quality_score": 73
-    },
-    {
-      "schema": "civweave.open-music-track.v1",
-      "provider": "ccmixter",
-      "provider_id": "8721",
-      "playlist_id": "fellowfare",
-      "matched_query": "community-playlist:43545",
-      "title": "\"Stop\" (blue mix)",
-      "artist": "Ghost_k (Ghost Kollective)",
-      "album": "",
-      "duration_seconds": 0,
-      "source_url": "https://ccmixter.org/files/Ghost_k/8721",
-      "license": {
-        "spdx": "CC-BY",
-        "label": "Attribution",
-        "url": "http://creativecommons.org/licenses/by/2.5/",
-        "evidence": "ccMixter Query API lic=by; license=Attribution; url=http://creativecommons.org/licenses/by/2.5/",
-        "commercial_use": true,
-        "redistribution": true,
-        "derivatives": true,
-        "share_alike": false
-      },
-      "files": [
-        {
-          "url": "https://ccmixter.org/content/Ghost_k/Ghost_k_-_Stop_(blue_mix).mp3",
-          "mime": "",
-          "bytes": 8646575,
-          "role": "source-download"
-        }
-      ],
-      "attribution": {
-        "creator": "Ghost_k (Ghost Kollective)",
-        "source_title": "\"Stop\" (blue mix)",
-        "source_url": "https://ccmixter.org/files/Ghost_k/8721",
-        "license": "Attribution",
-        "license_url": "http://creativecommons.org/licenses/by/2.5/"
-      },
-      "cache_policy": "MESH_REDISTRIBUTABLE_LAZY",
-      "mesh_redistributable": true,
-      "download_enabled": true,
-      "content_hash": null,
-      "hash_state": "compute-sha256-on-cache",
-      "vocal_verified": true,
-      "vocal_evidence": "ccMixter source metadata contains an affirmative vocal/voice/lyric marker; audio and lyrics have not been manually audited",
-      "instrumental_only": false,
-      "teeth_score": 0,
-      "themes": [
-        "community",
-        "music",
-        "connection",
-        "genre:community-playlist:43545"
-      ],
-      "explicit": null,
-      "curation": "community-playlist-unreviewed",
-      "playlist_matches": [
-        {
-          "playlist_id": "fellowfare",
-          "matched_query": "community-playlist:43545"
-        }
-      ],
-      "candidate_id": "openmusic:af2f3d3041777b832d7bb9ad",
-      "quality_score": 70
     },
     {
       "schema": "civweave.open-music-track.v1",
@@ -6511,6 +5434,72 @@
     {
       "schema": "civweave.open-music-track.v1",
       "provider": "ccmixter",
+      "provider_id": "71593",
+      "playlist_id": "civweave",
+      "matched_query": "community-playlist:11087",
+      "title": "FL Experiment",
+      "artist": "Gabriel Shellington",
+      "album": "",
+      "duration_seconds": 0,
+      "source_url": "https://ccmixter.org/files/gabriel_shelligton/71593",
+      "license": {
+        "spdx": "CC-BY",
+        "label": "Attribution (4.0)",
+        "url": "https://creativecommons.org/licenses/by/4.0/",
+        "evidence": "ccMixter Query API lic=by; license=Attribution (4.0); url=https://creativecommons.org/licenses/by/4.0/",
+        "commercial_use": true,
+        "redistribution": true,
+        "derivatives": true,
+        "share_alike": false
+      },
+      "files": [
+        {
+          "url": "https://ccmixter.org/content/gabriel_shelligton/gabriel_shelligton_-_FL_Experiment.mp3",
+          "mime": "",
+          "bytes": 419047,
+          "role": "source-download"
+        }
+      ],
+      "attribution": {
+        "creator": "Gabriel Shellington",
+        "source_title": "FL Experiment",
+        "source_url": "https://ccmixter.org/files/gabriel_shelligton/71593",
+        "license": "Attribution (4.0)",
+        "license_url": "https://creativecommons.org/licenses/by/4.0/"
+      },
+      "cache_policy": "MESH_REDISTRIBUTABLE_LAZY",
+      "mesh_redistributable": true,
+      "download_enabled": true,
+      "content_hash": null,
+      "hash_state": "compute-sha256-on-cache",
+      "vocal_verified": true,
+      "vocal_evidence": "ccMixter source metadata contains an affirmative vocal/voice/lyric marker; audio and lyrics have not been manually audited",
+      "instrumental_only": false,
+      "teeth_score": 0,
+      "themes": [
+        "creative commons",
+        "collaborative music",
+        "sharing",
+        "genre:community-playlist:11087"
+      ],
+      "explicit": null,
+      "curation": "community-playlist-unreviewed",
+      "playlist_matches": [
+        {
+          "playlist_id": "civweave",
+          "matched_query": "community-playlist:11087"
+        },
+        {
+          "playlist_id": "living-school",
+          "matched_query": "community-playlist:9158"
+        }
+      ],
+      "candidate_id": "openmusic:fd01229772df6b489872a145",
+      "quality_score": 70
+    },
+    {
+      "schema": "civweave.open-music-track.v1",
+      "provider": "ccmixter",
       "provider_id": "59991",
       "playlist_id": "fellowfare",
       "matched_query": "source-page:59991",
@@ -7242,6 +6231,72 @@
         }
       ],
       "candidate_id": "openmusic:ad112e392a1f66b757514949",
+      "quality_score": 70
+    },
+    {
+      "schema": "civweave.open-music-track.v1",
+      "provider": "ccmixter",
+      "provider_id": "71571",
+      "playlist_id": "civweave",
+      "matched_query": "community-playlist:11087",
+      "title": "Happy Holidays ccMixter!",
+      "artist": "Madam Snowflake",
+      "album": "",
+      "duration_seconds": 0,
+      "source_url": "https://ccmixter.org/files/snowflake/71571",
+      "license": {
+        "spdx": "CC-BY",
+        "label": "Attribution (4.0)",
+        "url": "https://creativecommons.org/licenses/by/4.0/",
+        "evidence": "ccMixter Query API lic=by; license=Attribution (4.0); url=https://creativecommons.org/licenses/by/4.0/",
+        "commercial_use": true,
+        "redistribution": true,
+        "derivatives": true,
+        "share_alike": false
+      },
+      "files": [
+        {
+          "url": "https://ccmixter.org/content/snowflake/snowflake_-_Happy_Holidays_ccMixter_.mp3",
+          "mime": "",
+          "bytes": 2319816,
+          "role": "source-download"
+        }
+      ],
+      "attribution": {
+        "creator": "Madam Snowflake",
+        "source_title": "Happy Holidays ccMixter!",
+        "source_url": "https://ccmixter.org/files/snowflake/71571",
+        "license": "Attribution (4.0)",
+        "license_url": "https://creativecommons.org/licenses/by/4.0/"
+      },
+      "cache_policy": "MESH_REDISTRIBUTABLE_LAZY",
+      "mesh_redistributable": true,
+      "download_enabled": true,
+      "content_hash": null,
+      "hash_state": "compute-sha256-on-cache",
+      "vocal_verified": true,
+      "vocal_evidence": "ccMixter source metadata contains an affirmative vocal/voice/lyric marker; audio and lyrics have not been manually audited",
+      "instrumental_only": false,
+      "teeth_score": 0,
+      "themes": [
+        "creative commons",
+        "collaborative music",
+        "sharing",
+        "genre:community-playlist:11087"
+      ],
+      "explicit": null,
+      "curation": "community-playlist-unreviewed",
+      "playlist_matches": [
+        {
+          "playlist_id": "civweave",
+          "matched_query": "community-playlist:11087"
+        },
+        {
+          "playlist_id": "living-school",
+          "matched_query": "community-playlist:9158"
+        }
+      ],
+      "candidate_id": "openmusic:aeebc3099b3eb41d15179d01",
       "quality_score": 70
     },
     {
@@ -8807,68 +7862,6 @@
         }
       ],
       "candidate_id": "openmusic:5f88f82628a51e8542627a39",
-      "quality_score": 70
-    },
-    {
-      "schema": "civweave.open-music-track.v1",
-      "provider": "ccmixter",
-      "provider_id": "19367",
-      "playlist_id": "fellowfare",
-      "matched_query": "community-playlist:43545",
-      "title": "Parametaphoriquement",
-      "artist": "gmz",
-      "album": "",
-      "duration_seconds": 0,
-      "source_url": "https://ccmixter.org/files/gmz/19367",
-      "license": {
-        "spdx": "CC-BY",
-        "label": "Attribution (3.0)",
-        "url": "http://creativecommons.org/licenses/by/3.0/",
-        "evidence": "ccMixter Query API lic=by; license=Attribution (3.0); url=http://creativecommons.org/licenses/by/3.0/",
-        "commercial_use": true,
-        "redistribution": true,
-        "derivatives": true,
-        "share_alike": false
-      },
-      "files": [
-        {
-          "url": "https://ccmixter.org/content/gmz/gmz_-_Parametaphoriquement.mp3",
-          "mime": "",
-          "bytes": 7526722,
-          "role": "source-download"
-        }
-      ],
-      "attribution": {
-        "creator": "gmz",
-        "source_title": "Parametaphoriquement",
-        "source_url": "https://ccmixter.org/files/gmz/19367",
-        "license": "Attribution (3.0)",
-        "license_url": "http://creativecommons.org/licenses/by/3.0/"
-      },
-      "cache_policy": "MESH_REDISTRIBUTABLE_LAZY",
-      "mesh_redistributable": true,
-      "download_enabled": true,
-      "content_hash": null,
-      "hash_state": "compute-sha256-on-cache",
-      "vocal_verified": true,
-      "vocal_evidence": "ccMixter source metadata contains an affirmative vocal/voice/lyric marker; audio and lyrics have not been manually audited",
-      "instrumental_only": false,
-      "teeth_score": 0,
-      "themes": [
-        "community",
-        "music",
-        "connection",
-        "genre:community-playlist:43545"
-      ],
-      "explicit": null,
-      "curation": "community-playlist-unreviewed",
-      "playlist_matches": [
-        {
-          "playlist_id": "fellowfare",
-          "matched_query": "community-playlist:43545"
-        }
-      ],
-      "candidate_id": "openmusic:63b49058a62d2516e711e967",
       "quality_score": 70
     },
     {
@@ -11253,76 +10246,6 @@
       ],
       "candidate_id": "openmusic:394c0d39e3b7c807486c5abc",
       "quality_score": 70
-    },
-    {
-      "schema": "civweave.open-music-track.v1",
-      "provider": "ccmixter",
-      "provider_id": "71523",
-      "playlist_id": "civweave",
-      "matched_query": "community-playlist:11087",
-      "title": "Unfed",
-      "artist": "Stefan Kartenberg",
-      "album": "",
-      "duration_seconds": 0,
-      "source_url": "https://ccmixter.org/files/JeffSpeed68/71523",
-      "license": {
-        "spdx": "CC-BY",
-        "label": "Attribution (4.0)",
-        "url": "https://creativecommons.org/licenses/by/4.0/",
-        "evidence": "ccMixter Query API lic=by; license=Attribution (4.0); url=https://creativecommons.org/licenses/by/4.0/",
-        "commercial_use": true,
-        "redistribution": true,
-        "derivatives": true,
-        "share_alike": false
-      },
-      "files": [
-        {
-          "url": "https://ccmixter.org/content/JeffSpeed68/JeffSpeed68_-_Unfed.mp3",
-          "mime": "",
-          "bytes": 2733120,
-          "role": "source-download"
-        },
-        {
-          "url": "https://ccmixter.org/content/JeffSpeed68/JeffSpeed68_-_Unfed.flac",
-          "mime": "",
-          "bytes": 37911424,
-          "role": "source-download"
-        }
-      ],
-      "attribution": {
-        "creator": "Stefan Kartenberg",
-        "source_title": "Unfed",
-        "source_url": "https://ccmixter.org/files/JeffSpeed68/71523",
-        "license": "Attribution (4.0)",
-        "license_url": "https://creativecommons.org/licenses/by/4.0/"
-      },
-      "cache_policy": "MESH_REDISTRIBUTABLE_LAZY",
-      "mesh_redistributable": true,
-      "download_enabled": true,
-      "content_hash": null,
-      "hash_state": "compute-sha256-on-cache",
-      "vocal_verified": true,
-      "vocal_evidence": "ccMixter source metadata contains an affirmative vocal/voice/lyric marker; audio and lyrics have not been manually audited",
-      "instrumental_only": false,
-      "teeth_score": 0,
-      "themes": [
-        "creative commons",
-        "collaborative music",
-        "sharing",
-        "genre:community-playlist:11087"
-      ],
-      "explicit": null,
-      "curation": "community-playlist-unreviewed",
-      "playlist_matches": [
-        {
-          "playlist_id": "civweave",
-          "matched_query": "community-playlist:11087"
-        }
-      ],
-      "candidate_id": "openmusic:224ba80ccbc0ff64b8000910",
-      "quality_score": 70,
-      "carried_forward": true,
-      "last_verified_at": "2026-11-30T17:28:03Z"
     },
     {
       "schema": "civweave.open-music-track.v1",
