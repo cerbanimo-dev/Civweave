@@ -1,0 +1,52 @@
+name: Verify current Story Path browser contract and materialize release
+on:
+  push:
+    branches: [fix/picture-first-story-path-browser-contract]
+    paths: ['.github/workflows/review-story-path-browser-contract.yml']
+permissions:
+  contents: write
+jobs:
+  story-browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+          ref: ${{ github.sha }}
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - name: Verify exact isolated branch changes
+        run: |
+          set -euo pipefail
+          test "$(cat VERSION)" = 1.0.180
+          test "$(git rev-parse HEAD^)" = 8cd4a30b099b220642b6db472d66d00a2fec388b
+          printf '%s\n' '.github/workflows/review-story-path-browser-contract.yml' 'scripts/browser-visual-guild-gauntlet-v1.mjs' | sort > "$RUNNER_TEMP/expected"
+          git diff --name-only HEAD^ HEAD | sort > "$RUNNER_TEMP/actual"
+          diff -u "$RUNNER_TEMP/expected" "$RUNNER_TEMP/actual"
+          node --check scripts/browser-visual-guild-gauntlet-v1.mjs
+      - name: Run complete 320px and 390px browser gauntlet
+        run: |
+          npm install --no-save --no-package-lock --ignore-scripts playwright@1.55.0
+          npx playwright install chromium
+          node scripts/browser-visual-guild-gauntlet-v1.mjs
+      - name: Materialize only after browser verification succeeds
+        run: |
+          set -euo pipefail
+          npm version 1.0.181 --no-git-tag-version --ignore-scripts
+          printf '1.0.181\n' > VERSION
+          npm run release:materialize
+          git add -N releases/1.0.181
+          npm run check:release-discipline
+          git diff --stat
+          git add -A
+          git diff --cached --name-only | while IFS= read -r path; do
+            case "$path" in
+              VERSION|package.json|package-lock.json|releases/1.0.181/*) ;;
+              *) printf 'Unexpected release change: %s\n' "$path" >&2; exit 1 ;;
+            esac
+          done
+          test "$(git ls-remote origin refs/heads/fix/picture-first-story-path-browser-contract | cut -f1)" = "$(git rev-parse HEAD)"
+          git -c user.name='Civweave release verification' -c user.email='ci@localhost' commit -m 'Materialize verified Story Path browser contract release 1.0.181'
+          git push origin HEAD:refs/heads/fix/picture-first-story-path-browser-contract
