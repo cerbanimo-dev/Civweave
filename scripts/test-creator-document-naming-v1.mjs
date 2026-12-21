@@ -15,7 +15,9 @@ function harness() {
   Object.defineProperty(window, 'crypto', { value: webcrypto }); window.structuredClone = structuredClone; window.TextEncoder = TextEncoder;
   Object.defineProperty(window.HTMLElement.prototype, 'innerText', { configurable: true, get() { return this.textContent; }, set(value) { this.textContent = value; } });
   window.HTMLDialogElement.prototype.showModal = function () { this.open = true; }; window.HTMLDialogElement.prototype.close = function () { this.open = false; };
-  const h = { dom, window, fail: false, publications: 0 };
+  const h = { dom, window, fail: false, publications: 0, editorVisible: true };
+  // JSDOM has no layout; explicitly model the real advanced editor's visibility.
+  window.document.querySelector('#cs-text-editor').getClientRects = () => h.editorVisible ? [{ width: 320, height: 400 }] : [];
   window.eval(documentSource); window.eval(storeSource); window.eval(journalSource);
   const actualStore=window.CivweaveCreatorStoreV1;
   h.store=actualStore;
@@ -88,5 +90,30 @@ test('Projects shows names as literal text and opening a named project does not 
     const card = h.window.document.querySelector('.cs-project-card');
     assert.equal(card.querySelector('strong').textContent, '<img src=x onerror=alert(1)>'); assert.equal(card.querySelector('img'), null);
     assert.equal(h.publications, 0);
+  } finally { h.dom.window.close(); }
+});
+
+test('hidden advanced text editor preserves saved multiline screenplay and pending human input', async () => {
+  const h = harness();
+  try {
+    const node=h.window.document.querySelector('#cs-text-editor');
+    h.editorVisible=false;
+    const screenplay='SCENE: The lamp\nSETTING: Canal\nACTION: A lantern hums.\nMOSS: Keep one lantern lit.';
+    await h.api.execute('document.apply',{expectedRevision:h.api.getDocumentStatus().revision,edits:[{op:'append',block:{type:'paragraph',text:screenplay}}]},{kind:'human',id:'local-creator'});
+    const revision=h.api.getDocument().revision;
+    // Emulate browsers returning collapsed text for hidden BR-backed content.
+    node.innerText=screenplay.replaceAll('\n','');
+    await h.api.flush();
+    assert.equal(h.api.getDocument().revision,revision,'hidden DOM must not manufacture a human edit');
+    assert.equal(h.api.getText(),screenplay);
+    assert.equal((await h.store.getArtifact('document:'+h.api.getSession().id)).blocks[0].text,screenplay);
+    h.editorVisible=true;
+    const edited=screenplay+'\nMOSS: Then go home.';
+    node.innerText=edited;node.dispatchEvent(new h.window.Event('input',{bubbles:true}));
+    h.editorVisible=false;node.innerText=edited.replaceAll('\n','');
+    await h.api.flush();
+    assert.equal(h.api.getText(),edited,'human edits captured before hiding remain saved');
+    assert.equal((await h.store.getArtifact('document:'+h.api.getSession().id)).blocks[0].text,edited);
+    assert.equal((await h.provenance.verifySession(h.api.getSession())).valid,true);
   } finally { h.dom.window.close(); }
 });
