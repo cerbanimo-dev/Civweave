@@ -1,6 +1,6 @@
 'use strict';
 (()=>{
-const REVISION='release-generation-boundary-v13-picture-home-clean-urls';
+const REVISION='release-generation-boundary-v14-finder-clean-urls';
 const CACHE='cw-live-runtime-release-generation-v9-20261201-picture-home-clean-urls';
 const CACHE_PREFIX='cw-live-runtime-release-generation-';
 const ORIGIN_CACHE_PREFIXES=Object.freeze([CACHE_PREFIX,'civweave-shell-','civweave-runtime-','civweave-offline-']);
@@ -730,7 +730,9 @@ self.addEventListener('fetch',event=>{
   if(!['GET','HEAD'].includes(request.method))return;
   let url;try{url=new URL(request.url)}catch{return}
   if(url.origin!==self.location.origin)return;
-  const pathname=url.pathname;
+  // Both clean Finder URLs refer to the installed package entry. Normalize
+  // before release selection so an active signed Guild remains authoritative.
+  const pathname=request.mode==='navigate'&&(url.pathname==='/finder'||url.pathname==='/finder/')?'/finder/index.html':url.pathname;
   if(request.mode!=='navigate'&&!ownedRuntimePath(pathname))return;
   if(request.mode==='navigate'&&!(pathname==='/'||pathname==='/index.html'||OWNED_PREFIXES.some(prefix=>pathname.startsWith(prefix))))return;
   event.stopImmediatePropagation();

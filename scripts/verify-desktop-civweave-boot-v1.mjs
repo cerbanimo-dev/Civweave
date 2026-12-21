@@ -18,7 +18,7 @@ const [wrapper,assets,generator,release,installer,completion,recovery,rootBridge
 ]);
 
 const shellRevision='shell-assets-v1-repair-v452-picture-home-clean-urls';
-const releaseRevision='release-generation-boundary-v13-picture-home-clean-urls';
+const releaseRevision='release-generation-boundary-v14-finder-clean-urls';
 const installerRevision='v14-observer-quiescence';
 const output=generator.match(/const output=(`[^]*?`);\s*if\(process\.argv/);
 assert.ok(output,'Registered worker must retain one explicit generator template.');
@@ -32,7 +32,7 @@ for(const source of [wrapper,generator]){
 }
 assert.ok(release.includes(`const REVISION='${releaseRevision}'`));
 assert.ok(recovery.includes(`REQUIRED_REVISION='${releaseRevision}'`),'Safe recovery must verify the same release generation.');
-assert.ok(rootBridge.includes("importScripts('/service-worker-v203.js?v=root-worker-bridge-v451-picture-home-clean-urls')"),'Older root registrations must reach the same corrected worker.');
+assert.ok(rootBridge.includes("importScripts('/service-worker-v203.js?v=root-worker-bridge-v451-finder-clean-urls')"),'Older root registrations must reach the same corrected worker.');
 assert.ok(installer.includes(`/app/pwa-install-prompt-v250.js?v=${installerRevision}`));
 assert.ok(completion.includes(`INSTALL_BRIDGE_URL=INSTALL_BRIDGE+'?v=${installerRevision}'`),'Installer prefetch must request the corrected prompt owner.');
 
