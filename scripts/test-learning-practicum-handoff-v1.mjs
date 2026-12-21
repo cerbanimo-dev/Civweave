@@ -7,17 +7,23 @@ import * as gate from '../public/app/services/living-school/modules/project-gate
 const outboxKey='civweave.cerbanimo.project-handoff.outbox.v1';
 const receiptKey='civweave.cerbanimo.project-receipts.v1';
 const saved=new Map(),events=[];
-const current={school:{id:'school-qa-temperature',title:'QA Temperature Conversion',capability:'Convert Celsius and Fahrenheit weather readings.'},passport:{id:'learner-qa'},practicum:{id:'practicum-qa-temperature',title:'QA Temperature Log',artifact:'20 C = 68 F; (68 - 32) * 5/9 = 20 C.',proof:'Check reference points and preserve original readings.'},projectGate:gate.defaultProjectGate(),receipts:[]};
+const current={school:{id:'school-qa-temperature',title:'QA Temperature Conversion',capability:'Convert Celsius and Fahrenheit weather readings.',modules:[{id:'qa-temperature-module'}]},progress:{'qa-temperature-module':{assessmentPassed:true}},passport:{id:'learner-qa'},practicum:{id:'practicum-qa-temperature',title:'QA Temperature Log',artifact:'20 C = 68 F; (68 - 32) * 5/9 = 20 C.',proof:'Check reference points and preserve original readings.'},projectGate:gate.defaultProjectGate(),receipts:[]};
 saved.set(outboxKey,[{schema:'civweave.cerbanimo.project-request.v1',requestId:'request-legacy-qa',practicum:structuredClone(current.practicum)}]);
 let sequence=0;
 const context={console,Date,Math,JSON,Object,Array,String,Number,Boolean,RegExp,Promise,Set,Map,bridge,gate,
-  state:()=>current,clean:(value,max=12000)=>String(value??'').trim().slice(0,max),copy:structuredClone,
+  state:()=>current,currentState:current,clean:(value,max=12000)=>String(value??'').trim().slice(0,max),copy:structuredClone,
   uid:prefix=>`${prefix}-qa-${++sequence}`,now:()=>new Date().toISOString(),
   persist:name=>events.push(name),toast(){},readJson:(key,fallback)=>saved.get(key)||fallback,writeJson:(key,value)=>{saved.set(key,value);return value},
   OUTBOX_KEY:outboxKey,formFor:target=>target,field:(name,target)=>target[name],
   location:{assign(){}},navigator:{},localStorage:{getItem:()=>null},
 };
 context.globalThis=context;vm.createContext(context);
+// Exercise the real current-module and receipt gates imported by the actions.
+const coreSource=await readFile(new URL('../public/app/cabinets/living-school/living-school-cleanroom-core-v218-base.mjs',import.meta.url),'utf8');
+const gateStart=coreSource.indexOf('export function allModuleAssessmentsPassed(');
+const gateEnd=coreSource.indexOf('export function award(',gateStart);
+assert.ok(gateStart>=0&&gateEnd>gateStart);
+vm.runInContext(coreSource.slice(gateStart,gateEnd).replace(/export function /g,'function '),context);
 const source=(await readFile(new URL('../public/app/cabinets/living-school/living-school-cleanroom-actions-v218.mjs',import.meta.url),'utf8')).replace(/^import[^\n]+\n/gm,'').replace('export const actions=','const actions=');
 vm.runInContext(source+'\nglobalThis.__actions=actions;',context);
 const actions=context.__actions;
@@ -75,6 +81,10 @@ assert.equal(current.projectGate.status,'accepted');
 current.final={id:'stale-final',passed:true,receiptId:receipt.receiptId};
 await assert.rejects(actions['issue-credential'](),/matching/i,'Reacceptance must not reuse a final test against an older receipt.');
 current.final={id:'fresh-final',passed:true,receiptId:reaccepted.receiptId};
+current.progress['qa-temperature-module'].assessmentPassed=false;
+await assert.rejects(actions['issue-credential'](),/every current module assessment/i,'A fresh accepted receipt and final cannot bypass a missing module assessment.');
+assert.equal(current.credential,null);
+current.progress['qa-temperature-module'].assessmentPassed=true;
 await actions['issue-credential']();
 assert.equal(current.credential.receiptId,reaccepted.receiptId);
 console.log('PASS Learning practicum handoff: canonical transfer and authoritative receipt matching, reopening supersedes active completion while preserving credentials in history, and reissuance requires a fresh matching final.');
