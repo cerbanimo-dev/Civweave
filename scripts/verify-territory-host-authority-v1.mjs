@@ -4,13 +4,14 @@ import { readFile } from 'node:fs/promises';
 import { signTerritoryHostAdmissionRequest, TERRITORY_HOST_ADMISSION_REQUEST_DOMAIN } from '../lib/node-territory-host-authority-v1.mjs';
 
 const read = relative => readFile(new URL(`../${relative}`, import.meta.url), 'utf8');
-const [migration,assignmentMigration,engine,rootAdmission,entry,origin,nodeHandler,wallet,bindScript,rootScript,consolePage,docs] = await Promise.all([
+const [migration,assignmentMigration,engine,rootAdmission,entry,origin,charterkeeper,nodeHandler,wallet,bindScript,rootScript,consolePage,docs] = await Promise.all([
   read('cloudflare/core/migrations/0010_territory_host_authority.sql'),
   read('cloudflare/core/migrations/0011_host_node_territories.sql'),
   read('cloudflare/core/src/territory-host-authority-v1.mjs'),
   read('cloudflare/core/src/root-host-admission-v1.mjs'),
   read('cloudflare/core/src/territory-host-entry-v1.mjs'),
   read('cloudflare/core/src/origin-entry.mjs'),
+  read('cloudflare/core/src/charterkeeper-entry-v1.mjs'),
   read('lib/node-territory-host-authority-v1.mjs'),
   read('lib/ai-wallet-http-v1.mjs'),
   read('scripts/bind-territory-host-authority-v1.mjs'),
@@ -58,7 +59,11 @@ assert.match(entry,/\/internal\/federation\/host-admissions\/root/);
 assert.match(entry,/\/api\/federation\/host-admissions\/grants/);
 assert.match(entry,/\/api\/federation\/host-admissions\/claim/);
 assert.match(entry,/sourceKind:\s*'territory-steward'/);
-assert.match(origin,/from '\.\/territory-host-entry-v1\.mjs'/);
+assert.match(origin,/import core,\s*\{[^}]+\}\s*from '\.\/charterkeeper-entry-v1\.mjs'/);
+assert.match(origin,/return core\.fetch\(request, env, ctx\)/);
+assert.match(charterkeeper,/import baseCore from '\.\/territory-host-entry-v1\.mjs'/);
+assert.match(charterkeeper,/return baseCore\.fetch\(request, env, ctx\)/);
+assert.match(entry,/const delegated = await territoryHostRoute\(request, env\);\s*if \(delegated\) return delegated;/);
 
 assert.match(nodeHandler,/requireNodeOperatorAuth/);
 assert.match(nodeHandler,/rootSecretsPresent:\s*false/);
