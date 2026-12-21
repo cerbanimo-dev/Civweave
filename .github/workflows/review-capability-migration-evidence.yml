@@ -1,0 +1,66 @@
+name: Independent approved capability migration evidence
+on:
+  push:
+    branches: [review/capability-migration-independent-proof-2026-12-20]
+    paths:
+      - '.github/workflows/review-capability-migration-evidence.yml'
+permissions:
+  contents: read
+jobs:
+  migration-evidence:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: 10ea142b3398a948a8fe3d4333137e343689d674
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - name: Assemble independently sourced migration baseline
+        shell: bash
+        env:
+          MAIN_BASE: ec29f096348d2b22a7383672a8cc2501e82409b0
+          APPROVED_STAGING_VERIFIERS: 7179a4fff890154866bafd07386d9f81ba7b8909
+          APPROVED_CANDIDATE: 10ea142b3398a948a8fe3d4333137e343689d674
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$APPROVED_CANDIDATE"
+          git cat-file -e "$MAIN_BASE^{commit}"
+          git cat-file -e "$APPROVED_STAGING_VERIFIERS^{commit}"
+          test "$(git rev-parse HEAD^)" = "$MAIN_BASE"
+          git diff --exit-code "$MAIN_BASE" HEAD -- config/accepted-capabilities.json scripts/capability-lock-runner.mjs .github/workflows/capability-lock.yml
+          files=(
+            scripts/verify-local-model-download-v267.mjs
+            scripts/verify-local-model-test-pulse-v269.mjs
+            scripts/verify-living-school-startup-human-chat-v1.mjs
+          )
+          printf '%s\n' "${files[@]}" public/app/working-campus-v156.part5.txt public/app/cabinets/living-school/index.html docs/history/capability-lock-migration-2026-12-20.md | sort > "$RUNNER_TEMP/expected-paths"
+          git diff --name-only "$MAIN_BASE" HEAD | sort > "$RUNNER_TEMP/actual-paths"
+          diff -u "$RUNNER_TEMP/expected-paths" "$RUNNER_TEMP/actual-paths"
+          export GIT_INDEX_FILE="$RUNNER_TEMP/approved-migration-index"
+          git read-tree "$MAIN_BASE"
+          for file in "${files[@]}"; do
+            blob="$(git rev-parse "$APPROVED_STAGING_VERIFIERS:$file")"
+            test "$(git rev-parse "HEAD:$file")" = "$blob"
+            git update-index --cacheinfo "100644,$blob,$file"
+            printf 'Approved staged verification: %s %s\n' "$blob" "$file"
+          done
+          tree="$(git write-tree)"
+          unset GIT_INDEX_FILE
+          approved_baseline="$(git -c user.name='Capability Migration Evidence' -c user.email='ci@localhost' commit-tree "$tree" -p "$MAIN_BASE" -m 'Temporary independently sourced migration baseline (not pushed)')"
+          git diff --name-only "$MAIN_BASE" "$approved_baseline" | sort > "$RUNNER_TEMP/actual-migrated-verifiers"
+          printf '%s\n' "${files[@]}" | sort > "$RUNNER_TEMP/expected-migrated-verifiers"
+          diff -u "$RUNNER_TEMP/expected-migrated-verifiers" "$RUNNER_TEMP/actual-migrated-verifiers"
+          git show "$MAIN_BASE:scripts/capability-lock-runner.mjs" > "$RUNNER_TEMP/original-capability-lock-runner.mjs"
+          echo "APPROVED_BASELINE=$approved_baseline" >> "$GITHUB_ENV"
+          echo "Independent migration baseline: $approved_baseline; candidate: $APPROVED_CANDIDATE"
+      - name: Install the identical browser contract runtime
+        run: |
+          npm install --no-save --ignore-scripts playwright@1.55.0
+          npx playwright install chromium
+      - name: Execute all six accepted capabilities with original main runner
+        run: |
+          node "$RUNNER_TEMP/original-capability-lock-runner.mjs" --repo "$GITHUB_WORKSPACE" --base-ref "$APPROVED_BASELINE"
