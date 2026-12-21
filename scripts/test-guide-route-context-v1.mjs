@@ -45,7 +45,11 @@ test('route context refresh preserves an explicitly open guide and its conversat
   assert.equal(window.document.querySelector('[data-message-id="qa-rook-message"]'),article);
   assert.equal(article.querySelector('.cw350-bubble'),bubble);
   assert.equal(bubble.textContent,'Your fictional notebook Manifest is saved.');
-  assert.match(window.document.querySelector('[data-context]').textContent,/FellowFare conversation · opened from Cerbanimo/);
+  const surface=article.closest('[data-guide][data-page-system]');
+  assert.equal(surface.dataset.guide,'fellowfare');
+  assert.equal(surface.dataset.pageSystem,'cerbanimo');
+  assert.equal(surface.querySelector('[data-guide-name]').textContent,'Rook','The visible header must preserve the chosen conversation identity.');
+  assert.match(surface.querySelector('[data-context-note]').textContent,/AI chat · not shared to Guild/,'Route refresh must retain the explicit AI privacy notice.');
   assert.equal(window.document.getElementById('cwp215-launcher').getAttribute('aria-label'),'Talk to Kamiya');
 });
 

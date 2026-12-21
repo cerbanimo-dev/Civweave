@@ -50,11 +50,11 @@ test('core instructional design receives the existing lifecycle and cannot persi
 });
 
 test('Stop during model-derived research cannot persist references or begin another fallback',async()=>{
-  const current={research:null,sources:[]},controller=new AbortController(),reason=new Error('QA stopped research');let request,resolveModel,calls=0;
+  const current={research:null,sources:[]},controller=new AbortController(),reason=new Error('QA stopped research');let request,resolveModel,calls=0,recoveryCalls=0;
   const core={...base(),state:()=>current,persist(){}};
-  const context=vm.createContext({...base(),core,searchDownloadedKnowledge:async()=>[],CivweaveFamilyAILoaderV105:{ensure:async()=>true},CivweaveModelRuntime:{readSharedConfig:()=>({provider:'ollama',model:'qa-local'}),generate:async value=>{request=value;calls++;return new Promise(resolve=>{resolveModel=resolve})}}});
+  const context=vm.createContext({...base(),core,searchDownloadedKnowledge:async()=>[],stageMissingSupplementalForQuery:async()=>{recoveryCalls++;return{attempted:0,stored:0,rows:[]}},CivweaveFamilyAILoaderV105:{ensure:async()=>true},CivweaveModelRuntime:{readSharedConfig:()=>({provider:'ollama',model:'qa-local'}),generate:async value=>{request=value;calls++;return new Promise(resolve=>{resolveModel=resolve})}}});
   vm.runInContext(stripModules(read('living-school-local-research-v243.mjs'))+'\nglobalThis.__research=researchCapability;',context);
-  const pending=context.__research('Convert Celsius temperatures',{signal:controller.signal});await waitFor(()=>resolveModel);assert.equal(request.signal,controller.signal);controller.abort(reason);resolveModel({status:'success',outputJson:{summary:'Late notes',notes:[{title:'Celsius',content:'Late unverified notes.'}]}});
+  const pending=context.__research('Convert Celsius temperatures',{signal:controller.signal});await waitFor(()=>resolveModel);assert.equal(request.signal,controller.signal);assert.equal(recoveryCalls,1,'Check the catalog-matched supplemental source before model-derived fallback.');controller.abort(reason);resolveModel({status:'success',outputJson:{summary:'Late notes',notes:[{title:'Celsius',content:'Late unverified notes.'}]}});
   await assert.rejects(pending,error=>error===reason);assert.equal(calls,1);assert.equal(current.research,null);assert.deepEqual(current.sources,[]);
 });
 
