@@ -47,6 +47,8 @@ jobs:
         run: node scripts/verify-federation-v152.mjs
       - name: Build federated container
         run: docker build -f Dockerfile.federated -t civweave-federated:test .
+      - name: Verify native ONNX CPU runtime in federated image
+        run: docker run --rm --entrypoint node civweave-federated:test -e 'const ort=require("onnxruntime-node"); if(typeof ort.InferenceSession?.create!=="function")process.exit(1); console.log("Native ONNX CPU runtime loaded")'
       - name: Verify federated image release contract
         run: |
           expected="$(tr -d '\r\n' < VERSION)"
