@@ -6,8 +6,8 @@ import vm from 'node:vm';
 import {Sha256Stream,sha256Hex} from '../public/app/shared/civweave-sha256-stream-v1.mjs';
 
 const read=relative=>readFile(new URL(`../${relative}`,import.meta.url),'utf8');
-const [storage,offline,ui,mesh,bridge,coverage,bootstrap,serviceWorker,stage,prepare,cloudflare,builder,installBuild,mobileBuilder,html,offlinePackageText,manifestText]=await Promise.all([
-  read('public/app/civweave-map-storage-v1.js'),read('public/app/civweave-map-offline-v1.js'),read('public/app/civweave-map-ui-v1.js'),read('public/app/civweave-map-mesh-v276.js'),read('public/app/civweave-map-mesh-bridge-v276.js'),read('public/app/civweave-map-coverage-v277.js'),read('public/app/civweave-map-bootstrap-v1.js'),read('public/service-worker.js'),read('scripts/stage-maplibre-v275.mjs'),read('scripts/prepare-start-v131.mjs'),read('scripts/build-cloudflare-pages.mjs'),read('scripts/build-civweave-map-v1.mjs'),read('scripts/build-install-artifacts.sh'),read('scripts/build-mobile-install-kit.mjs'),read('public/app/federation-finder-map-v275.html'),read('public/app/offline-package-v208.json'),read('public/app/civweave-map-v1-manifest.json')
+const [storage,offline,ui,mesh,bridge,coverage,bootstrap,serviceWorker,releaseWorker,stage,prepare,cloudflare,builder,installBuild,mobileBuilder,html,offlinePackageText,manifestText]=await Promise.all([
+  read('public/app/civweave-map-storage-v1.js'),read('public/app/civweave-map-offline-v1.js'),read('public/app/civweave-map-ui-v1.js'),read('public/app/civweave-map-mesh-v276.js'),read('public/app/civweave-map-mesh-bridge-v276.js'),read('public/app/civweave-map-coverage-v277.js'),read('public/app/civweave-map-bootstrap-v1.js'),read('public/service-worker.js'),read('public/service-worker-release-generation-v1.js'),read('scripts/stage-maplibre-v275.mjs'),read('scripts/prepare-start-v131.mjs'),read('scripts/build-cloudflare-pages.mjs'),read('scripts/build-civweave-map-v1.mjs'),read('scripts/build-install-artifacts.sh'),read('scripts/build-mobile-install-kit.mjs'),read('public/app/federation-finder-map-v275.html'),read('public/app/offline-package-v208.json'),read('public/app/civweave-map-v1-manifest.json')
 ]);
 const offlinePackage=JSON.parse(offlinePackageText),manifest=JSON.parse(manifestText);
 const has=(text,pattern,message)=>assert.match(text,pattern,message);
@@ -87,16 +87,18 @@ test('Map v1 exposes coverage, storage, basemap, attribution, and diagnostics UI
 });
 
 test('device package, mobile kit, and standalone package share one Map v1 asset contract',()=>{
-  assert.equal(manifest.schema,'civweave.map.package/v1');assert.equal(manifest.name,'Civweave Hub Map');assert.match(manifest.version,/^1\.\d+\.\d+$/);assert.equal(manifest.offlineFirst,true);
-  assert.match(offlinePackage.revision,/^canonical-background-campus-v241-systems-mesh-v251(?:-|$)/,'offline package must preserve the canonical campus + systems-mesh baseline while allowing newer additive launch contracts');
-  for(const marker of ['cerbanimo-commerce-v1.1','economic-value-review-v1'])assert.ok(offlinePackage.revision.includes(marker),`offline package revision must retain additive contract ${marker}`);
+  assert.equal(manifest.schema,'civweave.map.package/v1');assert.equal(manifest.name,'Civweave Guild Map');assert.match(manifest.version,/^1\.\d+\.\d+$/);assert.equal(manifest.offlineFirst,true);
+  assert.match(offlinePackage.revision,/(?:^|-)background-campus-v241-systems-mesh-v251(?:-|$)/,'offline package must preserve campus and systems-mesh contracts regardless of additive revision order');
+  for(const marker of ['ledger-contract-v1','fulfillment-v1'])assert.ok(offlinePackage.revision.includes(marker),`offline package revision must retain current ledger contract ${marker}`);
+  for(const owner of ['/app/civweave-ledger-contract-v1.js','/app/civweave-fulfillment-ledger-v1.js','/app/civweave-basic-value-review-v1.js'])assert.ok(offlinePackage.seeds.includes(owner),`offline package must seed current value and fulfillment owner ${owner}`);
   for(const asset of ['/app/civweave-map-storage-v1.js','/app/civweave-map-offline-v1.js','/app/civweave-map-ui-v1.js','/app/civweave-map-bootstrap-v1.js','/app/shared/civweave-sha256-stream-v1.mjs','/app/vendor/pmtiles-v4.4.1/pmtiles.js'])assert.ok(offlinePackage.assets.includes(asset),`${asset} should be in the offline package`);
   has(serviceWorker,/const MAP_CORE=\[/,'Service worker should define a Map v1 install boundary');
   has(mobileBuilder,/extractArray\(workerSource, 'MAP_CORE'\)/,'Mobile installer must hydrate the Map v1 service-worker boundary');
   has(mobileBuilder,/deviceCore = unique\(\[\.\.\.workerCore, \.\.\.workerMapCore\]\)/,'Mobile installer must combine system and map device cores');
   has(mobileBuilder,/mapPackage: 'Civweave Map v1'/,'Mobile release metadata should identify the map package');
   for(const asset of manifest.assets.filter(asset=>asset!=='/app/local-object-mesh-v146.js')){const escaped=asset.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');if(!asset.startsWith('/finder/'))has(serviceWorker,new RegExp(escaped),'Map v1 runtime asset should be device-installed')}
-  has(serviceWorker,/pathname==='\/finder'/,'Finder should have an offline navigation fallback');
+  has(releaseWorker,/url\.pathname==='\/finder'\|\|url\.pathname==='\/finder\/'\)\?'\/finder\/index\.html'/,'Canonical release worker should resolve both clean Finder aliases to the installed map entry');
+  has(releaseWorker,/'\/finder\/index\.html'/,'Canonical package must warm the map entry');
   has(builder,/Civweave-Map-v1\.zip/,'Standalone package builder should emit the named v1 archive');
   has(builder,/createZipArchive/,'Standalone package should use the portable ZIP writer');
 });
