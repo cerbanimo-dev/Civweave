@@ -11,10 +11,10 @@ test('Kingdom PWA builds from canonical source and packaged desktop server serve
  const tmp=mkdtempSync(join(tmpdir(),'kingdom-pwa-test-'));let server;
  try{
   const output=join(tmp,'Kingdom');buildKingdom(output);
-  const apkName='Kingdom-Research-Companion-v0.7.6-Community-Qwen-Experimental.apk';
+  const apkName='Kingdom-Research-Companion-v0.7.6-Sermon-Studio.apk';
   const hostedHtml=readFileSync(join(output,'index.html'),'utf8');
   assert.match(hostedHtml,new RegExp('id="android-download" href="\\./'+apkName.replaceAll('.','\\.')+'" download'));
-  const apk=readFileSync(join(output,apkName));assert.equal(apk.length,21340246);assert.equal(createHash('sha256').update(apk).digest('hex'),'95ce92a3fea1ceb779f9591e87f96f68c02efbfee023a33afe974b5192d52b46');
+  const apk=readFileSync(join(output,apkName));assert.equal(apk.length,21350899);assert.equal(createHash('sha256').update(apk).digest('hex'),'5089b83babbaa3e1b08f01c7176df4b7f97bae40fcf2e604495403e610482e8e');
   const manifest=JSON.parse(readFileSync(join(output,'manifest.webmanifest'),'utf8'));assert.equal(manifest.scope,'/Kingdom/');assert.equal(manifest.start_url,'/Kingdom/');assert.equal(manifest.display,'standalone');
   const zip=join(output,'kingdom-desktop-server.zip');assert.equal(spawnSync('unzip',['-q',zip,'-d',tmp]).status,0);
   const packageRoot=join(tmp,'Kingdom-Desktop-Server'),require=createRequire(import.meta.url),{createApp}=require(join(packageRoot,'server.cjs')),webFiles=JSON.parse(readFileSync(join(packageRoot,'web-manifest.json'),'utf8'));
