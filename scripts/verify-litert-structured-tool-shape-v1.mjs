@@ -3,8 +3,9 @@ import vm from 'node:vm';
 import {readFile} from 'node:fs/promises';
 
 const source=await readFile('public/app/local-ai/gemma4-litert-request-authority-v1.js','utf8');
-assert.match(source,/1\.2\.28-local-litert-request-authority-v1-runtime-family-gate/);
-assert.match(source,/1\.2\.16-guide-generation-tracker-v1-e4b-dual-artifact-limit/);
+const authorityVersion=source.match(/const VERSION='([^']+)'/)?.[1];
+assert.match(authorityVersion||'',/^\d+\.\d+\.\d+-local-litert-request-authority-v1-/);
+
 const trackerSource=await readFile('public/app/guide-generation-tracker-v1.js','utf8');
 const pipelineSource=await readFile('public/app/local-ai/gemma4-weave-draft-pipeline-v1.js','utf8');
 const trackerVersion=trackerSource.match(/const VERSION='([^']+)'/)?.[1];
@@ -39,6 +40,7 @@ sandbox.globalThis=sandbox;
 vm.runInNewContext(source,sandbox,{filename:'gemma4-litert-request-authority-v1.js'});
 const authority=sandbox.CivweaveGemma4LiteRTRequestAuthorityV1;
 assert.ok(authority);
+assert.equal(authority.version,authorityVersion);
 assert.equal(authority.weaveDraftPipeline,true);
 assert.equal(authority.liveGenerationTracker,true);
 assert.equal(authority.globalFinalResponseStreaming,true);
