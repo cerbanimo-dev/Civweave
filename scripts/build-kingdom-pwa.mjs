@@ -6,6 +6,9 @@ import {fileURLToPath} from 'node:url';
 import {spawnSync} from 'node:child_process';
 import {createHash} from 'node:crypto';
 const repo=resolve(dirname(fileURLToPath(import.meta.url)),'..'),m4=join(repo,'pocket-scribe/m4');
+// Preserve the exact tested APK from Android CI, without rebuilding or re-signing it.
+const androidApk='Kingdom-Research-Companion-v0.7.6-Community-Qwen-Experimental.apk';
+const androidDigest='95ce92a3fea1ceb779f9591e87f96f68c02efbfee023a33afe974b5192d52b46';
 const listAssets=(dir,prefix='')=>readdirSync(dir,{withFileTypes:true}).flatMap(e=>e.isDirectory()?listAssets(join(dir,e.name),prefix+e.name+'/'):[prefix+e.name]).sort();
 function run(cmd,args,cwd){const result=spawnSync(cmd,args,{cwd,stdio:'inherit'});if(result.status!==0)throw Error(cmd+' failed: '+(result.error?.message||result.status));}
 export function buildKingdom(output){
@@ -23,7 +26,7 @@ export function buildKingdom(output){
    researchSource=join(scratch,'workspace/android/app/src/main/assets');
   }
   run('python',[join(m4,'browser-v1/install.py'),resolve(researchSource),join(dest,'research')],repo);
-  const assets=listAssets(dest).filter(x=>!['sw.js','kingdom-desktop-server.zip','web-manifest.json'].includes(x));
+  const assets=listAssets(dest).filter(x=>!['sw.js','kingdom-desktop-server.zip','web-manifest.json',androidApk].includes(x));
   const urls=['/Kingdom/',...assets.map(x=>'/Kingdom/'+x),'/Kingdom/research/'];
   const version=createHash('sha256');for(const name of assets){version.update(name);version.update(readFileSync(join(dest,name)));}
   const cache='kingdom-pwa-shell-'+version.digest('hex').slice(0,16);
@@ -35,10 +38,16 @@ self.addEventListener('fetch',event=>{const u=new URL(event.request.url);if(even
   for(const name of ['server.cjs','app.js','index.html','outbox.js','sw.js','federation.cjs','cross-agreement.cjs','federation-worker.cjs','package.json','README.md'])cpSync(join(m4,'community-v1/shared',name),join(server,name));
   cpSync(join(dest,'server-setup.txt'),join(server,'SETUP.txt'));
   const sharedIndex=join(server,'index.html');writeFileSync(sharedIndex,readFileSync(sharedIndex,'utf8').replace('<main>','<main><p><a href="/Kingdom/">Kingdom home &amp; Research Companion</a></p>'));
-  cpSync(dest,join(server,'web'),{recursive:true,filter:p=>!p.endsWith('kingdom-desktop-server.zip')});
+  cpSync(dest,join(server,'web'),{recursive:true,filter:p=>!p.endsWith('kingdom-desktop-server.zip')&&!p.endsWith(androidApk)});
+  // Desktop users download the optional APK from the canonical portal; neither the ZIP nor its offline shell carries the APK.
+  const desktopPortal=join(server,'web','index.html');
+  writeFileSync(desktopPortal,readFileSync(desktopPortal,'utf8').replace('href="./'+androidApk+'" download','href="https://civweave.cc/Kingdom/'+androidApk+'"'));
   // The local server serves only this explicit static asset allowlist.
   writeFileSync(join(server,'web-manifest.json'),JSON.stringify([...assets,'sw.js']));
   const zip=join(dest,'kingdom-desktop-server.zip');rmSync(zip,{force:true});run('zip',['-q','-r',zip,'Kingdom-Desktop-Server'],tmp);
+  const apk=Buffer.concat([1,2,3,4].map(n=>readFileSync(join(m4,'distribution',androidApk+'.part'+n))));
+  if(apk.length!==21340246||createHash('sha256').update(apk).digest('hex')!==androidDigest)throw Error('Kingdom tested Android APK checksum mismatch');
+  writeFileSync(join(dest,androidApk),apk);
   console.log('Kingdom PWA and desktop server packaged:',relative(repo,dest),assets.length,'assets');
  }finally{rmSync(tmp,{recursive:true,force:true});}
 }
