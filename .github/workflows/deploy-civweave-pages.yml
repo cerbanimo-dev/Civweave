@@ -241,6 +241,7 @@ jobs:
           assert.ok(zip.length > 1000);
           console.log('Kingdom production portal, scoped worker, research adapter and desktop ZIP verified.');
           NODE
+          node scripts/verify-kingdom-apk.mjs https://civweave.cc
 
       - name: Report optional account-edge provisioning
         if: success() && steps.provision_account_edge.outcome == 'failure'

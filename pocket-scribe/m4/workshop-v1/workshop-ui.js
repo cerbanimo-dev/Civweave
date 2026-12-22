@@ -5,10 +5,12 @@ const panel=document.createElement('section');
 panel.innerHTML=`
 <div class="tools">
  <button type="button" class="primary" id="deliver">Pulpit</button>
+ <button type="button" class="secondary" id="ws-verse">Find verses</button>
  <button type="button" class="secondary" id="mark">Highlight</button>
  <button type="button" class="secondary" id="scripture">Scripture</button>
  <button type="button" class="secondary" id="study">Word study</button>
 </div>
+<div id="ws-passages" aria-label="Tap a scripture word to study it"></div>
 <label id="ws-import">Saved research<select id="ws-source"></select></label>
 <details id="ws-details"><summary id="ws-count">Speaking notes</summary>
  <label>Private note or delivery cue<textarea id="ws-note" rows="2"></textarea></label>
@@ -43,7 +45,7 @@ document.body.insertAdjacentHTML('beforeend',`
 <dialog id="study-term" aria-label="Word study">
  <button id="end-study">Close</button>
  <label>Word or Strong’s number<input id="term" placeholder="love, G26 or H157"></label>
- <div class="tools"><button id="lookup">Look up</button><button id="greek">Get Greek</button><button id="hebrew">Get Hebrew</button></div>
+ <div class="tools"><button id="lookup">Look up</button></div>
  <p>English matches are possible meanings. Check the passage before assigning a Greek or Hebrew word.</p>
  <div id="definitions" role="status"></div>
 </dialog>`);
@@ -81,7 +83,7 @@ function open(entry){
    marks.push({...m,start:linked?m.start:-1,end:linked?m.end:-1});
   }
  }catch{invalid=true;message('Unreadable notes. Saving is blocked to protect this entry.');}
- availableSources();list();baseline=fingerprint();editor.scrollTop=0;
+ availableSources();list();preview();baseline=fingerprint();editor.scrollTop=0;
 }
 function selection(){return {start:body.selectionStart,end:body.selectionEnd};}
 function selectRange(m){
@@ -99,6 +101,7 @@ function button(parent,label,action){
  const b=document.createElement('button');b.type='button';b.className='secondary';b.textContent=label;b.onclick=action;parent.append(b);
 }
 function list(){
+ schedulePreview();
  notes.replaceChildren();
  $('#ws-count').textContent='Highlights & speaking notes ('+marks.length+')';
  marks.forEach((m,i)=>{
@@ -133,20 +136,166 @@ function availableSources(){
   body.setRangeText(prefix+source.body+'\n',at,at,'end');
   sync();
   const start=at+prefix.length;
-  if(source.body)selectRange({start,end:start+source.body.length});
+  try{
+   for(const m of JSON.parse(source.annotations||'[]')){
+    if(m.kind==='Scripture'&&Number.isInteger(m.start)&&Number.isInteger(m.end)&&m.start>=0&&m.start<m.end&&m.end<=source.body.length&&source.body.slice(m.start,m.end)===m.quote)
+     marks.push({...m,start:start+m.start,end:start+m.end,note:''});
+   }
+  }catch{message('Inserted text without invalid annotations.');}
+  list();if(source.body)selectRange({start,end:start+source.body.length});
   message('Inserted a copy. Select Scripture to mark a quotation.');
  };
 }
+const bible=window.KingdomScripture;
+const verseDialog=document.createElement('dialog');
+verseDialog.id='verse-picker';
+verseDialog.innerHTML=`<div class="dialog-head"><h2>Find scripture</h2><button id="verse-back" type="button">Close</button></div>
+<form id="verse-search" class="tools"><input type="search" required id="verse-query" aria-label="Verse or phrase" placeholder="John 3:16 or God so loved"><button class="primary">Find verses</button></form>
+<div id="verse-hits"></div>`;
+document.body.append(verseDialog);
+$('#verse-back').onclick=()=>verseDialog.close();
+$('#verse-search').onsubmit=async e=>{
+ e.preventDefault();
+ const q=$('#verse-query').value.trim();
+ if(!q)return;
+ const local=bible.search(q);
+ const target=$('#verse-hits');
+ renderResults(target,local,true);
+ if(native){
+  try{
+   const r=await post('/api/library/search',{question:q,limit:22});
+   if(verseDialog.open&&$('#verse-query').value.trim()===q)renderResults(target,[...local,...r.results],true);
+  }catch{target.append('Additional Android editions unavailable.');}
+ }
+};
+$('#ws-verse').onclick=()=>{
+ $('#verse-hits').replaceChildren();
+ $('#verse-query').value=body.value.slice(body.selectionStart,body.selectionEnd).trim().slice(0,120);
+ verseDialog.showModal();$('#verse-query').focus();
+ if($('#verse-query').value)$('#verse-search').requestSubmit();
+};
+$('#bible-query').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('#find-verses').click();}};
+function verseMark(v,start=0){
+ const m={start,end:start+v.text.length,quote:v.text,reference:v.reference,edition:v.edition,kind:'Scripture',note:''};
+ if(v.edition!=='KJV')m.spans=(v.words||[]).map(w=>[w.start,w.end,w.strong,w.surface]);
+ return m;
+}
+function insertVerse(v){
+ const at=body.selectionEnd,prefix=(at?'\n\n':'')+v.reference+' · '+v.edition+'\n';
+ body.setRangeText(prefix+v.text+'\n',at,at,'end');sync();
+ const m=verseMark(v,at+prefix.length);
+ marks.push(m);list();selectRange(m);preview();
+ message('Scripture inserted. Tap its words below or in Pulpit.');
+}
+function saveVerse(v){
+ openEntry('sources',null,{title:v.reference+' · '+v.edition,body:v.text,annotations:JSON.stringify([verseMark(v)])});
+}
+function verseWords(m){
+ if(!m.edition||m.edition==='KJV'){
+  const hit=bible.identify(m.quote,m.reference);
+  if(hit)return hit.words;
+ }
+ const words=bible.tokens(m.quote);
+ for(const w of words){
+  w.codes=[];
+  for(const span of Array.isArray(m.spans)?m.spans:[]){
+   if(!Array.isArray(span))continue;
+   const [a,b,id,raw]=span;
+   if(Number.isInteger(a)&&Number.isInteger(b)&&a<=w.start&&b>=w.end&&raw===m.quote.slice(a,b)&&/^[GH]\d+$/.test(id))w.codes.push(id);
+  }
+ }
+ return words;
+}
+function wordButton(parent,w,label){
+ const b=document.createElement('button');b.type='button';b.className='verse-token';
+ b.textContent=w.surface;b.dataset.start=w.start;
+ b.setAttribute('aria-label','Study '+w.surface+' · '+label);
+ b.onclick=()=>{
+  if(!getSelection().isCollapsed&&getSelection().containsNode(b,true))return;
+  term.value=w.surface;study.showModal();study.scrollTop=0;
+  definitions.textContent=label+' · '+w.surface;
+  if(!w.codes?.length){
+   definitions.append('\nNo word alignment for this translation here. Look up to see possible dictionary matches.');
+   return;
+  }
+  for(const code of w.codes)definition(code,bible.dictionary[code]);
+ };
+ parent.append(b);
+}
+function definition(code,d){
+ const row=document.createElement('article');row.className='entry';
+ const title=document.createElement('strong');
+ title.textContent=(code[0]==='G'?'Greek':'Hebrew / Aramaic')+' · '+code;
+ row.append(title);
+ if(d)row.append('\n'+[d.lemma+'  '+d.latin,d.meaning,d.origin?'Origin · '+d.origin:'',d.gloss?'KJV · '+d.gloss:''].filter(Boolean).join('\n'));
+ else row.append('\nEntry unavailable for this tag.');
+ if(native)button(row,'Occurrences & grammar',()=>openWordStudy(code));
+ definitions.append(row);
+}
+function wordsInto(parent,text,start,words,label){
+ let cursor=0;
+ for(const w of words){
+  const a=w.start-start,b=w.end-start;
+  if(a<cursor||b>text.length||text.slice(a,b)!==w.surface)continue;
+  parent.append(text.slice(cursor,a));wordButton(parent,w,label);cursor=b;
+ }
+ parent.append(text.slice(cursor));
+}
+function renderResults(target,verses,inEditor){
+ target.replaceChildren();
+ if(!verses.length)target.textContent='No matches. Try a book and verse, such as John 3:16, or a shorter phrase.';
+ for(const v of verses){
+  const row=document.createElement('article');row.className='entry';
+  const title=document.createElement('strong');title.textContent=v.reference+' · '+v.edition;row.append(title);
+  const copy=document.createElement('p');copy.dir='auto';
+  wordsInto(copy,v.text,0,v.edition==='KJV'?v.words:verseWords(verseMark(v)),title.textContent);
+  row.append(copy);
+  for(const other of v.parallel||[]){
+   const line=document.createElement('p');line.dir='auto';
+   line.append(other.edition+' · ');
+   wordsInto(line,other.text,0,verseWords(verseMark(other)),v.reference+' · '+other.edition);
+   row.append(line);
+  }
+  if(inEditor)button(row,'Insert verse',()=>{verseDialog.close();insertVerse(v);});
+  else{
+   button(row,'Save to Study',()=>saveVerse(v));
+   button(row,'Start sermon',()=>openEntry('drafts',null,{title:v.reference,body:v.text,annotations:JSON.stringify([verseMark(v)])}));
+  }
+  target.append(row);
+ }
+}
+function results(local,extra,error){
+ const target=$('#bible-results');
+ renderResults(target,[...local,...extra],false);
+ if(error)target.append('Additional editions unavailable. '+error);
+}
 function offerVerses(verses){
  document.querySelectorAll('#bible-results article').forEach((row,i)=>{
-  const v=verses[i];
-  if(!v?.text)return;
-  button(row,'Save to Study',()=>openEntry('sources',null,{
-   title:v.reference+' · '+v.edition,body:v.text,
-   annotations:JSON.stringify([{kind:'Scripture',start:0,end:v.text.length,quote:v.text,note:''}])
-  }));
+  if(verses[i]?.text)button(row,'Save to Study',()=>saveVerse(verses[i]));
  });
 }
+function quotations(){
+ const explicit=marks.filter(m=>m.start>=0&&m.kind==='Scripture').map(m=>({...m,
+  words:verseWords(m).map(w=>({...w,start:w.start+m.start,end:w.end+m.start}))}));
+ for(const hit of bible.detect(body.value)){
+  if(!explicit.some(m=>m.start<hit.end&&m.end>hit.start))explicit.push(hit);
+ }
+ return explicit.sort((a,b)=>a.start-b.start);
+}
+let pendingPreview;
+function preview(){
+ clearTimeout(pendingPreview);
+ const container=$("#ws-passages");container.replaceChildren();
+ const passages=quotations();
+ if(passages.length)container.append("Tap a word below for translation details.");
+ for(const hit of passages){
+  const row=document.createElement('div');row.className='cue';
+  const label=[hit.reference,hit.edition].filter(Boolean).join(' · ')||'Selected scripture';
+  const title=document.createElement('strong');title.textContent=label;row.append(title,'\n');
+  wordsInto(row,body.value.slice(hit.start,hit.end),hit.start,hit.words,label);container.append(row);
+ }
+}
+function schedulePreview(){clearTimeout(pendingPreview);pendingPreview=setTimeout(preview,400);}
 $('#mark').onclick=()=>add('Highlight','');
 $('#scripture').onclick=()=>add('Scripture','');
 $('#ws-add').onclick=()=>add('Note',$('#ws-note').value);
@@ -155,6 +304,7 @@ function render(){
  if(!active())return;
  const box=document.createElement('div');box.className='tools';
  button(box,'New sermon',()=>openEntry('drafts'));
+ button(box,'Find verses',()=>{$('#bible-query').focus();$('#bible-query').scrollIntoView({block:'center'});});
  if(state.tab==='pulpit'||state.tab==='workshop'){
   for(const draft of state.items.drafts){
    button(box,'Preach · '+draft.title,()=>{openEntry('drafts',draft);deliver();});
@@ -173,13 +323,18 @@ function draw(){
  const text=body.value,offset=pages.scrollTop;
  generalNotes();
  reading.replaceChildren();
- const attached=marks.filter(m=>m.start>=0);
+ const passages=quotations();
+ const attached=[...marks.filter(m=>m.start>=0&&m.kind!=='Scripture'),...passages];
  const points=[...new Set([0,text.length,...attached.flatMap(m=>[m.start,m.end])])].sort((a,b)=>a-b);
  for(let i=1;i<points.length;i++){
   const from=points[i-1],to=points[i],hits=attached.filter(m=>m.start<=from&&m.end>=to);
   const node=document.createElement(hits.length?'mark':'span');
   if(hits.some(m=>m.kind==='Scripture'))node.className='scripture';
-  node.dataset.start=from;node.textContent=text.slice(from,to);reading.append(node);
+  node.dataset.start=from;
+  const passage=hits.find(m=>m.words);
+  if(passage)wordsInto(node,text.slice(from,to),from,passage.words,[passage.reference,passage.edition].filter(Boolean).join(' · ')||'Scripture');
+  else node.textContent=text.slice(from,to);
+  reading.append(node);
   if(showNotes)for(const m of hits)if(m.end===to&&m.note)cue(reading,m.note);
  }
  pages.scrollTop=offset;
@@ -200,7 +355,11 @@ function readerRange(){
  if(!s.rangeCount||s.isCollapsed)return null;
  const r=s.getRangeAt(0);
  function index(n,o){
-  if(n.nodeType===3&&n.parentNode.parentNode===reading&&n.parentNode.hasAttribute('data-start'))return Number(n.parentNode.dataset.start)+o;
+  if(!reading.contains(n)||n.parentElement?.closest('.cue'))return null;
+  const part=n.nodeType===3?n.parentElement:n;
+  if(!part?.hasAttribute('data-start'))return null;
+  const r=document.createRange();r.selectNodeContents(part);r.setEnd(n,o);
+  return Number(part.dataset.start)+r.toString().length;
   return null;
  }
  const start=index(r.startContainer,r.startOffset),end=index(r.endContainer,r.endOffset);
@@ -252,61 +411,22 @@ $('#reader-notes').onclick=()=>{showNotes=!showNotes;draw();};
 $('#smaller').onclick=()=>resize(-2);$('#bigger').onclick=()=>resize(2);
 $('#prev').onclick=()=>pages.scrollBy(0,-pages.clientHeight*.8);
 $('#next').onclick=()=>pages.scrollBy(0,pages.clientHeight*.8);
-// Only dictionary files leave the browser cache boundary. Searches stay on the device.
 const definitions=$('#definitions'),term=$('#term'),study=$('#study-term');
-const sources={G:'greek/StrongsGreekDictionaryXML_1.4/strongsgreek.xml',H:'hebrew/StrongHebrewG.xml'};
-function dictionaryUrl(lang){return 'https://raw.githubusercontent.com/openscriptures/strongs/master/'+sources[lang];}
-async function install(lang){
- definitions.textContent='Downloading Strong’s dictionary…';
- try{
-  const url=dictionaryUrl(lang);
-  const response=await fetch(url,{credentials:'omit',redirect:'error',referrerPolicy:'no-referrer'});
-  if(!response.ok)throw Error('Dictionary download failed.');
-  const xml=await response.text();
-  if(xml.length>12000000||/<!ENTITY/i.test(xml))throw Error('Unsupported dictionary file.');
-  const doc=new DOMParser().parseFromString(xml,'application/xml');
-  if(doc.querySelector('parsererror'))throw Error('Dictionary XML could not be read.');
-  const greek=lang==='G',rows=[];
-  for(const entry of doc.querySelectorAll(greek?'entry':'div[type="entry"]')){
-   const word=entry.querySelector(greek?'greek':'w[lemma]'),number=Number(entry.getAttribute(greek?'strongs':'n'));
-   if(!word||!number)continue;
-   const content=q=>entry.querySelector(q)?.textContent.trim().replace(/\s+/g,' ')||'';
-   rows.push({code:lang+number,head:word.getAttribute(greek?'unicode':'lemma'),latin:word.getAttribute(greek?'translit':'xlit'),
-    gloss:content(greek?'kjv_def':'item'),meaning:content(greek?'strongs_def':'note[type="explanation"]'),origin:content('strongs_derivation')});
-  }
-  if(rows.length<(greek?5000:8000))throw Error('Incomplete dictionary. Previous data retained.');
-  const cache=await caches.open('kingdom-lexicons-v1');
-  await cache.put(url,new Response(JSON.stringify(rows)));
-  definitions.textContent=rows.length+' entries saved offline. Choose Look up.';
- }catch(e){definitions.textContent='Could not install. '+e.message;}
-}
-async function lookup(){
+function lookup(){
  const q=term.value.trim().toLowerCase();
  if(!q)return definitions.textContent='Enter a word or Strong’s number.';
- if(native&&/^[gh]\d{1,5}$/.test(q))return openWordStudy(q.toUpperCase());
- definitions.textContent='Looking up…';
- try{
-  const rows=[];
-  if(native)rows.push(...(await post('/api/library/terms',{term:q})).results);
-  else{
-   const cache=await caches.open('kingdom-lexicons-v1');
-   for(const lang of ['G','H']){
-    const pack=await cache.match(dictionaryUrl(lang));
-    if(!pack)continue;
-    const matches=(await pack.json()).filter(x=>x.code.toLowerCase()===q||[x.head,x.latin,x.gloss].some(s=>s?.toLowerCase().includes(q)));
-    rows.push(...matches.slice(0,15));
-   }
+ definitions.textContent='Dictionary candidates · verify against the verse';
+ if(/^[gh]\d{1,5}$/.test(q))return definition(q.toUpperCase(),bible.dictionary[q.toUpperCase()]);
+ let count=0;
+ for(const [code,d] of Object.entries(bible.dictionary)){
+  if([d.lemma,d.latin,d.gloss].some(s=>s?.toLowerCase().includes(q))){
+   definition(code,d);
+   if(++count===30)break;
   }
-  definitions.textContent=rows.length?'Strong’s · Open Scriptures · up to 30 matches':'No matches. Check spelling or install the appropriate dictionary'+(native?' in Scripture Study.':'.');
-  for(const row of rows){
-   const label=[row.code,row.head,row.latin].filter(Boolean).join(' · ');
-   const result=document.createElement('article');result.className='entry';
-   if(native)button(result,label,()=>openWordStudy(row.code));
-   else result.textContent=label;
-   result.append('\n'+[row.origin,row.meaning,row.gloss].filter(Boolean).join('\n'));definitions.append(result);
-  }
- }catch(e){definitions.textContent=e.message;}
+ }
+ if(!count)definitions.textContent='No matches. Try a Strong’s number or choose a word in a verse.';
 }
+term.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();lookup();}};
 function word(range){
  term.value=range?body.value.slice(range.start,range.end).trim().slice(0,80):'';
  study.showModal();definitions.textContent='';if(term.value)lookup();else term.focus();
@@ -315,8 +435,6 @@ $('#study').onclick=()=>word(selection());
 $('#reader-study').onclick=()=>word(readerRange()||toolbarRange);
 $('#lookup').onclick=lookup;
 $('#end-study').onclick=()=>study.close();
-$('#greek').hidden=$('#hebrew').hidden=native;
-$('#greek').onclick=()=>install('G');$('#hebrew').onclick=()=>install('H');
 let captured=null,ready=null,running=false,stopped=false,undo=null;
 const status=s=>{$('#ws-status').textContent=s;};
 function hide(){ready=null;$('#ws-preview-label').hidden=true;$('#ws-reject').hidden=$('#ws-apply').hidden=true;$('#ws-preview').value='';}
@@ -381,5 +499,5 @@ $('#ws-apply').onclick=()=>{
  body.dispatchEvent(new Event('input'));captured=null;hide();$('#ws-undo').hidden=false;status('Applied to the editor only. Save locally to keep changes.');
 };
 $('#ws-undo').onclick=()=>{if(running||!undo||undo.project!==state.projectId)return;marks=undo.marks;previous=body.value=undo.body;list();$('#entry-title').value=undo.title;state.entryId=undo.entry;body.dispatchEvent(new Event('input'));reset();toast('Original restored in editor');};
-window.KingdomWorkshopEdit={open,choose,render,offerVerses,serialize,error:message,close(){if(canClose())editor.close();}};
+window.KingdomWorkshopEdit={open,choose,render,results,offerVerses,serialize,error:message,close(){if(canClose())editor.close();}};
 })();

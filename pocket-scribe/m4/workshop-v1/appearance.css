@@ -36,3 +36,19 @@ html.night :is(input,textarea)::placeholder{color:#bbcabe}
 #delivery .tools button{padding:8px 10px}
 #reading .cue{color:inherit;border-radius:6px;background:#b2925526}
 #reading mark{box-decoration-break:clone}
+#verse-picker{max-height:92dvh;overflow:auto}
+#verse-picker .tools{display:flex;gap:8px;flex-wrap:wrap}
+#verse-picker input{min-width:0;flex:1;font-size:16px}
+#ws-passages{max-height:34dvh;overflow:auto}
+#ws-passages .cue{white-space:pre-wrap}
+#ws-passages .cue strong{font-size:14px}
+:is(#bible-results,#verse-picker,#delivery,#editor) button.verse-token,
+html.night :is(#bible-results,#verse-picker,#delivery,#editor) button.verse-token{
+ display:inline!important;background:transparent!important;color:inherit!important;border:0!important;padding:0!important;min-height:0!important;min-width:0!important;width:auto!important;margin:0!important;font:inherit!important;line-height:inherit!important;vertical-align:baseline;user-select:text;text-decoration:underline dotted;text-decoration-color:currentColor;text-underline-offset:.18em;cursor:pointer
+}
+:is(#bible-results,#verse-picker,#delivery,#editor) button.verse-token:focus-visible{outline:2px solid #bb8736}
+#bible-results p,#verse-hits p{font:19px/1.8 Georgia,serif}
+#bible-results .entry button.secondary,#verse-picker button{padding:10px;min-height:44px;margin:4px}
+#study-term #definitions{line-height:1.65}
+#study-term #definitions strong{font-size:1.1rem}
+#study-term #definitions .entry{white-space:pre-wrap}

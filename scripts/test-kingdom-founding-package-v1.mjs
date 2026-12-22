@@ -30,6 +30,7 @@ test('downloaded Kingdom package: founder claims once in browser, invites one me
   const stop=async()=>{if(server?.listening)await new Promise(r=>server.close(r));};
   await start(founderCode);
   browser=await chromium.launch(process.env.KINGDOM_BROWSER_EXECUTABLE?{executablePath:process.env.KINGDOM_BROWSER_EXECUTABLE}:{});
+  await checkAndroidFallback(browser,output);
   const limit=setTimeout(()=>{console.error('Sermon exercise timed out');void browser.close();},45000);
   try{await exerciseSermon(browser,origin);}finally{clearTimeout(limit);}
   const founderContext=await browser.newContext(),memberContext=await browser.newContext();
@@ -145,11 +146,67 @@ async function exerciseSermon(browser,origin){
   await click('#reader-notes');assert.doesNotMatch(await page.innerText('#reading'),/private pause/);
   await click('#back-edit');await select();await click('#study');
   assert.equal(await page.inputValue('#term'),'love');
-  await click('#end-study');await click('#cancel-editor');
+  await click('#end-study');
+  // Offline scripture checks
+  await click('#cancel-editor');
+  await click('[data-tab=study]');
+  await page.fill('#bible-query','John 3:16');await click('#find-verses');
+  await click('#bible-results .verse-token:has-text("loved")');
+  assert.match(await page.innerText('#definitions'),/G25\b/);
+  assert.match(await page.innerText('#definitions'),/ἀγαπάω/);
+  await click('#end-study');
+  await click('#bible-results button:has-text("Save to Study")');
+  await click('#editor-form button[type=submit]');
+  await page.waitForSelector('#editor',{state:'hidden'});
+  await page.waitForSelector('#workspace [data-edit]');
+  await click('[data-tab=workshop]');await click('#add-entry');
+  await page.fill('#entry-title','Scripture links');
+  await page.selectOption('#ws-source',{label:'Study · John 3:16 · KJV'});
+  await click('#ws-passages .verse-token:has-text("loved")');
+  assert.match(await page.innerText('#definitions'),/G25\b/);
+  await click('#end-study');
+  await click('#ws-verse');await page.fill('#verse-query','Genesis 1:1');
+  await click('#verse-search button');await click('#verse-hits button:has-text("Insert verse")');
+  await click('#editor-form button[type=submit]');
+  await page.waitForSelector('#editor',{state:'hidden'});
+  await page.reload();await click('[data-tab=pulpit]');
+  await page.getByRole('button',{name:'Preach · Scripture links'}).click();
+  await click('#reading .verse-token:has-text("God")');
+  assert.match(await page.innerText('#definitions'),/G2316/);
+  await click('#end-study');await click('#reading .verse-token:has-text("earth")');
+  assert.match(await page.innerText('#definitions'),/H776/);
+  await click('#end-study');await click('#back-edit');await click('#cancel-editor');
   for(const tab of ['inbox','study','pulpit']){
    await click('[data-tab='+tab+']');await click('#add-entry');await click('#ws-whole');
    await page.waitForSelector('#ws-run');await click('#cancel-editor');
   }
   assert.deepEqual(errors,[]);
  }finally{await ctx.setOffline(false);await ctx.close();}
+}
+async function checkAndroidFallback(browser,output){
+ const ctx=await browser.newContext({serviceWorkers:'block'});
+ try{
+  const page=await ctx.newPage();
+  page.setDefaultTimeout(12000);
+  // Simulate a host returning the SPA shell with HTTP 200 for an APK.
+  await page.route('https://kingdom.example/**',route=>{
+   const path=new URL(route.request().url()).pathname.split('/').pop();
+   const name=!path||path.endsWith('.apk')?'index.html':path;
+   if(!/^(index\.html|portal\.js|[\w.-]+\.bin)$/.test(name))return route.abort();
+   return route.fulfill({path:join(output,name)});
+  });
+  await page.goto('https://kingdom.example/Kingdom/');
+  const name=await page.locator('#android-download').getAttribute('href');
+  const pending=page.waitForEvent('download');
+  await page.click('#android-download');
+  const file=await pending;
+  assert.equal(file.suggestedFilename(),name.slice(2));
+  assert.equal(Buffer.compare(readFileSync(await file.path()),readFileSync(join(output,name))),0);
+  await page.route('**/*.bin*',route=>route.fulfill({contentType:'text/html',body:'<html>website</html>'}));
+  let unexpected=false;
+  page.once('download',()=>{unexpected=true;});
+  await page.click('#android-download');
+  await page.getByText(/No file saved/).waitFor();
+  assert.equal(unexpected,false);
+ }finally{await ctx.close();}
 }

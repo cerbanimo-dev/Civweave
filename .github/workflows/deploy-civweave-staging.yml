@@ -313,6 +313,7 @@ jobs:
           assert.ok(zip.length > 1000);
           console.log('Kingdom staging portal, scoped worker, research adapter and desktop ZIP verified.');
           NODE
+          node scripts/verify-kingdom-apk.mjs https://civweave-staging.pages.dev
 
       - name: Verify published embedded GGUF engine binaries
         run: node scripts/verify-staging-gguf-runtime-served-v1.mjs
