@@ -10,7 +10,7 @@ panel.innerHTML=`
  <button type="button" class="secondary" id="scripture">Scripture</button>
  <button type="button" class="secondary" id="study">Word study</button>
 </div>
-<div id="ws-passages"></div>
+<div id="ws-passages" aria-label="Tap a scripture word to study it"></div>
 <label id="ws-import">Saved research<select id="ws-source"></select></label>
 <details id="ws-details"><summary id="ws-count">Speaking notes</summary>
  <label>Private note or delivery cue<textarea id="ws-note" rows="2"></textarea></label>
@@ -211,7 +211,7 @@ function wordButton(parent,w,label){
  b.textContent=w.surface;b.dataset.start=w.start;
  b.setAttribute('aria-label','Study '+w.surface+' · '+label);
  b.onclick=()=>{
-  if(!getSelection().isCollapsed)return;
+  if(!getSelection().isCollapsed&&getSelection().containsNode(b,true))return;
   term.value=w.surface;study.showModal();study.scrollTop=0;
   definitions.textContent=label+' · '+w.surface;
   if(!w.codes?.length){
@@ -285,8 +285,10 @@ function quotations(){
 let pendingPreview;
 function preview(){
  clearTimeout(pendingPreview);
- const container=$('#ws-passages');container.replaceChildren();
- for(const hit of quotations()){
+ const container=$("#ws-passages");container.replaceChildren();
+ const passages=quotations();
+ if(passages.length)container.append("Tap a word below for translation details.");
+ for(const hit of passages){
   const row=document.createElement('div');row.className='cue';
   const label=[hit.reference,hit.edition].filter(Boolean).join(' · ')||'Selected scripture';
   const title=document.createElement('strong');title.textContent=label;row.append(title,'\n');

@@ -57,22 +57,38 @@ function createScripture([names,rows,entries]){
   const prefix=index[lo].normalized.slice(0,at+1-locations[lo]);
   return [lo,prefix?prefix.trim().split(' ').length:0];
  }
- // Build a compact first-word index once. Skip ambiguous fragments and never
- // project offsets from a different translation onto the manuscript.
- let beginnings;
- function detect(text){
-  const source=tokens(text),out=[];
-  if(!source.length)return out;
-  if(!beginnings){
-   beginnings=new Map();
-   index.forEach((x,i)=>{
-    const k=x.normalized.split(' ',3).join(' ');
-    if(!beginnings.has(k))beginnings.set(k,[]);
-    beginnings.get(k).push(i);
-   });
+ // Index five-word windows by bucket. Verify the actual words after every
+ // lookup, including collisions. Short complete verses use their own map.
+ let heads,next,positions,shortVerses;
+ function bucket(parts,i){
+  let n=0;
+  for(let j=i;j<i+5;j++){
+   const word=parts[j];
+   for(let c=0;c<word.length;c++)n=Math.imul(n,31)+word.charCodeAt(c)|0;
+   n=Math.imul(n,31)+32|0;
   }
-  // A pasted excerpt can begin in the middle of a verse. Resolve only a
-  // unique phrase, with punctuation and typographic quotation marks ignored.
+  return (n^(n>>>16))&0xfffff;
+ }
+ function prepare(){
+  heads=new Uint32Array(1<<20);
+  shortVerses=new Map();
+  const size=1+index.reduce((total,row)=>total+Math.max(0,row.normalized.split(' ').length-4),0);
+  next=new Uint32Array(size);positions=new Uint32Array(size);
+  let n=0;
+  index.forEach(({normalized},i)=>{
+   const parts=normalized.split(' ');
+   if(parts.length<5)shortVerses.set(normalized,shortVerses.has(normalized)?-1:i);
+   for(let j=0;j+5<=parts.length;j++){
+    const h=bucket(parts,j);
+    positions[++n]=(i<<10)|j;
+    next[n]=heads[h];heads[h]=n;
+   }
+  });
+ }
+ function detect(text){
+  const source=tokens(text),out=[],keys=source.map(t=>t.key);
+  if(!source.length)return out;
+  if(!heads)prepare();
   for(const m of text.matchAll(/["“]([^"“”]{5,1500})["”]/gu)){
    const hit=identify(m[1]);
    if(!hit)continue;
@@ -80,21 +96,27 @@ function createScripture([names,rows,entries]){
    out.push({...hit,start:shift+hit.start,end:shift+hit.end,
     words:hit.words.map(w=>({...w,start:shift+w.start,end:shift+w.end}))});
   }
-  for(let i=0;i<source.length;i++){
+  for(let i=0;i<keys.length;i++){
    if(out.some(hit=>hit.start<=source[i].start&&hit.end>source[i].start))continue;
-   const first=source.slice(i,i+3).map(t=>t.key).join(' ');
-   let best=-1,count=0,ambiguous=false;
-   for(const j of beginnings.get(first)||[]){
-    const parts=index[j].normalized.split(' ');
-    let n=0;while(n<parts.length&&source[i+n]?.key===parts[n])n++;
-    if(n<parts.length&&n<5)continue;
-    if(n>count){count=n;best=j;ambiguous=false;}
-    else if(n===count)ambiguous=true;
+   let best=-1,offset=0,count=0,ambiguous=false;
+   if(i+5<=keys.length){
+    for(let p=heads[bucket(keys,i)];p;p=next[p]){
+     const j=positions[p]>>>10,k=positions[p]&1023;
+     const parts=index[j].normalized.split(' ');
+     let n=0;while(k+n<parts.length&&keys[i+n]===parts[k+n])n++;
+     if(n<5)continue;
+     if(n>count){count=n;best=j;offset=k;ambiguous=false;}
+     else if(n===count)ambiguous=true;
+    }
+   }
+   if(!count){
+    for(let n=Math.min(4,keys.length-i);n>=2;n--){
+     const id=shortVerses.get(keys.slice(i,i+n).join(' '));
+     if(id>=0){best=id;count=n;break;}
+    }
    }
    if(best<0||ambiguous)continue;
-   const v=expand(best);
-   if(count!==v.words.length&&!locate(source.slice(i,i+count).map(t=>t.key).join(' ')))continue;
-   const hit=link(source.slice(i,i+count),v,0);
+   const hit=link(source.slice(i,i+count),expand(best),offset);
    if(!out.some(x=>x.start<hit.end&&x.end>hit.start))out.push(hit);
    i+=count-1;
   }

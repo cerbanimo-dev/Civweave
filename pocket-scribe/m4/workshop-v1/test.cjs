@@ -36,3 +36,5 @@ assert.equal(library.detect('For God so loved the world')[0].reference,'John 3:1
 assert.equal(library.detect('God loves the world.').length,0);
 assert.equal(library.detect(john.text+' '+john.text).length,2);
 assert.equal(library.detect('He said “he gave his only begotten Son” today.')[0].reference,'John 3:16');
+assert.equal(library.detect('Read it again. Jesus wept. Then pause.')[0].reference,'John 11:35');
+assert.equal(library.detect('Read this. He gave his only begotten Son, that whosoever believeth. Pause.')[0].reference,'John 3:16');
