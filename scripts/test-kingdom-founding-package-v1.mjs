@@ -30,6 +30,7 @@ test('downloaded Kingdom package: founder claims once in browser, invites one me
   const stop=async()=>{if(server?.listening)await new Promise(r=>server.close(r));};
   await start(founderCode);
   browser=await chromium.launch(process.env.KINGDOM_BROWSER_EXECUTABLE?{executablePath:process.env.KINGDOM_BROWSER_EXECUTABLE}:{});
+  await exerciseSermon(browser,origin);
   const founderContext=await browser.newContext(),memberContext=await browser.newContext();
   const founder=await founderContext.newPage(),member=await memberContext.newPage();
   const visible=locator=>locator.waitFor({state:'visible',timeout:15000});
@@ -87,3 +88,64 @@ test('downloaded Kingdom package: founder claims once in browser, invites one me
   assert.ok(!JSON.stringify(body).includes(founderCode));
  }finally{await browser?.close();if(server?.listening)await new Promise(r=>server.close(r));rmSync(tmp,{recursive:true,force:true});}
 });
+
+async function exerciseSermon(browser,origin){
+ const ctx=await browser.newContext({viewport:{width:375,height:760},isMobile:true,hasTouch:true});
+ try{
+  const page=await ctx.newPage(),errors=[],requests=[];
+  page.setDefaultTimeout(7000);
+  page.on('pageerror',e=>errors.push(e.message));
+  page.on('dialog',d=>d.accept());
+  await page.goto(origin+'/Kingdom/');
+  await page.getByText('Offline workspace ready. Shared Fellowship still requires a connection.').waitFor();
+  await page.selectOption('#appearance','Dark');
+  await page.goto(origin+'/Kingdom/research/');
+  const click=s=>page.click(s);
+  await click('#new-project');
+  await page.fill('#new-title','Sunday');
+  await click('#project-form button[type=submit]');
+  await page.waitForSelector('#add-entry');
+  await page.evaluate(async()=>{state.aiConfig=await post('/api/config',{endpoint:'https://model.example/v1/chat/completions',model:'test'});});
+  await page.route('https://model.example/**',route=>{
+   requests.push(route.request().postData());
+   return route.fulfill({json:{choices:[{message:{content:'Mercy\n[[END_WORKSHOP_EDIT]]'}}]},headers:{'Access-Control-Allow-Origin':'*'}});
+  });
+  await click('[data-tab=workshop]');await click('#add-entry');
+  await page.fill('#entry-title','Grace');
+  const select=()=>page.locator('#entry-body').evaluate(e=>e.setSelectionRange(4,8));
+  async function propose(mode){
+   await page.selectOption('#ws-mode',mode);
+   await page.fill('#workshop-ai-instruction','Help');
+   await click('#ws-run');await click('#ws-apply');
+  }
+  await click('#ws-whole');await propose('Create');
+  assert.equal(await page.inputValue('#entry-body'),'Mercy');
+  const text='His love endures.\n'.repeat(60);
+  await page.fill('#entry-body',text);
+  await select();await click('#scripture');await click('#ws-count');
+  await page.fill('#ws-note','private pause');await select();await click('#ws-add');
+  await select();await click('#ws-select');await propose('Annotate');
+  assert.equal(await page.inputValue('#entry-body'),text);
+  await select();await click('#ws-select');await propose('Rewrite');
+  assert.equal(await page.inputValue('#entry-body'),text.replace('love','Mercy'));
+  assert.doesNotMatch(requests.at(-1),/endures|private pause/);
+  await click('#ws-undo');await click('#editor-form button[type=submit]');
+  await page.waitForSelector('#editor',{state:'hidden'});
+  await ctx.setOffline(true);
+  await page.reload();await click('[data-tab=pulpit]');
+  await page.getByRole('button',{name:'Preach · Grace'}).click();
+  assert.equal(await page.locator('#reading mark.scripture').innerText(),'love');
+  assert.match(await page.innerText('#reading'),/private pause/);
+  assert.equal(await page.inputValue('#appearance'),'Dark');
+  await click('#next');await page.waitForFunction(()=>document.querySelector('#pages').scrollTop>0);
+  await click('#reader-notes');assert.doesNotMatch(await page.innerText('#reading'),/private pause/);
+  await click('#back-edit');await select();await click('#study');
+  assert.equal(await page.inputValue('#term'),'love');
+  await click('#end-study');await click('#cancel-editor');
+  for(const tab of ['inbox','study','pulpit']){
+   await click('[data-tab='+tab+']');await click('#add-entry');await click('#ws-whole');
+   await page.waitForSelector('#ws-run');await click('#cancel-editor');
+  }
+  assert.deepEqual(errors,[]);
+ }finally{await ctx.close();}
+}
