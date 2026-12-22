@@ -2,7 +2,7 @@ name: Verify Settings
 
 on:
   pull_request:
-    branches: [main]
+    branches: [staging, main]
   push:
     branches: [main]
   workflow_dispatch:
@@ -59,6 +59,9 @@ jobs:
 
   packaged-cleanroom:
     runs-on: ubuntu-latest
+    # Hosted runner and portable package use the native CPU runtime; never fetch CUDA here.
+    env:
+      ONNXRUNTIME_NODE_INSTALL_CUDA: skip
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@v5
@@ -68,6 +71,8 @@ jobs:
           cache: npm
       - name: Install locked Render-equivalent build dependencies
         run: npm ci --include=dev --no-audit --no-fund
+      - name: Verify native ONNX CPU runtime
+        run: node -e 'const ort=require("onnxruntime-node"); if(typeof ort.InferenceSession?.create!=="function")process.exit(1); console.log("Native ONNX CPU runtime loaded")'
       - name: Verify clean-room AI settings
         run: node scripts/verify-ai-settings-cleanroom-v188.mjs
       - name: Run Render-equivalent release build
