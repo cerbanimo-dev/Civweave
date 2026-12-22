@@ -2,7 +2,7 @@ name: Verify Settings
 
 on:
   pull_request:
-    branches: [main]
+    branches: [staging, main]
   push:
     branches: [main]
   workflow_dispatch:
@@ -59,6 +59,9 @@ jobs:
 
   packaged-cleanroom:
     runs-on: ubuntu-latest
+    # Hosted runner and portable package use the native CPU runtime; never fetch CUDA here.
+    env:
+      ONNXRUNTIME_NODE_INSTALL_CUDA: skip
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@v5
@@ -68,6 +71,8 @@ jobs:
           cache: npm
       - name: Install locked Render-equivalent build dependencies
         run: npm ci --include=dev --no-audit --no-fund
+      - name: Verify native ONNX CPU runtime
+        run: node -e 'const ort=require("onnxruntime-node"); if(typeof ort.InferenceSession?.create!=="function")process.exit(1); console.log("Native ONNX CPU runtime loaded")'
       - name: Verify clean-room AI settings
         run: node scripts/verify-ai-settings-cleanroom-v188.mjs
       - name: Run Render-equivalent release build
@@ -81,6 +86,34 @@ jobs:
           set -euxo pipefail
           release_version="$(tr -d '[:space:]' < VERSION)"
           test -n "$release_version"
+          # The release build copies canonical source into the publish tree. Verify that
+          # each Settings/installer/worker owner survives packaging byte-for-byte.
+          for path in \
+            app/index.html \
+            app/installed-entry-v146.js \
+            app/installer-storage-guard-v281.js \
+            app/manifest.webmanifest \
+            app/model-settings-controller-v173.js \
+            app/offline-package-v208.json \
+            app/pwa-start-v436.html \
+            app/settings-delegation-v175.js \
+            app/settings-gateway-v317.js \
+            app/shell-integrity-v281.json \
+            app/unified-ai-settings-v175.js \
+            app/working-campus-v156.html \
+            install-v130.js \
+            service-worker-chat-repair-v245.js \
+            service-worker-code-coherence-v288.js \
+            service-worker-core-v208.js \
+            service-worker-installer-state-v280.js \
+            service-worker-release-coherence-v220.js \
+            service-worker-shell-integrity-v281.js \
+            service-worker-v156.js \
+            service-worker-v203.js; do
+            cmp "public/$path" ".cloudflare-pages/$path"
+          done
+          grep -Fq "const VERSION='${release_version}';" .cloudflare-pages/app/pwa-start-v436.html
+          grep -Fq "updateViaCache:'none'" .cloudflare-pages/app/pwa-start-v436.html
           test -f .cloudflare-pages/app/settings-gateway-v317.js
           test -f .cloudflare-pages/app/model-settings-controller-v173.js
           test -f .cloudflare-pages/app/unified-ai-settings-v175.js
@@ -112,28 +145,28 @@ jobs:
           grep -Fq "inputOwnership:false" .cloudflare-pages/app/settings-delegation-v175.js
           grep -Fq "presentationOwnership:false" .cloudflare-pages/app/settings-delegation-v175.js
           grep -Fq "CivweaveSettingsV320?.open?.(launcher)" .cloudflare-pages/app/settings-delegation-v175.js
-          ! grep -Fq "globalThis.CivweaveUnifiedAISettingsV175=" .cloudflare-pages/app/model-settings-controller-v173.js
-          ! grep -Fq "globalThis.CivweaveUnifiedAISettingsV175=" .cloudflare-pages/app/unified-ai-settings-v175.js
-          grep -q "legacy-v156-bridge-v209" .cloudflare-pages/service-worker-v156.js
-          grep -q "service-worker-v203.js?v=${release_version}-code-coherence-v288-lightweight-shell-v208-legacy-v156-bridge-v209" .cloudflare-pages/service-worker-v156.js
+          if grep -Fq "globalThis.CivweaveUnifiedAISettingsV175=" .cloudflare-pages/app/model-settings-controller-v173.js; then echo 'Forbidden legacy owner or worker behavior in packaged file' >&2; exit 1; fi
+          if grep -Fq "globalThis.CivweaveUnifiedAISettingsV175=" .cloudflare-pages/app/unified-ai-settings-v175.js; then echo 'Forbidden legacy owner or worker behavior in packaged file' >&2; exit 1; fi
+          grep -Fq "legacy-v156-bridge-v210-ai-quest-authority" .cloudflare-pages/service-worker-v156.js
+          grep -Fq "importScripts('/service-worker-v203.js?v=1.0.165-picture-home-clean-urls')" .cloudflare-pages/service-worker-v156.js
           grep -q "const VERSION = '${release_version}';" .cloudflare-pages/install-v130.js
           grep -q "const VERSION = '${release_version}';" .cloudflare-pages/service-worker-core-v208.js
           grep -q "const WORKER_SCRIPT_REVISION = 'release-coherence-v226';" .cloudflare-pages/install-v130.js
-          ! grep -q "navigator.serviceWorker.register" .cloudflare-pages/app/index.html
+          if grep -q "navigator.serviceWorker.register" .cloudflare-pages/app/index.html; then echo 'Forbidden legacy owner or worker behavior in packaged file' >&2; exit 1; fi
           grep -q "navigator.serviceWorker.register(WORKER_URL" .cloudflare-pages/install-v130.js
-          grep -q '"start_url": "/app/installed-entry-v146.html?installed=1"' .cloudflare-pages/app/manifest.webmanifest
-          grep -q "revision=boot-recovery-v426" .cloudflare-pages/app/installed-entry-v146.js
-          grep -Fq "version:'${release_version}-boot-recovery-v426" .cloudflare-pages/app/installed-entry-v146.js
+          grep -Fq '"start_url": "/app/pwa-start-v436.html?installed=1&system=civweave&source=pwa-manifest-v436"' .cloudflare-pages/app/manifest.webmanifest
+          grep -Fq "revision=boot-recovery-v429-direct-shell" .cloudflare-pages/app/installed-entry-v146.js
+          grep -Fq "version:'${release_version}-boot-recovery-v430-direct-shell" .cloudflare-pages/app/installed-entry-v146.js
           grep -q "updateViaCache:'none'" .cloudflare-pages/app/installed-entry-v146.js
           grep -q "bounded(registration.update()" .cloudflare-pages/app/installed-entry-v146.js
-          grep -q "service-worker-code-coherence-v288.js?v=1.0.92-code-coherence-v288-language-v2" .cloudflare-pages/service-worker-v203.js
+          grep -Fq "service-worker-code-coherence-v288.js?v=1.0.92-code-coherence-v289-lifecycle-deferred" .cloudflare-pages/service-worker-v203.js
           grep -q "network-first-current-version-cache-legacy-offline-fallback" .cloudflare-pages/service-worker-code-coherence-v288.js
-          grep -q "service-worker-core-v208.js?v=${release_version}-chat-convergence-v250" .cloudflare-pages/service-worker-v203.js
+          grep -Fq "service-worker-core-v208.js?v=1.0.167-picture-home-clean-urls" .cloudflare-pages/service-worker-v203.js
           grep -q "service-worker-installer-state-v280.js?v=installer-state-machines-v280" .cloudflare-pages/service-worker-v203.js
           grep -q "service-worker-shell-integrity-v281.js?v=shell-integrity-v281" .cloudflare-pages/service-worker-v203.js
           grep -q "service-worker-offline-v211-override.js?v=offline-campus-current-graph-v280&policy=resumable-pause-v280" .cloudflare-pages/service-worker-v203.js
           grep -q "service-worker-release-coherence-v220.js?v=release-coherence-v226" .cloudflare-pages/service-worker-v203.js
-          grep -q "service-worker-chat-repair-v245.js?v=chat-css-contract-v343&purge=chat-css-contract-v343" .cloudflare-pages/service-worker-v203.js
+          grep -Fq "service-worker-chat-repair-v245.js?v=guild-live-balance-v2&purge=guild-live-balance-v2" .cloudflare-pages/service-worker-v203.js
           grep -q "crypto.subtle.digest('SHA-256'" .cloudflare-pages/service-worker-shell-integrity-v281.js
           grep -q "installer-storage-guard-v281.js" .cloudflare-pages/service-worker-installer-state-v280.js
           grep -q '"revision": "shell-integrity-v281"' .cloudflare-pages/app/shell-integrity-v281.json
@@ -141,10 +174,10 @@ jobs:
           grep -q "Civweave Working Campus · v${release_version}" .cloudflare-pages/app/working-campus-v156.html
           grep -q "<b class=\"version-chip\">v${release_version}</b>" .cloudflare-pages/app/working-campus-v156.html
           grep -q "version-pinned-html-js-css-json-txt-network-first-cached-fallback" .cloudflare-pages/service-worker-release-coherence-v220.js
-          ! grep -Eq "^[[:space:]]*importScripts\('/service-worker\.js" .cloudflare-pages/service-worker-v156.js
-          ! grep -Eq "^[[:space:]]*importScripts\('/service-worker-critical-v199\.js" .cloudflare-pages/service-worker-v156.js
-          ! grep -q "MutationObserver" .cloudflare-pages/app/settings-delegation-v175.js
-          ! grep -q "PerformanceObserver" .cloudflare-pages/app/settings-delegation-v175.js
-          ! grep -q "setInterval(" .cloudflare-pages/app/settings-delegation-v175.js
-          ! grep -q "ensureRuntime" .cloudflare-pages/app/model-settings-controller-v173.js
-          ! grep -q "civweave-model-runtime" .cloudflare-pages/app/model-settings-controller-v173.js
+          if grep -Eq "^[[:space:]]*importScripts\('/service-worker\.js" .cloudflare-pages/service-worker-v156.js; then echo 'Forbidden legacy owner or worker behavior in packaged file' >&2; exit 1; fi
+          if grep -Eq "^[[:space:]]*importScripts\('/service-worker-critical-v199\.js" .cloudflare-pages/service-worker-v156.js; then echo 'Forbidden legacy owner or worker behavior in packaged file' >&2; exit 1; fi
+          if grep -q "MutationObserver" .cloudflare-pages/app/settings-delegation-v175.js; then echo 'Forbidden legacy owner or worker behavior in packaged file' >&2; exit 1; fi
+          if grep -q "PerformanceObserver" .cloudflare-pages/app/settings-delegation-v175.js; then echo 'Forbidden legacy owner or worker behavior in packaged file' >&2; exit 1; fi
+          if grep -q "setInterval(" .cloudflare-pages/app/settings-delegation-v175.js; then echo 'Forbidden legacy owner or worker behavior in packaged file' >&2; exit 1; fi
+          if grep -q "ensureRuntime" .cloudflare-pages/app/model-settings-controller-v173.js; then echo 'Forbidden legacy owner or worker behavior in packaged file' >&2; exit 1; fi
+          if grep -q "civweave-model-runtime" .cloudflare-pages/app/model-settings-controller-v173.js; then echo 'Forbidden legacy owner or worker behavior in packaged file' >&2; exit 1; fi

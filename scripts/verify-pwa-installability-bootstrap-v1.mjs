@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
+import {spawnSync} from 'node:child_process';
+import {fileURLToPath} from 'node:url';
 
 const read=path=>readFile(new URL(`../${path}`,import.meta.url),'utf8');
 const [bridge,worker,manifestText,headers,installer,shellAssets,lowPressure,serviceWorker,root,pwaStart]=await Promise.all([
@@ -54,9 +56,13 @@ assert.ok(root.includes("'/app/pwa-start-v436.html'"),'root must send installed 
 assert.ok(root.includes('workerMutationDuringLaunch:false'),'root must publish the no-worker-mutation launch contract');
 assert.ok(!root.includes('navigator.serviceWorker.register'),'root launch must not register a worker');
 assert.ok(!root.includes('SKIP_WAITING'),'root launch must not activate a worker');
-assert.ok(pwaStart.includes('Starting the Working Campus without changing the app worker during launch.'),'PWA start page must be worker-stable');
-assert.ok(!pwaStart.includes('navigator.serviceWorker.register'),'PWA start page must not register a worker');
-assert.ok(pwaStart.includes("location.replace(destination.href)"),'PWA start page must route directly to the campus');
+// The dedicated installed start document performs a *bounded* refresh, while
+// the root remains a mutation-free router. Prove the live script's behavior
+// rather than requiring obsolete wording or forbidding recovery outright.
+assert.match(pwaStart,/workerRefreshPolicy:'bounded-registration-update-settle-late-results-inert'/);
+assert.match(pwaStart,/const WORKER_REFRESH_BUDGET_MS=6000;/);
+const bounded=spawnSync(process.execPath,['--test',fileURLToPath(new URL('./test-pwa-start-bounded-launch-v1.mjs',import.meta.url))],{stdio:'inherit'});
+assert.equal(bounded.status,0,'Installed PWA bounded refresh, cancellation, error and single-owner navigation contracts must pass');
 
 for(const asset of [
   '/Civweave-weaveling-sprites.png',
@@ -67,8 +73,16 @@ for(const asset of [
 ])assert.ok(shellAssets.includes(asset),`${asset} must remain available to the shell`);
 const requiredNavBlock=shellAssets.match(/const REQUIRED_FAMILY_NAV=\[[\s\S]*?\];/)?.[0]||'';
 assert.ok(requiredNavBlock,'required navigation block must exist');
-assert.ok(shellAssets.includes('const OPTIONAL_NAV_MEDIA=['),'large avatar atlases must remain on-demand');
-assert.ok(!requiredNavBlock.includes('Civweave-weaveling-sprites.png'),'sprite atlases must not block service-worker installation');
+// Picture-first task navigation now requires its images to remain available
+// offline. They are staged by the background real shell, never by the tiny
+// installability worker (whose no-cache and nonblocking checks remain above).
+const mediaBlock=shellAssets.match(/const REQUIRED_NAV_MEDIA=\[[\s\S]*?\];/)?.[0]||'';
+assert.ok(mediaBlock,'picture-first offline navigation must declare its media separately');
+for(const sprite of ['Civweave-weaveling-sprites.png','Living-School-moss-sprites.png','Cerbanimo-kamiya-sprites.png','FellowFare-rook-sprites.png','Anarchadia-merlin-sprites.png']){
+  assert.ok(mediaBlock.includes(sprite),'offline picture-first navigation must retain '+sprite);
+  assert.ok(!requiredNavBlock.includes(sprite),'media must not be confused with executable navigation owners');
+  assert.ok(!worker.includes(sprite),'tiny installability worker must not fetch avatar media');
+}
 
 assert.ok(bridge.includes("addEventListener('beforeinstallprompt',capture,{capture:true})"),'v250 must capture beforeinstallprompt before legacy listeners');
 assert.ok(bridge.includes('event.stopImmediatePropagation()'),'v250 must stop duplicate beforeinstallprompt ownership');
@@ -98,7 +112,8 @@ console.log(JSON.stringify({
   rootWorkerUnregisterInPage:false,
   controllerChangeDuringLaunch:false,
   installedRootWorkerMutation:false,
-  pwaStartWorkerMutation:false,
+  pwaStartWorkerMutation:'bounded-refresh-with-late-results-inert',
+  pwaStartRuntimeTests:9,
   shellActivationPolicy:'hidden-page-delay',
   nativePromptNonBlocking:true,
   campusDownloadNonBlocking:true,
@@ -106,3 +121,4 @@ console.log(JSON.stringify({
   campusYieldMs:18,
   singlePromptOwner:'pwa-install-prompt-v250'
 },null,2));
+

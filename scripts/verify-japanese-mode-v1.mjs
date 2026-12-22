@@ -28,7 +28,7 @@ for(const [name,source] of [['Japanese runtime',runtime],['Japanese shell copy',
 }
 
 assert(runtime.includes("const VERSION='japanese-mode-v3'"),'Japanese localization v3 runtime marker is missing.');
-assert(shellCopy.includes("const VERSION='japanese-shell-copy-v4-guild-terminology'"),'Japanese installer/boot shell Guild terminology marker is missing.');
+assert(shellCopy.includes("const VERSION='japanese-shell-copy-v5-guild-terminology'"),'Japanese installer/boot shell Guild terminology marker is missing.');
 assert(runtime.includes("kanji:'民織'")&&runtime.includes("katakana:'シヴウィーヴ'"),'Civweave Japanese branding is missing.');
 assert(runtime.includes("kanji:'生学舎'")&&runtime.includes("katakana:'リビング・スクール'"),'Living School Japanese branding is missing.');
 assert(runtime.includes("kanji:'神織'")&&runtime.includes("katakana:'セルバニモ'"),'Cerbanimo Japanese branding is missing.');
@@ -105,7 +105,7 @@ assert(!languageSettings.includes('MutationObserver'),'Language settings add a g
 assert(!languageSettings.includes('document.createElement'),'Language compatibility facade regained presentation DOM creation.');
 assert(settingsGateway.includes('Language / 言語'),'Canonical Settings language row is missing.');
 assert(settingsGateway.includes('data-cw-language-option="en"')&&settingsGateway.includes('data-cw-language-option="ja"'),'Canonical Settings does not expose both English and Japanese.');
-assert(settingsGateway.includes('data-cw-language-settings="v320"'),'Canonical Settings language section marker is missing.');
+assert(settingsGateway.includes('data-cw-language-settings="v324"'),'Canonical Settings language section marker is missing.');
 assert(settingsGateway.includes('languageBuiltIn:true'),'Canonical Settings no longer declares built-in language ownership.');
 assert(!settingsGateway.includes("const LANGUAGE_SETTINGS='/app/language-settings-v1.js'"),'Canonical Settings reintroduced language as an after-the-fact panel module.');
 assert(settingsGateway.includes('afterPaint(()=>void ensureManagement(layer))'),'Settings management lost its existing after-paint boundary.');
@@ -116,8 +116,8 @@ assert(releaseVersion.includes('function wantsJapanese()'),'Canonical realm boot
 assert(releaseVersion.includes('void ensureLanguageRuntime();'),'Canonical realm bootstrap does not activate Japanese before skipping realm release mutation.');
 assert(releaseVersion.includes("japaneseBootstrap:'preference-only'"),'Canonical realm Japanese bootstrap contract is missing.');
 for(const asset of ['/app/language-settings-v1.js','/app/japanese-mode-v1.js','/app/japanese-shell-copy-v1.js'])assert(codeCache.includes(`'${asset}'`),`${asset} is not pinned for offline first-launch use.`);
-assert(codeCache.includes('code-coherence-v288-language-v2'),'Code-coherence cache no longer includes the established Japanese localization cache boundary.');
-assert(worker.includes('code-coherence-v288-language-v2'),'Top-level service worker no longer includes the established Japanese localization cache boundary.');
+const codeCacheRevision=codeCache.match(/const CW_CODE_COHERENCE_VERSION = '([^']+)'/)?.[1];
+assert(codeCacheRevision&&worker.includes(`/service-worker-code-coherence-v288.js?v=${codeCacheRevision}`),'Worker must import the same revision that pins all three Japanese locale assets.');
 assert(guard.includes('/app/japanese-mode-v1.js'),'Working Campus does not load Japanese mode.');
 assert(guard.includes("target.searchParams.set('lang','ja')"),'Working Campus recovery does not preserve Japanese mode.');
 assert(guard.includes('activateLanguageMode()'),'Working Campus does not activate language mode at boot.');

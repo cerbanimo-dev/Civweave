@@ -98,6 +98,31 @@ assert.equal(metadata.provider,'downloaded-local');
 assert.equal(metadata.model,'gemma4-e4b-it-litert-web');
 assert.equal(metadata.deepGenerationModel,'gemma4-e4b-it-litert-web');
 
+// The Qwen profile remains in its selected model family, using the adapter's
+// normalized tool descriptor without the Gemma-specific text fallback.
+storage.set('civweave.local-ai.selection.v266',JSON.stringify({active:true,id:'qwen35-4b-litert-web'}));
+calls=[];
+sandbox.CivweaveLiteRTGemma4FastRuntimeV1={
+  version:'1.8.6-litert-runtime-v1-qwen-streaming-metadata-diagnostic',
+  runFast:async(args,forcedModelId)=>{calls.push({args,forcedModelId});return{status:'success',outputText:'{"route":"learning"}',diagnostics:[]}}
+};
+assert.equal(authority.installFastStructuredToolAdapter(),true);
+await sandbox.CivweaveLiteRTGemma4FastRuntimeV1.runFast({systemPrompt:'Classify the request.',structuredTool:rawTool},'qwen35-4b-litert-web');
+assert.equal(calls.length,1);
+assert.equal(calls[0].forcedModelId,'qwen35-4b-litert-web');
+assert.equal(calls[0].args.structuredTool.function.name,rawTool.name);
+assert.equal(calls[0].args.systemPrompt,'Classify the request.');
+const qwenMetadata=await sandbox.CivweaveUnifiedChatSystemV1.generateLivingSchoolPlan({__civweaveE4BIntakeCompleted:true});
+assert.equal(qwenMetadata.deepGenerationModel,'qwen35-9b-litert-web');
+sandbox.CivweaveUnifiedChatSystemV1={generateLivingSchoolPlan:async()=>({provider:'downloaded-local',executionModel:'qwen35-4b-litert-web'})};
+assert.equal(authority.installLearningPlanMetadataAdapter(),true);
+const actualMetadata=await sandbox.CivweaveUnifiedChatSystemV1.generateLivingSchoolPlan({__civweaveE4BIntakeCompleted:true});
+assert.equal(actualMetadata.deepGenerationModel,'qwen35-4b-litert-web','Actual execution metadata must override the default deep role.');
+sandbox.CivweaveLocalModelRegistryV266={byId:()=>({runtime:'transformers-js'})};
+assert.equal(authority.selectedFast(),false,'Non-LiteRT registry selections must not activate LiteRT.');
+delete sandbox.CivweaveLocalModelRegistryV266;
+
+
 // Regression: unified-chat awaits FamilyAILoader.ensure() immediately before it
 // captures CivweaveModelRuntime. The loader may replace the runtime object, so the
 // E4B Weave wrapper must be rebound before ensure() resolves back to Moss.
@@ -140,4 +165,4 @@ assert.equal(sandbox.CivweaveModelRuntime.generate.__civweaveWeaveDraftPipelineV
 assert.ok(weaveInstalls>=1,'Weave runtime was not reinstalled after the family loader completed');
 assert.ok(trackerInstalls>=1,'generation tracker was not kept active during the family-loader rebind');
 
-console.log('PASS: LiteRT tool compatibility remains intact; E4B-only structured metadata is correct; FamilyAILoader rebinds the Weave Draft wrapper.');
+console.log('PASS: LiteRT tool compatibility remains intact; Gemma and Qwen structured metadata is correct; FamilyAILoader rebinds the Weave Draft wrapper.');
