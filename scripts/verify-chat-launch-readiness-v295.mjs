@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import vm from 'node:vm';
 import {readFile} from 'node:fs/promises';
 const read=p=>readFile(new URL(`../${p}`,import.meta.url),'utf8');
 const [orchestrator,fullscreen,mobile,store,ui,localRuntime,localOwner,settings,chatSurface,runtime266,bootstrap,gateway,repair,minilm]=await Promise.all([
@@ -31,7 +32,7 @@ assert.match(orchestrator,/settingsLaunchWork:'none'/);
 assert.match(gateway,/addEventListener\('click',onClick,true\)/,'Settings gateway must remain the sole delegated input owner');
 assert.match(orchestrator,/1\.0\.108-chat-fullscreen-v299/);
 assert.match(orchestrator,/saved-tabs-grid-v351/);
-assert.match(orchestrator,/1\.0\.117-local-chat-runtime-v305-mobile-bootstrap-recovery/);
+
 assert.match(orchestrator,/v312-runtime-first-bootstrap/);
 assert.match(orchestrator,/1\.0\.158-local-chat-owner-v303-submit-only/);
 assert.match(orchestrator,/globalThis\.addEventListener\('submit',earlyLocalSubmit,true\)/);
@@ -46,7 +47,7 @@ assert.match(chatSurface,/root\.querySelector\('\[data-persistent-form\]'\)\.add
 assert.doesNotMatch(chatSurface,/document\.addEventListener\('submit'/,'canonical chat surface must not own document-wide submit capture');
 
 // v355 invariant: selected-local capture must never bypass semantic routing.
-assert.match(orchestrator,/minilm-response-router-v347\.js\?v=1\.3\.0-minilm-primary/);
+assert.match(orchestrator,/minilm-response-router-v347\.js\?v=1\.3\.2-bounded-classification/);
 assert.match(orchestrator,/async function localRouteDecision\(system,text\)/);
 assert.match(orchestrator,/await router\.classify\(text,/);
 assert.match(orchestrator,/!route\.networkRequired&&route\.taskClass==='ordinary'&&!route\.artifactClass/);
@@ -55,6 +56,39 @@ assert.match(orchestrator,/minilmBeforeLocalFastPath:true/);
 const classifyIndex=orchestrator.indexOf('localRouteDecision(system,text)');
 const enqueueIndex=orchestrator.indexOf('CivweaveLocalChatOwnerV295?.enqueue');
 assert.ok(classifyIndex>=0&&enqueueIndex>classifyIndex,'MiniLM decision must occur before selected-local enqueue');
+
+// Exercise the actual route gate: only ordinary local-safe turns may enter the fast path.
+let classifiedRoute, classificationError;
+const ctx=vm.createContext({
+  addEventListener(){}, dispatchEvent(){}, CustomEvent:class {},
+  location:{pathname:'/app/',search:''},
+  document:{documentElement:{dataset:{}},body:{dataset:{}},querySelector(){return null}},
+  CivweaveChatFullscreenV295:{version:'1.0.108-chat-fullscreen-v299',revision:'saved-tabs-grid-v351'},
+  CivweaveSavedChatStoreV295:{version:'1.0.164-saved-chat-store-v352'},
+  CivweaveSavedChatUIV295:{version:'1.0.166-saved-chat-ui-v354'},
+  CivweaveLocalChatOwnerV295:{version:'1.0.158-local-chat-owner-v303-submit-only',revision:'live-thread-render-v351',generativePrewarmDisabled:true,generativeStartsOnSubmit:true,liveThreadRender:true},
+  CivweaveResponseRouterV347:{async classify(){if(classificationError)throw Error('classifier failure');return classifiedRoute}}
+});
+vm.runInContext(orchestrator,ctx);
+vm.runInContext(localRuntime,ctx);
+assert.equal(ctx.CivweaveExperienceOrchestratorV232.status().chatReady,true,'the currently shipped local runtime must satisfy the orchestrator readiness contract');
+assert.equal(await ctx.CivweaveExperienceOrchestratorV232.ensureChatModules(),true,'ready runtime must not be reloaded or rejected');
+const currentRuntime=ctx.CivweaveLocalChatRuntimeV295;
+ctx.CivweaveLocalChatRuntimeV295={...currentRuntime,version:'1.0.117-local-chat-runtime-v305-mobile-bootstrap-recovery'};
+assert.equal(ctx.CivweaveExperienceOrchestratorV232.status().chatReady,false,'stale runtime must not satisfy readiness');
+ctx.CivweaveLocalChatRuntimeV295=currentRuntime;
+for(const [route,expected] of [
+  [{taskClass:'ordinary',networkRequired:false},true],
+  [{taskClass:'ordinary',networkRequired:true},false],
+  [{taskClass:'ordinary',networkRequired:false,artifactClass:'document'},false],
+  [{taskClass:'planning',networkRequired:false},false],
+  [null,false]
+]){
+  classifiedRoute=route;
+  assert.equal((await ctx.CivweaveExperienceOrchestratorV232.localRouteDecision('civweave','test')).local,expected);
+}
+classificationError=true;
+assert.equal((await ctx.CivweaveExperienceOrchestratorV232.localRouteDecision('civweave','test')).local,false);
 
 // v351 invariant: opening chat must remain CSS-owned, not become a JS repair workload.
 assert.match(fullscreen,/1\.0\.108-chat-fullscreen-v299/);
@@ -78,11 +112,13 @@ assert.match(fullscreen,/grid-template-columns:minmax\(0,1fr\) auto/);
 
 // The boot-time mobile hardener owns static CSS only. It must never feed visualViewport
 // measurements back into root styles, because that creates layout/event feedback on Android.
-assert.match(mobile,/REVISION='mobile-chat-css-dvh-v349'/);
+assert.match(mobile,/REVISION='mobile-chat-composer-stack-v363'/);
 assert.match(mobile,/height:100dvh!important/);
 assert.match(mobile,/mobileFullscreenChat:true/);
-assert.match(mobile,/chatLayoutMode:'css-dvh-only'/);
+assert.match(mobile,/chatLayoutMode:'css-dvh-plus-stacked-composer'/);
 assert.match(mobile,/viewportEventOwnership:false/);
+assert.match(mobile,/grid-template-rows:38px 38px!important/,'mobile composer must retain both control rows');
+assert.match(mobile,/savedThreadRows:6/);
 assert.match(mobile,/viewportStyleWrites:false/);
 assert.match(mobile,/mainThreadQuiescentOnChatOpen:true/);
 assert.doesNotMatch(mobile,/visualViewport\?*\.addEventListener|visualViewport.*addEventListener/,'mobile hardening must not subscribe to visualViewport');
@@ -91,28 +127,64 @@ assert.doesNotMatch(mobile,/document\.documentElement\.style\.setProperty/,'mobi
 assert.doesNotMatch(mobile,/addEventListener\('resize',syncViewport/,'mobile hardening must not own resize layout work');
 
 for(const path of ['/app/experience-orchestrator-v232.js','/app/realm-session-integrity-v237.js','/app/guide-workspace-v242.js','/app/chat-fullscreen-v295.js','/app/mobile-ai-hardening-v302.js','/app/saved-chat-store-v295.js','/app/saved-chat-ui-v295.js'])assert.ok(repair.includes(`'${path}'`),`repair cache purge lost ${path}`);
-assert.match(repair,/REVISION='chat-avatar-visible-v346'/);
+assert.match(repair,/REVISION='guild-live-balance-v2'/);
+const wrapper=await read('public/service-worker-v203.js');
+assert.match(wrapper,/service-worker-chat-repair-v245\.js\?v=guild-live-balance-v2&purge=guild-live-balance-v2&freeze=mobile-chat-main-thread-quiescence-v349/);
 assert.match(repair,/FREEZE_REVISION='mobile-chat-main-thread-quiescence-v349'/);
-assert.match(repair,/HARDENING_REVISION='mobile-chat-css-dvh-v349'/);
-assert.match(repair,/packageHumanBubble:cacheHumanMessageRuntime/);
+assert.match(repair,/HARDENING_REVISION='mobile-chat-composer-stack-v363'/);
+assert.match(repair,/packageHumanMessage:cacheHumanMessageRuntime/);
+const fetched=[],packaged=[];
+const worker={addEventListener(){}};
+new Function('self','caches','fetch',repair)(worker,{
+  open:async name=>({put:async(path)=>packaged.push({name,path})})
+},async path=>{fetched.push(path);return {ok:true,clone(){return this}}});
+const humanMessage=await worker.CivweaveChatCacheRepairV245.packageHumanMessage();
+assert.equal(humanMessage.ok,true);
+assert.equal(humanMessage.path,'/app/human-message-bubble-v1.js');
+assert.deepEqual(packaged,[{name:'civweave-human-message-v1',path:'/app/human-message-bubble-v1.js'}]);
+assert.deepEqual(fetched,['/app/human-message-bubble-v1.js?offline-package=human-message-bubble-v1']);
 for(const id of ['civweave','living-school','cerbanimo','fellowfare','anarchadia'])assert.ok(store.includes(`'${id}'`),`saved-chat store lost ${id}`);
 assert.match(store,/civweave\.guide-saved-chats\.v295/);
 assert.match(ui,/data-cw295-new/);
 assert.match(ui,/data-cw295-chat/);
 
 // Local generation still starts only on submit and keeps its bounded recovery path.
-assert.match(localRuntime,/1\.0\.117-local-chat-runtime-v305-mobile-bootstrap-recovery/);
+assert.match(localRuntime,/1\.0\.120-local-chat-runtime-v305-moss-core-readiness/);
 assert.match(localRuntime,/REVISION='v312-runtime-first-bootstrap'/);
-assert.match(localRuntime,/bootstrap-v266\.js\?v=1\.0\.124-v312-runtime-first-bootstrap/);
-assert.match(localRuntime,/failedBootstrapRecovery:true/);
-assert.match(localRuntime,/recovering-bootstrap/);
+assert.match(localRuntime,/bootstrap-v266\.js\?v=1\.0\.132-structured-transport-readiness/);
+assert.match(localRuntime,/boundedRecovery:true/);
+assert.match(localRuntime,/recovering-inference-core/);
 assert.match(localRuntime,/BOOT_READY_TIMEOUT_MS=45000/);
-assert.match(localRuntime,/LOCAL_RUNTIME_BOOT_TIMEOUT/);
-assert.match(localRuntime,/singleBootstrapFlight:true/);
+assert.match(localRuntime,/LOCAL_INFERENCE_CORE_LOAD_TIMEOUT/);
+assert.match(localRuntime,/if\(coreFlight\)return coreFlight/);
+assert.match(localRuntime,/if\(auxiliaryBootstrapFlight\)return auxiliaryBootstrapFlight/);
+assert.match(localRuntime,/CORE_LOAD_TIMEOUT_MS=18000/);
+assert.match(localRuntime,/fullBootstrapBlocking:false/);
 assert.match(localRuntime,/runtimeFirstBootstrap:true/);
+const loads=[],progress=[];
+const recovery=vm.createContext({
+  URL,location:{href:'https://example.test/app/'},setTimeout,clearTimeout,performance,
+  document:{scripts:[],createElement(){return {dataset:{}}},head:{isConnected:true,append(script){
+    const name=new URL(script.src,'https://example.test').pathname.split('/').pop();
+    loads.push(name);
+    if(loads.length===1){script.onerror();return;}
+    if(name==='model-registry-v266.js')recovery.CivweaveLocalModelRegistryV266={version:'1.0.119-test',byId(){},installable(){},directUrl(){},llama32StructuredTrialId:'llama32-3b-instruct-q4f16'};
+    else if(name==='download-manager-v267.js')recovery.CivweaveLocalModelDownloadV266={version:'1.0.71-test',status(){},selection(){},select(){}};
+    else if(name==='runtime-v266.js')recovery.CivweaveLocalModelRuntimeV266={version:'1.0.115-local-ai-runtime-v302-session-handoff',generate(){},freshWorkerFallback:true,phaseAwareErrors:true,promptBudgetEnforced:true,terminalCancellation:true,settingsTeardown:true,adaptiveResidency:true,adaptiveWasmThreads:true,intentPrewarm:true,compatibilityPromptCap:true};
+    script.onload();
+  }}}
+});
+vm.runInContext(localRuntime,recovery);
+const pending=recovery.CivweaveLocalChatRuntimeV295.ensureInferenceCore(event=>progress.push(event));
+const parallel=recovery.CivweaveLocalChatRuntimeV295.ensureInferenceCore();
+assert.deepEqual(await Promise.all([pending,parallel]),[true,true]);
+assert.deepEqual(loads,['model-registry-v266.js','model-registry-v266.js','download-manager-v267.js','runtime-v266.js']);
+assert.ok(progress.some(event=>event.stage==='recovering-inference-core'));
+assert.ok(progress.some(event=>event.stage==='inference-core-ready'));
+
 assert.match(localRuntime,/bootstrapAuxiliaryFailureNonFatal:true/);
 assert.match(localRuntime,/runtimeOwnedWebGPUFallback:true/);
-assert.match(localRuntime,/Promise\.race\(\[request,watchdog,hardTimeout\]\)/);
+assert.match(localRuntime,/Promise\.race\(\[request,watchdog,hardTimeout,cancelled\]\)/);
 assert.match(localRuntime,/smoothFitRuntime:true/);
 assert.match(localRuntime,/adaptiveResidency:true/);
 assert.match(localRuntime,/adaptiveWasmThreads:true/);
