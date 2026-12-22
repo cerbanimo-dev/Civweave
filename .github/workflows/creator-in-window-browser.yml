@@ -1,0 +1,30 @@
+name: Creator same-window browser contract
+on:
+  pull_request:
+    paths:
+      - 'public/app/guide-chat-surface-v350.js'
+      - 'public/creator-suite/**'
+      - 'public/app/shared/civweave-model-runtime.js'
+      - 'scripts/test-creator-in-window-browser-v1.mjs'
+      - '.github/workflows/creator-in-window-browser.yml'
+  push:
+    branches: [staging, main]
+    paths:
+      - 'public/app/guide-chat-surface-v350.js'
+      - 'public/creator-suite/**'
+      - 'scripts/test-creator-in-window-browser-v1.mjs'
+      - '.github/workflows/creator-in-window-browser.yml'
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.x'
+      - run: npm install --no-save --ignore-scripts playwright@1.55.0
+      - run: npx playwright install --with-deps chromium
+      - run: node scripts/test-creator-in-window-browser-v1.mjs

@@ -9,6 +9,8 @@
   "installation": "optional-separate-download",
   "coreIsolation": "This package is not part of public/app/offline-package-v208.json and must remain separately downloadable.",
   "sharedDependencies": [
+    "/app/assets/ai/moss.png",
+    "/app/assets/ai/weaveling.png",
     "/app/content-provenance-v1.js",
     "/app/host-node-session-v1.js",
     "/app/local-object-mesh-v146.js",
@@ -54,11 +56,29 @@
     "/creator-suite/shared/structured-document-v1.js",
     "/creator-suite/text-editor-v1.js",
     "/creator-suite/document-agent-v1.js",
+    "/creator-suite/shared/media-workbench-v1.js",
+    "/creator-suite/image-editor-v1.js",
+    "/creator-suite/shared/craft-catalog-v1.js",
+    "/creator-suite/full-craft.html",
+    "/creator-suite/full-craft-workspace-v1.js",
     "/creator-suite/audio-editor-v1.js",
     "/creator-suite/video-editor-v1.js",
     "/creator-suite/story.html",
     "/creator-suite/story-path-v1.css",
     "/creator-suite/story-path-v1.mjs",
-    "/creator-suite/story-path-core-v1.mjs"
-  ]
+    "/creator-suite/story-path-core-v1.mjs",
+    "/creator-suite/simple-workspace-v1.js",
+    "/creator-suite/shared/longform-source-tools-v1.js",
+    "/creator-suite/shared/source-file-reader-v1.js",
+    "/creator-suite/shared/pdf-source-reader-v1.js",
+    "/creator-suite/shared/legacy-doc-reader-v1.js"
+  ],
+  "generatedAssets": {
+    "pdfReader": {
+      "manifest": "/creator-suite/vendor/pdfjs-6.5.438/stage-manifest.json",
+      "package": "pdfjs-dist@6.5.438",
+      "stageScript": "scripts/stage-creator-pdf-reader-v1.mjs",
+      "optionalOffline": true
+    }
+  }
 }

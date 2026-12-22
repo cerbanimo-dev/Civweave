@@ -1,5 +1,5 @@
 {
-  "name": "Civweave v1.0.172",
+  "name": "Civweave v1.0.181",
   "short_name": "Civweave",
   "description": "Five connected, offline-ready Civweave systems with deterministic local operation and a non-modal AI settings layer.",
   "id": "/civweave-local",
@@ -36,13 +36,13 @@
     },
     {
       "platform": "webapp",
-      "url": "https://civweave-staging.pages.dev/app/manifest.webmanifest",
-      "id": "https://civweave-staging.pages.dev/civweave-local"
+      "url": "https://civweave.pages.dev/app/manifest.webmanifest",
+      "id": "https://civweave.pages.dev/civweave-local"
     },
     {
       "platform": "webapp",
-      "url": "https://civweave.pages.dev/app/manifest.webmanifest",
-      "id": "https://civweave.pages.dev/civweave-local"
+      "url": "https://civweave-staging.pages.dev/app/manifest.webmanifest",
+      "id": "https://civweave-staging.pages.dev/civweave-local"
     },
     {
       "platform": "webapp",

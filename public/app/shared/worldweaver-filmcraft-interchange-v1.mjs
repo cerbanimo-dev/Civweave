@@ -36,12 +36,13 @@ export function exportFilmCraftInterchange(state,{requireScenes=true}={}){
  let offset=0;
  for(const scene of scenes){
   const score=compilePerformanceScore(state,scene.id);
+  const set=state.stagePlans?.filter(p=>p.sceneId===scene.id&&p.status==='approved').at(-1)?.set||scene.set;
   // A timeline editor can pair media references when generated assets actually
   // exist. No false clip URLs or imagery/audio are included in this manifest.
   const shotId='shot:'+scene.id+':wide';
   edit.push({sceneId:scene.id,title:scene.title,shotId,track:'visual',
    start:offset,duration:score.seconds,assetId:null,status:'awaiting-visual-media',
-   setLocation:scene.set.location,visualDirection:scene.visualDirection,
+   setLocation:set.location,visualDirection:scene.visualDirection,
    characterRefs:state.casts.filter(x=>scene.dialogue.some(l=>l.character===x.character))
     .map(x=>({character:x.character,avatarRef:x.avatarRef,voiceRef:x.voiceRef}))});
   for(const e of score.events){
@@ -53,7 +54,7 @@ export function exportFilmCraftInterchange(state,{requireScenes=true}={}){
     renderedContent:false,requiresConsent:true});
   }
   mediaRequests.push({sceneId:scene.id,kind:'3d-stage-and-animation',
-   storyboardStatus:'stage-mockup-only',background:scene.set.location,
+   storyboardStatus:'stage-mockup-only',background:set.location,
    prompt:scene.visualDirection||scene.synopsis,
    assets:[],licenseReviewRequired:true});
   subtitles.push({sceneId:scene.id,filename:'scene-'+scene.id.replace(/[^a-zA-Z0-9_-]/g,'_')+'.vtt',

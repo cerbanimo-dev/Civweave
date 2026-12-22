@@ -164,6 +164,7 @@ if (existsSync(validationSafe)) {
 // These generated runtime/data lanes are independent. Build them concurrently
 // instead of serially blocking production on each network/package operation.
 await Promise.all([
+  runNodeScriptAsync(resolve(scriptDir,'stage-creator-pdf-reader-v1.mjs'), 'Creator PDF reader staging failed.'),
   runNodeScriptAsync(onnxRuntimeStage, "ONNX Runtime Web staging failed."),
   runNodeScriptAsync(transformerStage, "Transformers.js staging failed."),
   runNodeScriptAsync(transformerV4Stage, "Transformers.js 4.2 ONNX staging failed."),
@@ -236,6 +237,9 @@ cpSync(sourceDir, outputDir, {
   },
 });
 externalizeKnowledgeSchoolZips();
+// Kingdom uses the same reconstructed source as the Android build.
+const {buildKingdom}=await import('./build-kingdom-pwa.mjs');
+withPortableZipFallback(()=>buildKingdom(resolve(outputDir,'Kingdom')));
 
 // Audit the actual publish tree once. The old deploy recursively scanned both
 // source and output, doubling filesystem I/O after already rebuilding artifacts.

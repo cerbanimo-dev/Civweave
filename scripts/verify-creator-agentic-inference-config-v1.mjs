@@ -58,3 +58,33 @@ const chat=await sandbox.CivweaveModelRuntime.generate({
 });
 assert.equal(chat.status,'provider-error','Mock intentionally enforces creator-only options; ordinary chat stays untouched');
 console.log('PASS: creator code and structured documents preserve SSE, output limit, thinking-off and deadline despite saved agentic override');
+
+ // Exercise the actual Creator route and canonical runtime against incremental
+ // Ollama NDJSON; the mock deliberately splits JSON and omits the last newline.
+const {runCodeInference}=await import('../public/creator-suite/shared/code-inference-route-v1.mjs');
+const ollama={provider:'ollama',model:'qwen3.5:4b',endpoint:'http://127.0.0.1:11434',timeoutMs:90000,maxTokens:8192,stream:false};
+storage.set('civweave-model-profiles-v1',JSON.stringify({interactive:ollama,agentic:ollama,agenticEnabled:true}));
+let mode='success',seen=[],progress=[],requests=0;
+sandbox.fetch=async(url,options)=>{
+ const body=JSON.parse(options.body);requests++;
+ assert.equal(url,'http://127.0.0.1:11434/api/chat');
+ assert.equal(body.stream,true);assert.equal(body.options.num_predict,3072);
+ assert.equal(body.think,false);assert.equal(body.format,'json');
+ const encode=new TextEncoder();
+ const rows=[JSON.stringify({message:{thinking:'internal'}})+'\n',JSON.stringify({message:{content:'{"type":'}})+'\n',JSON.stringify({message:{content:'"done"}'}})+'\n'];
+ if(mode==='success')rows.push(JSON.stringify({done:true,done_reason:'stop',eval_count:8}));
+ if(mode==='limit')rows.push(JSON.stringify({done:true,done_reason:'length'}));
+ if(mode==='error')rows.push(JSON.stringify({error:'runner crashed'}));
+ const joined=rows.join('');
+ return new Response(new ReadableStream({start(c){c.enqueue(encode.encode(joined.slice(0,13)));c.enqueue(encode.encode(joined.slice(13)));c.close()}}),{status:200});
+};
+const call=()=>runCodeInference(ollama,[{role:'user',content:'Return a complete tool call'}],{sharedRuntime:sandbox.CivweaveModelRuntime,mediaType:'text',maxTokens:8192,onToken:t=>seen.push(t),onProgress:p=>progress.push(p.phase)});
+let result=await call();
+assert.equal(result.status,'success',JSON.stringify(result.error));
+assert.equal(seen.join(''),'{"type":"done"}');assert.ok(progress.includes('reasoning-progress'));
+assert.ok(delays.includes(600000),'Ollama receives a ten-minute deadline');
+for(const failure of ['limit','error','interrupted']){
+ mode=failure;seen=[];result=await call();assert.notEqual(result.status,'success',failure+' must not be accepted even if a partial parses');
+}
+assert.equal(requests,4,'No automatic repeated request after failure');
+console.log('PASS Ollama streaming, bounded deadline, output events and rejection of interrupted or truncated tool responses');

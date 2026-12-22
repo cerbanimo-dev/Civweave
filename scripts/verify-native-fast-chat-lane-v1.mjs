@@ -15,6 +15,10 @@ new vm.Script(source);
 new vm.Script(chat);
 new vm.Script(moss);
 new vm.Script(runtime);
+const mossVersion=moss.match(/const VERSION='([^']+)'/)?.[1];
+const chatVersion=chat.match(/const VERSION='([^']+)'/)?.[1];
+assert.ok(mossVersion&&chatVersion,'Canonical Moss and shared guide must declare runtime versions.');
+assert.ok(native.includes("CivweaveUnifiedChatSystemV1?.version==='"+mossVersion+"'"),'The native lane must check the actual planner readiness version.');
 const stageData=new Map();
 const storage={setItem:(k,v)=>stageData.set(k,v),getItem:k=>stageData.get(k)||null};
 const selected={provider:'openai-compatible',model:'qwen35-4b-native',endpoint:'http://127.0.0.1:8080/v1'};
@@ -23,7 +27,7 @@ const globals={
   CivweaveSettingsV320:{readState:()=>selected},
   CivweaveModelRuntime:{nativeDirectTermuxNoStream:true,nativeDirectTermuxStreamV2:true,nativeMossVisibleStreamV3:true,nativeFormalPipelineStageEventsV1:true,nativeFinishReasonGuardV1:true,generate:async()=>{throw Error('unexpected runtime call')}},
   CivweaveUnifiedChatSystemV1:{
-    version:'1.2.20-moss-multi-plan-library',
+    version:mossVersion,
     handleNativeLivingSchoolRequest:async args=>{planArgs=args;return{response:{answer:args.text==='approve'?'Approved Learning Journey': 'Learning Journey plan: Tarot',choice:{nextAction:'Review first'}},provider:'openai-compatible',model:'qwen35-4b-native'}}
   },
   CivweaveFamilyAILoaderV105:{ensure:async()=>{assistants++;throw Error('full assistant bootstrap should be skipped')}}
@@ -125,8 +129,8 @@ assert.match(chat,/guide:respondingSystem,responderSystem:respondingSystem/);
 assert.match(chat,/await verifyNativePhoneServerTransport/);
 assert.match(runtime,/const useStream = aiLocal \|\| Boolean\(config\.stream \|\| lineup\)/, 'Native direct requests must honor the passed streaming setting');
 assert.match(runtime,/nativeDirectTermuxNoStream: true/);
-assert.match(campus,/guide-chat-surface-v350\.js\?v=1\.0\.200-interwoven-quest-map/);
-assert.match(shell,/guide-chat-surface-v350\.js\?v=1\.0\.200-interwoven-quest-map/);
+assert.ok(campus.includes('/app/guide-chat-surface-v350.js?v='+chatVersion),'Campus must reference the actual canonical chat version.');
+assert.ok(shell.includes('/app/guide-chat-surface-v350.js?v='+chatVersion),'Shell must reference the actual canonical chat version.');
 assert.match(diagnostic,/Show last Civweave native-request stage/);
 console.log('PASS: direct native HTTP, Moss review planner fast entry, no second model, no heavy bootstrap, stage diagnostics and invalid route rejection');
 

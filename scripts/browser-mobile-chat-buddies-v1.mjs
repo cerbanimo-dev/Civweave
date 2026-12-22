@@ -57,6 +57,55 @@ try{
     page.setDefaultTimeout(6000);page.on("pageerror",error=>console.error("fixture page error:",error.message));
     await page.goto(origin+'/fixture');
     const guide='#cw-persistent-guide-chat-v215',human='#cw-human-chat-standalone-surface-v2';
+    const floatingCreator=page.locator('#cw-guide-creator-dock [data-creator-launch]');
+    const floatingTray=page.locator('#cw-guide-creator-dock [data-creator-tray]');
+    await floatingCreator.waitFor();
+    const floatBox=await floatingCreator.boundingBox(),bubbleBox=await page.locator('#cwp215-launcher').boundingBox();
+    assert.ok(floatBox.y+floatBox.height<=bubbleBox.y,'creative launcher belongs above the closed chat bubble');
+    await floatingCreator.click();await floatingTray.waitFor();
+    assert.equal(await page.locator(guide).isVisible(),false,'creating content must not require chat');
+    // Creator pages now replace the visible campus inside one same-origin dialog.
+    // Open through the actual launch controls and return without losing chat state.
+    const creatorPanel=page.locator('#cw-creator-page-v1');
+    async function openCreator(link,expected){
+      const count=context.pages().length;
+      await link.click();await creatorPanel.waitFor({state:'visible'});
+      const iframe=creatorPanel.locator('iframe');
+      await iframe.waitFor({state:'visible'});
+      const frame=await (await iframe.elementHandle()).contentFrame();
+      await frame.waitForURL(url=>url.pathname==='/creator-suite/index.html'&&url.search===expected);
+      assert.equal(context.pages().length,count,'Creator must stay inside the existing browsing context');
+      return frame;
+    }
+    async function returnCreator(){await creatorPanel.getByRole('button',{name:'‹ Return to Civweave'}).click();await creatorPanel.waitFor({state:'hidden'});}
+    const learningPage=await openCreator(floatingTray.getByRole('link',{name:'▣ Learning content',exact:true}),'?tool=text&mode=learning');
+    await learningPage.locator('#cs-simple-advanced').click();
+    await learningPage.locator('[data-new-session="text"]').click();
+    if(!await learningPage.locator('#cs-learning-author').evaluate(node=>node.open))await learningPage.locator('#cs-learning-author summary').click();
+    await learningPage.locator('#cs-learning-author[open]').waitFor();
+    await learningPage.waitForFunction(()=>Boolean(window.CivweaveCreatorSuiteV1?.getSession()?.id));
+    assert.equal(await learningPage.locator('[data-learning-generate]:enabled').count(),0);
+    await learningPage.locator('#cs-learning-topic').fill('Fractions fixture');
+    assert.equal(await learningPage.locator('[data-learning-generate]:enabled').count(),12,'core prompt alone enables every field');
+    await learningPage.locator('#cs-learning-manual').click();
+    await learningPage.waitForFunction(()=>window.CivweaveCreatorTextV1?.getDocument()?.blocks?.some(block=>block.text==='Learning objectives'));
+    assert.equal(await learningPage.locator('[data-learning-generate]').count(),12);
+    assert.equal(await learningPage.locator('[data-learning-generate]:enabled').count(),12);
+    assert.equal(await learningPage.locator('body').getAttribute('data-creator-mode'),'learning');
+    const authored=await learningPage.evaluate(()=>window.CivweaveCreatorTextV1.getSession());
+    assert.equal(authored.title,'Fractions fixture');
+    assert.equal(authored.artifactType,'learning-document');
+    await learningPage.goto(origin+'/creator-suite/index.html?tool=text&mode=learning&view=projects');
+    await learningPage.locator('.cs-project-dialog[open] .cs-project-card').filter({hasText:'Fractions fixture'}).waitFor();
+    assert.equal(await learningPage.evaluate(()=>window.CivweaveCreatorSuiteV1.getSession()),null);
+    await learningPage.locator('.cs-project-dialog .cs-project-card').filter({hasText:'Fractions fixture'}).click();
+    await learningPage.waitForFunction(id=>window.CivweaveCreatorTextV1?.getSession()?.id===id,authored.id);
+    assert.match(await learningPage.locator('#cs-text-editor').innerText(),/Worked examples/);
+    assert.ok(authored.events.every(event=>event.actor.kind==='human'),'manual lesson must not be attributed to AI');
+    // Keep the existing one-document-count test isolated from this fixture.
+    await learningPage.evaluate(async id=>{await window.CivweaveCreatorStoreV1.deleteSession(id);await window.CivweaveCreatorStoreV1.deleteArtifact('document:'+id);await window.CivweaveCreatorStoreV1.deleteArtifact('journal:'+id)},authored.id);
+    await returnCreator();
+    assert.equal(outbound.length,0,'manual learning creation must not request Guild AI');
     await page.locator('#cwp215-launcher').click();
     await page.locator(guide+' [data-cw295-manager-toggle]').waitFor();
     await page.getByText('Hi, I’m Weaveling',{exact:true}).waitFor();
@@ -83,6 +132,48 @@ try{
     await page.setViewportSize({width,height:420});
     await page.waitForFunction(selector=>document.querySelector(selector).getBoundingClientRect().bottom<=visualViewport.height+1,guide+' [data-send]');
     await page.setViewportSize({width,height:740});
+    // Actual same-origin Creator Suite entry: human-only creation and reopening.
+    const creatorButton=page.locator(guide+' [data-creator-launch]');
+    const creatorTray=page.locator(guide+' [data-creator-tray]');
+    const creatorBox=await creatorButton.boundingBox();
+    assert.ok(creatorBox.width>=44&&creatorBox.height>=44,'project launcher needs a touch-sized target');
+    await page.locator(guide+' textarea').fill('Private chat draft stays in chat.');
+    await creatorButton.click();
+    assert.equal(await creatorButton.getAttribute('aria-expanded'),'true');
+    assert.equal(await creatorTray.isVisible(),true);
+    await page.keyboard.press('Escape');
+    assert.equal(await creatorTray.isVisible(),false);
+    assert.equal(await creatorButton.evaluate(node=>document.activeElement===node),true);
+    await creatorButton.click();
+    const editorPage=await openCreator(creatorTray.getByRole('link',{name:'✎ Document',exact:true}),'?tool=text');
+    await editorPage.locator('#cs-simple-advanced').click();
+    await editorPage.locator('[data-new-session="text"]').click();
+    await editorPage.waitForFunction(()=>Boolean(window.CivweaveCreatorSuiteV1?.getSession()?.id));
+    assert.equal(new URL(editorPage.url()).pathname,'/creator-suite/index.html');
+    assert.equal(new URL(editorPage.url()).search,'?tool=text');
+    assert.equal(await editorPage.evaluate(()=>window.parent!==window&&window.parent.location.origin===location.origin&&window.opener===null),true);
+    await editorPage.locator('#cs-text-editor').fill('A human-written lesson without a model.');
+    await editorPage.locator('#cs-document-name').fill('Local lesson fixture');
+    await editorPage.locator('#cs-save-document-name').click();
+    await editorPage.waitForFunction(()=>window.CivweaveCreatorTextV1?.getSession()?.title==='Local lesson fixture');
+    const saved=await editorPage.evaluate(async()=>({
+      id:window.CivweaveCreatorTextV1.getSession().id,
+      count:(await window.CivweaveCreatorStoreV1.listSessions()).length
+    }));
+    assert.equal(saved.count,1,'opening one new document must not create unrelated blank media projects');
+    await returnCreator();
+    assert.equal(await page.locator(guide+' textarea').inputValue(),'Private chat draft stays in chat.');
+    await creatorButton.click();
+    const projectPage=await openCreator(creatorTray.getByRole('link',{name:'▤ Open saved documents',exact:true}),'?tool=text&view=projects');
+    await projectPage.locator('.cs-project-dialog[open] .cs-project-card').filter({hasText:'Local lesson fixture'}).waitFor();
+    assert.equal(await projectPage.evaluate(()=>window.CivweaveCreatorSuiteV1.getSession()),null,'browsing saved projects must not create a new document');
+    assert.equal(await projectPage.evaluate(async()=> (await window.CivweaveCreatorStoreV1.listSessions()).length),saved.count);
+    await projectPage.locator('.cs-project-dialog .cs-project-card').filter({hasText:'Local lesson fixture'}).click();
+    await projectPage.waitForFunction(id=>window.CivweaveCreatorTextV1?.getSession()?.id===id,saved.id);
+    assert.match(await projectPage.locator('#cs-text-editor').innerText(),/human-written lesson without a model/);
+    await returnCreator();
+    assert.equal(await page.locator(guide+' textarea').inputValue(),'Private chat draft stays in chat.');
+    assert.equal(outbound.length,0,'launching, editing and reopening a local document must not request Guild AI');
     await page.locator(guide+' textarea').fill('Only this draft goes to Remi.');
     await page.locator(guide+' [data-handoff]').click();
     await page.locator(guide+' [data-handoff-tray] button').filter({hasText:'Remi'}).click();
@@ -197,6 +288,35 @@ try{
   await app.locator('#cw-persistent-guide-chat-v215').waitFor({state:'hidden'});
   await integrated.close();
   console.log('Installed-family shell: real launcher → guide tray → top-right Close');
+  const mediaContext=await browser.newContext({viewport:{width:390,height:740},isMobile:true,hasTouch:true,serviceWorkers:'block',acceptDownloads:true});
+  await mediaContext.route('**/*',route=>route.request().url().startsWith(origin+'/')?route.continue():route.abort());
+  const mediaPage=await mediaContext.newPage();mediaPage.setDefaultTimeout(15000);
+  await mediaPage.goto(origin+'/creator-suite/index.html?tool=image&view=editor');
+  await mediaPage.waitForFunction(()=>!!CivweaveCreatorImageV1.getSession());
+  await mediaPage.locator('#cs-image-blank').click();
+  await mediaPage.waitForFunction(()=>CivweaveCreatorImageV1.getClips().length===1);
+  const imageId=await mediaPage.evaluate(()=>CivweaveCreatorImageV1.getSession().id);
+  await mediaPage.locator('#cs-image-rotation').fill('90');
+  await mediaPage.locator('#cs-image-apply').click();
+  await mediaPage.waitForFunction(()=>CivweaveCreatorImageV1.getClips()[0].rotation===90);
+  const [imageDownload]=await Promise.all([mediaPage.waitForEvent('download'),mediaPage.locator('#cs-image-export').click()]);
+  const imageBytes=await readFile(await imageDownload.path());assert.equal(imageBytes.subarray(1,4).toString(),'PNG');
+  await mediaPage.goto(origin+'/creator-suite/index.html?tool=image&view=projects');
+  await mediaPage.locator('.cs-project-dialog[open] .cs-project-card').first().click();
+  await mediaPage.waitForFunction(id=>CivweaveCreatorImageV1.getSession()?.id===id,imageId);
+  assert.equal(await mediaPage.evaluate(()=>CivweaveCreatorImageV1.getClips()[0].rotation),90);
+  await mediaPage.goto(origin+'/creator-suite/index.html?tool=audio&view=editor');
+  await mediaPage.waitForFunction(()=>!!CivweaveCreatorAudioV1.getSession());
+  await mediaPage.evaluate(async()=>{const samples=new Float32Array(44100).fill(.1);const blob=CivweaveMediaWorkbenchV1.wav([samples,samples],44100);await CivweaveCreatorAudioV1.importFile(new File([blob],'tone.wav',{type:'audio/wav'}));});
+  await mediaPage.locator('#cs-audio-start').fill('0.2');await mediaPage.locator('#cs-audio-end').fill('0.7');await mediaPage.locator('#cs-audio-gain').fill('0.5');
+  await mediaPage.locator('#cs-audio-apply').click();
+  await mediaPage.waitForFunction(()=>CivweaveCreatorAudioV1.getClips()[0].gain===.5);
+  const [audioDownload]=await Promise.all([mediaPage.waitForEvent('download'),mediaPage.locator('#cs-audio-export').click()]);
+  const audioBytes=await readFile(await audioDownload.path());assert.equal(audioBytes.subarray(0,4).toString(),'RIFF');assert.equal(audioBytes.subarray(8,12).toString(),'WAVE');
+  assert.ok(Math.abs(audioBytes.readUInt32LE(40)/(44100*4)-.5)<.01,'exported WAV matches trimmed duration');
+  await mediaContext.close();
+  console.log('Creator media: actual PNG and trimmed WAV downloads; persisted image reopen.');
+
   const people=await Promise.all(['iona','remi','bryn'].map(async username=>{
     const pair=await webcrypto.subtle.generateKey({name:'ECDH',namedCurve:'P-256'},true,['deriveBits']);
     const jwk=await webcrypto.subtle.exportKey('jwk',pair.publicKey);

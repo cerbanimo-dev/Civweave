@@ -63,13 +63,18 @@ class Element {
 }
 
 function harness() {
-  const log = new Element('div');
+  const log = new Element('div'), latest = new Element('button');
+  // Model a visible scroll container and the distinct jump-to-latest control.
+  log.clientHeight = 100;
+  Object.defineProperty(log, 'scrollHeight', { get: () => Math.max(log.clientHeight, log.children.length * 80) });
+  let scrollTop = 0;
+  Object.defineProperty(log, 'scrollTop', { get: () => scrollTop, set: value => { scrollTop = Math.max(0, Math.min(value, log.scrollHeight - log.clientHeight)); } });
   let rows = [{ id: 'user-1', role: 'user', text: 'Hello' }, { id: 'reply-1', role: 'assistant', guide: 'civweave', text: 'Thinking', pending: true }];
   const guide = { name: 'Weaveling', avatar: '/weaveling.png' }, actions = new Map(), intentions = new Map();
   const scope = {
-    root: { querySelector: () => log, querySelectorAll: () => log.querySelectorAll('article[data-pending="true"]') },
+    root: { querySelector: selector => selector === '[data-guide-latest]' ? latest : log, querySelectorAll: () => log.querySelectorAll('article[data-pending="true"]') },
     activeSystem: 'civweave', openState: true, GUIDE: { civweave: guide }, guide: () => guide,
-    document: { createElement: tag => new Element(tag) },
+    document: { createElement: tag => new Element(tag), activeElement: null },
     readThread: () => ({ messages: rows }), syncChrome() {}, markSeen() {}, syncSwitcher() {},
     requestAnimationFrame: callback => callback(), esc: value => String(value), clean: (value,max=12000) => String(value??'').trim().slice(0,max),
     globalThis: { CivweaveGuideContractsV141: { get: id => actions.get(id) }, CivweaveIntentionUI: { items: () => [...intentions.values()] } },
@@ -77,7 +82,12 @@ function harness() {
   const start = source.indexOf('function savedArtifactItems(');
   const end = source.indexOf('async function fallbackReply(', start);
   assert.ok(start >= 0 && end > start);
-  vm.runInNewContext(source.slice(start, end), scope);
+  // Keep the actual reading-state declarations alongside the renderer slice,
+  // so the same scroll lifecycle runs in the VM as in the application.
+  const stateStart = source.indexOf('const READING_LIMIT=');
+  const stateEnd = source.indexOf('let launcher=', stateStart);
+  assert.ok(stateStart >= 0 && stateEnd > stateStart);
+  vm.runInNewContext(source.slice(stateStart, stateEnd) + source.slice(start, end), scope);
   return { log, scope, actions, intentions, setRows: value => { rows = value; }, get rows() { return rows; } };
 }
 

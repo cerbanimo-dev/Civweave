@@ -1,0 +1,40 @@
+name: Kingdom browser PWA and desktop server
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - 'public/Kingdom/**'
+      - 'public/_redirects'
+      - 'public/_headers'
+      - 'public/service-worker-core-v208.js'
+      - 'pocket-scribe/m4/**'
+      - 'scripts/build-kingdom-pwa.mjs'
+      - 'scripts/kingdom-pwa.test.mjs'
+      - 'scripts/test-kingdom-founding-package-v1.mjs'
+      - 'scripts/build-cloudflare-pages.mjs'
+      - '.github/workflows/kingdom-pwa.yml'
+jobs:
+  kingdom-web:
+    runs-on: ubuntu-24.04
+    permissions: {contents: read}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - name: Test domain and web package
+        run: |
+          node --test pocket-scribe/m4/browser-v1/research-api.test.cjs pocket-scribe/m4/community-v1/shared/server.test.cjs pocket-scribe/m4/community-v1/shared/outbox.test.cjs pocket-scribe/m4/community-v1/shared/federation.test.cjs pocket-scribe/m4/community-v1/shared/cross-agreement.test.cjs scripts/kingdom-pwa.test.mjs
+      - name: Install browser for founding package smoke test
+        run: |
+          npm install --no-save --ignore-scripts playwright@1.55.0
+          npx playwright install chromium
+      - name: Exercise the packaged founding flow with isolated test accounts
+        run: node --test scripts/test-kingdom-founding-package-v1.mjs
+      - name: Package preview
+        run: node scripts/build-kingdom-pwa.mjs build/kingdom/Kingdom
+      - uses: actions/upload-artifact@v4
+        with:
+          name: kingdom-web-preview
+          path: build/kingdom/Kingdom
+          if-no-files-found: error
+          retention-days: 21

@@ -1,7 +1,11 @@
 (()=>{
 'use strict';
-let session=null,doc=null,saveTimer=null,lastText='',pending=Promise.resolve(),epoch=0;
+let session=null,doc=null,saveTimer=null,lastText='',pendingHumanText=null,pending=Promise.resolve(),epoch=0;
 const editor=()=>document.getElementById('cs-text-editor');
+// A hidden contenteditable's innerText omits line breaks represented by BR nodes.
+// The persisted document is authoritative when the advanced editor is not rendered;
+// capture actual human edits while the editor is visible so a later hide cannot lose them.
+function editorText(){const node=editor();return node?(node.getClientRects().length?node.innerText:(pendingHumanText??lastText)):'';}
 const provenance=()=>globalThis.CivweaveContentProvenanceV1;
 const store=()=>globalThis.CivweaveCreatorStoreV1;
 const journal=()=>globalThis.CivweaveCreatorCrashJournalV1;
@@ -16,8 +20,8 @@ function nameStatus(message,bad=false){
 }
 function syncName(force=false){
   const input=document.getElementById('cs-document-name'),button=document.getElementById('cs-save-document-name');
-  if(input){if(force||document.activeElement!==input)input.value=session?.title||'';input.readOnly=Boolean(session?.finalizedAt);}
-  if(button)button.disabled=Boolean(session?.finalizedAt);
+  if(input){if(force||document.activeElement!==input)input.value=session?.title||'';input.readOnly=!session||Boolean(session.finalizedAt);}
+  if(button)button.disabled=!session||Boolean(session.finalizedAt);
 }
 function notify(){
   syncName();
@@ -35,11 +39,11 @@ function report(error){
   nameStatus(error?.message||String(error),true);
   dispatchEvent(new CustomEvent('creator-suite:document-name-error',{detail:{message:error?.message||String(error)}}));
 }
-function newSession(){
+function newSession({learning=false}={}){
   clearTimeout(saveTimer);epoch++;
-  session=provenance().createSession({mediaType:'text',artifactType:'document',sourceSystem:'creator-suite'});
+  session=provenance().createSession({mediaType:'text',artifactType:learning?'learning-document':'document',sourceSystem:'creator-suite'});
   doc=builder().fresh(session.id);
-  lastText='';if(editor())editor().textContent='';
+  lastText='';pendingHumanText=null;if(editor()){editor().textContent='';editor().setAttribute('contenteditable','true')}
   const initial=session,initialDoc=doc;
   pending=Promise.all([store().putSession(initial),store().putArtifact(initialDoc)]).catch(report);
   nameStatus('Name this document to find it in Projects.');
@@ -47,7 +51,7 @@ function newSession(){
 }
 async function openSession(next){
   if(!next||next.mediaType!=='text')return false;
-  if(session&&!session.finalizedAt&&editor()?.innerText!==lastText)await flush();
+  if(session&&!session.finalizedAt&&editorText()!==lastText)await flush();
   clearTimeout(saveTimer);const expected=++epoch;
   await pending;changed(expected);
   const [recovered,savedDoc]=await Promise.all([journal()?.restore(next.id),store()?.getArtifact('document:'+next.id)]);
@@ -57,7 +61,7 @@ async function openSession(next){
   doc=savedDoc?.schema===builder().schema?savedDoc:builder().fresh(session.id,text);
   if(!doc.title&&session.title)doc.title=session.title;
   const current=savedDoc?builder().render(doc):text;
-  editor().innerText=current;lastText=current;
+  editor().textContent=current;editor().setAttribute('contenteditable',String(!session.finalizedAt));lastText=current;pendingHumanText=null;
   nameStatus(session.finalizedAt?'Finalized document names are locked.':'Document opened from local storage.');
   syncName(true);notify();return true;
 }
@@ -67,16 +71,17 @@ function sealSession(next){
       throw new Error('Finalized session does not match the active document.');
     if(next.headHash!==session.headHash)throw new Error('Document changed before finalization.');
     await store().putSession(next);changed(expected);
-    session=structuredClone(next);nameStatus('Finalized document names are locked.');notify();return session;
+    session=structuredClone(next);editor()?.setAttribute('contenteditable','false');nameStatus('Finalized document names are locked.');notify();return session;
   });
 }
 async function commit(next,nextDoc,content,expected){
   const contentDigest='sha256:'+await digest(content);changed(expected);
   await store().commitDocumentChange({session:next,document:nextDoc,content,contentDigest});changed(expected);
-  session=next;doc=nextDoc;lastText=content;if(editor()?.innerText!==content)editor().innerText=content;notify();
+  const priorEditorText=editorText();session=next;doc=nextDoc;lastText=content;pendingHumanText=null;
+  if(editor()&&priorEditorText!==content)editor().textContent=content;notify();
 }
 async function snapshot(type,expected){
-  const text=editor()?.innerText||'';
+  const text=editorText();
   if(text===lastText)return session;
   if(session.finalizedAt)throw new Error('Finalized documents cannot be edited.');
   const nextDoc=builder().fromHuman(doc||builder().fresh(session.id),text);
@@ -151,10 +156,10 @@ function flush(){
   if(!session||session.finalizedAt)return Promise.resolve(session);
   clearTimeout(saveTimer);return recordHumanSnapshot();
 }
-function init(){
+function init({create=true}={}){
   const node=editor();if(!node||node.dataset.creatorTextBound==='1')return;
   node.dataset.creatorTextBound='1';
-  node.addEventListener('input',scheduleSnapshot);
+  node.addEventListener('input',()=>{pendingHumanText=node.innerText;scheduleSnapshot();});
   node.addEventListener('paste',event=>{
     if(!session)newSession();if(session.finalizedAt)return;
     const pasted=event.clipboardData?.getData('text/plain')||'';
@@ -164,7 +169,7 @@ function init(){
       await store().putSession(next);changed(expected);session=next;notify();
     }).catch(report);
   });
-  document.querySelector('[data-new-session="text"]')?.addEventListener('click',()=>flush().then(newSession).catch(report));
+  document.querySelector('[data-new-session="text"]')?.addEventListener('click',()=>flush().then(()=>newSession({learning:new URLSearchParams(location.search).get('mode')==='learning'})).catch(report));
   document.getElementById('cs-save-document-name')?.addEventListener('click',()=>renameDocument(document.getElementById('cs-document-name')?.value).catch(report));
   document.getElementById('cs-document-name')?.addEventListener('keydown',event=>{
     if(event.key==='Enter'){event.preventDefault();renameDocument(event.currentTarget.value).catch(report);}
@@ -175,11 +180,11 @@ function init(){
   globalThis.CivweaveCreatorToolsV1?.registerEditor('text',{
     actions:['replaceAll','generate','append','document.inspect','document.apply'],execute
   });
-  newSession();
+  if(create)newSession();else{node.setAttribute('contenteditable','false');syncName(true);nameStatus('Open a saved document or choose New document.');}
 }
 globalThis.CivweaveCreatorTextV1=Object.freeze({
   init,newSession,openSession,sealSession,renameDocument,flush,execute,
-  getSession:()=>session,getText:()=>editor()?.innerText||'',
+  getSession:()=>session,getText:editorText,
   getDocument:()=>doc?structuredClone(doc):null,getDocumentStatus:()=>doc?builder().status(doc):null,
   recordHumanSnapshot
 });

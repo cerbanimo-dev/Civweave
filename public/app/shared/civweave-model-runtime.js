@@ -414,10 +414,28 @@
   }
 
   async function parseOllamaStream(response, context) {
-    if (!response.body?.getReader) return { text: await readBoundedText(response), payload: {} };
+    if (!response.body?.getReader) throw runtimeError("OLLAMA_STREAM_UNAVAILABLE", "Ollama did not return a readable generation stream.");
     const reader = response.body.getReader();
     const decoder = new TextDecoder();
-    let buffer = "", output = "", bytes = 0, last = {};
+    let buffer = "", output = "", bytes = 0, last = {}, terminal = false, reasoningChars = 0;
+    const consume = line => {
+      if (!line.trim()) return;
+      let payload;
+      try { payload = JSON.parse(line); }
+      catch { throw runtimeError("OLLAMA_STREAM_INVALID", "Ollama returned an invalid streaming response."); }
+      if (payload.error) throw runtimeError("OLLAMA_STREAM_ERROR", safeString(payload.error, 500));
+      if (terminal) throw runtimeError("OLLAMA_STREAM_INVALID", "Ollama sent data after the terminal response.");
+      last = payload;
+      const delta = payload.message?.content ?? payload.response ?? "";
+      if (delta) { output += delta; emit(context, "partial", { text: delta, accumulatedText: output }); }
+      // Count reasoning activity without displaying private reasoning text.
+      const thinking = payload.message?.thinking ?? payload.thinking ?? "";
+      if (typeof thinking === "string" && thinking.length) {
+        reasoningChars += thinking.length;
+        emit(context, "reasoning-progress", { detail: "Model is processing the request", receivedCharacters: reasoningChars });
+      }
+      if (payload.done === true) terminal = true;
+    };
     try {
       while (true) {
         const { done, value } = await reader.read();
@@ -426,14 +444,12 @@
         if (bytes > MAX_RESPONSE_BYTES) throw runtimeError("RESPONSE_TOO_LARGE", "The provider response exceeded the size limit.");
         buffer += decoder.decode(value, { stream: true });
         const lines = buffer.split(/\r?\n/); buffer = lines.pop() || "";
-        for (const line of lines) {
-          if (!line.trim()) continue;
-          let payload; try { payload = JSON.parse(line); } catch { continue; }
-          last = payload;
-          const delta = payload.message?.content ?? payload.response ?? "";
-          if (delta) { output += delta; emit(context, "partial", { text: delta, accumulatedText: output }); }
-        }
+        for (const line of lines) consume(line);
       }
+      buffer += decoder.decode();
+      consume(buffer);
+      if (!terminal) throw runtimeError("OLLAMA_STREAM_INTERRUPTED", "Ollama disconnected before generation finished. Saved edits are unchanged; continue to retry.");
+      if (last.done_reason === "length") throw runtimeError("OLLAMA_OUTPUT_LIMIT", "Ollama reached its output limit before completing the response. Saved edits are unchanged.");
       return { text: output, usage: extractUsage(last), payload: last };
     } finally { reader.releaseLock(); }
   }

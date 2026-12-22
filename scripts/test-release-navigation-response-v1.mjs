@@ -25,23 +25,23 @@ before(async()=>{
 });
 after(async()=>{server.closeAllConnections();await new Promise(resolve=>server.close(resolve))});
 
-function harness({cached=null,offline=false,signed=false,response=null}={}){
-  const events=[],saved=[];let requests=0;
+function harness({cached=null,offline=false,signed=false,response=null,cachedPath=null}={}){
+  const events=[],saved=[],signedPaths=[];let requests=0;
   const env={console,URL,Request,Response,Headers,Promise,
-    NETWORK_TIMEOUT_MS:500,CACHE:'origin-test-cache',REVISION:'review-generation',OWNED_PREFIXES:['/app/'],
+    NETWORK_TIMEOUT_MS:500,CACHE:'origin-test-cache',REVISION:'review-generation',OWNED_PREFIXES:['/app/','/extensions/','/finder/'],
     self:{location:{origin},addEventListener:(name,fn)=>events.push([name,fn])},
     ownedRuntimePath:()=>true,checkGuildRelease:async()=>null,
     guildConfig:async()=>signed?{origin:'https://guild.example'}:null,
     activeGuildRelease:async()=>signed?{cacheName:'signed-test-cache'}:null,
-    activeGuildResponse:async()=>new Response('SIGNED RELEASE',{headers:{'x-civweave-guild-release':'signed-test'}}),
+    activeGuildResponse:async pathname=>{signedPaths.push(pathname);return new Response('SIGNED RELEASE',{headers:{'x-civweave-guild-release':'signed-test'}})},
     cacheKey:path=>new Request(origin+path),valid:r=>Boolean(r?.ok),head:r=>new Response(null,{status:r.status,headers:r.headers}),
-    freshCached:async()=>cached?.clone()||null,legacyFallback:async()=>null,
+    freshCached:async pathname=>!cachedPath||pathname===cachedPath?cached?.clone()||null:null,legacyFallback:async()=>null,
     caches:{open:async()=>({put:async(key,value)=>saved.push({key,value})})},
     boundedFetch:async request=>{requests++;if(offline)throw Error('offline');return fetch(request,{signal:AbortSignal.timeout(500)})}
   };
   vm.runInNewContext(network+route+listener,env);
   if(response)env.responseFor=async()=>response.clone();
-  return{saved,get requests(){return requests},async request(path,{navigate=true}={}){
+  return{saved,signedPaths,get requests(){return requests},async request(path,{navigate=true}={}){
     const request=new Request(origin+path,{redirect:navigate?'manual':'follow'});
     if(navigate)Object.defineProperty(request,'mode',{value:'navigate'});
     let result;for(const [name,fn]of events)if(name==='fetch')fn({request,stopImmediatePropagation(){},waitUntil:p=>p.catch(()=>{}),respondWith:value=>{result=value}});
@@ -84,4 +84,25 @@ test('a complete signed Guild release stays exclusive before origin navigation',
 test('explicit navigation redirects remain redirects rather than substituted HTML',async()=>{
   const h=harness({response:Response.redirect(origin+'/app/persistent-system-shell-v1?system=civweave',302)}),response=await h.request('/app/working-campus-v440.html');
   assert.equal(response.status,302);assert.equal(response.headers.get('location'),origin+'/app/persistent-system-shell-v1?system=civweave');assert.equal(h.requests,0);
+});
+
+test('both clean Finder URLs recover the installed canonical map entry offline',async()=>{
+  const html='<!doctype html><title>Guild Map entry</title>';
+  for(const path of ['/finder?territory=us','/finder/?territory=us']){
+    const h=harness({cached:new Response(html,{headers:{'content-type':'text/html'}}),cachedPath:'/finder/index.html',offline:true});
+    const response=await h.request(path);
+    assert.ok(response,'canonical release worker must own this navigation');
+    assert.equal(response.status,200);
+    assert.match(await response.text(),/Guild Map entry/);
+  }
+});
+test('Finder aliases preserve signed-Guild precedence and use the canonical package asset',async()=>{
+  for(const path of ['/finder','/finder/']){
+    const h=harness({signed:true});
+    const response=await h.request(path);
+    assert.ok(response,'canonical release worker must own this navigation');
+    assert.equal(await response.text(),'SIGNED RELEASE');
+    assert.deepEqual(h.signedPaths,['/finder/index.html']);
+    assert.equal(h.requests,0);
+  }
 });

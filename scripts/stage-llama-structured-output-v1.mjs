@@ -4,6 +4,7 @@ import {join,resolve,dirname} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {spawnSync} from 'node:child_process';
 import {createHash} from 'node:crypto';
+import {gunzipSync} from 'node:zlib';
 const VERSION='4.3.1';
 const PACKAGE='@huggingface/transformers-structured-output';
 const root=resolve(dirname(fileURLToPath(import.meta.url)),'..');
@@ -21,7 +22,9 @@ try{
   const info=JSON.parse(packed.stdout)[0];
   if(!info?.filename||!info?.integrity)throw new Error('Package archive has no verified integrity metadata.');
   const archive=join(temp,info.filename);
-  const unpack=spawnSync('tar',['-xzf',archive,'-C',temp,'package/dist/index.js'],{encoding:'utf8',timeout:60000});
+  const tarArchive=join(temp,'package.tar');
+  writeFileSync(tarArchive,gunzipSync(readFileSync(archive),{maxOutputLength:64*1024*1024}));
+  const unpack=spawnSync('tar',['-xf',tarArchive,'-C',temp,'package/dist/index.js'],{encoding:'utf8',timeout:60000});
   if(unpack.status!==0)throw new Error('Could not extract the pinned package build: '+String(unpack.stderr||''));
   const bundle=join(temp,'package/dist/index.js');
   if(!existsSync(bundle)||statSync(bundle).size<2000)throw new Error('Constrained output bundle is absent or unexpectedly short.');

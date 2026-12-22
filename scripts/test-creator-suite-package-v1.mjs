@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import path from 'node:path';
+import vm from 'node:vm';
 
 const root = new URL('..', import.meta.url);
 const readJson = async relative => JSON.parse(await fs.readFile(new URL(relative, root), 'utf8'));
@@ -43,8 +44,26 @@ for(const asset of [...storyAssets,...creator.sharedDependencies.filter(x=>x.inc
   assert.ok(storyCache.includes(asset),'Story Path offline asset not cached: '+asset);
   assert.ok(creator.assets.includes(asset)||creator.sharedDependencies.includes(asset),'Story Path offline asset not packaged: '+asset);
 }
-assert.match(serviceWorker,/creator-suite-v16-story-path/);
-assert.match(serviceWorker,/url\.pathname===['"]\/creator-suite\/story['"]/);
+assert.match(serviceWorker,/const CACHE='civweave-creator-suite-v\d+-[a-z0-9-]+'/);
+for(const name of ['simple-workspace-v1.js','shared/longform-source-tools-v1.js','shared/source-file-reader-v1.js','shared/pdf-source-reader-v1.js','shared/legacy-doc-reader-v1.js']){
+  assert.ok(creator.assets.includes('/creator-suite/'+name),'New source reader missing from package: '+name);
+  assert.ok(serviceWorker.includes('/creator-suite/'+name),'New source reader not cached: '+name);
+}
+assert.ok(serviceWorker.includes(creator.generatedAssets.pdfReader.package),'PDF runtime pin absent from service worker');
+// Verify the real fetch handler rather than requiring one spelling of the URL comparison.
+const handlers=new Map(),offlineStory={page:'story'},offlineHome={page:'home'};
+const cached=new Map([['/creator-suite/story.html',offlineStory],['/creator-suite/index.html',offlineHome]]);
+vm.runInNewContext(serviceWorker,{
+  self:{addEventListener(type,handler){handlers.set(type,handler)}},
+  location:{origin:'https://example.test'},URL,
+  caches:{open:async()=>({match:async key=>cached.get(key)})},
+  fetch:async()=>{throw new Error('Offline')},
+});
+for(const route of ['/creator-suite/story','/creator-suite/story.html']){
+  let response;
+  handlers.get('fetch')({request:{method:'GET',url:'https://example.test'+route,mode:'navigate'},respondWith(value){response=value}});
+  assert.strictEqual(await response,offlineStory,`Offline Story Path navigation must return story.html: ${route}`);
+}
 
 console.log('Creator Suite package isolation contract passed');
 

@@ -189,7 +189,7 @@ try{
         const picker=p.getByRole('dialog',{name:'What are you here to do?'});
         await picker.waitFor({state:'visible'});
         const tiles=picker.locator('[data-cw-intent]');
-        assert.deepEqual(await tiles.evaluateAll(nodes=>nodes.map(n=>n.dataset.cwIntent)),['launch','manage','tasks']);
+        assert.deepEqual(await tiles.evaluateAll(nodes=>nodes.map(n=>n.dataset.cwIntent)),['launch','manage','tasks','make','learn','help','vote','contribute']);
         assert.equal(await picker.locator('[data-arena-clock],[data-arena-guide],.cw-arena-opponent').count(),0,'Guild entry must not require a practice round');
         for(const tile of await tiles.all()){
           assert.equal(await tile.isVisible(),true);
@@ -223,7 +223,7 @@ try{
           assert.equal(context.kind,intent);
           assert.deepEqual(context.systems,systems);
           const dock=p.locator('#cw-themed-system-nav');
-          assert.deepEqual(await dock.locator(':scope > a[data-system]').evaluateAll(nodes=>nodes.map(n=>n.dataset.system)),systems,'guide order must follow the chosen workflow');
+          assert.deepEqual(await dock.locator(':scope > a[data-system]').evaluateAll(nodes=>nodes.map(n=>n.dataset.system)),[...new Set([...systems,'civweave','cerbanimo','living-school','fellowfare','anarchadia'])],'guide order must follow the chosen workflow');
           assert.equal(await dock.locator('[data-cw-nav-direct="arcade"],.cw-nav-tools').count(),0,'unrelated entry tools crowd the Guild workflow');
           for(const feature of ['guild-tasks','map','settings'])assert.equal(await dock.locator('[data-cw-nav-direct="'+feature+'"]').count(),1,'missing '+feature+' utility');
           assert.equal(await p.locator('#cw-arcade-v1').count(),0,'Guild entry opened a game');
@@ -244,7 +244,7 @@ try{
             await p.locator('#brand-home').click();
             const menu=p.locator('#cw-working-campus-home-menu-v1');
             await menu.waitFor({state:'visible'});
-            assert.deepEqual(await menu.locator('[data-cw-intent]').evaluateAll(nodes=>nodes.map(n=>n.dataset.cwIntent)),['launch','manage','tasks'],'Home must retain the same three workflows');
+            assert.deepEqual(await menu.locator('[data-cw-intent]').evaluateAll(nodes=>nodes.map(n=>n.dataset.cwIntent)),['launch','manage','tasks','make','learn','help','vote','contribute'],'Home must retain the same maker workflows');
           }
           await p.reload({waitUntil:'domcontentloaded'});
           assert.equal(await p.locator('.cw-intent-arena[open]').count(),0,'returning to a selected workflow must not force first-run selection');
@@ -275,7 +275,7 @@ try{
         const context=globalThis.CivweaveFamilyNavigationV178?.getTaskContext?.();
         return context?.task===id&&JSON.stringify(context.systems)===JSON.stringify(['cerbanimo','civweave']);
       },chosen.id);
-      assert.deepEqual(await p.locator('#cw-themed-system-nav > a[data-system]').evaluateAll(nodes=>nodes.map(n=>n.dataset.system)),['cerbanimo','civweave'],'selected task must reorder the actual app tools');
+      assert.deepEqual(await p.locator('#cw-themed-system-nav > a[data-system]').evaluateAll(nodes=>nodes.map(n=>n.dataset.system)),['cerbanimo','civweave','living-school','fellowfare','anarchadia'],'selected task must reorder the actual app tools');
       assert.deepEqual(fixture.writes,[],'selecting a task must not report progress automatically');
       assert.ok(await selected.evaluate(node=>node.ownerDocument.documentElement.scrollWidth<=node.ownerDocument.defaultView.innerWidth+1),'selected task overflows the phone');
       await snap(p,'selected-task-'+width);
@@ -301,7 +301,7 @@ try{
       await selected.locator('[data-quest-action="clear-task"]').click();
       await p.waitForURL(url=>!url.searchParams.has('task'));
       await selected.waitFor({state:'hidden'});
-      assert.deepEqual(await p.locator('#cw-themed-system-nav > a[data-system]').evaluateAll(nodes=>nodes.map(n=>n.dataset.system)),['civweave','cerbanimo'],'All tasks must restore the board tool order');
+      assert.deepEqual(await p.locator('#cw-themed-system-nav > a[data-system]').evaluateAll(nodes=>nodes.map(n=>n.dataset.system)),['civweave','cerbanimo','living-school','fellowfare','anarchadia'],'All tasks must restore the board tool order');
       await p.reload({waitUntil:'domcontentloaded'});
       await tracker.locator('[data-guild-tasks]').waitFor({state:'visible'});
       assert.equal(await tracker.locator('[data-selected-guild-task]').count(),0,'All tasks reopened the previous selection after reload');
@@ -314,26 +314,70 @@ try{
     try{
       const p=await c.newPage();p.setDefaultTimeout(10000);
       await waitReady(p,'/creator-suite/story.html');
-      await p.locator('#title').fill('The Glasswater Lamp');
-      await p.locator('#manuscript').fill('The lantern hums at the edge of the canal.\n\nMOSS: Keep one lantern lit.');
-      await p.locator('#rights').selectOption('owned');
-      await p.getByRole('button',{name:'Save pages'}).click();
-      await p.locator('#setting').fill('Glasswater canal');
-      await p.getByRole('button',{name:'Review draft'}).click();
+      // Exercise the real full screenplay workspace, not the retired single-scene intake.
+      await p.locator('#new-manual').click();
+      await p.locator('#cs-story-title').fill('The Glasswater Lamp');
+      await p.locator('#cs-story-pages').fill('The lantern hums at the edge of the canal.\n\nMOSS: Keep one lantern lit.');
+      await p.locator('#cs-story-rights').selectOption('owned');
+      await p.locator('#cs-story-manual').click();
+      await p.locator('#cs-story-scene-title').fill('The Glasswater Lamp');
+      await p.locator('#cs-story-setting').fill('Glasswater canal');
+      await p.locator('#cs-story-action').fill('The lantern hums at the edge of the canal.');
+      await p.locator('#cs-story-lines').fill('MOSS: Keep one lantern lit.');
+      await p.locator('#cs-story-add-scene').click();
+      await p.getByText('Scene saved. Add another or finish your screenplay.',{exact:true}).waitFor({state:'visible'});
+      p.once('dialog',dialog=>{assert.match(dialog.message(),/Mark all 1 manually written scenes ready/);return dialog.accept();});
+      await p.locator('#cs-story-manual-ready').click();
+      try{await p.locator('#cs-simple-story-review').click();}catch(error){console.error('Screenplay readiness status:',await p.locator('#cs-simple-status').textContent());throw error;}
+      await p.locator('#screenplay-import-button').waitFor({state:'visible'});
+      assert.match(p.url(),/story\.html\?session=/);
+      await p.locator('#screenplay-rights').selectOption('owned');
+      await p.locator('#screenplay-import-button').click();
+      await p.locator('#approve').waitFor({state:'visible'});
       assert.match(await p.locator('#screenplay').textContent(),/Keep one lantern lit/);
       await p.getByRole('button',{name:'Approve scene'}).click();
       await p.getByRole('button',{name:'Walk the scene',exact:true}).click();
-      await p.getByRole('button',{name:/Enter stage/}).click();
+      await p.getByRole('button',{name:'Design playable scene'}).click();
+      const production=p.locator('#production-editor');
+      await production.getByLabel('Title',{exact:true}).fill('Lantern rehearsal');
+      await production.getByRole('button',{name:'Save reviewed draft'}).click();
+      await production.getByText('Saved to this story scene.',{exact:true}).waitFor({state:'visible'});
+      assert.equal(await p.locator('#room-title').textContent(),'Lantern rehearsal');
       await p.getByRole('button',{name:/Next cue/}).click();
       assert.match(await p.locator('#room-text').textContent(),/Keep one lantern lit/);
       await noOverflow(p,'story rehearsal '+width);await snap(p,'story-rehearsal-'+width);
       await p.getByRole('button',{name:'See the world'}).click();
+      await p.getByRole('button',{name:'Build / revise stage'}).click();
+      await production.getByRole('button',{name:'Add prop'}).click();
+      await production.getByLabel('Name',{exact:true}).last().fill('Glasswater lantern');
+      await production.getByRole('button',{name:'Save reviewed draft'}).click();
+      await production.getByText('Saved to this story scene.',{exact:true}).waitFor({state:'visible'});
       assert.ok(await p.locator('#stage-map').evaluate(n=>n.childElementCount>0),'stage map needs world objects');
+      const stagePending=p.waitForEvent('download');await p.locator('[data-download="stage"]').click();
+      const stage=JSON.parse(await readFile(await (await stagePending).path(),'utf8'));
+      assert.match(JSON.stringify(stage.region.objects),/Glasswater lantern/,'authored prop must reach stage export');
       await p.getByRole('button',{name:'Plan the film'}).click();
-      const pending=p.waitForEvent('download');await p.getByRole('button',{name:/Film plan/}).click();
-      assert.equal((await pending).suggestedFilename(),'film-plan.json');
+      await p.getByRole('button',{name:'Create / edit shot plan'}).click();
+      await production.getByLabel('Shot title').fill('Lantern close-up');
+      await production.getByLabel('Framing').fill('Close-up');
+      await production.getByRole('button',{name:'Save reviewed draft'}).click();
+      await production.getByText('Saved to this story scene.',{exact:true}).waitFor({state:'visible'});
+      assert.match(await p.locator('#film-plan').textContent(),/Lantern close-up/);
+      const pending=p.waitForEvent('download');await p.locator('[data-download="film"]').click();
+      const download=await pending;
+      assert.equal(download.suggestedFilename(),'batch-1-film-plan.json');
+      const film=JSON.parse(await readFile(await download.path(),'utf8'));
+      assert.ok(film.edit.some(item=>item.framing==='Close-up'&&item.title.includes('Lantern close-up')),'authored shot must reach film export');
       await p.reload({waitUntil:'domcontentloaded'});
-      await p.getByRole('button',{name:'Walk the scene',exact:true}).waitFor({state:'visible'});
+      await p.getByRole('button',{name:'Walk the scene',exact:true}).click();
+      await p.getByRole('button',{name:/Next cue/}).waitFor({state:'visible'});
+      assert.equal(await p.locator('#room-title').textContent(),'Lantern rehearsal');
+      await p.getByRole('button',{name:'See the world'}).click();
+      const reloadedStagePending=p.waitForEvent('download');await p.locator('[data-download="stage"]').click();
+      const reloadedStage=JSON.parse(await readFile(await (await reloadedStagePending).path(),'utf8'));
+      assert.match(JSON.stringify(reloadedStage.region.objects),/Glasswater lantern/,'authored prop must survive reload');
+      await p.getByRole('button',{name:'Plan the film'}).click();
+      await p.locator('#film-plan').getByText(/Lantern close-up/).waitFor({state:'visible'});
       console.log('PASS Story Path from source to playable scene and film plan at '+width+'px');
     }finally{await c.close();}
   }
@@ -348,7 +392,7 @@ try{
     await picker.waitFor({state:'hidden'});
     await p.locator('#cw-themed-system-nav .cw-themed-system-link').first().waitFor({state:'visible'});
     const dock=p.locator('#cw-themed-system-nav');
-    assert.deepEqual(await dock.locator('.cw-themed-system-link').evaluateAll(nodes=>nodes.map(n=>n.dataset.system)),['civweave','cerbanimo'],'the default dock should expose Guild management and Tasks');
+    assert.deepEqual(await dock.locator('.cw-themed-system-link').evaluateAll(nodes=>nodes.map(n=>n.dataset.system)),['civweave','cerbanimo','living-school','fellowfare','anarchadia'],'the default dock should expose all five maker systems');
     assert.equal(await dock.locator('[data-cw-nav-direct=arcade],.cw-nav-tools').count(),0,'default Guild dock includes unrelated features');
     assert.equal(await dock.locator('.cw-themed-system-link[aria-current="page"]').count(),1,'the active guide needs one current marker');
     assert.ok((await dock.boundingBox()).height<=122,'the phone dock uses too much of the canvas');
