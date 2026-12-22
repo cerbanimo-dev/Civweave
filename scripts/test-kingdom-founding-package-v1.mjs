@@ -30,6 +30,7 @@ test('downloaded Kingdom package: founder claims once in browser, invites one me
   const stop=async()=>{if(server?.listening)await new Promise(r=>server.close(r));};
   await start(founderCode);
   browser=await chromium.launch(process.env.KINGDOM_BROWSER_EXECUTABLE?{executablePath:process.env.KINGDOM_BROWSER_EXECUTABLE}:{});
+  await checkAndroidFallback(browser,output);
   const limit=setTimeout(()=>{console.error('Sermon exercise timed out');void browser.close();},45000);
   try{await exerciseSermon(browser,origin);}finally{clearTimeout(limit);}
   const founderContext=await browser.newContext(),memberContext=await browser.newContext();
@@ -181,4 +182,31 @@ async function exerciseSermon(browser,origin){
   }
   assert.deepEqual(errors,[]);
  }finally{await ctx.setOffline(false);await ctx.close();}
+}
+async function checkAndroidFallback(browser,output){
+ const ctx=await browser.newContext({serviceWorkers:'block'});
+ try{
+  const page=await ctx.newPage();
+  page.setDefaultTimeout(12000);
+  // Simulate a host returning the SPA shell with HTTP 200 for an APK.
+  await page.route('https://kingdom.example/**',route=>{
+   const path=new URL(route.request().url()).pathname.split('/').pop();
+   const name=!path||path.endsWith('.apk')?'index.html':path;
+   if(!/^(index\.html|portal\.js|[\w.-]+\.bin)$/.test(name))return route.abort();
+   return route.fulfill({path:join(output,name)});
+  });
+  await page.goto('https://kingdom.example/Kingdom/');
+  const name=await page.locator('#android-download').getAttribute('href');
+  const pending=page.waitForEvent('download');
+  await page.click('#android-download');
+  const file=await pending;
+  assert.equal(file.suggestedFilename(),name.slice(2));
+  assert.equal(Buffer.compare(readFileSync(await file.path()),readFileSync(join(output,name))),0);
+  await page.route('**/*.bin*',route=>route.fulfill({contentType:'text/html',body:'<html>website</html>'}));
+  let unexpected=false;
+  page.once('download',()=>{unexpected=true;});
+  await page.click('#android-download');
+  await page.getByText(/No file saved/).waitFor();
+  assert.equal(unexpected,false);
+ }finally{await ctx.close();}
 }
