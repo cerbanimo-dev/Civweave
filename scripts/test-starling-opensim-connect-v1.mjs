@@ -46,7 +46,20 @@ test('Collective controls have one dispatch owner and navigation leaves the full
  const start=src.indexOf('root.innerHTML=`'),end=src.indexOf('`;',start+16);
  const markup=src.slice(start,end);const actions=[...new Set([...markup.matchAll(/data-sl-action="([^"]+)"/g)].map(match=>match[1]))];
  assert.equal(actions.length>20,true,'Audit the entire displayed action set');
- for(const action of actions)assert.ok(src.includes("if(cmd==='"+action+"'"),'Unwired action '+action);
+ for(const action of actions){
+  if(action==='harmless-append'){
+    // The submit button belongs to the native form's submit handler (including
+    // keyboard submission), not to a competing delegated click handler.
+    assert.match(markup,/<form data-sl-harmless-form[^>]*>[\s\S]*?<button[^>]*type="submit"[^>]*data-sl-action="harmless-append"/);
+    assert.equal([...src.matchAll(/querySelector\('\[data-sl-harmless-form\]'\)\.addEventListener\('submit',appendHarmlessPost\)/g)].length,1);
+    assert.ok(!src.includes("if(cmd==='harmless-append'"),'Append must not also dispatch on click');
+    const handler=src.slice(src.indexOf('async function appendHarmlessPost'),src.indexOf('async function generateHarmlessPost'));
+    assert.match(handler,/event\.preventDefault\(\)/);assert.match(handler,/if\(state\.harmlessBusy\)return/);
+    assert.match(handler,/if\(toGuild\)[\s\S]*?community\.append\([\s\S]*?else post=await notebook\.append\(fields\)/);
+    continue;
+  }
+  assert.ok(src.includes("if(cmd==='"+action+"'"),'Unwired action '+action);
+ }
  const chat=src.indexOf("await loader.openChat('civweave'");assert.ok(chat>0&&src.slice(chat,chat+230).includes('close();'),'Addressed chat must become visible after success');
  assert.ok(src.includes("window.location.assign('/app/civweave-guild-quest-v1.html')"),'Quest button must enter canonical Quest surface');
 });
@@ -80,3 +93,4 @@ test('Local Fleet can control local-only OpenSim without pretending to sign a Gu
  assert.ok(markup.indexOf('data-sl-opensim-url')>markup.indexOf('data-sl-guild-fleet'));
  assert.ok(markup.indexOf('data-sl-opensim-url')<markup.indexOf('data-sl-panel="conversation"'));
 });
+

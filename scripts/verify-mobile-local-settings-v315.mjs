@@ -22,7 +22,7 @@ assert.match(gateway,/afterPaint\(\(\)=>void ensureManagement\(layer\)\)/);
 const openBlock=gateway.slice(gateway.indexOf('function open(launcher)'),gateway.indexOf('function ensure()'));
 assert.doesNotMatch(openBlock,/ensureManagement\(/,'Mobile Settings open must remain UI-only.');
 assert.doesNotMatch(openBlock,/requestInferenceQuiescence|local-inference-cancel-requested/);
-assert.match(lifecycle,/document-lifecycle-v322-explicit-local-model-tab/);
+assert.match(lifecycle,/document-lifecycle-v323-view-only-actions-lazy/);
 assert.match(lifecycle,/activationRequired:true/);
 assert.match(lifecycle,/managementAfterPaint:true/);
 assert.match(lifecycle,/explicitTabActivation:true/);

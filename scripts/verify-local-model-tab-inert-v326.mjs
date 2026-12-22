@@ -18,7 +18,12 @@ const [bridge,compat,fresh,generation,shellHtml]=await Promise.all([
 assert.equal(compat,fresh,'v323 compatibility route and v327 validated implementation must remain byte-identical.');
 assert.equal(generation,fresh,'v331 pathname generation must be byte-identical to the validated inert renderer.');
 assert.notEqual(bridge,fresh,'v325 is intentionally a parent-shell bridge; it must not collapse back to the full implementation.');
-assert.match(shellHtml,/settings-local-route-v331\.js\?cwAction=1&amp;v=1\.2\.1-llama32-download/,'Persistent shell must prewarm the full v331 renderer through the service-worker action bypass.');
+const rendererScripts=[...shellHtml.matchAll(/<script\b[^>]*\bsrc="([^"]*settings-local-route-v331\.js[^"]*)"[^>]*>/g)];
+assert.equal(rendererScripts.length,1,'Persistent shell must load exactly one full renderer.');
+const rendererURL=new URL(rendererScripts[0][1].replaceAll('&amp;','&'),'https://example.test');
+assert.equal(rendererURL.pathname,'/app/settings-local-route-v331.js');
+assert.equal(rendererURL.searchParams.get('cwAction'),'1','The full renderer must use the service-worker action bypass.');
+assert.match(rendererURL.searchParams.get('v')||'',/^\d+\.\d+\.\d+-[a-z0-9-]+$/,'Renderer must be cache-revisioned.');
 assert.doesNotMatch(shellHtml,/settings-local-route-v331\.js\?v=1\.1\.7-persistent-shell-cache-generation-v333/,'Persistent shell must not preload v331 through the ordinary shim route.');
 assert.doesNotMatch(shellHtml,/settings-local-route-v327\.js\?v=1\.1\.6-persistent-shell-direct-preload-v331/,'Query-only preload of v327 must remain retired.');
 
