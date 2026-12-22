@@ -91,6 +91,12 @@ patch(main,'.put("model","Qwen3.5-4B-Q4_K_M (local)")','.put("model",models.hasC
 patch(app,"r.qwen_installed?'Qwen ready'","r.qwen_installed?(r.custom_model?'Custom GGUF ready':'Qwen ready')")
 patch(app,"r.qwen_installed?'Installed · ready for offline writing'","r.qwen_installed?(r.custom_model?'Custom GGUF active · offline writing':'Installed · ready for offline writing')")
 # INSTALL
+patch(app,"Install the WEB and original-language packs first.</p>';", "Install the WEB and original-language packs first.</p>';\n    window.KingdomWorkshopEdit.offerVerses(r.results);")
+patch(main,'boolean bibleQuestion=question.', 'boolean bibleQuestion=!input.optBoolean("workshop_edit",false)&&question.')
+patch(main,'final boolean speakNow=voiceOutputEnabled;', 'final boolean speakNow=voiceOutputEnabled&&!input.optBoolean("workshop_edit",false);')
+patch(ROOT/'server/app.py',"        if path=='/app.js':","""        if path in ('/appearance.js','/appearance.css'):
+            return self.file_reply(ROOT/'web'/path[1:], 'text/css' if path.endswith('.css') else 'application/javascript; charset=utf-8')
+        if path=='/app.js':""")
 patch(main,'if(raw.length()>140000)','if(raw.length()>600000)')
 patch(main,'else if(path.equals("/api/library/word")','''else if(path.equals("/api/library/terms")&&method.equals("POST"))result=study.terms(json.getString("term"));
                     else if(path.equals("/api/library/word")''')

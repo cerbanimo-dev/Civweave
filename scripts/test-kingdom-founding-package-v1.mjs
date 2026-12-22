@@ -30,7 +30,8 @@ test('downloaded Kingdom package: founder claims once in browser, invites one me
   const stop=async()=>{if(server?.listening)await new Promise(r=>server.close(r));};
   await start(founderCode);
   browser=await chromium.launch(process.env.KINGDOM_BROWSER_EXECUTABLE?{executablePath:process.env.KINGDOM_BROWSER_EXECUTABLE}:{});
-  await exerciseSermon(browser,origin);
+  const limit=setTimeout(()=>{console.error('Sermon exercise timed out');void browser.close();},45000);
+  try{await exerciseSermon(browser,origin);}finally{clearTimeout(limit);}
   const founderContext=await browser.newContext(),memberContext=await browser.newContext();
   const founder=await founderContext.newPage(),member=await memberContext.newPage();
   const visible=locator=>locator.waitFor({state:'visible',timeout:15000});
@@ -94,13 +95,14 @@ async function exerciseSermon(browser,origin){
  try{
   const page=await ctx.newPage(),errors=[],requests=[];
   page.setDefaultTimeout(7000);
-  page.on('pageerror',e=>errors.push(e.message));
+  page.on('pageerror',e=>{console.error(e.message);errors.push(e.message);});
   page.on('dialog',d=>d.accept());
+  console.info('Opening packaged sermon workspace');
   await page.goto(origin+'/Kingdom/');
   await page.getByText('Offline workspace ready. Shared Fellowship still requires a connection.').waitFor();
   await page.selectOption('#appearance','Dark');
   await page.goto(origin+'/Kingdom/research/');
-  const click=s=>page.click(s);
+  const click=async s=>{console.info('Sermon flow',s);await page.click(s);};
   await click('#new-project');
   await page.fill('#new-title','Sunday');
   await click('#project-form button[type=submit]');
@@ -116,7 +118,8 @@ async function exerciseSermon(browser,origin){
   async function propose(mode){
    await page.selectOption('#ws-mode',mode);
    await page.fill('#workshop-ai-instruction','Help');
-   await click('#ws-run');await click('#ws-apply');
+   await click('#ws-run');
+   try{await click('#ws-apply');}catch(e){console.error(await page.innerText('#ws-status'));throw e;}
   }
   await click('#ws-whole');await propose('Create');
   assert.equal(await page.inputValue('#entry-body'),'Mercy');
@@ -131,6 +134,7 @@ async function exerciseSermon(browser,origin){
   assert.doesNotMatch(requests.at(-1),/endures|private pause/);
   await click('#ws-undo');await click('#editor-form button[type=submit]');
   await page.waitForSelector('#editor',{state:'hidden'});
+  await page.unrouteAll();
   await ctx.setOffline(true);
   await page.reload();await click('[data-tab=pulpit]');
   await page.getByRole('button',{name:'Preach · Grace'}).click();
@@ -147,5 +151,5 @@ async function exerciseSermon(browser,origin){
    await page.waitForSelector('#ws-run');await click('#cancel-editor');
   }
   assert.deepEqual(errors,[]);
- }finally{await ctx.close();}
+ }finally{await ctx.setOffline(false);await ctx.close();}
 }

@@ -9,6 +9,7 @@ panel.innerHTML=`
  <button type="button" class="secondary" id="scripture">Scripture</button>
  <button type="button" class="secondary" id="study">Word study</button>
 </div>
+<label id="ws-import">Saved research<select id="ws-source"></select></label>
 <details id="ws-details"><summary id="ws-count">Speaking notes</summary>
  <label>Private note or delivery cue<textarea id="ws-note" rows="2"></textarea></label>
  <div class="tools"><button type="button" id="ws-add">Note selection</button><button type="button" id="ws-general">Note whole entry</button></div>
@@ -80,7 +81,7 @@ function open(entry){
    marks.push({...m,start:linked?m.start:-1,end:linked?m.end:-1});
   }
  }catch{invalid=true;message('Unreadable notes. Saving is blocked to protect this entry.');}
- list();baseline=fingerprint();editor.scrollTop=0;
+ availableSources();list();baseline=fingerprint();editor.scrollTop=0;
 }
 function selection(){return {start:body.selectionStart,end:body.selectionEnd};}
 function selectRange(m){
@@ -91,7 +92,7 @@ function add(kind,note,range=selection()){
  if(start===end&&start!==-1){message('Select text in Content first.');return;}
  if(kind==='Note'&&!note.trim()){message('Write a note first.');return;}
  marks.push({start,end,kind,note,quote:start<0?'':body.value.slice(start,end)});
- if(kind==='Note')$('#ws-note').value='';
+ if(kind==='Note'&&note===$('#ws-note').value)$('#ws-note').value='';
  list();message(kind+' added. Save locally to keep it.');
 }
 function button(parent,label,action){
@@ -117,6 +118,35 @@ function list(){
  });
 }
 body.addEventListener('input',sync);
+function availableSources(){
+ const picker=$('#ws-source');
+ picker.replaceChildren(new Option('Insert at cursor…',''));
+ const options=[...state.items.sources,...state.items.notes];
+ for(const [i,item] of options.entries())picker.add(new Option((item.kind==='notes'?'Note · ':'Study · ')+item.title,String(i)));
+ $('#ws-import').hidden=!options.length||form.dataset.kind!=='drafts';
+ picker.onchange=()=>{
+  if(!picker.value)return;
+  const source=options[Number(picker.value)];
+  picker.value='';
+  const at=body.selectionEnd;
+  const prefix=(at?'\n\n':'')+source.title+'\n';
+  body.setRangeText(prefix+source.body+'\n',at,at,'end');
+  sync();
+  const start=at+prefix.length;
+  if(source.body)selectRange({start,end:start+source.body.length});
+  message('Inserted a copy. Select Scripture to mark a quotation.');
+ };
+}
+function offerVerses(verses){
+ document.querySelectorAll('#bible-results article').forEach((row,i)=>{
+  const v=verses[i];
+  if(!v?.text)return;
+  button(row,'Save to Study',()=>openEntry('sources',null,{
+   title:v.reference+' · '+v.edition,body:v.text,
+   annotations:JSON.stringify([{kind:'Scripture',start:0,end:v.text.length,quote:v.text,note:''}])
+  }));
+ });
+}
 $('#mark').onclick=()=>add('Highlight','');
 $('#scripture').onclick=()=>add('Scripture','');
 $('#ws-add').onclick=()=>add('Note',$('#ws-note').value);
@@ -176,8 +206,12 @@ function readerRange(){
  const start=index(r.startContainer,r.startOffset),end=index(r.endContainer,r.endOffset);
  return start!==null&&end>start?{start,end}:null;
 }
+let toolbarRange=null;
+reader.addEventListener('pointerdown',e=>{
+ toolbarRange=e.target.closest('button')?readerRange():null;
+});
 function edit(action){
- const range=readerRange();
+ const range=readerRange()||toolbarRange;toolbarRange=null;
  reader.close();
  if(range)selectRange(range);
  else body.setSelectionRange(0,0);
@@ -190,12 +224,13 @@ function resize(delta){
  size=Math.min(56,Math.max(18,size+delta));reading.style.setProperty('--size',size+'px');localStorage.setItem('pulpit-size',size);
 }
 async function awake(){
- if(!reader.open||document.hidden||!navigator.wakeLock)return;
+ if(!reader.open||document.hidden||!navigator.wakeLock||(lock&&!lock.released))return;
  try{const token=await navigator.wakeLock.request('screen');if(reader.open)lock=token;else token.release();}catch{}
 }
 document.addEventListener('visibilitychange',awake);
 function deliver(){
  sync();
+ toolbarRange=null;
  if(!body.value.trim()){message('Write or generate a sermon first.');return;}
  positionKey=state.entryId?'kingdom-position-'+state.projectId+'-'+state.entryId:'';
  reader.showModal();resize(0);draw();awake();
@@ -277,7 +312,7 @@ function word(range){
  study.showModal();definitions.textContent='';if(term.value)lookup();else term.focus();
 }
 $('#study').onclick=()=>word(selection());
-$('#reader-study').onclick=()=>word(readerRange());
+$('#reader-study').onclick=()=>word(readerRange()||toolbarRange);
 $('#lookup').onclick=lookup;
 $('#end-study').onclick=()=>study.close();
 $('#greek').hidden=$('#hebrew').hidden=native;
@@ -289,6 +324,7 @@ function reset(){captured=null;undo=null;hide();$('#ws-request').hidden=true;$('
 $('#ws-reject').onclick=()=>{hide();status('Proposal discarded.');};
 function choose(all){
  if(running)return;
+ sync();
  const original=body.value,start=all?0:body.selectionStart,end=all?original.length:body.selectionEnd;
  if(!all&&!original.slice(start,end).trim()){message('Highlight the passage first.');return;}
  $('#ws-mode').value=original.trim()?'Rewrite':'Create';
@@ -309,11 +345,12 @@ $('#ws-run').onclick=async()=>{
  const instruction=$('#workshop-ai-instruction').value.trim();if(!instruction){status('Enter or dictate an instruction.');return;}
  if(!state.aiConfig.local_qwen&&!state.aiConfig.endpoint){status('Install a compatible local GGUF or configure an endpoint.');return;}
  const remote=!state.aiConfig.local_qwen&&state.aiConfig.endpoint.startsWith('https://');
- if(remote&&!confirm('Send the manuscript text and instruction to the configured external AI endpoint?'))return;
+ 
  const mode=$('#ws-mode').value,snap={...captured,mode};
  const excerpt=snap.original.slice(snap.start,snap.end);
  if(!excerpt.trim()&&mode!=='Create'){status('Choose Create for a blank entry.');return;}
  const parts=excerpt.trim()?rev.split(excerpt):[{body:'',lead:'',tail:''}];
+ if(remote&&!confirm('Send '+(snap.all?'this whole entry':'only the selected passage')+' and your instruction to '+state.aiConfig.endpoint+' in '+parts.length+' request(s)? Private annotations are excluded.'))return;
  running=true;stopped=false;$('#ws-mode').disabled=true;hide();$('#ws-run').disabled=true;$('#ws-stop').hidden=false;$('#ask-button').disabled=true;let edited='';
  try{
   for(let i=0;i<parts.length;i++){
@@ -344,5 +381,5 @@ $('#ws-apply').onclick=()=>{
  body.dispatchEvent(new Event('input'));captured=null;hide();$('#ws-undo').hidden=false;status('Applied to the editor only. Save locally to keep changes.');
 };
 $('#ws-undo').onclick=()=>{if(running||!undo||undo.project!==state.projectId)return;marks=undo.marks;previous=body.value=undo.body;list();$('#entry-title').value=undo.title;state.entryId=undo.entry;body.dispatchEvent(new Event('input'));reset();toast('Original restored in editor');};
-window.KingdomWorkshopEdit={open,choose,render,serialize,error:message,close(){if(canClose())editor.close();}};
+window.KingdomWorkshopEdit={open,choose,render,offerVerses,serialize,error:message,close(){if(canClose())editor.close();}};
 })();
