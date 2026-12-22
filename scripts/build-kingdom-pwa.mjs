@@ -7,8 +7,8 @@ import {spawnSync} from 'node:child_process';
 import {createHash} from 'node:crypto';
 const repo=resolve(dirname(fileURLToPath(import.meta.url)),'..'),m4=join(repo,'pocket-scribe/m4');
 // Preserve the exact tested APK from Android CI, without rebuilding or re-signing it.
-const androidApk='Kingdom-Research-Companion-v0.7.6-Community-Qwen-Experimental.apk';
-const androidDigest='95ce92a3fea1ceb779f9591e87f96f68c02efbfee023a33afe974b5192d52b46';
+const androidApk='Kingdom-Research-Companion-v0.7.6-Sermon-Studio.apk';
+const androidDigest='5089b83babbaa3e1b08f01c7176df4b7f97bae40fcf2e604495403e610482e8e';
 const listAssets=(dir,prefix='')=>readdirSync(dir,{withFileTypes:true}).flatMap(e=>e.isDirectory()?listAssets(join(dir,e.name),prefix+e.name+'/'):[prefix+e.name]).sort();
 function run(cmd,args,cwd){const result=spawnSync(cmd,args,{cwd,stdio:'inherit'});if(result.status!==0)throw Error(cmd+' failed: '+(result.error?.message||result.status));}
 export function buildKingdom(output){
@@ -47,7 +47,7 @@ self.addEventListener('fetch',event=>{const u=new URL(event.request.url);if(even
   writeFileSync(join(server,'web-manifest.json'),JSON.stringify([...assets,'sw.js']));
   const zip=join(dest,'kingdom-desktop-server.zip');rmSync(zip,{force:true});run('zip',['-q','-r',zip,'Kingdom-Desktop-Server'],tmp);
   const apk=Buffer.concat([1,2,3,4].map(n=>readFileSync(join(m4,'distribution',androidApk+'.part'+n))));
-  if(apk.length!==21340246||createHash('sha256').update(apk).digest('hex')!==androidDigest)throw Error('Kingdom tested Android APK checksum mismatch');
+  if(apk.length!==21350899||createHash('sha256').update(apk).digest('hex')!==androidDigest)throw Error('Kingdom tested Android APK checksum mismatch');
   writeFileSync(join(dest,androidApk),apk);
   console.log('Kingdom PWA and desktop server packaged:',relative(repo,dest),assets.length,'assets');
  }finally{rmSync(tmp,{recursive:true,force:true});}
