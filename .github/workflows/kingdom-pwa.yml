@@ -14,17 +14,6 @@ on:
       - 'scripts/build-cloudflare-pages.mjs'
       - '.github/workflows/kingdom-pwa.yml'
 jobs:
-  scripture-data:
-    runs-on: ubuntu-24.04
-    permissions: {contents: read}
-    steps:
-      - uses: actions/checkout@v4
-      - run: python pocket-scribe/m4/workshop-v1/build-scripture.py
-      - uses: actions/upload-artifact@v4
-        with:
-          name: scripture-index
-          path: pocket-scribe/m4/workshop-v1/scripture.json.gz
-          if-no-files-found: error
   kingdom-web:
     runs-on: ubuntu-24.04
     permissions: {contents: read}

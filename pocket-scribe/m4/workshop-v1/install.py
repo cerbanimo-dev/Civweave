@@ -146,6 +146,30 @@ for page in [A/'index.html', A/'kingdom.html', ROOT/'web/index.html']:
 for p in [A,ROOT/'web']:
     shutil.copyfile(HERE/'workshop-revision.js',p/'workshop-revision.js')
     patch(p/'index.html','<script src="app.js" defer></script>','<script src="workshop-revision.js" defer></script><script src="app.js" defer></script>')
+# SCRIPTURE
+# Package the same offline text and alignment index for WebView and browser.
+import gzip, hashlib, json
+blob=(HERE/'scripture.json.gz').read_bytes()
+if hashlib.sha256(blob).hexdigest()!='a29539be114c1aae39ecc2d6ff48575354f2b9809e4c5db0fd6a571dff289a01':
+    raise RuntimeError('Scripture pack checksum mismatch')
+payload=gzip.decompress(blob).decode()
+json.loads(payload)
+bundle="(function(){\n"+(HERE/'scripture.cjs').read_text()+"\nwindow.KingdomScripture=createScripture("+payload+");\n})();"
+for p in [A,ROOT/'web']:
+    (p/'scripture.js').write_text(bundle)
+    patch(p/'index.html','<script src="workshop-revision.js"', '<script src="scripture.js" defer></script><script src="workshop-revision.js"')
+    patch(p/'index.html','<div class="form-row"><input id="bible-query"', '''<p>Search the offline KJV by reference or phrase. Tap a word for its original language.</p>
+<div class="form-row"><input id="bible-query"''')
+    patch(p/'index.html','<div id="bible-results"', '''<p class="footnote">KJV · CrossWire Bible Society via Metaxia. Strong’s dictionaries · Open Scriptures, CC BY-SA, 2009–2010. Word links can span an entire phrase.</p>
+<div id="bible-results"''')
+patch(ROOT/'server/app.py',"        if path=='/app.js':","        if path=='/scripture.js':\n            return self.file_reply(ROOT/'web'/'scripture.js','application/javascript; charset=utf-8')\n        if path=='/app.js':")
+patch(app,"||'No Bible packs installed';","||'KJV · offline';")
+patch(app,"    const r=await post('/api/library/search',{question:q,limit:22});", """    const local=window.KingdomScripture.search(q);
+    let r={results:[]},error='';
+    if(native)try{r=await post('/api/library/search',{question:q,limit:22});}catch(e){error=e.message;}
+    if(!native||local.length)window.KingdomWorkshopEdit.results(local,r.results,error);
+    else {""")
+patch(app,"window.KingdomWorkshopEdit.offerVerses(r.results);","window.KingdomWorkshopEdit.offerVerses(r.results);\n    }")
 with app.open('a') as f:f.write('\n'+(HERE/'workshop-ui.js').read_text()+'\n'+(HERE/'huggingface-ui.js').read_text())
 shutil.copyfile(app,ROOT/'web/app.js')
 patch(ROOT/'server/app.py',"        if path=='/app.js':","        if path=='/workshop-revision.js':\n            return self.file_reply(ROOT/'web'/'workshop-revision.js','application/javascript; charset=utf-8')\n        if path=='/app.js':")

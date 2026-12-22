@@ -4,7 +4,7 @@ from pathlib import Path
 import shutil, sys, re
 source, dest = map(Path,sys.argv[1:3])
 dest.mkdir(parents=True,exist_ok=True)
-for file in ('app.js','index.html','styles.css','sigil.js','verse-word-renderer.js','dictionary-install-status.js','workshop-revision.js','appearance.js','appearance.css'):
+for file in ('app.js','index.html','styles.css','sigil.js','verse-word-renderer.js','dictionary-install-status.js','workshop-revision.js','appearance.js','appearance.css','scripture.js'):
     shutil.copyfile(source/file,dest/file)
 shutil.copyfile(Path(__file__).with_name('research-api.js'),dest/'research-api.js')
 p=dest/'app.js'; s=p.read_text()
@@ -35,7 +35,7 @@ h=h.replace('href="kingdom.html"','href="../"').replace('<script src="app.js" de
 h=h.replace('<link rel="stylesheet" href="styles.css">','<link rel="stylesheet" href="styles.css"><link rel="stylesheet" href="browser.css"><link rel="manifest" href="../manifest.webmanifest"><link rel="apple-touch-icon" href="../icon-192.png">')
 h=h.replace('THE LIVING SIGIL · PHONE-FIRST','THE LIVING SIGIL').replace('Standalone Android · Local-first','Browser · Local-first').replace('Phone voice and AI settings','Browser voice and AI settings')
 h=h.replace('Import a Qwen3.5 GGUF to run sermon research and writing entirely on this phone. All AI drafts require source verification.','Configure a trusted local or HTTPS AI endpoint below. AI drafts require source verification.')
-h=h.replace('Research tools ready. Install a Bible edition above to enable source-backed answers.','Use saved research sources for AI context; native Bible indexes and dictionaries are not included in this web pilot.')
+h=h.replace('Research tools ready. Install a Bible edition above to enable source-backed answers.','Use saved research sources for AI context; KJV verse and word search is available offline.')
 h=h.replace('The app uses locally installed Qwen first. External endpoints are optional and require consent.','Optional model servers require consent for each request. A desktop model server may be local; browser CORS and HTTPS rules apply.')
 h=h.replace('HTTPS endpoints or an on-phone loopback HTTP endpoint only. No login credentials or API keys are stored in this prototype. If your service requires an API key, it is not yet supported.','Use a trusted HTTPS or loopback chat/completions endpoint. No API keys, cookies or redirects are allowed. Start your local model server separately and configure its allowed browser origin; every request requires consent.')
 h=h.replace('Models install into the app’s private storage. No account or pocket device required.','The browser does not install GGUF or Kokoro models. Use a local model server or a trusted HTTPS endpoint.')
@@ -46,11 +46,16 @@ h=h.replace('<a href="sigil-demo/index.html">Avatar preview</a>','')
 h=re.sub(r'<p class="footnote">During conversation,.*?</p>','<p class="footnote">Read-aloud uses a local browser voice only when one is available.</p>',h,count=1)
 h=h.replace('<span class="voice-pill" id="voice-pill">Phone voice available when installed · 1.5×</span>','<span class="voice-pill" id="voice-pill">Browser local voice when available</span>')
 # Do not expose misleading native installation controls in browser.
-h=h.replace('<section class="setup" id="ai-setup"','<section hidden class="setup" id="ai-setup"').replace('<section class="assistant" id="study-library"','<section hidden class="assistant" id="study-library"')
+h=h.replace('<section class="setup" id="ai-setup"','<section hidden class="setup" id="ai-setup"')
 h=h.replace('<section class="assistant" aria-labelledby="assistant-title">','<section class="assistant" aria-labelledby="assistant-title">')
 h=h.replace('This build uses','This build uses')
+h=h.replace('Offline references','KJV · offline')
+# Retain native-only controls in the DOM for shared callbacks.
+h=h.replace('<p>Install searchable scripture','<div hidden><p>Install searchable scripture').replace('<p>Search the offline KJV','</div><p>Search the offline KJV')
+h=h.replace('<details><summary>Books and academic research','<details hidden><summary>Books and academic research')
+h=h.replace('<p class="footnote">Sources: World English Bible','<p hidden class="footnote">Sources: World English Bible')
 p.write_text(h)
-(dest/'browser.css').write_text('''[hidden],#ai-setup,#study-library,#test-qwen,#voice-conversation-status,#voice-input-enabled,#voice-output-enabled,#voice-input-enabled+span,#voice-output-enabled+span,#model-state,#voice-engine,#voice-note,#dictate-question,#dictate-body,#ws-dictate,#model-message ~ details,#model-message ~ .setup-more{display:none!important}
+(dest/'browser.css').write_text('''[hidden],#ai-setup,#compare-gospel,#test-qwen,#voice-conversation-status,#voice-input-enabled,#voice-output-enabled,#voice-input-enabled+span,#voice-output-enabled+span,#model-state,#voice-engine,#voice-note,#dictate-question,#dictate-body,#ws-dictate,#model-message ~ details,#model-message ~ .setup-more{display:none!important}
 label:has(#voice-input-enabled),label:has(#voice-output-enabled){display:none!important}
 .settings:has(#voice-engine) .setting-row:nth-of-type(2){display:none}
 #voice-pill{display:none} .footnote:has(a[href="#ai-setup"]){display:none}
