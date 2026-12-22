@@ -8,7 +8,7 @@
  function endpoint(v){if(!v)return '';const u=new URL(text(v,600));const loop=u.protocol==='http:'&&['localhost','127.0.0.1','[::1]'].includes(u.hostname);required((u.protocol==='https:'||loop)&&!u.username&&!u.password&&!u.search&&!u.hash&&u.pathname.endsWith('/chat/completions'),'Use a trusted HTTPS or loopback chat/completions endpoint without credentials');return u.href;}
  function createResearchAPI({database,uuid,fetcher,stream=()=>{}}){
   const cleanProject=p=>({title:text(p.title,200,true),passage:text(p.passage,500),occasion:text(p.occasion,200),due_date:text(p.due_date,32)});
-  const cleanItem=(kind,p)=>{required(KINDS.includes(kind),'Invalid entry kind');const url=text(p.url,2048);if(url){const u=new URL(url);required(['http:','https:'].includes(u.protocol)&&!u.username&&!u.password,'Source URL must be HTTP(S) with no credentials');}return {kind,title:text(p.title,300,true),body:text(p.body,120000),url,status:p.status==='done'?'done':'open'};};
+  const cleanItem=(kind,p)=>{required(KINDS.includes(kind),'Invalid entry kind');const url=text(p.url,2048);if(url){const u=new URL(url);required(['http:','https:'].includes(u.protocol)&&!u.username&&!u.password,'Source URL must be HTTP(S) with no credentials');}return {kind,title:text(p.title,300,true),body:text(p.body,120000),annotations:text(p.annotations,120000),url,status:p.status==='done'?'done':'open'};};
   const project=(s,id)=>{const p=s.projects.find(x=>x.id===id);required(p,'Project not found');return p;};
   const sorted=a=>a.slice().sort((x,y)=>y.updated_at.localeCompare(x.updated_at));
   let activeController=null;

@@ -15,6 +15,7 @@ export function buildKingdom(output){
  const dest=resolve(output),tmp=mkdtempSync(join(tmpdir(),'kingdom-build-'));
  try{
   mkdirSync(dest,{recursive:true});cpSync(join(repo,'public/Kingdom'),dest,{recursive:true});
+  for(const name of ['appearance.js','appearance.css'])cpSync(join(m4,'workshop-v1',name),join(dest,name));
   cpSync(join(m4,'community-v1/store.cjs'),join(dest,'community-store.js'));
   cpSync(join(m4,'community-v1/ui.js'),join(dest,'community-ui.js'));
   let researchSource;{

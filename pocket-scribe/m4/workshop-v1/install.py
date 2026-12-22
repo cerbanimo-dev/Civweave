@@ -90,6 +90,59 @@ patch(main,'.put("qwen_installed",models.hasQwen())','.put("qwen_installed",mode
 patch(main,'.put("model","Qwen3.5-4B-Q4_K_M (local)")','.put("model",models.hasCustomModel()?"Custom GGUF (local)":"Qwen3.5-4B-Q4_K_M (local)")')
 patch(app,"r.qwen_installed?'Qwen ready'","r.qwen_installed?(r.custom_model?'Custom GGUF ready':'Qwen ready')")
 patch(app,"r.qwen_installed?'Installed · ready for offline writing'","r.qwen_installed?(r.custom_model?'Custom GGUF active · offline writing':'Installed · ready for offline writing')")
+# INSTALL
+patch(app,"Install the WEB and original-language packs first.</p>';", "Install the WEB and original-language packs first.</p>';\n    window.KingdomWorkshopEdit.offerVerses(r.results);")
+patch(main,'boolean bibleQuestion=question.', 'boolean bibleQuestion=!input.optBoolean("workshop_edit",false)&&question.')
+patch(main,'final boolean speakNow=voiceOutputEnabled;', 'final boolean speakNow=voiceOutputEnabled&&!input.optBoolean("workshop_edit",false);')
+patch(ROOT/'server/app.py',"        if path=='/app.js':","""        if path in ('/appearance.js','/appearance.css'):
+            return self.file_reply(ROOT/'web'/path[1:], 'text/css' if path.endswith('.css') else 'application/javascript; charset=utf-8')
+        if path=='/app.js':""")
+patch(main,'if(raw.length()>140000)','if(raw.length()>600000)')
+patch(main,'else if(path.equals("/api/library/word")','''else if(path.equals("/api/library/terms")&&method.equals("POST"))result=study.terms(json.getString("term"));
+                    else if(path.equals("/api/library/word")''')
+patch(J/'StudyLibrary.java','public JSONObject wordStudy(','''public JSONObject terms(String term)throws Exception{
+        String q=term.trim();
+        if(q.isEmpty()||q.length()>80)throw new IllegalArgumentException("Enter a short word");
+        JSONArray rows=new JSONArray();
+        String sql="SELECT code,headword,translit,definition,renderings FROM strong_lexicon "+
+            "WHERE instr(lower(renderings),lower(?))>0 OR instr(headword,?)>0 OR instr(lower(translit),lower(?))>0 "+
+            "ORDER BY length(renderings),code LIMIT 30";
+        try(Cursor c=getReadableDatabase().rawQuery(sql,new String[]{q,q,q})){
+            while(c.moveToNext())rows.put(new JSONObject().put("code",c.getString(0)).put("head",c.getString(1))
+                .put("latin",c.getString(2)).put("meaning",c.getString(3)).put("gloss",c.getString(4)));
+        }
+        return new JSONObject().put("results",rows);
+    }
+    public JSONObject wordStudy(''')
+# Keep private annotations in the same item transaction and project archive as the text.
+db=J/'NativeStore.java'
+patch(db,'null, 1);','null, 2);')
+patch(db,'throw new IllegalStateException("Migration required");',"""if(oldVersion==1 && newVersion==2)
+            db.execSQL("ALTER TABLE items ADD COLUMN annotations TEXT NOT NULL DEFAULT ''");
+        else throw new IllegalStateException("Migration required");""")
+patch(db,"body TEXT NOT NULL DEFAULT '',url","body TEXT NOT NULL DEFAULT '',annotations TEXT NOT NULL DEFAULT '',url")
+patch(db,'title,body,url,provenance,status,created_at,updated_at) VALUES(?,?,?,?,?,?,?,?,?,?)',
+         'title,body,annotations,url,provenance,status,created_at,updated_at) VALUES(?,?,?,?,?,?,?,?,?,?,?)')
+patch(db,'title=?,body=?,url=?','title=?,body=?,annotations=?,url=?')
+for obj in ['data','input']:
+    old=f'limited({obj},"body",120000),sourceUrl({obj})'
+    patch(db,old,f'limited({obj},"body",120000),limited({obj},"annotations",120000),sourceUrl({obj})')
+patch(db,'.put("body",old.optString("body",""))','.put("body",old.optString("body","")).put("annotations",old.optString("annotations",""))')
+patch(main,'recentConversation.add("User: "', 'if(!input.optBoolean("workshop_edit",false)){recentConversation.add("User: "')
+patch(main,'while(recentConversation.size()>6)recentConversation.remove(0);','while(recentConversation.size()>6)recentConversation.remove(0);}')
+patch(app,'window.KingdomWorkshopEdit?.open();','window.KingdomWorkshopEdit?.open(entry||defaults);')
+patch(app,"body:$('#entry-body').value,url:","body:$('#entry-body').value,annotations:window.KingdomWorkshopEdit.serialize(),url:")
+patch(app,"  $('#add-entry')?.addEventListener", "  window.KingdomWorkshopEdit?.render();\n  $('#add-entry')?.addEventListener")
+patch(app,"Prepare speaking notes, rehearsal tasks, and delivery checklists.","Open a sermon for delivery or prepare a rehearsal checklist.")
+patch(app,"$('#close-editor').onclick=()=>$('#editor').close();$('#cancel-editor').onclick=()=>$('#editor').close();",
+          "$('#close-editor').onclick=$('#cancel-editor').onclick=()=>$('#editor').requestClose ? $('#editor').requestClose() : window.KingdomWorkshopEdit.close();")
+patch(app,"  $('#editor').close();await refreshItems();savePulse();toast('Saved on phone');\n}catch(err){fail(err)}",
+          "  $('#editor').close();await refreshItems();savePulse();toast('Saved locally');\n}catch(err){window.KingdomWorkshopEdit.error(err.message);fail(err)}")
+patch(main,'Return only the revised excerpt and requested completion marker.', 'Return the requested draft, revision or annotation and completion marker.')
+for page in [A/'index.html', A/'kingdom.html', ROOT/'web/index.html']:
+    patch(page,'</head>','<link rel="stylesheet" href="appearance.css"><script src="appearance.js" defer></script></head>')
+    for name in ['appearance.css','appearance.js']:
+        shutil.copyfile(HERE/name,page.parent/name)
 for p in [A,ROOT/'web']:
     shutil.copyfile(HERE/'workshop-revision.js',p/'workshop-revision.js')
     patch(p/'index.html','<script src="app.js" defer></script>','<script src="workshop-revision.js" defer></script><script src="app.js" defer></script>')
