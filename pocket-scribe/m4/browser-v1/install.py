@@ -4,7 +4,7 @@ from pathlib import Path
 import shutil, sys, re
 source, dest = map(Path,sys.argv[1:3])
 dest.mkdir(parents=True,exist_ok=True)
-for file in ('app.js','index.html','styles.css','sigil.js','verse-word-renderer.js','dictionary-install-status.js','workshop-revision.js'):
+for file in ('app.js','index.html','styles.css','sigil.js','verse-word-renderer.js','dictionary-install-status.js','workshop-revision.js','appearance.js','appearance.css'):
     shutil.copyfile(source/file,dest/file)
 shutil.copyfile(Path(__file__).with_name('research-api.js'),dest/'research-api.js')
 p=dest/'app.js'; s=p.read_text()
