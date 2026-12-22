@@ -1,8 +1,8 @@
 (()=>{
 'use strict';
 
-const VERSION='1.2.10-first-request-intake-bridge-v1-runtime-family-gate';
-const PIPELINE_VERSION='1.3.9-weave-draft-pipeline-v1-runtime-family-gate';
+const VERSION='1.2.11-first-request-intake-bridge-v1-current-pipeline';
+const PIPELINE_VERSION='1.3.10-weave-draft-pipeline-v1-bounded-quest-sections';
 const modelFor=()=>globalThis.CivweaveLocalGenerationModelPolicyV1?.resolve?.('deep')||globalThis.CivweaveGemma4LiteRTRequestAuthorityV1?.deepRoleModel?.()||globalThis.CivweaveLocalModelDownloadV266?.selection?.()?.id||'';
 const supported=()=>Boolean(globalThis.CivweaveLocalGenerationModelPolicyV1?.supportsSelected?.());
 
@@ -119,3 +119,4 @@ for(const delay of [0,50,180,500,1200,2800,6000,12000,20000])setTimeout(schedule
 globalThis.CivweaveGemma4FirstRequestIntakeBridgeV1=Object.freeze({version:VERSION,pipelineVersion:PIPELINE_VERSION,eligible,isLivingSchoolLearning,intakeArgs,selectedGemma,hasLayer,ensureWeaveAuthority,directIntake,install,schedule,weaveRequired:true,livingSchoolLearningIntake:true,get intakeModel(){return modelFor()},get deepModel(){return modelFor()},state:()=>Object.freeze({installed:Boolean(installedTarget),selectedGemma:selectedGemma(),pipelineActive:hasLayer(globalThis.CivweaveModelRuntime?.generate,'__civweaveWeaveDraftPipelineV1',PIPELINE_VERSION)})});
 schedule();
 })();
+
