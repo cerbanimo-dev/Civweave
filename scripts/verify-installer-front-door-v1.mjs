@@ -16,14 +16,14 @@ const [installerHtml,bridge,offlineStatus,brand,logoSvg,hostSetup,anchor,setup,f
 ]);
 
 const entry="/app/installed-entry-v146?installed=1&system=civweave";
-const exactEntry="/app/installed-entry-v146.html?installed=1&system=civweave";
+const exactEntry="/app/pwa-start-v436.html?installed=1&system=civweave&source=installer-open";
 const civweavePrismatic='/app/logos/civweave-prismatic-wordmark-v1.png';
 const cerbanimoMark='/app/logos/cerbanimo-steward-mark-v1.png';
 const frontDoorCss='/app/front-door-prismatic-v301.css';
 const canonicalCivweave='/app/logos/civweave-pwa-512-v247.png';
 const canonicalCerbanimo='/app/logos/cerbanimo-steward-mark-v1.png?v=white-rgb-v2';
-const dayLogo='/app/logos/civweave-day-logo.jpg';
-const nightLogo='/app/logos/civweave-night-logo.jpg';
+const dayLogo='/app/logos/civweave-branded-heart-512-v449.png';
+const nightLogo='/app/logos/civweave-branded-heart-512-v449.png';
 const pngSignature=Buffer.from([0x89,0x50,0x4e,0x47,0x0d,0x0a,0x1a,0x0a]);
 
 for(const path of ['public/app/logos/civweave-prismatic-wordmark-v1.png']){
@@ -39,7 +39,7 @@ assert.equal(cerbanimoBytes.readUInt32BE(16),48,'Cerbanimo compatibility mark wi
 assert.equal(cerbanimoBytes.readUInt32BE(20),72,'Cerbanimo compatibility mark height must stay at the verified uncropped display size');
 assert.equal(cerbanimoBytes.readUInt8(25),2,'Cerbanimo compatibility mark must stay truecolor RGB, never indexed/paletted');
 
-assert.ok(bridge.includes(`const ENTRY='${exactEntry}'`),'installed Open Civweave button must use the exact updater-first installed entry');
+assert.ok(bridge.includes(`const ENTRY='${exactEntry}'`),'installed Open Civweave button must use the exact bounded-refresh installed entry');
 assert.ok(!bridge.includes("const ENTRY='/app/?system=civweave&installed=1'"),'PWA bridge must not route Open Civweave back into the installer');
 assert.ok(bridge.includes("const HOST_SETUP_PATH='/host-setup.html'"),'PWA bridge must have a dedicated Guildkeeper setup destination');
 assert.ok(bridge.includes("current.searchParams.get('host_setup')!=='1'"),'legacy /app/?host_setup=1 links must redirect out of the app boundary');
@@ -55,13 +55,13 @@ assert.ok(offlineStatus.includes('eagerStatusLookup:false')&&offlineStatus.inclu
 assert.ok(!offlineStatus.includes("addEventListener('load',askCurrentStatus"),'offline status must not touch service-worker campus state at page load');
 assert.ok(!installerHtml.includes('/app/pwa-install-prompt-v247.js?v=front-door-v3-install-only-runtime'),'installer must not boot the deadlocking v247 bridge');
 assert.ok(!installerHtml.includes('/app/pwa-install-prompt-v246.js?v=pwa-install-v246'),'installer must not boot the cache-colliding legacy bridge');
-assert.ok(installerHtml.includes(`<img src="${dayLogo}" alt="Civweave">`),'installer header must use the current Civweave day logo');
-assert.ok(installerHtml.includes(`<link rel="icon" href="${dayLogo}" type="image/jpeg">`),'installer favicon must start from the current Civweave day logo');
+assert.ok(installerHtml.includes(`<img src="/app/logos/civweave-branded-heart-512-v449.png" alt="Civweave">`),'installer header must use the current Civweave branded-heart icon');
+assert.ok(installerHtml.includes(`<link rel="icon" href="/app/logos/civweave-branded-heart-192-v449.png" type="image/png">`),'installer favicon must use the current branded-heart icon');
 assert.ok(hostSetup.includes(`${entry}&source=host-setup`),'Guildkeeper setup must enter Civweave through installed entry');
 assert.ok(hostSetup.includes('/host-local-anchor.html'),'Guildkeeper setup must expose local Anchor setup');
 assert.ok(hostSetup.includes('CONNECT GUILDKEEPER PAYOUTS'),'Guildkeeper setup must include connected payout onboarding');
 assert.ok(hostSetup.includes('http://127.0.0.1:8787/app/node-ai-operator-v1.html#liveCommerce'),'Guildkeeper setup must route payout connection through the local operator console');
-assert.ok(anchor.includes('5. Connect Guildkeeper payouts'),'local Anchor setup must continue into Stripe connected-account onboarding');
+assert.ok(anchor.includes('6. Connect Guildkeeper payouts')&&anchor.includes('http://127.0.0.1:8787/app/node-ai-operator-v1.html#liveCommerce')&&anchor.includes('transfer capability as active'),'local Anchor setup must continue into Stripe connected-account onboarding and keep revenue gated on active transfer capability');
 assert.ok(hostSetup.includes("localStorage.setItem(STEWARD_KEY,'1')"),'Guildkeeper setup must retain the compatibility browser marker');
 assert.ok(anchor.includes('href="/host-setup.html"'),'Anchor setup must return to dedicated Guildkeeper setup');
 assert.ok(setup.includes('Guildkeeper setup: ${pagesOrigin}/host-setup.html'),'Cloudflare Guild provisioning must print the dedicated Guildkeeper setup URL on the durable Pages underlay');
@@ -72,8 +72,13 @@ assert.ok(brand.includes('function logoForLocalClock('),'brand layer must retain
 assert.ok(logoSvg.includes('/app/logos/civweave-pwa-512-v247.png'),'SVG compatibility wrapper must retain its legacy compatibility asset');
 
 for(const [name,source] of [['installer',installerHtml],['Guildkeeper setup',hostSetup],['local Anchor',anchor]]){
-  assert.ok(source.includes(civweavePrismatic),`${name} must retain the legacy Civweave compatibility path`);
-  assert.ok(source.includes(cerbanimoMark),`${name} must retain the legacy Cerbanimo compatibility path`);
+  if(name==='installer'){
+    assert.ok(source.includes(civweavePrismatic),'installer must retain legacy Civweave compatibility raster');
+    assert.ok(source.includes(cerbanimoMark),'installer must retain legacy Cerbanimo compatibility raster');
+  }else{
+    assert.ok(source.includes('guild-console-body')&&source.includes('class="guild-console-head"'),name+' must use the dedicated Guild console header');
+    assert.ok(source.includes('class="gauntlet-link"')&&source.includes('/app/assets/generated/civweave-navigation-icons/'),name+' must preserve its Back control and Guild navigation icon');
+  }
   assert.ok(source.includes(frontDoorCss),`${name} must load the shared prismatic front-door design`);
   assert.ok(source.includes('cw-frontdoor'),`${name} must opt into the shared front-door surface`);
 }

@@ -72,7 +72,12 @@
     "choices": [
       "launch",
       "manage",
-      "tasks"
+      "tasks",
+      "make",
+      "learn",
+      "help",
+      "vote",
+      "contribute"
     ],
     "optional": true,
     "autoOpen": "first eligible cold entry only; never reload, history navigation or an explicit task/deep link",
@@ -116,3 +121,4 @@
     "rule": "The developer MCP bridge is a maintainer tool. Any future user-facing external-agent interface requires a separate capability owner, authentication contract, privacy review, and explicit product surface."
   }
 }
+

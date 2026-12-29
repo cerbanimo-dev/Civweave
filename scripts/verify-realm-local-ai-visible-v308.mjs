@@ -2,17 +2,17 @@ import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 const lifecycle=await readFile(new URL('../public/app/document-lifecycle-v221.js',import.meta.url),'utf8');
 for(const token of [
-  "const VERSION='document-lifecycle-v322-settings-tab-service'",
-  "const REVISION='document-lifecycle-v322-explicit-local-model-tab'",
+  "const VERSION='document-lifecycle-v323-local-model-view-service'",
+  "const REVISION='document-lifecycle-v323-view-only-actions-lazy'",
   "searchParams.get('activate')==='1'",
-  'const LOCAL_AI_MANAGEMENT_FILES=',
+  'const LOCAL_AI_VIEW_FILES=',
   'function ensureLocalAISettingsManagement(',
   'function scheduleSettingsManagement(',
   'function stopOnPageHide(event){if(!event?.persisted)active=false}',
   "addEventListener('pagehide',stopOnPageHide)",
   "addEventListener('pageshow',revive)",
   "settingsOwner:'settings-v320'",
-  "serviceRole:'downloaded-model-settings-content'",
+  "serviceRole:'downloaded-model-settings-view'",
   'inputOwnership:false',
   'presentationOwnership:false',
   'settingsRootCreation:false',

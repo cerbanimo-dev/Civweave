@@ -11,37 +11,33 @@ const [bridge,installer,manifestText,installedEntryHtml,installedEntryRuntime,bo
   read('public/app/install-boundary-v146.js')
 ]);
 
-const exactEntry='/app/installed-entry-v146.html?installed=1&system=civweave';
+const exactEntry='/app/pwa-start-v436.html?installed=1&system=civweave&source=installer-open';
+const legacyEntry='/app/installed-entry-v146.html?installed=1&system=civweave';
 const staleInstallerEntry='/app/?system=civweave&installed=1';
 const manifest=JSON.parse(manifestText);
 
-assert.equal(manifest.start_url,'/app/installed-entry-v146.html?installed=1','fresh installed launches must use the exact installed-entry HTML');
+assert.equal(manifest.start_url,'/app/pwa-start-v436.html?installed=1&system=civweave&source=pwa-manifest-v436','fresh installed launches must use the current bounded-refresh HTML');
 assert.equal(manifest.launch_handler?.client_mode,'navigate-new','installed launches must produce a dedicated PWA launch event');
 assert.ok(bridge.includes(`const ENTRY='${exactEntry}'`),'front-door bridge must use the exact installed entry');
-assert.ok(installer.includes(`const ENTRY = '${exactEntry}';`),'fallback installer must use the exact installed entry');
+assert.ok(installer.includes(`const ENTRY = '${legacyEntry}';`),'legacy fallback installer must keep its separately gated entry');
 assert.ok(!bridge.includes(`const ENTRY='${staleInstallerEntry}'`),'front-door bridge must never point installed launch back at /app/');
 assert.ok(!installer.includes(`const ENTRY = '${staleInstallerEntry}'`),'fallback installer must never point installed launch back at /app/');
 
-const prepareStart=bridge.indexOf('async function prepareAfterInteraction');
-const prepareCall=bridge.indexOf('await shell.prepareShell({manual:false})',prepareStart);
-const installClickStart=bridge.indexOf('async function ownInstallClick(event)');
-const installClickEnd=bridge.indexOf("if(hostSetupRedirect())return;",installClickStart);
+const installClickStart=bridge.indexOf('function ownInstallClick(event)');
+const installClickEnd=bridge.indexOf('async function ownCampusClick',installClickStart);
 const installClick=bridge.slice(installClickStart,installClickEnd);
-const promptCall=installClick.indexOf('prompt.prompt();');
-const choiceAwait=installClick.indexOf('await prompt.userChoice',promptCall);
-const shellAwait=installClick.indexOf('await shell.prepareShell');
-
-assert.ok(prepareStart>=0&&prepareCall>prepareStart,'front door must download the lightweight shell only after explicit install interaction without forcing a release check');
-assert.ok(!bridge.includes('queueMicrotask(()=>void primeInstallability())'),'front door must never prewarm the app shell during first paint');
-assert.ok(!bridge.includes('async function primeInstallability()'),'front door must not retain a load-time shell-preparation path');
-assert.ok(promptCall>=0,'native install bridge must invoke the saved browser prompt');
-assert.ok(choiceAwait>promptCall,'native prompt must be invoked synchronously in the fresh click handler before awaiting the browser choice');
-assert.equal(shellAwait,-1,'fresh install click must never wait for service-worker preparation before prompting');
-assert.ok(bridge.includes("installSequencingPolicy:'download-on-first-interaction-then-install-on-fresh-gesture'"),'bridge must publish its Download then Install user-gesture-safe contract');
-assert.ok(bridge.includes("promptAvailabilityPolicy:'capture-beforeinstallprompt-then-prompt-synchronously-on-fresh-click'"),'bridge must publish its native prompt user-gesture contract');
-assert.ok(bridge.includes("installStatePolicy:'confirmed-install-only-marker-is-hint'"),'bridge must not let remembered UX state masquerade as a current install');
-assert.ok(!bridge.includes("rememberInstalled('native-install-accepted')"),'native prompt acceptance must not confirm installation');
-assert.ok(bridge.includes("text:'Finishing installation…'"),'native prompt acceptance must wait for browser install confirmation');
+const promptStart=bridge.indexOf('function openNativeInstallPrompt(');
+const promptBody=bridge.slice(promptStart,installClickStart);
+assert.ok(installClickStart>=0&&installClickEnd>installClickStart&&promptStart>=0,'single native click owner and prompt helper must exist');
+assert.match(installClick,/if\(prompt\)\{promptEvent=null;openNativeInstallPrompt\(prompt,button\);return\}/,'native prompt is consumed directly on the fresh click');
+assert.match(promptBody,/prompt\.prompt\(\);Promise\.resolve\(prompt\.userChoice\)/,'prompt must be called synchronously before observing user choice');
+assert.doesNotMatch(installClick,/await|prepareShell\(|scheduleShellUpgrade\(/,'install click cannot wait for shell preparation');
+assert.ok(bridge.includes("installSequencingPolicy:'native-install-first-stage-shell-no-controller-change-during-launch'"));
+assert.ok(bridge.includes("promptAvailabilityPolicy:'capture-beforeinstallprompt-call-prompt-synchronously-observe-user-choice-with-watchdog-except-opera-desktop-browser-managed'"));
+assert.ok(bridge.includes("installStatePolicy:'confirmed-install-or-origin-marker-hint-opens-entry'"));
+assert.match(bridge,/function appRuntime\(\)\{return standalone\(\)\|\|launchSession\(\)\}/,'origin marker cannot authorize standalone or a launch session');
+assert.match(bridge,/if\(outcome==='accepted'\)\{rememberInstalled\('beforeinstallprompt-accepted'\);[^}]*scheduleShellUpgrade\('install-accepted'\)/,'accepted native prompt stages worker upgrade');
+assert.ok(bridge.includes("activation:'deferred-until-safe'"),'shell activation must remain deferred');
 assert.ok(bridge.includes('eagerShellPreparation:false'),'bridge must explicitly forbid eager shell preparation');
 assert.ok(bridge.includes('firstPaintShellWork:false'),'bridge must explicitly forbid first-paint shell work');
 assert.ok(bridge.includes('eagerRelatedAppDiscovery:false'),'bridge must keep related-app discovery off first paint');
@@ -59,22 +55,23 @@ assert.ok(installedEntryHtml.includes("if(params.get('installed')!=='1')return f
 assert.ok(installedEntryHtml.includes('location.replace(installer.href)'),'browser display without installed proof must fail closed to the installer');
 assert.ok(installedEntryRuntime.includes('async function installedLaunchAuthorized()'),'installed runtime must re-check launch authorization before booting');
 assert.ok(installedEntryRuntime.includes("browserRuntimePolicy:'installed-display-or-pwa-launch-session'"),'installed runtime must accept only installed display or PWA launch session');
-assert.ok(boundary.includes('function allowed(){return installedDisplay()||launchSession()||developer()||iosBrowserSession()}'),'Working Campus must preserve installed authorization while permitting explicit iOS browser sessions');
+assert.ok(boundary.includes('function allowed(){return true}'),'Working Campus must allow ordinary browser presentation');
 assert.ok(boundary.includes('installedQueryIsAuthorization:false'),'Working Campus must keep installed=1 non-authorizing');
 assert.ok(!boundary.includes('civweave.pwa.installed-capability.v1'),'fresh-install path must not restore a durable browser-visible runtime capability');
 
 console.log(JSON.stringify({
   ok:true,
-  revision:'fresh-install-paths-v8-install-download-no-release-check',
+  revision:'fresh-install-paths-v9-native-first-bounded-refresh',
   exactEntry,
   shellPrimedBeforeClick:false,
   shellPreparationUserInitiated:true,
   shellPreparationForcesReleaseCheck:false,
   promptSynchronousOnFreshClick:true,
-  nativePromptAcceptanceConfirmsInstall:false,
-  rememberedMarkerConfirmsInstall:false,
+  nativePromptAcceptanceCreatesLaunchHint:true,
+  rememberedMarkerIsLaunchSession:false,
   cacheDistinctPath:true,
-  browserInstallStaysInstallerOnly:true,
+  legacyFallbackInstallerEntry:legacyEntry,
+  browserRuntime:'browser-first-install-optional',
   pwaLaunchSession:true,
   installedQueryAuthorization:false,
   staleAppInstallerEntry:false
