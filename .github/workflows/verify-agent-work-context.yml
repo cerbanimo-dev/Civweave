@@ -131,11 +131,21 @@ jobs:
           assert(sessions.includes('history:historyFor(target)'), 'Handover generation is not scoped to the destination guide history.');
 
           const entry = context.humanOnboardingPolicy || {};
-          const choices = ['launch', 'manage', 'tasks'];
+          const expectedEntryRoutes = [
+            ['launch',['civweave'],['civweave','guild-launch']],
+            ['manage',['civweave'],['civweave','guild-manage']],
+            ['tasks',['civweave','cerbanimo'],['civweave','guild-tasks']],
+            ['make',['cerbanimo','civweave','living-school','fellowfare','anarchadia'],['cerbanimo','project-workbench']],
+            ['learn',['living-school','civweave','cerbanimo','fellowfare','anarchadia'],['living-school','continue']],
+            ['help',['fellowfare','civweave','living-school','cerbanimo','anarchadia'],['fellowfare','market']],
+            ['vote',['anarchadia','civweave','living-school','cerbanimo','fellowfare'],['anarchadia','governance']],
+            ['contribute',['cerbanimo','civweave','living-school','fellowfare','anarchadia'],['cerbanimo','quest']],
+          ];
+          const choices = expectedEntryRoutes.map(([id]) => id);
           assert(entry.owner === 'public/app/intent-arena-v1.js' && entry.activeSurface === campusPath, 'Human entry must describe the active Guild workflow owner and canonical Civweave route.');
           assert(entry.homeOwner === 'public/app/working-campus-home-declutter-v1.js' && entry.replayControl === '#brand-home', 'Home must retain explicit access to the same Guild choices.');
           assert(entry.optional === true && entry.capabilityOwnership === false, 'Guild entry must remain dismissible presentation, not a capability owner.');
-          assert(JSON.stringify(entry.choices) === JSON.stringify(choices), 'Guild entry must offer launch, management and task selection in that order.');
+          assert(JSON.stringify(entry.choices) === JSON.stringify(choices), 'Guild entry must start with launch, management and tasks, then the five existing practice shortcuts.');
           assert(campus.includes('/app/intent-arena-v1.js') && campus.includes('/app/intent-arena-v1.css') && campus.includes('id="brand-home"'), 'The canonical campus must load the Guild workflow entry and Home control.');
           assert(!campus.includes('data-cw-onboarding-replay'), 'The default Guild workflow must not promote the legacy Tour.');
           assert(home.includes('intentArena()?.tiles?.()') && home.includes('intentArena().act(intent)'), 'Home must reuse the canonical Guild choices and action owner.');
@@ -156,12 +166,12 @@ jobs:
           const entryApi = entryContext.CivweaveIntentArenaV1;
           assert(entryActions.length === 0 && selectedContexts.length === 0, 'Opening the app must not choose or activate Guild work automatically.');
           assert(JSON.stringify([...entryApi.tiles().matchAll(/data-cw-intent="([^"]+)"/g)].map(match => match[1])) === JSON.stringify(choices), 'Rendered entry choices differ from the declared policy.');
-          for (const [index, id] of choices.entries()) {
+          for (const [index, [id, order, route]] of expectedEntryRoutes.entries()) {
             assert(entryApi.act(id) === true, `Guild workflow ${id} did not delegate to shared navigation.`);
-            assert(selectedContexts[index].kind === id && JSON.stringify(selectedContexts[index].systems) === JSON.stringify(id === 'tasks' ? ['civweave','cerbanimo'] : ['civweave']), `Guild workflow ${id} selected the wrong tool order.`);
-            assert(JSON.stringify(entryActions[index]) === JSON.stringify(['civweave', `guild-${id === 'launch' ? 'launch' : id === 'manage' ? 'manage' : 'tasks'}`]), `Guild workflow ${id} activated the wrong owner.`);
+            assert(selectedContexts[index].kind === id && JSON.stringify(selectedContexts[index].systems) === JSON.stringify(order), `Guild workflow ${id} selected the wrong tool order.`);
+            assert(JSON.stringify(entryActions[index]) === JSON.stringify(route), `Guild workflow ${id} activated the wrong owner.`);
           }
-          assert(entryApi.act('play') === false && entryActions.length === 3, 'A removed entry choice must not activate another feature.');
+          assert(entryApi.act('play') === false && entryApi.act('unknown') === false && entryActions.length === 8 && selectedContexts.length === 8, 'A removed entry choice must not activate another feature.');
 
           const tour = entry.legacyOrientation || {};
           assert(tour.owner === 'public/app/new-user-onboarding-v1.js' && tour.autoOpen === 'never' && tour.promoted === false && tour.capabilityOwnership === false, 'Legacy orientation must remain unpromoted optional presentation with no automatic activation.');
@@ -216,3 +226,4 @@ jobs:
           assert(providerPolicy.includes('serverAutoFailureIsExplicit:true'), 'Provider policy no longer exposes server-auto failure.');
           assert(providerPolicy.includes('deterministicFailureMasking:false'), 'Provider policy may silently mask server-auto failure with deterministic output.');
           NODE
+

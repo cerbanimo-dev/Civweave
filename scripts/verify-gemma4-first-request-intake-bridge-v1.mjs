@@ -3,7 +3,7 @@ import vm from 'node:vm';
 import {readFile} from 'node:fs/promises';
 
 const source=await readFile('public/app/local-ai/gemma4-first-request-intake-bridge-v1.js','utf8');
-assert.match(source,/1\.2\.10-first-request-intake-bridge-v1-runtime-family-gate/);
+assert.match(source,/1\.2\.11-first-request-intake-bridge-v1-current-pipeline/);
 const pipelineSource=await readFile('public/app/local-ai/gemma4-weave-draft-pipeline-v1.js','utf8');
 const pipelineVersion=pipelineSource.match(/const VERSION='([^']+)'/)?.[1];
 assert.ok(pipelineVersion,'canonical planning compiler version must be declared');
@@ -73,4 +73,19 @@ assert.equal(intakeArgsSeen?.sourceSystemId,'living-school','Living School sourc
 assert.equal(intakeArgsSeen?.sourceGuide,'Moss','Moss source identity was not preserved across intake normalization');
 assert.equal(context.CivweaveGemma4FirstRequestIntakeBridgeV1.livingSchoolLearningIntake,true);
 
+// Policy-supported non-LiteRT selections must not be forced through this bridge.
+context.CivweaveGemma4LiteRTRequestAuthorityV1.selectedFast=()=>false;
+const beforeNonLiteRT=order.length;
+const llama=await context.CivweaveAssistantV141.respond({systemId:'living-school',text:'Teach me accounting'});
+assert.equal(llama.response.answer,'legacy:Teach me accounting');
+assert.equal(order.length,beforeNonLiteRT,'non-LiteRT selection booted the LiteRT planning chain');
+assert.equal(priorCalls,2);
+
+// A changed pipeline must fail closed, without bypassing the model contract.
+context.CivweaveGemma4LiteRTRequestAuthorityV1.selectedFast=()=>true;
+context.CivweaveGemma4WeaveDraftPipelineV1.version='stale';
+await assert.rejects(context.CivweaveAssistantV141.respond({systemId:'civweave',text:'Teach me accounting'}),{code:'CIVWEAVE_WEAVE_PIPELINE_NOT_READY'});
+assert.equal(priorCalls,2,'stale compiler escaped into the legacy route');
+
 console.log('PASS: local Gemma learning intent from both Weaveling and Moss enters E4B intake before E4B Weave generation, while ordinary Living School chat keeps its prior route.');
+
