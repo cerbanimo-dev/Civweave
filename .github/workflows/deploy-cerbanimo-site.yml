@@ -53,6 +53,14 @@ jobs:
             --public-origin "https://${PUBLIC_DOMAIN}" \
             --pages-origin "https://${PAGES_PROJECT}.pages.dev"
 
+      - name: Test and stage the flagship printer function
+        shell: bash
+        run: |
+          set -euo pipefail
+          node --test site/cerbanimo-cc/printer.test.mjs
+          mkdir -p functions/tarot/api
+          cp site/cerbanimo-cc/printer.mjs 'functions/tarot/api/[action].js'
+
       - name: Ensure Cloudflare Pages project exists
         shell: bash
         run: |
@@ -176,6 +184,15 @@ jobs:
                 const html = await pageResponse.text();
                 const history = await historyResponse.json();
                 const surface = await surfaceResponse.json();
+                const [studio, printer] = await Promise.all([
+                  fetch(`${origin}/tarot/?verify=${bust}`),
+                  fetch(`${origin}/tarot/api/status?verify=${bust}`)
+                ]);
+                if (!studio.ok || !(await studio.text()).includes('id="sendPrinter"')) throw new Error('Living Tarot studio missing');
+                if (!printer.ok) throw new Error(`printer status HTTP ${printer.status}`);
+                const { configured } = await printer.json();
+                if (typeof configured !== 'boolean') throw new Error('printer status missing');
+                console.log(`Verified ${origin}/tarot/ and printer endpoint. Sign-in configured = ${configured}`);
                 if (!html.includes('Civweave | Cerbanimo')) throw new Error('public page marker missing');
                 if (!html.includes('id="story"')) throw new Error('story section missing');
                 if (history.latestCommit !== expectedCommit) throw new Error(`history is at ${history.latestCommit || 'missing'}, expected ${expectedCommit}`);

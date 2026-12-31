@@ -1,0 +1,23 @@
+{
+  "name": "Living Tarot Studio · The Complete Deck",
+  "short_name": "Living Tarot",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#10232b",
+  "theme_color": "#10232b",
+  "orientation": "any",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "type": "image/png",
+      "sizes": "192x192"
+    },
+    {
+      "src": "icon-512.png",
+      "type": "image/png",
+      "sizes": "512x512"
+    }
+  ],
+  "description": "Colour 78 cards and five reversible backs. Prepare a deck for printing."
+}
