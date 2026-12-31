@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import vm from 'node:vm'
-import { onRequest } from '../functions/tarot/api/[action].js'
+import { onRequest } from './printer.mjs'
 
 const origin='https://cerbanimo.cc'
 const env={TGC_PRIVATE_KEY:'fixture-only-private',TGC_API_KEY_ID:'fixture-api-id'}
@@ -12,7 +12,7 @@ function call(action,options={},bindings=env){
 }
 const cookie=r=>r.headers.get('set-cookie').split(';')[0]
 test('flagship includes the studio and keeps order endpoints out of offline storage',()=>{
-  const load=path=>readFileSync(new URL('../site/cerbanimo-cc/'+path,import.meta.url),'utf8')
+  const load=path=>readFileSync(new URL(path,import.meta.url),'utf8')
   assert.match(load('build.mjs'),/resolve\(output, 'tarot'\)/)
   const html=load('tarot/index.html')
   assert.match(html,/id="sendPrinter"/)

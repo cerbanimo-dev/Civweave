@@ -110,7 +110,7 @@ Presentation routing is evidence about composition. It is not permission to rede
 | `public/` | PWA shell, installer, service workers, public static/runtime assets | Change canonical source here when the owning runtime really lives here; keep caches and manifests coherent. |
 | `server/` | Stable local/dev/federated/gateway entrypoints | Keep entrypoint names stable unless the release contract requires a coordinated change. |
 | `lib/` | Shared Node/service logic | Prefer shared domain logic here over duplicating it in entrypoints. |
-| `site/cerbanimo-cc/` | Cerbanimo public site, built by `build.mjs` | The flagship includes Living Tarot under `tarot/`. Printer sign-in and draft uploads use `functions/tarot/api/[action].js`. See `docs/operations/living-tarot.md`. |
+| `site/cerbanimo-cc/` | Cerbanimo public site, built by `build.mjs` | The flagship includes Living Tarot under `tarot/`. Printer sign-in and draft uploads use `site/cerbanimo-cc/printer.mjs`. See `docs/operations/living-tarot.md`. |
 | `cloudflare/` | Cloudflare Workers and hosted network services | Treat as optional network capability, not a replacement for offline-first ownership. |
 | `config/` | Declarative ownership, policy, and agent work-context registries | Keep `system-ownership.json` synchronized with owners and `agent-work-context.json` synchronized with branch/path/testing/memory/tool guardrails. These files describe rules; they do not override higher-authority contracts. |
 | `scripts/` | Build, release, migration, verification, packaging, maintenance | Prefer deterministic tooling; avoid runtime repair/self-patching machinery. |

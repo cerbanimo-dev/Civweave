@@ -20,7 +20,7 @@ The printer must accept every proof before checkout. Review in My Creations. Add
 
 ## Regression tests
 
-Run `node --test tests/cerbanimo-tarot.test.mjs` on Node 22 or newer. Tests simulate the provider. Verify /tarot/ on the production domain after deploying. Bump the cache version in the scoped service worker for offline asset changes.
+Run `node --test site/cerbanimo-cc/printer.test.mjs` on Node 22 or newer. Tests simulate the provider. Verify /tarot/ on the production domain after deploying. Bump the cache version in the scoped service worker for offline asset changes.
 
 - [API application and sign-in](https://www.thegamecrafter.com/developer/APIKey.html)
 - [Printer cart](https://www.thegamecrafter.com/developer/Cart.html)
