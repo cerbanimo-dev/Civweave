@@ -253,6 +253,17 @@ main{display:block;height:auto;min-height:0}#stage{height:54vh;height:54svh;min-
 #printer14 #proofSteps14{border-top:1px solid #c2d5c3;margin-top:9px}
 #proof:has(#printer14) #proofClose{flex-shrink:0}
 
+#guest15{border:1px solid #bcad89;background:#fcf3de;color:#193940;padding:16px;border-radius:14px;line-height:1.5;margin:10px 0 15px;overflow-wrap:anywhere}
+#guest15 p{font-size:14px;margin:7px 0}
+#guest15 h3{font:normal 23px Georgia,serif;color:#193940;margin:5px 0 12px}
+#guest15 button,#guest15 a{display:inline-block;padding:10px 12px;border-radius:9px;color:#174338;background:transparent;font:600 14px system-ui;border:1px solid #afa688;margin:4px 2px 4px 0;text-decoration:none;min-height:42px}
+#guest15 #send15,#guest15 #visit15{background:#144f45;color:white}
+#guest15 button:disabled{opacity:.52}
+#guest15 #url15{font:14px system-ui;color:#123b37;width:100%;background:white;border:1px solid #aebeb4;padding:9px 6px}
+#guest15 .kicker15{font:700 11px system-ui;letter-spacing:.15em;color:#815e21}
+#self15 summary{cursor:pointer;padding:12px 0;font-weight:bold}
+#guest15 [hidden],#guest15[hidden],#printer14 [hidden]{display:none!important}
+#self15{margin:10px 0 16px}
 </style><link rel="manifest" href="./manifest.webmanifest"><link rel="icon" href="./icon-192.png"><link rel="apple-touch-icon" href="./icon-192.png"></head><body>
 <header><div class="logo"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48"><g fill="none" stroke="#efbf71" stroke-width="1.4"><circle cx="24" cy="24" r="17"/><path d="M10 10L38 38M10 38 38 10"/><path fill="#efbf71" d="M24 2 28 20 45 24 28 28 24 46 20 28 3 24 20 20Z"/><circle cx="24" cy="24" r="5" fill="#152334"/></g></svg>Living Tarot</div><span class="state" id="state"></span>
 <button id="undo" title="Undo" aria-label="Undo" data-icon="undo"></button><button id="redo" title="Redo" aria-label="Redo" data-icon="redo"></button>
@@ -295,6 +306,23 @@ main{display:block;height:auto;min-height:0}#stage{height:54vh;height:54svh;min-
 <div class="summary12" id="plan"></div>
 <div id="orderSummary"></div>
 <label class="agree13"><input type="checkbox" id="check13"> I’ve reviewed the design and print selection.</label>
+<section id="guest15" aria-label="Guest printing">
+<div class="kicker15">STUDIO SERVICE</div>
+<h3 id="heading15">Print without a printer account</h3>
+<p id="about15">Make a proof link for the studio. You choose who receives it.</p>
+<p id="scope15"></p>
+<p id="privacy15">Private intentions and colour notes stay on this device. Anyone with a proof link can open its design.</p>
+<button id="send15" hidden disabled>Send to the studio</button>
+<button id="link15" disabled>Create proof link</button>
+<p id="message15" role="status"></p>
+<div id="result15" hidden>
+<a target="_blank" rel="noopener noreferrer" id="visit15">Open proof ↗</a>
+<input readonly id="url15" aria-label="Private link">
+<button id="copy15">Copy link</button> <button id="share15" hidden>Share…</button>
+</div>
+<a rel="noopener noreferrer" target="_blank" id="last15" hidden>Track last request ↗</a>
+</section>
+<details id="self15"><summary>Use my own Game Crafter designer account</summary>
 <section id="printer14" aria-label="Printer connection">
 <div class="eyebrow">Print on demand</div><h3>Order with The Game Crafter</h3>
 <p id="printerState" role="status">Checking availability…</p>
@@ -318,7 +346,7 @@ main{display:block;height:auto;min-height:0}#stage{height:54vh;height:54svh;min-
 </div>
 <p>Only the printer takes payment. You’ll see the final total and delivery options before paying.</p>
 </section>
-<h3>Manual print files</h3>
+</details><h3>Manual print files</h3>
 <div id="prepBox"><button id="packageDeck" class="primary">Prepare print ZIP</button><button id="abortDeck" class="secondary" hidden>Cancel</button><a id="savePrint" hidden>Save print ZIP</a></div>
 <progress id="printProgress" max="79" value="0" hidden></progress>
 <div id="printStatus" role="status" aria-live="polite">Files are prepared on this device. Nothing is uploaded or ordered.</div>
@@ -1901,7 +1929,7 @@ function remember(){
  historyByCard[index]={past,future}
 }
 function data(){remember();return {format,deck,brush,index,personal,chosenBack,lastFront,edition}}
-function persist(){try{localStorage.setItem(storeKey,JSON.stringify(data()));$('state').textContent='Saved on device'}catch{$('state').textContent='Use Export to save'}}
+function persist(){if(isolated15){remember();return}try{localStorage.setItem(storeKey,JSON.stringify(data()));$('state').textContent='Saved on device'}catch{$('state').textContent='Use Export to save'}}
 function mount(k){
  clearTimeout(preview);clearTimeout(tagTimer);$('tag').classList.remove('show')
  const {svg,obj}=source(k)
@@ -2200,7 +2228,7 @@ function studioStep(n){
  if(n===1)bookPreview()
  if(n===2)art13('boxArt',box13())
  if(n===3){
-  status14();showSheet('reviewFace',+faceSelect.value);showSheet('reviewBack',chosenBack)
+  discover15();status14();showSheet('reviewFace',+faceSelect.value);showSheet('reviewBack',chosenBack)
   art13('reviewBook',page13(1));art13('reviewBox',box13())
   review13()
  }
@@ -2270,6 +2298,128 @@ $('packageDeck').onclick=async()=>{
  }
 }
 
+const bounds=[67,34,29,29,28,28,31,35,31,23,28,29,24,22,32,17,19,29,23,22,31,36,22,25,23,29,23,28,24,25,28,31,29,29,32,31,20,22,23,22,21,26,30,24,27,36,28,27,29,30,23,24,24,20,24,26,26,31,26,29,30,31,32,33,23,21,22,27,18,23,27,21,33,31,30,28,32,33,13,15,14,14,14]
+const int=(v,min,max)=>Number.isInteger(v)&&v>=min&&v<=max
+const row=(a,n)=>Array.isArray(a)&&a.length===n
+function validPrint(o){
+  if(!o||o.v!==1||Object.keys(o).length!==6||!int(o.back,78,82)||!int(o.copies,1,99)||
+     !['cards','all'].includes(o.kind)||!row(o.edition,4)||!Array.isArray(o.art)||o.art.length>79)return false
+  const [name,dedication,cloth,scale]=o.edition
+  if(typeof name!=='string'||name.length>44||typeof dedication!=='string'||dedication.length>180||
+     !['night','jade','wine','match'].includes(cloth)||!int(scale,3,5))return false
+  const seen=new Set()
+  for(const item of o.art){
+    if(!row(item,3))return false
+    const [k,paper,paint]=item
+    if((!int(k,0,77)&&k!==o.back)||seen.has(k)||!int(paper,0,1)||!Array.isArray(paint)||paint.length>bounds[k])return false
+    seen.add(k)
+    const parts=new Set()
+    for(const b of paint){
+      if(!row(b,4)||!int(b[0],0,bounds[k]-1)||parts.has(b[0])||!int(b[1],0,31)||
+         typeof b[2]!=='string'||!/^#[a-fA-F0-9]{6}$/.test(b[2])||!int(b[3],-100,100))return false
+      parts.add(b[0])
+    }
+  }
+  return true
+}
+
+// A proof opens in a temporary workspace. It cannot read or replace the saved deck.
+const isolated15=typeof location!=='undefined'&&location.hash?.startsWith('#proof=')
+let inbox15=false,busy15=false,receipt15=false
+function snapshot15(){
+ remember()
+ const art=[]
+ deck.forEach(({work:w},k)=>{
+  if(k>=78&&k!==chosenBack)return
+  const paint=Object.entries(w.paint).map(([name,b])=>[partKeys[k].indexOf(name),b.index,b.base,b.tone])
+  if(w.paper||paint.length)art.push([k,w.paper?1:0,paint])
+ })
+ const e=bundle.value==='cards'?defaults13():edition
+ return {v:1,kind:bundle.value,copies:Number(copies.value),back:chosenBack,edition:[e.name,e.dedication,e.cloth,e.scale],art}
+}
+async function restore15(fragment){
+ if(!fragment||fragment.length>125000||!/^[a-z0-9_-]+$/i.test(fragment))throw Error()
+ const bytes=Uint8Array.from(atob(fragment.replaceAll('_','/').replaceAll('-','+')),c=>c.charCodeAt(0))
+ const reader=new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip')).getReader()
+ const out=new Uint8Array(85000)
+ let len=0
+ while(true){
+  const {done,value}=await reader.read()
+  if(done)break
+  if(value.length+len>out.length){await reader.cancel();throw Error()}
+  out.set(value,len);len+=value.length
+ }
+ const o=JSON.parse(new TextDecoder().decode(out.subarray(0,len)))
+ if(!validPrint(o))throw Error()
+ const [name,dedication,cloth,scale]=o.edition
+ const next=Array.from({length:83},()=>blank())
+ for(const [k,paper,paint] of o.art){
+  next[k].work.paper=!!paper
+  for(const [part,index,base,tone] of paint)next[k].work.paint[partKeys[k][part]]={index,base,tone}
+ }
+ loadProject({format,index:0,lastFront:0,chosenBack:o.back,deck:next,edition:{name,dedication,cloth,scale},personal:swatches.map(()=>''),brush:{index:0,base:'#d83b39',tone:0}})
+ copies.value=String(o.copies);bundle.value=o.kind
+ redraw();swatchUI(false);$('state').textContent='Shared proof · temporary'
+ $('printDeck').click()
+}
+function reset15(){
+ receipt15=false
+ $('result15').hidden=true;$('url15').value='';$('visit15').removeAttribute('href');$('message15').textContent=''
+}
+function sync15(){
+ const cardsOnly=bundle.value==='cards'
+ $('guest15').hidden=bundle.value==='extra'||isolated15
+ $('send15').hidden=!inbox15
+ $('send15').disabled=!!job||busy15||!check13.checked||receipt15
+ $('link15').disabled=!!job||busy15||!check13.checked
+ $('about15').textContent=inbox15?'Send the design for studio review. Save your tracking link and come back for guest checkout. No payment now. Requests expire after 14 days.':'Share a proof link with the person arranging your print. They handle printer sign-in and send you a checkout link. Creating a link alone does not place an order.'
+ $('scope15').textContent=cardsOnly?'Includes your 78 faces, chosen back and quantity.':'Includes your 78 faces, chosen back, quantity, box styling, title and printed dedication.'
+}
+async function discover15(){
+ if(isolated15){$('self15').open=true;return}
+ try{inbox15=!!(await request14('guest')).enabled}catch{inbox15=false}
+ try{
+  const last=localStorage.getItem('lt-ticket')
+  if(/^[a-f0-9]{64}$/.test(last||'')){$('last15').href='./desk#'+last;$('last15').hidden=false}
+ }catch{}
+ sync15()
+}
+async function prepare15(send){
+ if(job||busy15||!check13.checked||bundle.value==='extra'||!copies.reportValidity()||(send&&(!inbox15||receipt15)))return
+ const data=snapshot15(),msg=$('message15')
+ busy15=true;job={};lock13(true);$('proofClose').disabled=true
+ msg.textContent=send?'Sending for review…':'Making your link…'
+ try{
+  let url
+  if(send){
+   const r=await request14('request',data)
+   if(!/^[a-f0-9]{64}$/.test(r.ticket))throw Error('No tracking code returned.')
+   receipt15=true
+   url='https://cerbanimo.cc/tarot/desk#'+r.ticket
+   try{localStorage.setItem('lt-ticket',r.ticket)}catch{}
+   $('last15').href=url;$('last15').hidden=false
+   msg.textContent='Received · '+r.ticket.slice(0,8).toUpperCase()+'. Save this private tracking link. The studio will post your checkout link there. Anyone with it can use that link.'
+  }else{
+   const packed=await new Response(new Blob([JSON.stringify(data)]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer()
+   url='https://cerbanimo.cc/tarot/#proof='+btoa(Array.from(new Uint8Array(packed),v=>String.fromCharCode(v)).join('')).replaceAll('/','_').replaceAll('+','-').replaceAll('=','')
+   msg.textContent='Copy or share this link with your print organiser. It includes the design. No order has been sent.'+(url.length>2000?' This link is long. Check that it arrives intact.':'')
+  }
+  $('result15').hidden=false;$('visit15').href=url;$('url15').value=url
+  $('visit15').textContent=send?'Track this request ↗':'Open shared proof ↗'
+  $('share15').hidden=typeof navigator==='undefined'||!navigator.share
+ }catch(e){msg.textContent=e.message||'Please try again.'}
+ finally{job=null;busy15=false;lock13(false);review13();controls14()}
+}
+$('send15').onclick=()=>prepare15(true)
+$('link15').onclick=()=>prepare15(false)
+$('copy15').onclick=async()=>{
+ const field=$('url15')
+ try{await navigator.clipboard.writeText(field.value);$('message15').textContent='Link copied. Keep it private.'}
+ catch{field.focus();field.select();$('message15').textContent='Copy the selected link.'}
+}
+$('share15').onclick=async()=>{try{await navigator.share({title:'Living Tarot',url:$('url15').value})}catch{}}
+
+
 const printerState=$('printerState'), msg14=$('transfer14'), consent=$('consent14'), profile14=$('designer14')
 let online14=false,transfer14=null,printerJob='',tick14=0
 const say14=e=>e?.message||'Printer temporarily unavailable. You can still save a print ZIP.'
@@ -2284,12 +2434,14 @@ async function request14(action,value){
  return payload
 }
 function reset14(){
+ reset15()
  printerJob='';consent.checked=false;$('approved14').checked=false
  $('proofSteps14').hidden=true;$('cart14').hidden=false;$('cart14').disabled=true
  $('basket14').hidden=true;$('basket14').removeAttribute('href')
  msg14.textContent=''
 }
 function controls14(){
+ sync15()
  const extra=bundle.value==='extra',busy=!!job
  $('sendOptions').hidden=!online14||extra||!!printerJob
  $('scope14').textContent=bundle.value==='cards'?'The 78 faces and shared back will be uploaded. Your notes stay here.':'Your 78 faces, shared back, pocket guide (including title and dedication) and tuck box will be uploaded. Private notes and the digital guide stay here.'
@@ -2330,7 +2482,7 @@ $('disconnectPrinter').onclick=async()=>{
  try{await request14('disconnect',{});reset14();await status14()}catch(e){msg14.textContent=say14(e)}
 }
 $('cancel14').onclick=()=>{if(transfer14){transfer14.cancel=true;msg14.textContent='Stopping after the current image…'}}
-proof.addEventListener('cancel',e=>{if(transfer14)e.preventDefault()})
+proof.addEventListener('cancel',e=>{if(transfer14||busy15)e.preventDefault()})
 $('sendPrinter').onclick=async()=>{
  if(!online14||job||!check13.checked||!consent.checked||!profile14.value||!copies.reportValidity()||bundle.value==='extra')return
  const plan=plan13(),set=renderTasks13(plan)
@@ -2617,8 +2769,12 @@ $('png').onclick=async()=>{
  }catch{$('error').textContent='This browser could not render the large PNG. You can still export the SVG.'}
  finally{URL.revokeObjectURL(src);$('png').disabled=false}
 }
-mount(78);try{const v=localStorage.getItem(storeKey)||localStorage.getItem("living-tarot-12")||localStorage.getItem("living-tarot-11")||localStorage.getItem("living-tarot-10")||localStorage.getItem("living-major-9")||localStorage.getItem("living-tarot-fool-8");if(v){loadProject(JSON.parse(v));$('state').textContent='Restored on device'}}catch{}
+mount(78);if(!isolated15)try{const v=localStorage.getItem(storeKey)||localStorage.getItem("living-tarot-12")||localStorage.getItem("living-tarot-11")||localStorage.getItem("living-tarot-10")||localStorage.getItem("living-major-9")||localStorage.getItem("living-tarot-fool-8");if(v){loadProject(JSON.parse(v));$('state').textContent='Restored on device'}}catch{}
 redraw();swatchUI(false);tool('paint');chooseTab('colours');camera()
+if(isolated15){
+ $('state').textContent='Opening shared proof…'
+ restore15(location.hash.slice(7)).catch(()=>{$('state').textContent='Invalid proof · reopen full link';$('printDeck').disabled=true;toast('This link is incomplete. Ask for a fresh proof.')})
+}
 
 
 })()

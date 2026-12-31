@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer"><meta name="robots" content="noindex,nofollow">
+<title>Print requests · Living Tarot</title>
+<style>
+*{box-sizing:border-box}body{background:#0d242b;color:#f8eedc;font:16px/1.55 system-ui;margin:0}
+main{max-width:680px;margin:auto;padding:40px 18px}h1,h2{font:normal 2.1rem Georgia,serif}h2{font-size:1.5rem;margin:0 0 10px}
+a{color:#edcd93}section,article{padding:20px;background:#f9f3e6;color:#17363a;border-radius:16px;margin:16px 0}
+section p,article p{margin:.65rem 0}input,button,.btn{display:inline-block;font:inherit;padding:11px 14px;border:1px solid #77938c;border-radius:10px;max-width:100%;margin:6px 0}
+button,.btn{background:#15584e;color:white;cursor:pointer;text-decoration:none}button:disabled{opacity:.55}
+input{width:100%;background:white;color:#16353a}small{display:block;color:#496963}
+[hidden]{display:none!important}button+button{margin-left:6px}.quiet{color:#15584e;background:transparent}#msg{color:#f8d79d}#queue{overflow-wrap:anywhere}
+label{display:block}input[type=checkbox]{width:auto;accent-color:#15584e}summary{cursor:pointer}
+</style></head>
+<body><main>
+<a href="./">✧ Living Tarot Studio</a>
+<h1 id="heading">Print requests</h1>
+<p id="msg" role="status"></p>
+<section id="receipt" hidden>
+<h2 id="state"></h2><p id="details"></p><p id="info"></p>
+<a class="btn" rel="noreferrer" id="pay" hidden>See prices &amp; shipping at The Game Crafter ↗</a>
+<button id="refresh" class="quiet">Refresh status</button>
+<p>Bookmark this page and keep the link private. Anyone with the link can see the status and use any checkout link.</p></section>
+<form id="admin" hidden><label>Studio inbox password<input type="password" id="pass" required autocomplete="current-password"></label><button>Open inbox</button></form>
+<div id="menu" hidden><button id="reload">Refresh</button><button id="exit">Lock inbox</button>
+<p>Open the proof in a separate tab. Check the design and requested quantity. Use your own printer account to prepare the draft. Verify the images in My Creations. Enable direct sales and viewing while unpublished for that game only. Test the unlisted shop link signed out before sharing it. Anyone with that link can buy the deck.</p></div>
+<div id="queue"></div><button id="more" hidden>More requests</button>
+</main><script>
+'use strict'
+const el=id=>document.getElementById(id), ticket=location.hash.slice(1)
+let key='',cursor=null,epoch=0
+const msg=t=>el('msg').textContent=t
+const label=r=>(r.kind==='cards'?'Deck only':'Deck, booklet & box')+' · '+r.copies+(r.copies===1?' copy':' copies')
+const when=n=>new Date(n*1000).toLocaleString()
+async function send(action,data){
+ const r=await fetch('./api/'+action,{method:'POST',cache:'no-store',redirect:'error',headers:{'Content-Type':'application/json',...(key?{'X-Studio-Key':key}:{})},body:JSON.stringify(data)})
+ const body=await r.json()
+ if(!r.ok)throw Error(body.error||'Please try again.')
+ return body
+}
+async function track(){
+ el('pay').hidden=true;el('pay').removeAttribute('href')
+ el('refresh').disabled=true;msg('Looking up your request…')
+ try{
+  const r=await send('track',{ticket})
+  el('state').textContent=({waiting:'Awaiting studio review',ready:'Ready for checkout',closed:'Request closed'})[r.state]
+  el('details').textContent=label(r)+' · Expires '+when(r.expires)
+  el('info').textContent=r.state==='ready'?'Confirm the edition, quantity and total at the printer. You can check out as a guest.':r.state==='closed'?'The studio has removed this request. For a paid order, check your printer receipt.':'No payment has been taken. Return here once the studio has checked the files. You can close this tab.'
+  if(r.state==='ready'&&r.url&&new URL(r.url).origin==='https://www.thegamecrafter.com'){el('pay').href=r.url;el('pay').hidden=false}
+  msg('Request '+ticket.slice(0,8).toUpperCase())
+ }catch(e){msg(e.message);el('state').textContent='';el('details').textContent='';el('info').textContent=''}
+ finally{el('refresh').disabled=false}
+}
+function add(parent,tag,text,cls){
+ const e=document.createElement(tag);e.textContent=text;if(cls)e.className=cls;parent.append(e);return e
+}
+function card(item){
+ const box=add(el('queue'),'article',''),ticket=item.ticket
+ add(box,'h2',ticket.slice(0,8).toUpperCase()+' · '+item.state)
+ add(box,'p',label(item))
+ add(box,'small',when(item.created)+' · Expires '+when(item.expires))
+ if(item.state==='closed')return
+ const preview=add(box,'button','Prepare proof'),warn=add(box,'p','')
+ preview.onclick=async()=>{
+  preview.disabled=true
+  try{
+   const {order}=await send('view',{ticket})
+   const encoded=await new Response(new Blob([JSON.stringify(order)]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer()
+   const a=add(box,'a','Open isolated proof ↗','btn')
+   a.href='./#proof='+btoa(Array.from(new Uint8Array(encoded),v=>String.fromCharCode(v)).join('')).replaceAll('/','_').replaceAll('+','-').replaceAll('=','')
+   a.target='_blank';a.rel='noopener noreferrer';preview.hidden=true
+  }catch(e){warn.textContent=e.message;preview.disabled=false}
+ }
+ const text=add(box,'label','Unlisted Game Crafter shop link'),url=add(text,'input','')
+ url.type='url';url.placeholder='https://www.thegamecrafter.com/games/…'
+ const confirm=add(box,'label',''),tick=add(confirm,'input','')
+ tick.type='checkbox';confirm.append(' I checked the proofs and verified guest access to this edition.')
+ const submit=add(box,'button','Release link'),close=add(box,'button','Close & erase','quiet')
+ async function update(state){
+  if(state==='ready'&&(!tick.checked||!url.value.trim())){warn.textContent='Enter the verified link and confirm the proof.';return}
+  if(state==='closed'&&!window.confirm('Remove the saved design and checkout link? This does not cancel a purchase or delete printer files.'))return
+  close.disabled=submit.disabled=true
+  try{
+   await send('resolve',{ticket,state,url:url.value.trim()})
+   box.replaceChildren();add(box,'p',ticket.slice(0,8).toUpperCase()+' · '+state+' · Changes may take a minute to appear.')
+  }catch(e){warn.textContent=e.message;close.disabled=submit.disabled=false}
+ }
+ submit.onclick=()=>update('ready');close.onclick=()=>update('closed')
+}
+async function list(append=false){
+ const token=++epoch
+ msg('Checking inbox…')
+ try{
+  const r=await send('queue',{cursor:append?cursor:null})
+  if(token!==epoch)return
+  el('admin').hidden=true;el('menu').hidden=false
+  if(!append)el('queue').replaceChildren()
+  r.items.sort((a,b)=>b.created-a.created).forEach(card)
+  cursor=r.cursor;el('more').hidden=!cursor
+  msg(el('queue').childElementCount?'Requests expire after 14 days.':'You have no outstanding requests.')
+ }catch(e){msg(e.message)}
+}
+if(ticket){
+ el('heading').textContent='Your print request';el('receipt').hidden=false
+ el('refresh').onclick=track;track()
+}else{
+ el('admin').hidden=false
+ el('admin').onsubmit=e=>{e.preventDefault();key=el('pass').value;el('pass').value='';list()}
+ el('exit').onclick=()=>{epoch++;key='';location.reload()}
+ el('reload').onclick=()=>list();el('more').onclick=()=>list(true)
+}
+</script></body></html>

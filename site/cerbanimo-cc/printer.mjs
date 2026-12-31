@@ -98,6 +98,7 @@ async function upload(request,s,n){
 }
 async function handle({request,env,params}){
   const url=new URL(request.url),action=params.action
+  if(['guest','request','track','queue','view','resolve'].includes(action))return guest(request,env,action)
   const configured=url.origin===origin&&id(env.TGC_API_KEY_ID)&&!!env.TGC_PRIVATE_KEY
   if(!configured)return action==='status'?json({configured:false}):json({error:'Use manual print export for this site.'},503)
   const key=await cookieKey(env.TGC_PRIVATE_KEY),s=await read(request,key)
@@ -165,5 +166,103 @@ async function handle({request,env,params}){
 export async function onRequest(context){
   try{return await handle(context)}
   catch(error){return json({error:error.publicStatus?error.message:'Printer connection interrupted. Check My Creations before retrying.'},error.publicStatus||502)}
+}
+
+
+// Only the data needed to reproduce a print edition crosses this boundary.
+const bounds=[67,34,29,29,28,28,31,35,31,23,28,29,24,22,32,17,19,29,23,22,31,36,22,25,23,29,23,28,24,25,28,31,29,29,32,31,20,22,23,22,21,26,30,24,27,36,28,27,29,30,23,24,24,20,24,26,26,31,26,29,30,31,32,33,23,21,22,27,18,23,27,21,33,31,30,28,32,33,13,15,14,14,14]
+const int=(v,min,max)=>Number.isInteger(v)&&v>=min&&v<=max
+const row=(a,n)=>Array.isArray(a)&&a.length===n
+function validPrint(o){
+  if(!o||o.v!==1||Object.keys(o).length!==6||!int(o.back,78,82)||!int(o.copies,1,99)||
+     !['cards','all'].includes(o.kind)||!row(o.edition,4)||!Array.isArray(o.art)||o.art.length>79)return false
+  const [name,dedication,cloth,scale]=o.edition
+  if(typeof name!=='string'||name.length>44||typeof dedication!=='string'||dedication.length>180||
+     !['night','jade','wine','match'].includes(cloth)||!int(scale,3,5))return false
+  const seen=new Set()
+  for(const item of o.art){
+    if(!row(item,3))return false
+    const [k,paper,paint]=item
+    if((!int(k,0,77)&&k!==o.back)||seen.has(k)||!int(paper,0,1)||!Array.isArray(paint)||paint.length>bounds[k])return false
+    seen.add(k)
+    const parts=new Set()
+    for(const b of paint){
+      if(!row(b,4)||!int(b[0],0,bounds[k]-1)||parts.has(b[0])||!int(b[1],0,31)||
+         typeof b[2]!=='string'||!/^#[a-fA-F0-9]{6}$/.test(b[2])||!int(b[3],-100,100))return false
+      parts.add(b[0])
+    }
+  }
+  return true
+}
+async function guest(request,env,action){
+  const db=env.TAROT_ORDERS,key=env.TAROT_INBOX_KEY
+  const enabled=!!db&&typeof key==='string'&&key.length>=24&&new URL(request.url).origin===origin
+  if(action==='guest')return json({enabled})
+  if(!enabled)fail(503,'Print requests are unavailable. Share a proof link instead.')
+  if(request.method!=='POST'||request.headers.get('Origin')!==origin||
+    request.headers.get('Content-Type')!=='application/json')fail(403,'Studio requests only.')
+  if(!['request','track'].includes(action)){
+    const candidate=request.headers.get('X-Studio-Key')||''
+    const hashes=await Promise.all([candidate,key].map(v=>crypto.subtle.digest('SHA-256',enc.encode(v))))
+    const [a,b]=hashes.map(h=>new Uint8Array(h))
+    let diff=0
+    for(let i=0;i<a.length;i++)diff|=a[i]^b[i]
+    if(diff)fail(403,'Check your studio inbox password.')
+  }
+  const limit=action==='request'?85000:2000
+  if(!request.body||Number(request.headers.get('Content-Length'))>limit)fail(413,'Request too large.')
+  const reader=request.body.getReader(),bytes=new Uint8Array(limit)
+  let length=0
+  while(true){
+    const {value,done}=await reader.read()
+    if(done)break
+    if(length+value.length>limit){await reader.cancel();fail(413,'Request too large.')}
+    bytes.set(value,length);length+=value.length
+  }
+  let data
+  try{data=JSON.parse(new TextDecoder().decode(bytes.subarray(0,length)))}catch{}
+  if(!data)fail(400,'Check the print request.')
+  const ttl=14*86400,prefix='print-v1:'
+  if(action==='request'){
+    if(!validPrint(data))fail(400,'Check your deck, colours and copy count.')
+    const ip=request.headers.get('CF-Connecting-IP')
+    if(ip){
+      const digest=await crypto.subtle.digest('SHA-256',enc.encode(key+'|'+ip+'|'+Math.floor(now()/86400)))
+      const bucket='slow:'+btoa(String.fromCharCode(...new Uint8Array(digest)))
+      if(await db.get(bucket))fail(429,'Please wait a minute before sending another request.')
+      await db.put(bucket,'1',{expirationTtl:60})
+    }
+    const ticket=Array.from(crypto.getRandomValues(new Uint8Array(32)),v=>v.toString(16).padStart(2,'0')).join('')
+    const created=now(),record={created,expires:created+ttl,state:'waiting',kind:data.kind,copies:data.copies}
+    await db.put(prefix+ticket,JSON.stringify({...record,order:data}),{expirationTtl:ttl,metadata:record})
+    return json({ticket,...record},201)
+  }
+  if(action==='queue'){
+    const result=await db.list({prefix,limit:50,cursor:data.cursor||undefined})
+    const items=result.keys.map(k=>({ticket:k.name.slice(prefix.length),...k.metadata}))
+    return json({items,cursor:result.list_complete?null:result.cursor})
+  }
+  const ticket=data.ticket
+  if(typeof ticket!=='string'||!/^[a-f0-9]{64}$/.test(ticket))fail(400,'Invalid tracking code.')
+  const k=prefix+ticket,r=await db.get(k,'json')
+  if(!r||r.expires<=now())fail(404,'Request unavailable. For a new request, wait a minute and refresh.')
+  if(action==='track')return json({state:r.state,url:r.url,expires:r.expires,kind:r.kind,copies:r.copies})
+  if(action==='view'){
+    if(!r.order)fail(410,'This proof has been removed.')
+    return json({order:r.order})
+  }
+  if(action==='resolve'){
+    if(r.state==='closed'||r.expires-now()<61)fail(410,'Request closed or expiring.')
+    if(!['ready','closed'].includes(data.state))fail(400,'Invalid action.')
+    if(data.state==='ready'){
+      if(typeof data.url!=='string'||!/^https:\/\/www\.thegamecrafter\.com\/(?:games|cart)\/[a-z0-9_-]{3,180}\/?$/i.test(data.url))fail(400,'Use a direct Game Crafter game or cart link.')
+      r.url=data.url
+    }else{delete r.order;delete r.url}
+    r.state=data.state
+    const {order,url,...metadata}=r
+    await db.put(k,JSON.stringify(r),{expirationTtl:r.expires-now(),metadata})
+    return json({state:r.state})
+  }
+  fail(404,'Unknown action.')
 }
 

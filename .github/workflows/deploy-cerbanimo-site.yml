@@ -62,6 +62,8 @@ jobs:
           cp site/cerbanimo-cc/printer.mjs 'functions/tarot/api/[action].js'
 
       - name: Ensure Cloudflare Pages project exists
+        env:
+          ORDERS_NAMESPACE: ${{ vars.TAROT_ORDERS_NAMESPACE_ID }}
         shell: bash
         run: |
           set -euo pipefail
@@ -92,6 +94,36 @@ jobs:
             throw new Error(`Could not access Cloudflare Pages project ${project}: ${JSON.stringify(packet.errors || packet)}`);
           }
           console.log(`Cloudflare Pages project ${project} is ready.`);
+          // Stage only in the dedicated Cerbanimo runner. Other Pages projects keep their own config.
+          const { readFileSync, writeFileSync } = await import('node:fs');
+          const active = packet.result.deployment_configs?.production;
+          let id = process.env.ORDERS_NAMESPACE || active?.kv_namespaces?.TAROT_ORDERS?.namespace_id || '';
+          if (!id) {
+            const endpoint = `https://api.cloudflare.com/client/v4/accounts/${account}/storage/kv/namespaces`;
+            const title = 'cerbanimo-living-tarot-orders';
+            try {
+              const lookup = await fetch(endpoint+'?per_page=100', { headers });
+              if (lookup.ok) {
+                const { result } = await lookup.json();
+                id = result.find(item => item.title === title)?.id;
+                if (!id && result.length < 100) {
+                  const created = await fetch(endpoint, { method:'POST', headers, body:JSON.stringify({title}) });
+                  if (created.ok) id = (await created.json()).result?.id;
+                }
+              }
+            } catch { console.log('KV provisioning unavailable.'); }
+          }
+          if (id) {
+            if (!/^[a-f0-9]{32}$/i.test(id)) throw new Error('Invalid tarot KV namespace ID');
+            const config = JSON.parse(readFileSync('wrangler.jsonc', 'utf8'));
+            config.name = project;
+            config.pages_build_output_dir = './.cerbanimo-pages';
+            config.kv_namespaces = [{binding:'TAROT_ORDERS', id}];
+            writeFileSync('wrangler.jsonc',JSON.stringify(config));
+            console.log('Staged the Living Tarot inbox namespace.');
+          } else {
+            console.log('::warning::KV unavailable. Set TAROT_ORDERS_NAMESPACE_ID to enable the inbox. Proof sharing remains available.');
+          }
           NODE
 
       - name: Deploy production Pages project
@@ -188,9 +220,16 @@ jobs:
                   fetch(`${origin}/tarot/?verify=${bust}`),
                   fetch(`${origin}/tarot/api/status?verify=${bust}`)
                 ]);
-                if (!studio.ok || !(await studio.text()).includes('id="sendPrinter"')) throw new Error('Living Tarot studio missing');
+                const studioText = await studio.text();
+                if (!studio.ok || !studioText.includes('id="sendPrinter"') || !studioText.includes('id="send15"')) throw new Error('Living Tarot studio missing');
                 if (!printer.ok) throw new Error(`printer status HTTP ${printer.status}`);
                 const { configured } = await printer.json();
+                const desk = await fetch(`${origin}/tarot/desk?verify=${bust}`);
+                if (!desk.ok || !(await desk.text()).includes('id="receipt"')) throw new Error('Guest tracking page missing');
+                const guests = await fetch(`${origin}/tarot/api/guest?verify=${bust}`);
+                const { enabled } = await guests.json();
+                if (!guests.ok || typeof enabled !== 'boolean') throw new Error('Guest readiness unavailable');
+                console.log(`Verified proof sharing at ${origin}/tarot/ and tracking. Managed inbox enabled = ${enabled}`);
                 if (typeof configured !== 'boolean') throw new Error('printer status missing');
                 console.log(`Verified ${origin}/tarot/ and printer endpoint. Sign-in configured = ${configured}`);
                 if (!html.includes('Civweave | Cerbanimo')) throw new Error('public page marker missing');
