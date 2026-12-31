@@ -385,6 +385,42 @@ body:has(#reader16[open]){overflow:hidden}
 #result16 .rInsight p{margin:6px 0 0}
 #result16 .family .symbolEntry{margin:12px 0}
 
+
+/* Edition picker and order summary */
+#proof .nav13 button{min-width:0}
+#proof #spread13{height:clamp(137px,21vh,226px);background:radial-gradient(ellipse at top,#316860,#102331)}
+#spread13.only17 #reviewFace{transform:translateX(-99%) rotate(-7deg)}
+#spread13.only17 #reviewBack{transform:translateX(-1%) rotate(7deg)}
+#choices17{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+#choices17 button{display:grid;grid-template-columns:1fr auto;text-align:left;border:1px solid #c6c6b2;padding:12px;gap:5px;background:#fffdf5;color:#1b423d;align-content:start;line-height:1.22;position:relative}
+#choices17 button[aria-pressed=true]{background:#144f45;color:#fffaf1;border-color:#144f45}
+#choices17 span{font:18px Georgia,serif}
+#choices17 b{font-size:17px}
+#choices17 small{grid-column:1/-1;font-weight:400;font-size:12px;color:inherit}
+#summary17{padding:10px 0 4px;font-variant-numeric:tabular-nums}
+#summary17>div{display:flex;align-items:center;gap:6px;margin-bottom:6px}
+#summary17>div>:last-child{margin-left:auto}
+#summary17 button,#summary17 input{border-radius:8px;min-height:36px;border:1px solid #c9c6b7;background:#fffdf5;color:#174338;text-align:center;font-size:16px;width:38px;padding:0}
+#summary17 input{width:46px;appearance:textfield}
+#summary17 input::-webkit-inner-spin-button{appearance:none}
+.count17 label{margin-right:6px}
+#freight17{color:#415752}
+#sum17{font-size:17px;padding-top:7px;border-top:1px solid #d2c8ae}
+#proof #orderSummary,#proof #plan{font-size:13px;color:#395650;border:0;padding:0;overflow-wrap:anywhere}
+#proof #guest15{margin:0;background:transparent;padding:0;border:0}
+#guest15 #send15,#guest15 #visit15{width:100%;margin:5px 0;padding:13px 6px;font-size:16px;text-align:center;background:#13584e}
+#guest15 #about15,#guest15 #message15{margin:0 0 6px;color:#28544c;font-size:13px}
+#guest15 #message15:empty{display:none}
+#guest15 #privacy15{display:block;color:#58625e;font:12px/1.4 system-ui}
+#email17{display:block;margin-bottom:5px;font-weight:600}
+#email17 small{font-weight:400}
+#contact17{display:block;border:1px solid #c6beaa;background:white;width:100%;padding:9px;border-radius:8px;margin-top:3px;font:16px system-ui}
+#proof #plan{font-weight:500}
+#proof #check13{flex:none}
+#reader16 #shop17{color:#f5d397;border:1px solid #ccb27b;margin:14px auto 0;display:flex;width:100%;max-width:360px}
+#proof #options17{margin-top:10px}
+@media(max-width:445px){#choices17 button{padding:9px;gap:3px}#choices17 span{font-size:16px}#choices17 b{font-size:15px}#proof .nav13 button{padding:0 2px;font-size:13px}}
+@media(max-width:355px){#choices17 button{grid-template-columns:1fr}#summary17 button{width:32px}.pressbar button{font-size:11px}}
 </style><link rel="manifest" href="./manifest.webmanifest"><link rel="icon" href="./icon-192.png"><link rel="apple-touch-icon" href="./icon-192.png"></head><body>
 <header><div class="logo"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48"><g fill="none" stroke="#efbf71" stroke-width="1.4"><circle cx="24" cy="24" r="17"/><path d="M10 10L38 38M10 38 38 10"/><path fill="#efbf71" d="M24 2 28 20 45 24 28 28 24 46 20 28 3 24 20 20Z"/><circle cx="24" cy="24" r="5" fill="#152334"/></g></svg>Living Tarot</div><span class="state" id="state"></span>
 <button id="readDeck" aria-haspopup="dialog" title="Draw cards and read a spread"><svg width="20" height="22" viewBox="0 0 20 22" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><rect x="6" y="3" width="12" height="17" rx="1.8"/><path d="M4 17 1 4 12 1M12 6 13 10 16 11 13 12 12 17 11 12 8 11 11 10Z"/></svg>Read<span class="long16">cards</span></button>
@@ -395,7 +431,7 @@ body:has(#reader16[open]){overflow:hidden}
 <button id="browse" aria-haspopup="dialog" title="Browse faces and backs"><svg class="icon" viewBox="0 0 24 24"><path d="M3 3H10V10H3Z M14 3H21V10H14Z M3 14H10V21H3Z M14 14H21V21H14Z"/></svg><span>Deck</span><b id="pickName" aria-live="polite">0 · The Fool</b></button>
 <button id="nextCard" aria-label="Next card"><svg class="icon" viewBox="0 0 24 24"><path d="M9 5 16 12 9 19"/></svg></button></div>
 <div class="pressbar" role="group" aria-label="Deck design">
-<button id="fronts">Faces</button><button id="backs" aria-haspopup="dialog">5 backs</button><button id="useBack" hidden>Use back</button><button id="printDeck" aria-haspopup="dialog">Print &amp; order</button>
+<button id="fronts">Faces</button><button id="backs" aria-haspopup="dialog">5 backs</button><button id="useBack" hidden>Use back</button><button id="printDeck" aria-haspopup="dialog">Order · from $44</button>
 </div>
 <dialog id="reader16" aria-labelledby="title16">
 <div class="rBar">
@@ -431,7 +467,7 @@ body:has(#reader16[open]){overflow:hidden}
     <p class="rNote" id="privacy16">Saved readings stay in this browser. Downloads include the artwork, reading and any visible notes.</p>
    </div>
   </div>
-  <p id="feedback16" role="status"></p>
+  <button id="shop17" aria-haspopup="dialog">Order my studio deck · from $44</button><p id="feedback16" role="status"></p>
  </section>
 </div>
 </dialog>
@@ -439,15 +475,15 @@ body:has(#reader16[open]){overflow:hidden}
 <div class="rInner"><p>Saved on this device in this browser. Each entry keeps the colours and meanings from that reading.</p><div id="entries16"></div></div></dialog>
 <dialog id="large16" aria-label="Card detail"><button id="small16" aria-label="Close card detail" data-icon="close"></button><img id="full16" alt=""></dialog>
 <dialog id="proof" aria-labelledby="proofTitle">
-<div class="row"><div><small>LIVING TAROT &nbsp; / &nbsp; PRINT STUDIO</small><h2 id="proofTitle">Print &amp; order</h2></div><button id="proofClose" aria-label="Close" data-icon="close"></button></div>
-<div class="nav13" role="group" aria-label="Print studio sections"><button data-step13="0" aria-pressed="true">Deck</button><button data-step13="1">Booklet</button><button data-step13="2">Box</button><button data-step13="3">Review</button></div>
+<div class="row"><div><small>LIVING TAROT &nbsp; / &nbsp; PRINT STUDIO</small><h2 id="proofTitle">Order your deck</h2></div><button id="proofClose" aria-label="Close" data-icon="close"></button></div>
+<div class="nav13" role="group" aria-label="Print studio sections"><button data-step13="0" aria-pressed="true">Deck</button><button data-step13="1">Booklet</button><button data-step13="2">Box</button><button data-step13="3">Order</button></div>
 <section id="pane0">
 <label class="field13">Deck name<input id="editionName" maxlength="44" placeholder="Living Tarot" autocomplete="off"></label>
 <div id="pair" class="guided">
 <div><label for="faceSelect">Preview face</label><select id="faceSelect"></select><div class="proofArt"><img id="faceProof" alt="Selected face with bleed"></div></div>
 <div><label for="backSelect">Shared deck back</label><select id="backSelect"></select><div class="proofArt"><img id="backProof" alt="Shared back with bleed"></div></div>
 </div>
-<div class="proofrow"><label><input type="checkbox" checked id="guides"> Guides</label><span class="trim">Trim</span><span class="safe">Safe area</span><label>Copies <input id="copies" type="number" min="1" max="99" step="1" value="1" required></label></div>
+<div class="proofrow"><label><input type="checkbox" checked id="guides"> Guides</label><span class="trim">Trim</span><span class="safe">Safe area</span></div>
 
 <p class="mini">Preview any of the 78 faces. Select one back for the whole deck. Guides stay out of the print files.</p>
 </section>
@@ -465,26 +501,34 @@ body:has(#reader16[open]){overflow:hidden}
 </section>
 <section id="pane3" hidden>
 <div id="spread13"><img id="reviewBox" alt="Tuck box pattern"><img id="reviewFace" alt="Preview face"><img id="reviewBack" alt="Shared back"><img id="reviewBook" alt="Booklet cover"></div>
-<label class="field13">Print package<select id="bundle13"><option value="all">Complete set · 78 cards, booklet &amp; box</option><option value="extra">Booklet &amp; box only · for an existing deck</option><option value="cards">Deck only · 78 cards and shared back</option></select></label>
-<div class="summary12" id="plan"></div>
+<div id="choices17" aria-label="Choose a printed edition" role="group">
+<button id="cards17" aria-pressed="false"><span>Deck only</span><b>$44</b><small>78 custom cards</small></button>
+<button id="all17" aria-pressed="true"><span>Boxed set</span><b>$59</b><small>Deck + 40-page guide + box</small></button>
+</div>
+<div id="summary17">
+<div class="count17"><label for="copies">Quantity</label><button id="minus17" aria-label="One fewer">−</button><input id="copies" type="number" min="1" max="99" step="1" value="1" required><button id="plus17" aria-label="One more">+</button><strong id="subtotal17"></strong></div>
+<div id="freight17"><span>US shipping</span><span id="ship17">$8.95</span></div>
+<div id="sum17"><strong>Total before tax</strong><strong id="total17" aria-live="polite"></strong></div>
+</div>
+<div id="plan" class="summary12"></div>
 <div id="orderSummary"></div>
-<label class="agree13"><input type="checkbox" id="check13"> I’ve reviewed the design and print selection.</label>
+<label class="agree13"><input type="checkbox" id="check13"> I’ve checked my artwork and print selection.</label>
 <section id="guest15" aria-label="Guest printing">
-<div class="kicker15">STUDIO SERVICE</div>
-<h3 id="heading15">Print without a printer account</h3>
-<p id="about15">Make a proof link for the studio. You choose who receives it.</p>
-<p id="scope15"></p>
-<p id="privacy15">Private intentions and colour notes stay on this device. Anyone with a proof link can open its design.</p>
-<button id="send15" hidden disabled>Send to the studio</button>
-<button id="link15" disabled>Create proof link</button>
+<p id="about15"></p>
+<label id="email17" hidden>Email for your checkout link <small>Optional</small>
+<input type="email" autocomplete="email" id="contact17" maxlength="254" placeholder="you@example.com"></label>
+<button id="send15" hidden disabled>Request an order</button>
 <p id="message15" role="status"></p>
 <div id="result15" hidden>
 <a target="_blank" rel="noopener noreferrer" id="visit15">Open proof ↗</a>
 <input readonly id="url15" aria-label="Private link">
 <button id="copy15">Copy link</button> <button id="share15" hidden>Share…</button>
 </div>
-<a rel="noopener noreferrer" target="_blank" id="last15" hidden>Track last request ↗</a>
+<a rel="noopener noreferrer" target="_blank" id="last15" hidden>Track last order ↗</a>
+<small id="privacy15">Your print details go to the studio. Readings and private notes stay here.</small>
+<details><summary>Share a proof instead</summary><p id="scope15"></p><p>Anyone with a proof link can view this design.</p><button id="link15" disabled>Create proof link</button></details>
 </section>
+<details id="options17"><summary>Print files &amp; other packages</summary><label class="field13">Print package<select id="bundle13"><option value="all">Complete set · 78 cards, booklet &amp; box</option><option value="extra">Booklet &amp; box only · for an existing deck</option><option value="cards">Deck only · 78 cards and shared back</option></select></label></details>
 <details id="self15"><summary>Use my own Game Crafter designer account</summary>
 <section id="printer14" aria-label="Printer connection">
 <div class="eyebrow">Print on demand</div><h3>Order with The Game Crafter</h3>
@@ -507,7 +551,7 @@ body:has(#reader16[open]){overflow:hidden}
 <button id="cart14" disabled>Prepare printer cart</button>
 <a id="basket14" target="_blank" rel="noopener noreferrer" hidden>Review cart &amp; shipping ↗</a>
 </div>
-<p>Only the printer takes payment. You’ll see the final total and delivery options before paying.</p>
+<p>For this option, pay the printer directly. You’ll see the final total and delivery options before paying.</p>
 </section>
 </details><h3>Manual print files</h3>
 <div id="prepBox"><button id="packageDeck" class="primary">Prepare print ZIP</button><button id="abortDeck" class="secondary" hidden>Cancel</button><a id="savePrint" hidden>Save print ZIP</a></div>
@@ -2345,7 +2389,7 @@ function manifest12(back,count){
 }
 
 let step13=0
-const sections13=['Deck','Booklet','Box','Review']
+const sections13=['Deck','Booklet','Box','Order']
 const leaf=$('leaf'),bundle=$('bundle13'),check13=$('check13')
 leaf.innerHTML=pages13.map(([label,...ks],i)=>'<option value="'+(i+1)+'">'+(i+1)+' · '+(ks.length?titles[ks[0]].name+' – '+titles[ks.at(-1)].num:label)+'</option>').join('')
 leaf.value='1';bundle.value='all'
@@ -2370,7 +2414,7 @@ function plan13(){
 function review13(){
  controls14()
  const kind=bundle.value
- $('orderSummary').textContent=(kind==='cards'?'79 images · Cards only':(kind==='extra'?'41 images · Add to an existing deck':'120 images · Complete set')+' · 40-page guide and one tuck box')+'. Your copy count is for the printer’s cart. Pricing and shipping are confirmed there.'
+
  $('plan').hidden=kind==='extra'
  $('reviewBook').hidden=kind==='cards'
  $('reviewBox').hidden=kind==='cards'
@@ -2401,7 +2445,7 @@ function open13(){
  $('editionName').value=edition.name;$('ded13').value=edition.dedication
  $('fabric').value=edition.cloth;$('density').value=edition.scale
  $('private13').checked=false;$('digitalStatus').textContent=''
- invalidate13();studioStep(0)
+ invalidate13();studioStep(isolated15?0:3)
 }
 all('[data-step13]').forEach(b=>b.onclick=()=>studioStep(+b.dataset.step13))
 $('continue13').onclick=()=>studioStep(Math.min(3,step13+1))
@@ -2488,6 +2532,43 @@ function validPrint(o){
 
 // A proof opens in a temporary workspace. It cannot read or replace the saved deck.
 const isolated15=typeof location!=='undefined'&&location.hash?.startsWith('#proof=')
+let direct17=false,checking17=false,sequence17=0
+let offer17={cards:4400,all:5900,shipping:895,max:5}
+const usd17=n=>'$'+(n/100).toFixed(n%100?2:0)
+function retail17(){
+ const kind=bundle.value,n=Number(copies.value),extra=kind==='extra',card=kind==='cards'
+ const valid=Number.isInteger(n)&&n>=1&&n<=99,within=valid&&n<=offer17.max
+ const unit=offer17[kind],sum=unit*n+offer17.shipping
+ $('cards17').setAttribute('aria-pressed',card)
+ $('all17').setAttribute('aria-pressed',kind==='all')
+ $('spread13').classList.toggle('only17',card)
+ $('minus17').disabled=!!job||n<=1
+ $('plus17').disabled=!!job||n>=99
+ $('cards17').disabled=$('all17').disabled=!!job
+ $('subtotal17').textContent=extra?'Files only':valid?usd17(unit*n):'—'
+ $('ship17').textContent=usd17(offer17.shipping)
+ $('freight17').hidden=$('sum17').hidden=extra||!within||isolated15
+ $('subtotal17').hidden=isolated15
+ $('choices17').hidden=isolated15
+ $('total17').textContent=within&&!extra?usd17(sum):'—'
+ $('orderSummary').textContent=extra?'Download only · 40 pages and box artwork.':isolated15?'Check the requested package before printing.':!valid?'Enter a quantity from 1 to 99.':!within?'For more than '+offer17.max+' copies, request a volume quote.':card?'Cards only · No guide or box.':'Printed guide and tuck box · '+editionTitle()+(edition.dedication?' · Includes dedication':'')
+ if(extra||isolated15)return
+ const immediate=direct17&&within
+ $('send15').hidden=!inbox15||checking17
+ $('send15').disabled=!valid||!!job||busy15||!check13.checked||receipt15
+ $('email17').hidden=!inbox15||immediate||receipt15||checking17
+ $('contact17').disabled=!!job
+ $('send15').textContent=receipt15?'Request received':busy15?'Preparing…':immediate?'Checkout · '+usd17(sum):within?'Request order · No payment now':'Request a quote'
+ $('about15').textContent=checking17?'Checking availability…':!inbox15?'Studio ordering is unavailable. You can still save your files or share a proof.':immediate?'US delivery · Pay securely with Stripe. Applicable tax shown at checkout. The studio checks your design before printing. Order details stay available for 90 days.':receipt15?'':(within?'US pricing in USD. ':'')+'The studio will review your design and confirm the final price, shipping and tax before payment. Track your request here for 14 days.'
+}
+for(const k of ['cards','all'])$(k+'17').onclick=()=>{
+ if(!job&&bundle.value!==k){bundle.value=k;invalidate13()}
+}
+for(const step of [-1,1])$(step<0?'minus17':'plus17').onclick=()=>{
+ if(!job){copies.value=String(Math.min(99,Math.max(1,Math.floor(Number(copies.value)||1)+step)));copies.oninput()}
+}
+$('shop17').onclick=()=>$('printDeck').click()
+
 let inbox15=false,busy15=false,receipt15=false
 function snapshot15(){
  remember()
@@ -2532,15 +2613,28 @@ function reset15(){
 function sync15(){
  const cardsOnly=bundle.value==='cards'
  $('guest15').hidden=bundle.value==='extra'||isolated15
- $('send15').hidden=!inbox15
- $('send15').disabled=!!job||busy15||!check13.checked||receipt15
- $('link15').disabled=!!job||busy15||!check13.checked
- $('about15').textContent=inbox15?'Send the design for studio review. Save your tracking link and come back for guest checkout. No payment now. Requests expire after 14 days.':'Share a proof link with the person arranging your print. They handle printer sign-in and send you a checkout link. Creating a link alone does not place an order.'
+ retail17()
  $('scope15').textContent=cardsOnly?'Includes your 78 faces, chosen back and quantity.':'Includes your 78 faces, chosen back, quantity, box styling, title and printed dedication.'
 }
 async function discover15(){
  if(isolated15){$('self15').open=true;return}
- try{inbox15=!!(await request14('guest')).enabled}catch{inbox15=false}
+ const token=++sequence17
+ checking17=true
+ try{
+  const info=await request14('guest')
+  if(token!==sequence17)return
+  inbox15=!!info.enabled
+  direct17=!!info.direct&&!!info.offer
+  if(info.offer){
+   offer17=info.offer
+   for(const k of ['cards','all']){
+    const tag=$(k+'17').querySelector('b')
+    if(tag)tag.textContent=usd17(info.offer[k])
+   }
+  }
+ }catch{inbox15=direct17=false}
+ if(token!==sequence17)return
+ checking17=false
  try{
   const last=localStorage.getItem('lt-ticket')
   if(/^[a-f0-9]{64}$/.test(last||'')){$('last15').href='./desk#'+last;$('last15').hidden=false}
@@ -2549,18 +2643,28 @@ async function discover15(){
 }
 async function prepare15(send){
  if(job||busy15||!check13.checked||bundle.value==='extra'||!copies.reportValidity()||(send&&(!inbox15||receipt15)))return
+ if(send&&checking17)return
  const data=snapshot15(),msg=$('message15')
+ const direct=send&&direct17&&data.copies<=offer17.max
+ if(send&&!direct&&!$('contact17').reportValidity())return
+ const contact=direct?'':$('contact17').value.trim()
  busy15=true;job={};lock13(true);$('proofClose').disabled=true
- msg.textContent=send?'Sending for review…':'Making your link…'
+ msg.textContent=direct?'Opening secure checkout…':send?'Sending for review…':'Making your link…'
  try{
   let url
   if(send){
-   const r=await request14('request',data)
+   const r=direct?await request14('checkout',{order:data,expected:offer17[data.kind]*data.copies+offer17.shipping}):await request14('request',contact?{order:data,contact}:data)
    if(!/^[a-f0-9]{64}$/.test(r.ticket))throw Error('No tracking code returned.')
    receipt15=true
    url='https://cerbanimo.cc/tarot/desk#'+r.ticket
    try{localStorage.setItem('lt-ticket',r.ticket)}catch{}
    $('last15').href=url;$('last15').hidden=false
+   if(direct){
+    if(!/^https:\/\/checkout\.stripe\.com\//.test(r.url))throw Error('Check your order status before retrying.')
+    msg.textContent='Opening Stripe… If you return without paying, use Track last order to resume.'
+    location.assign(r.url)
+    return
+   }
    msg.textContent='Received · '+r.ticket.slice(0,8).toUpperCase()+'. Save this private tracking link. The studio will post your checkout link there. Anyone with it can use that link.'
   }else{
    const packed=await new Response(new Blob([JSON.stringify(data)]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer()
@@ -2570,7 +2674,12 @@ async function prepare15(send){
   $('result15').hidden=false;$('visit15').href=url;$('url15').value=url
   $('visit15').textContent=send?'Track this request ↗':'Open shared proof ↗'
   $('share15').hidden=typeof navigator==='undefined'||!navigator.share
- }catch(e){msg.textContent=e.message||'Please try again.'}
+ }catch(e){
+  if(direct&&!receipt15&&/Stripe could not confirm|Online payment is unavailable/.test(e.message)){
+   direct17=false
+   msg.textContent='Checkout couldn’t open. You can request a payment link instead. No payment was taken.'
+  }else msg.textContent=e.message||'Please try again.'
+ }
  finally{job=null;busy15=false;lock13(false);review13();controls14()}
 }
 $('send15').onclick=()=>prepare15(true)
@@ -2615,7 +2724,7 @@ function controls14(){
  $('abortDeck').hidden=!busy||!!transfer14
  $('cancel14').hidden=!transfer14
  $('progress14').hidden=!transfer14
- $('proofClose').disabled=!!transfer14
+ $('proofClose').disabled=!!transfer14||busy15
 }
 async function status14(){
  if(job)return
@@ -3393,5 +3502,7 @@ return {openSlot,output,entries,select:i=>{if(!run)choice=i},current:()=>run}
 })()
 
 
+if(typeof location!=='undefined'&&location.hash==='#order')$('printDeck').click()
+window.addEventListener('pageshow',e=>{if(e.persisted&&proof.open&&!job){invalidate13();discover15()}})
 })()
 </script></body></html>

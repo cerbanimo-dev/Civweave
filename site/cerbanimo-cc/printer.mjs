@@ -98,7 +98,7 @@ async function upload(request,s,n){
 }
 async function handle({request,env,params}){
   const url=new URL(request.url),action=params.action
-  if(['guest','request','track','queue','view','resolve'].includes(action))return guest(request,env,action)
+  if(['checkout','ordered','guest','request','track','queue','view','resolve'].includes(action))return guest(request,env,action)
   const configured=url.origin===origin&&id(env.TGC_API_KEY_ID)&&!!env.TGC_PRIVATE_KEY
   if(!configured)return action==='status'?json({configured:false}):json({error:'Use manual print export for this site.'},503)
   const key=await cookieKey(env.TGC_PRIVATE_KEY),s=await read(request,key)
@@ -197,11 +197,11 @@ function validPrint(o){
 async function guest(request,env,action){
   const db=env.TAROT_ORDERS,key=env.TAROT_INBOX_KEY
   const enabled=!!db&&typeof key==='string'&&key.length>=24&&new URL(request.url).origin===origin
-  if(action==='guest')return json({enabled})
+  if(action==='guest')return json({enabled,offer,direct:enabled&&live(env)})
   if(!enabled)fail(503,'Print requests are unavailable. Share a proof link instead.')
   if(request.method!=='POST'||request.headers.get('Origin')!==origin||
     request.headers.get('Content-Type')!=='application/json')fail(403,'Studio requests only.')
-  if(!['request','track'].includes(action)){
+  if(!['checkout','request','track'].includes(action)){
     const candidate=request.headers.get('X-Studio-Key')||''
     const hashes=await Promise.all([candidate,key].map(v=>crypto.subtle.digest('SHA-256',enc.encode(v))))
     const [a,b]=hashes.map(h=>new Uint8Array(h))
@@ -209,7 +209,7 @@ async function guest(request,env,action){
     for(let i=0;i<a.length;i++)diff|=a[i]^b[i]
     if(diff)fail(403,'Check your studio inbox password.')
   }
-  const limit=action==='request'?85000:2000
+  const limit=['checkout','request'].includes(action)?86000:2000
   if(!request.body||Number(request.headers.get('Content-Length'))>limit)fail(413,'Request too large.')
   const reader=request.body.getReader(),bytes=new Uint8Array(limit)
   let length=0
@@ -223,18 +223,37 @@ async function guest(request,env,action){
   try{data=JSON.parse(new TextDecoder().decode(bytes.subarray(0,length)))}catch{}
   if(!data)fail(400,'Check the print request.')
   const ttl=14*86400,prefix='print-v1:'
-  if(action==='request'){
-    if(!validPrint(data))fail(400,'Check your deck, colours and copy count.')
+  if(action==='request'||action==='checkout'){
+    const direct=action==='checkout'
+    let contact=''
+    if(direct){
+      if(!live(env))fail(503,'Online payment is unavailable. Refresh for other ways to order.')
+      if(!validPrint(data.order)||data.order.copies>offer.max||data.expected!==totalFor(data.order))fail(409,'The price or selection changed. Refresh and review the total.')
+      data=data.order
+    }else if(data.order){
+      contact=data.contact
+      if(typeof contact!=='string'||contact.length>254||(contact&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contact)))fail(400,'Please check your email.')
+      data=data.order
+    }
+    if(!validPrint(data)||enc.encode(JSON.stringify(data)).length>85000)fail(400,'Check your deck, colours and copy count.')
     const ip=request.headers.get('CF-Connecting-IP')
     if(ip){
       const digest=await crypto.subtle.digest('SHA-256',enc.encode(key+'|'+ip+'|'+Math.floor(now()/86400)))
-      const bucket='slow:'+btoa(String.fromCharCode(...new Uint8Array(digest)))
+      const bucket=(direct?'pay:':'slow:')+btoa(String.fromCharCode(...new Uint8Array(digest)))
       if(await db.get(bucket))fail(429,'Please wait a minute before sending another request.')
       await db.put(bucket,'1',{expirationTtl:60})
     }
     const ticket=Array.from(crypto.getRandomValues(new Uint8Array(32)),v=>v.toString(16).padStart(2,'0')).join('')
     const created=now(),record={created,expires:created+ttl,state:'waiting',kind:data.kind,copies:data.copies}
-    await db.put(prefix+ticket,JSON.stringify({...record,order:data}),{expirationTtl:ttl,metadata:record})
+    if(direct){
+      const sale=await createSale(env,data,ticket)
+      const keep=90*86400
+      record.state='checkout';record.expires=created+keep
+      const {link,...payment}=sale
+      await db.put(prefix+ticket,JSON.stringify({...record,order:data,...payment}),{expirationTtl:keep,metadata:record})
+      return json({ticket,url:link},201)
+    }
+    await db.put(prefix+ticket,JSON.stringify({...record,order:data,contact}),{expirationTtl:ttl,metadata:record})
     return json({ticket,...record},201)
   }
   if(action==='queue'){
@@ -246,10 +265,22 @@ async function guest(request,env,action){
   if(typeof ticket!=='string'||!/^[a-f0-9]{64}$/.test(ticket))fail(400,'Invalid tracking code.')
   const k=prefix+ticket,r=await db.get(k,'json')
   if(!r||r.expires<=now())fail(404,'Request unavailable. For a new request, wait a minute and refresh.')
+  if(r.session){
+    if(action==='resolve')fail(409,'Paid checkouts have a separate fulfilment process.')
+    const payment=await inspectSale(env,ticket,r)
+    if(action==='track')return json({...payment,expires:r.expires,kind:r.kind,copies:r.copies})
+    if(!['paid','ordered'].includes(payment.state))fail(409,'Payment has not been verified.')
+    if(action==='ordered'){
+      if(data.ref!==r.ref)fail(400,'Check the order reference.')
+      if(payment.state!=='ordered')await db.put('ordered:'+ticket,'1',{expirationTtl:Math.max(60,r.expires-now())})
+      return json({state:'ordered'})
+    }
+    if(action==='view')return json({order:r.order,ref:r.ref})
+  }
   if(action==='track')return json({state:r.state,url:r.url,expires:r.expires,kind:r.kind,copies:r.copies})
   if(action==='view'){
     if(!r.order)fail(410,'This proof has been removed.')
-    return json({order:r.order})
+    return json({order:r.order,...(r.contact?{contact:r.contact}:{})})
   }
   if(action==='resolve'){
     if(r.state==='closed'||r.expires-now()<61)fail(410,'Request closed or expiring.')
@@ -257,12 +288,73 @@ async function guest(request,env,action){
     if(data.state==='ready'){
       if(typeof data.url!=='string'||!/^https:\/\/www\.thegamecrafter\.com\/(?:games|cart)\/[a-z0-9_-]{3,180}\/?$/i.test(data.url))fail(400,'Use a direct Game Crafter game or cart link.')
       r.url=data.url
-    }else{delete r.order;delete r.url}
+    }else{delete r.order;delete r.url;delete r.contact}
     r.state=data.state
-    const {order,url,...metadata}=r
+    const {order,url,contact,...metadata}=r
     await db.put(k,JSON.stringify(r),{expirationTtl:r.expires-now(),metadata})
     return json({state:r.state})
   }
   fail(404,'Unknown action.')
 }
 
+
+// Retail prices in USD cents. An unconfigured deployment only accepts estimates.
+const offer={cards:4400,all:5900,shipping:895,max:5}
+function live(env){
+ return /^rk_live_[a-zA-Z0-9]{16,}$/.test(env.TAROT_STRIPE_KEY||'')
+}
+const totalFor=o=>offer[o.kind]*o.copies+offer.shipping
+const hosted=url=>typeof url==='string'&&url.startsWith('https://checkout.stripe.com/')
+async function stripe(env,suffix,form,attempt){
+ if(!live(env))fail(503,'Checkout is offline. No new payment has been requested.')
+ const headers={Authorization:'Bearer '+env.TAROT_STRIPE_KEY,'Stripe-Version':'2026-12-16.endive'}
+ if(form)headers['Idempotency-Key']='tarot-'+attempt
+ const response=await fetch('https://api.stripe.com/v1/checkout/sessions'+suffix,{
+  method:form?'POST':'GET',headers,body:form,redirect:'error',signal:AbortSignal.timeout(15000)
+ }).catch(()=>null)
+ const s=await response?.json().catch(()=>null)
+ if(!response?.ok||!s?.livemode||!/^cs_live_[a-zA-Z0-9]+$/.test(s?.id))fail(502,'Stripe could not confirm this checkout. Please try again or contact the studio.')
+ return s
+}
+async function createSale(env,order,ticket){
+ const unit=offer[order.kind],label=order.kind==='all'?'Boxed set with 40-page guide':'78-card deck'
+ const ref='LT-'+ticket.slice(0,12).toUpperCase()
+ const fields=new URLSearchParams({
+  mode:'payment','payment_method_types[0]':'card',client_reference_id:ref,
+  'payment_intent_data[metadata][order]':ref,'metadata[order]':ref,
+  'payment_intent_data[description]':'Living Tarot · '+ref+' · '+label,
+  'line_items[0][price_data][currency]':'usd',
+  'line_items[0][price_data][product_data][name]':'Living Tarot · '+label,
+  'line_items[0][price_data][unit_amount]':unit,'line_items[0][quantity]':order.copies,
+  'line_items[0][price_data][tax_behavior]':'exclusive',
+  'shipping_address_collection[allowed_countries][0]':'US',
+  'shipping_options[0][shipping_rate_data][type]':'fixed_amount',
+  'shipping_options[0][shipping_rate_data][fixed_amount][currency]':'usd',
+  'shipping_options[0][shipping_rate_data][fixed_amount][amount]':offer.shipping,
+  'shipping_options[0][shipping_rate_data][display_name]':'US standard shipping',
+  'shipping_options[0][shipping_rate_data][tax_behavior]':'exclusive',
+  'automatic_tax[enabled]':'true',
+  success_url:base+'desk#'+ticket,cancel_url:base+'desk#'+ticket
+ })
+ const s=await stripe(env,'',fields,ticket)
+ if(!hosted(s.url)||s.client_reference_id!==ref||s.amount_subtotal!==unit*order.copies||s.currency!=='usd'||s.status!=='open')fail(502,'Please refresh the price before paying.')
+ return {session:s.id,ref,subtotal:unit*order.copies,shipping:offer.shipping,link:s.url}
+}
+// Each checkout gets an immutable proof. Verify against Stripe on return and in
+// the inbox even if the buyer closed their tab. Never accept client payment flags.
+async function inspectSale(env,ticket,r){
+ const s=await stripe(env,'/'+r.session)
+ if(s.id!==r.session||s.client_reference_id!==r.ref||s.mode!=='payment'||s.currency!=='usd'||s.amount_subtotal!==r.subtotal)fail(409,'Payment details need review. Contact the studio before retrying.')
+ const state=s.status==='expired'?'expired':s.status==='open'?'checkout':s.payment_status==='paid'&&s.status==='complete'?'paid':'processing'
+ if(state==='paid'){
+  if(s.total_details?.amount_shipping!==r.shipping||s.amount_total!==r.subtotal+r.shipping+s.total_details?.amount_tax||
+     !int(s.amount_total,1,99999999)||s.collected_information?.shipping_details?.address?.country!=='US')fail(409,'Please have the studio verify your payment and address.')
+ }
+ const result={state,ref:r.ref,subtotal:r.subtotal,shipping:r.shipping}
+ if(state==='checkout'&&hosted(s.url))result.url=s.url
+ if(state==='paid'){
+  result.total=s.amount_total
+  if(await env.TAROT_ORDERS.get('ordered:'+ticket))result.state='ordered'
+ }
+ return result
+}

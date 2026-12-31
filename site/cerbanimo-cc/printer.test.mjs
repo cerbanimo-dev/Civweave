@@ -184,6 +184,19 @@ test('a reading uses the edited deck, its own journal snapshot, and opt-in notes
  const localStorage={getItem:k=>values.get(k),setItem:(k,v)=>values.set(k,v)}
  const ctx={document,window:{addEventListener(){},matchMedia:()=>({matches:true})},localStorage,crypto,URL,Blob,TextEncoder,structuredClone,assert,confirm:()=>true,setTimeout,clearTimeout}
  const verify=`
+ copies.value='1'
+ $('printDeck').click()
+ assert.equal(step13,3)
+ assert.equal($('total17').textContent,'$67.95')
+ $('check13').checked=true
+ $('cards17').click()
+ assert.equal($('total17').textContent,'$52.95')
+ assert.equal(check13.checked,false)
+ $('plus17').click()
+ assert.equal($('total17').textContent,'$96.95')
+ $('minus17').click()
+ assert.equal($('total17').textContent,'$52.95')
+ $('proofClose').click()
  const originalIndex=index
  for(let k=0;k<78;k++){
    deck[k].intention='Hidden intention'
@@ -235,4 +248,75 @@ test('a reading uses the edited deck, its own journal snapshot, and opt-in notes
  assert.equal(personal[0],'<hidden colour>')
  `
  vm.runInNewContext(script.replace(/}\)\(\)\s*$/,()=>verify+'\n})()'),ctx)
+})
+
+test('retail checkout prices the saved artwork on the server and reconciles with Stripe',async t=>{
+ const db=new Map()
+ const config={TAROT_INBOX_KEY:'studio-test-only-password',TAROT_ORDERS:{
+   async put(k,v,o){db.set(k,{v,o})},
+   async get(k,type){const item=db.get(k);return item&&(type==='json'?JSON.parse(item.v):item.v)},
+   async list({prefix}){return {keys:[...db].filter(([k])=>k.startsWith(prefix)).map(([name,item])=>({name,metadata:item.o.metadata})),list_complete:true}}
+ }}
+ const post=(action,data,admin=false)=>call(action,{method:'POST',headers:{'Content-Type':'application/json',Origin:origin,...(admin?{'X-Studio-Key':config.TAROT_INBOX_KEY}:{})},body:JSON.stringify(data)},config)
+ const order={v:1,kind:'all',copies:1,back:81,edition:['My set','For Sam','jade',3],art:[[0,1,[[1,0,'#ffffff',0]]]]}
+ const catalog=async()=>(await call('guest',{},config)).json()
+ assert.equal((await catalog()).direct,false)
+ config.TAROT_STRIPE_KEY='rk_test_'+'x'.repeat(30)
+ assert.equal((await catalog()).direct,false)
+ assert.equal((await post('checkout',{order,expected:6795})).status,503)
+ const q=await (await post('request',{order,contact:'owner@example.com'})).json()
+ assert.equal((await (await post('view',{ticket:q.ticket},true)).json()).contact,'owner@example.com')
+ assert.ok(!(await (await post('queue',{},true)).text()).includes('owner@example.com'))
+ assert.ok(!(await (await post('track',{ticket:q.ticket})).text()).includes('owner@example.com'))
+ config.TAROT_STRIPE_KEY='rk_live_'+'x'.repeat(30)
+ assert.equal((await catalog()).direct,true)
+ assert.equal((await post('checkout',{order,expected:1})).status,409)
+ assert.equal((await post('checkout',{order:{...order,copies:6},expected:36295})).status,409)
+ assert.equal((await post('checkout',{order:{...order,notes:'private'},expected:6795})).status,409)
+ let session,started=0
+ t.mock.method(globalThis,'fetch',async (url,init)=>{
+   assert.equal(init.headers.Authorization,'Bearer '+config.TAROT_STRIPE_KEY)
+   if(init.method==='POST'){
+    const f=init.body
+    started++
+    assert.equal(url,'https://api.stripe.com/v1/checkout/sessions')
+    assert.equal(f.get('shipping_options[0][shipping_rate_data][fixed_amount][amount]'),'895')
+    assert.equal(f.get('shipping_address_collection[allowed_countries][0]'),'US')
+    assert.equal(f.get('automatic_tax[enabled]'),'true')
+    assert.equal(f.get('line_items[0][price_data][unit_amount]'),started===1?'4400':'5900')
+    assert.equal(f.get('line_items[0][quantity]'),started===1?'2':'1')
+    assert.ok(!f.toString().includes('Sam'))
+    assert.equal(f.get('success_url'),f.get('cancel_url'))
+    assert.match(f.get('success_url'),/^https:\/\/cerbanimo.cc\/tarot\/desk#[a-f0-9]{64}$/)
+    session={id:'cs_live_fixture'+started,mode:'payment',livemode:true,currency:'usd',amount_subtotal:started===1?8800:5900,status:'open',payment_status:'unpaid',client_reference_id:f.get('client_reference_id'),url:'https://checkout.stripe.com/c/pay/demo'}
+   }else assert.equal(url,'https://api.stripe.com/v1/checkout/sessions/'+session.id)
+   return Response.json(session)
+ })
+ assert.equal((await post('checkout',{order:{...order,kind:'cards',copies:2},expected:9695})).status,201)
+ const {ticket,url}=await (await post('checkout',{order,expected:6795})).json()
+ assert.equal(url,session.url)
+ const track=()=>post('track',{ticket}).then(r=>r.json())
+ assert.equal((await track()).state,'checkout')
+ assert.equal((await post('ordered',{ticket},true)).status,409)
+ assert.equal((await post('resolve',{ticket,state:'closed'},true)).status,409)
+ assert.equal((await post('view',{ticket},true)).status,409)
+ session.status='expired'
+ assert.equal((await track()).state,'expired')
+ assert.equal((await track()).url,undefined)
+ session.status='complete'
+ assert.equal((await track()).state,'processing')
+ Object.assign(session,{payment_status:'paid',total_details:{amount_tax:440,amount_shipping:895},amount_total:1,collected_information:{shipping_details:{address:{country:'US'}}}})
+ assert.equal((await post('track',{ticket})).status,409)
+ session.amount_total=7235
+ const result=await track()
+ assert.equal(result.total,7235)
+ assert.equal(result.state,'paid')
+ assert.equal(result.url,undefined)
+ assert.equal(result.order,undefined)
+ assert.equal(result.collected_information,undefined)
+ assert.equal((await post('view',{ticket})).status,403)
+ assert.deepEqual((await (await post('view',{ticket},true)).json()).order,order)
+ assert.equal((await post('ordered',{ticket,ref:result.ref})).status,403)
+ assert.equal((await post('ordered',{ticket,ref:result.ref},true)).status,200)
+ assert.equal((await track()).state,'ordered')
 })
