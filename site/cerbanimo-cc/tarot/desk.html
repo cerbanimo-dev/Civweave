@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="no-referrer"><meta name="robots" content="noindex,nofollow">
-<title>Print requests · Living Tarot</title>
+<title>Studio orders · Living Tarot</title>
 <style>
 *{box-sizing:border-box}body{background:#0d242b;color:#f8eedc;font:16px/1.55 system-ui;margin:0}
 main{max-width:680px;margin:auto;padding:40px 18px}h1,h2{font:normal 2.1rem Georgia,serif}h2{font-size:1.5rem;margin:0 0 10px}
@@ -14,7 +14,7 @@ label{display:block}input[type=checkbox]{width:auto;accent-color:#15584e}summary
 </style></head>
 <body><main>
 <a href="./">✧ Living Tarot Studio</a>
-<h1 id="heading">Print requests</h1>
+<h1 id="heading">Studio orders</h1>
 <p id="msg" role="status"></p>
 <section id="receipt" hidden>
 <h2 id="state"></h2><p id="details"></p><p id="info"></p>
@@ -23,7 +23,8 @@ label{display:block}input[type=checkbox]{width:auto;accent-color:#15584e}summary
 <p>Bookmark this page and keep the link private. Anyone with the link can see the status and use any checkout link.</p></section>
 <form id="admin" hidden><label>Studio inbox password<input type="password" id="pass" required autocomplete="current-password"></label><button>Open inbox</button></form>
 <div id="menu" hidden><button id="reload">Refresh</button><button id="exit">Lock inbox</button>
-<p>Open the proof in a separate tab. Check the design and requested quantity. Use your own printer account to prepare the draft. Verify the images in My Creations. Enable direct sales and viewing while unpublished for that game only. Test the unlisted shop link signed out before sharing it. Anyone with that link can buy the deck.</p></div>
+<p>Paid orders appear with their Stripe reference. Match that reference to the payment, check for refunds and confirm the shipping address in Stripe. Review the proof, order the correct quantity from The Game Crafter for delivery to the buyer and mark it ordered here. Never send a second payment link for a paid order.</p>
+<p>For unpaid studio requests, prepare and proof the draft before sharing a verified guest link. Follow up by email if the buyer provided one.</p></div>
 <div id="queue"></div><button id="more" hidden>More requests</button>
 </main><script>
 'use strict'
@@ -38,38 +39,85 @@ async function send(action,data){
  if(!r.ok)throw Error(body.error||'Please try again.')
  return body
 }
-async function track(){
+const money=v=>'$'+(v/100).toFixed(2)
+const phases={checkout:'Payment pending',expired:'Checkout expired',processing:'Verifying payment',paid:'Payment received',ordered:'Sent to print'}
+async function track(retry=0){
  el('pay').hidden=true;el('pay').removeAttribute('href')
  el('refresh').disabled=true;msg('Looking up your request…')
  try{
   const r=await send('track',{ticket})
+  if(r.ref){
+   el('state').textContent=phases[r.state]
+   msg('Order '+r.ref)
+   el('details').textContent=label(r)+' · '+(r.total?money(r.total)+' paid':money(r.subtotal+r.shipping)+' before tax')+' · Record available until '+when(r.expires)
+   el('info').textContent=({
+    checkout:'Checkout is still open. If you just paid, refresh here before trying again.',
+    expired:'This checkout closed without payment. Return to the studio to start again.',
+    processing:'We’re waiting for Stripe to confirm payment. Refresh here before taking further action.',
+    paid:'Thank you. The studio will check your design before submitting it for printing. Keep this link for updates.',
+    ordered:'The studio has submitted your custom order to the printer.'
+   })[r.state]
+   if(r.state==='checkout'&&r.url?.startsWith('https://checkout.stripe.com/')){
+    el('pay').textContent='Resume secure checkout →'
+    el('pay').href=r.url;el('pay').hidden=false
+   }
+   return
+  }
   el('state').textContent=({waiting:'Awaiting studio review',ready:'Ready for checkout',closed:'Request closed'})[r.state]
   el('details').textContent=label(r)+' · Expires '+when(r.expires)
   el('info').textContent=r.state==='ready'?'Confirm the edition, quantity and total at the printer. You can check out as a guest.':r.state==='closed'?'The studio has removed this request. For a paid order, check your printer receipt.':'No payment has been taken. Return here once the studio has checked the files. You can close this tab.'
   if(r.state==='ready'&&r.url&&new URL(r.url).origin==='https://www.thegamecrafter.com'){el('pay').href=r.url;el('pay').hidden=false}
   msg('Request '+ticket.slice(0,8).toUpperCase())
- }catch(e){msg(e.message);el('state').textContent='';el('details').textContent='';el('info').textContent=''}
+ }catch(e){
+  if(retry<3&&e.message.includes('Request unavailable')){
+   msg('Finding your order… Please keep this page open.')
+   setTimeout(()=>track(retry+1),[2000,5000,12000][retry]);return
+  }
+  msg(e.message+' If you have already paid, keep this link and do not pay again.');el('state').textContent='';el('details').textContent='';el('info').textContent=''}
  finally{el('refresh').disabled=false}
 }
 function add(parent,tag,text,cls){
  const e=document.createElement(tag);e.textContent=text;if(cls)e.className=cls;parent.append(e);return e
 }
-function card(item){
+async function card(item){
  const box=add(el('queue'),'article',''),ticket=item.ticket
- add(box,'h2',ticket.slice(0,8).toUpperCase()+' · '+item.state)
+ const sale=item.state==='checkout'
+ const heading=add(box,'h2',ticket.slice(0,8).toUpperCase()+' · '+(sale?'Checking Stripe…':item.state))
  add(box,'p',label(item))
  add(box,'small',when(item.created)+' · Expires '+when(item.expires))
  if(item.state==='closed')return
+ let status
+ if(sale){
+  try{
+   status=await send('track',{ticket})
+   heading.textContent=status.ref+' · '+phases[status.state]
+   if(status.state!=='paid')return
+   add(box,'p',money(status.total)+' paid · Check delivery details and refund status in Stripe before printing.')
+  }catch(e){add(box,'p',e.message);return}
+ }
  const preview=add(box,'button','Prepare proof'),warn=add(box,'p','')
  preview.onclick=async()=>{
   preview.disabled=true
   try{
-   const {order}=await send('view',{ticket})
+   const {order,contact}=await send('view',{ticket})
+   if(contact)add(box,'p','Checkout email · '+contact)
    const encoded=await new Response(new Blob([JSON.stringify(order)]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer()
    const a=add(box,'a','Open isolated proof ↗','btn')
    a.href='./#proof='+btoa(Array.from(new Uint8Array(encoded),v=>String.fromCharCode(v)).join('')).replaceAll('/','_').replaceAll('+','-').replaceAll('=','')
    a.target='_blank';a.rel='noopener noreferrer';preview.hidden=true
   }catch(e){warn.textContent=e.message;preview.disabled=false}
+ }
+ if(sale){
+  const done=add(box,'button','Mark sent to printer','quiet')
+  done.onclick=async()=>{
+   if(!window.confirm('Confirm you already placed the printer order for '+status.ref+'. This only updates the status.'))return
+   done.disabled=true
+   try{
+    await send('ordered',{ticket,ref:status.ref})
+    box.replaceChildren();add(box,'p',status.ref+' · Sent to print')
+   }catch(e){warn.textContent=e.message;done.disabled=false}
+  }
+  return
  }
  const text=add(box,'label','Unlisted Game Crafter shop link'),url=add(text,'input','')
  url.type='url';url.placeholder='https://www.thegamecrafter.com/games/…'
@@ -97,12 +145,12 @@ async function list(append=false){
   if(!append)el('queue').replaceChildren()
   r.items.sort((a,b)=>b.created-a.created).forEach(card)
   cursor=r.cursor;el('more').hidden=!cursor
-  msg(el('queue').childElementCount?'Requests expire after 14 days.':'You have no outstanding requests.')
+  msg(el('queue').childElementCount?'Requests last 14 days. Stripe order records last 90 days.':'You have no outstanding requests.')
  }catch(e){msg(e.message)}
 }
 if(ticket){
- el('heading').textContent='Your print request';el('receipt').hidden=false
- el('refresh').onclick=track;track()
+ el('heading').textContent='Your order';el('receipt').hidden=false
+ el('refresh').onclick=()=>track();track()
 }else{
  el('admin').hidden=false
  el('admin').onsubmit=e=>{e.preventDefault();key=el('pass').value;el('pass').value='';list()}
