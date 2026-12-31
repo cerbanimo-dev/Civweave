@@ -76,54 +76,37 @@ jobs:
           };
           const base = `https://api.cloudflare.com/client/v4/accounts/${account}/pages/projects`;
           const lookup = await fetch(`${base}/${encodeURIComponent(project)}`, { headers });
+          let packet;
           if (lookup.status === 404) {
             const created = await fetch(base, {
               method: 'POST',
               headers,
               body: JSON.stringify({ name: project, production_branch: 'main' })
             });
-            const packet = await created.json().catch(() => ({}));
+            packet = await created.json().catch(() => ({}));
             if (!created.ok || packet.success !== true) {
               throw new Error(`Could not create Cloudflare Pages project ${project}: ${JSON.stringify(packet.errors || packet)}`);
             }
             console.log(`Created Cloudflare Pages project ${project}.`);
-            process.exit(0);
+          } else {
+            packet = await lookup.json().catch(() => ({}));
           }
-          const packet = await lookup.json().catch(() => ({}));
-          if (!lookup.ok || packet.success !== true || packet.result?.name !== project) {
+          if ((!lookup.ok && lookup.status !== 404) || packet.success !== true || packet.result?.name !== project) {
             throw new Error(`Could not access Cloudflare Pages project ${project}: ${JSON.stringify(packet.errors || packet)}`);
           }
           console.log(`Cloudflare Pages project ${project} is ready.`);
           // Stage only in the dedicated Cerbanimo runner. Other Pages projects keep their own config.
           const { readFileSync, writeFileSync } = await import('node:fs');
-          const active = packet.result.deployment_configs?.production;
-          let id = process.env.ORDERS_NAMESPACE || active?.kv_namespaces?.TAROT_ORDERS?.namespace_id || '';
-          if (!id) {
-            const endpoint = `https://api.cloudflare.com/client/v4/accounts/${account}/storage/kv/namespaces`;
-            const title = 'cerbanimo-living-tarot-orders';
-            try {
-              const lookup = await fetch(endpoint+'?per_page=100', { headers });
-              if (lookup.ok) {
-                const { result } = await lookup.json();
-                id = result.find(item => item.title === title)?.id;
-                if (!id && result.length < 100) {
-                  const created = await fetch(endpoint, { method:'POST', headers, body:JSON.stringify({title}) });
-                  if (created.ok) id = (await created.json()).result?.id;
-                }
-              }
-            } catch { console.log('KV provisioning unavailable.'); }
-          }
-          if (id) {
-            if (!/^[a-f0-9]{32}$/i.test(id)) throw new Error('Invalid tarot KV namespace ID');
-            const config = JSON.parse(readFileSync('wrangler.jsonc', 'utf8'));
-            config.name = project;
-            config.pages_build_output_dir = './.cerbanimo-pages';
-            config.kv_namespaces = [{binding:'TAROT_ORDERS', id}];
-            writeFileSync('wrangler.jsonc',JSON.stringify(config));
-            console.log('Staged the Living Tarot inbox namespace.');
-          } else {
-            console.log('::warning::KV unavailable. Set TAROT_ORDERS_NAMESPACE_ID to enable the inbox. Proof sharing remains available.');
-          }
+          const id = process.env.ORDERS_NAMESPACE || 'eb8332b651b84b9d883f1b513aeacb7b';
+          if (!/^[a-f0-9]{32}$/i.test(id)) throw new Error('Invalid tarot KV namespace ID');
+          const config = JSON.parse(readFileSync('wrangler.jsonc', 'utf8'));
+          config.name = project;
+          config.pages_build_output_dir = './.cerbanimo-pages';
+          config.kv_namespaces = [{binding:'TAROT_ORDERS', id}];
+          writeFileSync('wrangler.jsonc',JSON.stringify(config));
+          console.log('Staged the Living Tarot inbox namespace.');
+          const production = packet.result.deployment_configs?.production;
+          if (!production?.env_vars?.TAROT_INBOX_KEY) console.log('::warning::Production inbox secret not listed. Verify the guest readiness result.');
           NODE
 
       - name: Deploy production Pages project
@@ -239,6 +222,7 @@ jobs:
                 if (!history.initialCommitDate) throw new Error('initial commit date is missing');
                 if (surface.role !== 'flagship' || surface.basePath !== '/') throw new Error('flagship surface marker is invalid');
                 console.log(`Verified ${origin}/#story at ${history.latestCommit} with ${history.commitCount} commits since ${history.initialCommitDate}.`);
+                if (origin === 'https://cerbanimo.cc' && !enabled) console.log('::warning::Guest inbox unavailable. Check TAROT_ORDERS and the TAROT_INBOX_KEY production secret.');
                 return history;
               } catch (error) {
                 failure = `attempt ${attempt}: ${error.message}`;
