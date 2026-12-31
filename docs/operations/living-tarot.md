@@ -26,3 +26,18 @@ Run `node --test site/cerbanimo-cc/printer.test.mjs` on Node 22 or newer. Tests 
 - [Printer cart](https://www.thegamecrafter.com/developer/Cart.html)
 - [Page numbering](https://www.thegamecrafter.com/developer/BookletPage.html)
 
+
+## Guest service
+
+A customer can create a proof link without signing in. This compressed URL fragment contains the chosen print colours, shared back, quantity and any printed text. The deck-only option omits booklet and box settings. Private notes and unused backs are excluded. Long links may be truncated in messages. Share only with a trusted organiser. This is a link to the design and does not automatically notify the studio.
+
+For a managed inbox, configure TAROT_INBOX_KEY as a new, random encrypted production secret of at least 24 characters on cerbanimo-cc. Keep it separate from the printer credentials. The production workflow uses an existing TAROT_ORDERS binding or a GitHub Actions variable TAROT_ORDERS_NAMESPACE_ID pointing to a dedicated empty KV namespace. When neither is set and the deployment token has permission, the workflow finds or creates cerbanimo-living-tarot-orders. The binding is staged only for this site's deployment. No manual dashboard binding is needed. Redeploy after configuration and check /tarot/api/guest on the custom domain. If disabled, the customer can still share a proof link.
+
+When enabled, customers can press Send to the studio after reviewing their selection. This creates an unpaid request. A private tracking link is displayed and a shortcut to the latest request is saved locally. Anyone with the tracking link can view the status and use the returned checkout link. No customer email or shipping details are collected by this service. Requests expire in 14 days. KV changes may take about a minute to appear. The short submission cooldown is best effort. Monitor KV use and set edge rate limits before large campaigns.
+
+1. Visit https://cerbanimo.cc/tarot/desk regularly. Unlock the inbox with TAROT_INBOX_KEY. The desk does not send notifications.
+2. Open the isolated proof, verify quantity, edition and print images. Prepare it with the studio designer account using the existing upload or the manual print files. Complete the printer's proofs. If the API refuses the later guide pages, finish the guide manually.
+3. In that game's Shop Preferences enable unlisted viewing and sales while unpublished. Anyone with the direct link may purchase. Verify signed-out access, edition, pricing and guest checkout availability. Avoid public listing and never share an authenticated shopping session.
+4. Enter the verified shop link against the matching request in the inbox. Release it. The customer can refresh their tracking page and pay the printer directly. For a proof received by message, return the link privately through the same channel.
+5. Close and erase after fulfilment. Expiry and closing apply to the inbox record only. Manage sales access and file retention separately at the printer. No purchase, cancellation or refund is triggered by the inbox.
+

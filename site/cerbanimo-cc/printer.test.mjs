@@ -90,3 +90,53 @@ test('customer SSO, 120 ordered images and customer cart without approval or pay
   assert.ok(!requests.some(x=>x.includes('payment')))
 })
 
+
+test('guest requests, private studio queue, tracked checkout and expiry', async()=>{
+  const db=new Map()
+  const bindings={TAROT_INBOX_KEY:'test-only-long-random-password',TAROT_ORDERS:{
+    async get(k,type){const item=db.get(k);return item&&type==='json'?JSON.parse(item):item||null},
+    async put(k,v,c){assert.ok(c.expirationTtl<=14*86400);db.set(k,v)},
+    async delete(k){db.delete(k)},
+    async list({prefix}){return {keys:[...db.keys()].filter(k=>k.startsWith(prefix)).map(name=>({name})),list_complete:true}}
+  }}
+  const post=async (action,body,key='')=>call(action,{method:'POST',headers:{'Content-Type':'application/json',Origin:origin,'X-Studio-Key':key},body:JSON.stringify(body)},bindings)
+  const owner=(action,data={})=>post(action,data,bindings.TAROT_INBOX_KEY)
+  const order={v:1,kind:'all',copies:1,back:78,edition:['Test','For you','match',3],art:[[0,1,[[1,0,'#ffffff',0]]]]}
+  assert.equal((await call('guest',{},bindings)).status,200)
+  assert.equal((await post('request',{...order,back:80,art:[[78,1,[]]]})).status,400)
+  assert.equal((await post('request',{...order,personal:'private'})).status,400)
+  assert.equal((await post('request',{...order,copies:-1})).status,400)
+  const {ticket}=await (await post('request',order)).json()
+  assert.match(ticket,/^[a-f0-9]{64}$/)
+  assert.equal((await post('queue',{})).status,403)
+  const q=await (await owner('queue')).json()
+  assert.equal(q.items[0].ticket,ticket)
+  assert.deepEqual((await (await owner('view',{ticket})).json()).order,order)
+  const status=await (await post('track',{ticket})).json()
+  assert.equal(status.state,'waiting')
+  assert.equal(status.order,undefined)
+  assert.equal((await post('resolve',{ticket,state:'closed'})).status,403)
+  assert.equal((await owner('resolve',{ticket,state:'ready',url:'https://www.thegamecrafter.com.evil.invalid/cart/foo'})).status,400)
+  const url='https://www.thegamecrafter.com/games/living-tarot-abcd'
+  assert.equal((await owner('resolve',{ticket,state:'ready',url})).status,200)
+  assert.equal((await (await post('track',{ticket})).json()).url,url)
+  assert.equal((await owner('resolve',{ticket,state:'closed'})).status,200)
+  assert.equal((await (await post('track',{ticket})).json()).state,'closed')
+  assert.equal((await owner('view',{ticket})).status,410)
+  const desk=readFileSync(new URL('tarot/desk.html',import.meta.url),'utf8')
+  new vm.Script(desk.split('<script>')[1].split('</script>')[0])
+})
+
+
+test('the shipped proof importer and server validate the same printable fields',()=>{
+  const load=p=>readFileSync(new URL(p,import.meta.url),'utf8')
+  const studio=load('tarot/index.html'),server=load('printer.mjs')
+  const rules=server.slice(server.indexOf('const bounds='),server.indexOf('async function guest('))
+  assert.ok(studio.includes(rules))
+  assert.match(studio,/if\(!isolated15\)try\{const v=localStorage/)
+  assert.match(studio,/function persist\(\)\{if\(isolated15\)/)
+  assert.match(studio,/id="send15"/)
+  assert.doesNotMatch(studio,/TAROT_INBOX_KEY/)
+  assert.equal(load('tarot/desk.html').includes('localStorage'),false)
+})
+
