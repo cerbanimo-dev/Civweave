@@ -376,6 +376,15 @@ body:has(#reader16[open]){overflow:hidden}
 @media(max-width:450px){.rBrand svg{display:none}.rBrand{font-size:17px}.rBar button{padding-inline:7px;font-size:12px}.rBar #exit16{padding:4px}}
 @media(max-width:360px){.rBrand{font-size:15px}.rBar button{font-size:11px}#spread16 button{grid-template-columns:1fr}#spread16 svg{display:none}}
 
+
+#result16 h3{letter-spacing:-.35px}
+#result16 .rIntro p{font:inherit}
+#result16 .rPicker{display:block;color:#1b554d;font-size:13px;font-weight:650;margin:18px 0 12px}
+#symbol16{display:block;width:100%;min-height:44px;max-width:100%;margin:6px 0;background:#fffdf6;border:1px solid #adbdaa;padding:7px 9px;border-radius:8px;color:#173e3b;font:16px system-ui;text-overflow:ellipsis}
+.rInsight{background:#f0e8d6;padding:14px 16px;border-radius:10px;color:#504327}
+#result16 .rInsight p{margin:6px 0 0}
+#result16 .family .symbolEntry{margin:12px 0}
+
 </style><link rel="manifest" href="./manifest.webmanifest"><link rel="icon" href="./icon-192.png"><link rel="apple-touch-icon" href="./icon-192.png"></head><body>
 <header><div class="logo"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48"><g fill="none" stroke="#efbf71" stroke-width="1.4"><circle cx="24" cy="24" r="17"/><path d="M10 10L38 38M10 38 38 10"/><path fill="#efbf71" d="M24 2 28 20 45 24 28 28 24 46 20 28 3 24 20 20Z"/><circle cx="24" cy="24" r="5" fill="#152334"/></g></svg>Living Tarot</div><span class="state" id="state"></span>
 <button id="readDeck" aria-haspopup="dialog" title="Draw cards and read a spread"><svg width="20" height="22" viewBox="0 0 20 22" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><rect x="6" y="3" width="12" height="17" rx="1.8"/><path d="M4 17 1 4 12 1M12 6 13 10 16 11 13 12 12 17 11 12 8 11 11 10Z"/></svg>Read<span class="long16">cards</span></button>
@@ -415,7 +424,7 @@ body:has(#reader16[open]){overflow:hidden}
   </div>
   <div id="reading16" hidden>
    <div id="query16" hidden></div>
-   <div id="result16"></div>
+   <div id="result16" class="book"></div>
    <div id="actions16">
     <label class="rField">Reflection <span>Optional</span><textarea id="reflection16" rows="3" maxlength="2400" placeholder="What stood out to you?"></textarea></label>
     <div class="rButtons"><button id="record16">Save to journal</button><button id="export16">Download reading</button></div>
@@ -3077,13 +3086,13 @@ function urlFor(k,state){
  if(!art.has(k))art.set(k,URL.createObjectURL(new Blob([paintedSVG(k,state)],{type:'image/svg+xml'})))
  return art.get(k)
 }
-function interpretation(c,originalOnly=false){
+function interpretation(c,originalOnly=false,focus=null){
  const keep=[index,ids,personal],include=run.include&&!originalOnly
  try{
   index=c.k;ids=partKeys[c.k]
   if(!include)personal=Array(swatches.length).fill('')
   else personal=run.notes
-  return compose(originalOnly?{}:c.work.paint)
+  return compose(originalOnly?{}:c.work.paint,focus)
  }finally{[index,ids,personal]=keep}
 }
 function makeRun(){
@@ -3161,9 +3170,9 @@ function paintTable(turned){
  $('clarify16').hidden=!complete()||n>=10
  $('clarify16').textContent=choice===0?'Draw another':'+ Clarifier'
 }
-function details(c,i,exporting=false){
- const info=titles[c.k],pos=slotName(i),[prompt,phrase]=positions16[pos],t=lenses16[c.k],meaning=interpretation(c,!exporting&&base)
- const changed=Object.keys(c.work.paint).length,lead=meaning.sorted[0]?.[0]
+function details(c,i,exporting=false,focus=null){
+ const info=titles[c.k],pos=slotName(i),[prompt,phrase]=positions16[pos],t=lenses16[c.k],meaning=interpretation(c,!exporting&&base,focus)
+ const changed=Object.keys(c.work.paint).length,lead=meaning.edits.find(d=>d.id===focus)||meaning.sorted[0]?.[0]
  const isBase=!exporting&&base
  let html='<div class="rLabel">'+(i+1)+' · '+esc(pos)+' / '+orient(c)+'</div><h2>'+esc(info.name)+'</h2>'
  html+='<div class="rIntro"><p>'+phrase+' '+t[c.rev?1:0]+'.</p>'+(c.rev?para(t[2]):'')+(lead?para('Your '+paintWord(lead,lower(lead.name))+' '+esc(lead.label)+' brings '+lead.phrase+' to this position.'):'')+'<em>'+prompt+'</em></div>'
@@ -3172,6 +3181,10 @@ function details(c,i,exporting=false){
   if(changed)html+='<button data-do="base" aria-pressed="'+isBase+'">'+(isBase?'My colours':'Original meaning')+'</button>'
   if(count()>1)html+='<button data-do="next">'+(complete()?'Next card':'Draw next')+' →</button>'
   html+='</div>'
+ }
+ if(!exporting&&meaning.edits.length){
+  html+='<label class="rPicker">Focus on a painted symbol<select id="symbol16"><option value="">Whole card</option>'+meaning.edits.map((d,n)=>'<option value="'+n+'" '+(focus===d.id?'selected':'')+'>'+esc(d.id)+' · '+esc(d.name)+'</option>').join('')+'</select></label>'
+  if(focus&&lead)html+='<div class="rInsight">'+paintWord(lead,lead.id+' · '+lead.name)+'<p>'+esc(lead.id)+' represents '+lead.role+'. Your shade suggests '+lead.phrase+'. '+esc(lead.tip||lead.line)+'</p></div>'
  }
  if(c.intention&&!isBase)html+='<p class="question">Your intention · '+esc(c.intention)+'</p>'
  if(c.rev)html+='<h3>Upright meaning for context</h3>'
@@ -3311,6 +3324,7 @@ function reset(){
  clean();snapshot=null;run=null;active=-1;dirty=false;base=false;pile=[]
  $('question16').value='';$('reflection16').value='';$('include16').checked=false
  result.innerHTML='';$('query16').textContent='';page.scrollTop=0
+ const layout=dialog.querySelector('.rLayout');if(layout)layout.scrollTop=0
  render()
 }
 function output(){
@@ -3358,6 +3372,13 @@ $('record16').onclick=save
 $('journal16').onclick=()=>{showEntries();ledger.showModal()}
 $('dismiss16').onclick=()=>ledger.close()
 $('export16').onclick=()=>{if(complete())download('Living-Tarot-'+new Date(run.ts).toISOString().slice(0,10)+'.html',output(),'text/html;charset=utf-8')}
+result.onchange=e=>{
+ if(e.target.id!=='symbol16'||active<0||!run)return
+ const c=run.cards[active],value=e.target.value
+ const focus=value===''?null:interpretation(c).edits[Number(value)]?.id
+ result.innerHTML=details(c,active,false,focus)
+ result.querySelector('#symbol16')?.focus({preventScroll:true})
+}
 result.onclick=e=>{
  const b=e.target.closest('button');if(!b)return
  if(b.dataset.card!==undefined)openSlot(+b.dataset.card)
