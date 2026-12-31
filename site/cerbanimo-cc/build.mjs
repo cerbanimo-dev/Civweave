@@ -128,6 +128,11 @@ cpSync(resolve(source, 'assets'), assets, { recursive: true });
 // Family gateway contains no account data and is published on every Guild mirror.
 cpSync(resolve(source, 'family'), resolve(output, 'family'), { recursive: true });
 
+// Living Tarot runs only on the flagship site. Guild mirrors have no printer endpoints.
+if (options.role === 'flagship' && options.base === '/') {
+  cpSync(resolve(source, 'tarot'), resolve(output, 'tarot'), { recursive: true });
+}
+
 const rootAssets = new Map([
   ['Civweave-on-logo.png', 'civweave-on.png'],
   ['Civweave-off-logo.png', 'civweave-off.png'],
