@@ -1,4 +1,4 @@
-const cacheName='cerbanimo-tarot-15-1'
+const cacheName='cerbanimo-tarot-16-1'
 const root=new URL('./',self.location.href)
 const files=['./','./manifest.webmanifest','./icon-192.png','./icon-512.png'].map(name=>new URL(name,root).href)
 self.addEventListener('install',event=>event.waitUntil(

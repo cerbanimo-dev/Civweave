@@ -264,8 +264,121 @@ main{display:block;height:auto;min-height:0}#stage{height:54vh;height:54svh;min-
 #self15 summary{cursor:pointer;padding:12px 0;font-weight:bold}
 #guest15 [hidden],#guest15[hidden],#printer14 [hidden]{display:none!important}
 #self15{margin:10px 0 16px}
+
+/* Living Tarot · reading table */
+#readDeck{border:1px solid #cba76f;color:#ffe1a8;gap:5px;padding:0 13px}
+#readDeck:hover{background:#293c42}
+@media(max-width:615px){#readDeck{padding:0 8px;min-height:36px;font-size:13px;margin-right:4px}.logo{font-size:18px}header .primary svg,#readDeck .long16{display:none}header button{padding-inline:6px}}
+@media(max-width:410px){header .logo svg{display:none}header{padding-inline:8px}header .logo{font-size:17px}#readDeck svg{display:none}}
+@media(max-width:350px){header .logo{font-size:15px}header .primary,#readDeck{padding-inline:6px}}
+body:has(#reader16[open]){overflow:hidden}
+#reader16,#library16,#large16{padding:0;overscroll-behavior:contain}
+#reader16{width:min(1370px,97vw);max-width:none;height:min(940px,96dvh);max-height:none;background:#10232b;overflow:hidden;--ivory:#faf5e9}
+#reader16[open]{display:flex;flex-direction:column}
+.rBar{display:flex;align-items:center;gap:8px;padding:12px 20px;min-height:65px;background:#0d2229;color:#f7e8c8;border-bottom:1px solid #d7bb762e}
+.rBrand{display:flex;gap:10px;align-items:center;margin-right:auto;font:24px var(--serif);letter-spacing:-.4px}
+.rBrand svg{color:#f2c585}
+.rBar button{color:#f7dda9;padding:6px 12px;min-height:38px;font-size:14px}
+.rBar button:hover{background:#ffffff15}
+#journal16{border:1px solid #edcb805e;border-radius:30px}
+.rLayout{display:grid;grid-template-columns:minmax(0,1fr) clamp(390px,39%,525px);flex:1;min-height:0}
+.rCloth{min-width:0;position:relative;display:flex;align-items:center;flex-direction:column;justify-content:space-between;padding:clamp(18px,3.3vh,42px) 22px;gap:18px;isolation:isolate;overflow:auto;color:#f5e7c9;background:radial-gradient(ellipse at center,#2d5554 0%,#173941 54%,#0b222b 95%);text-align:center}
+.rCloth:before{content:"";position:absolute;inset:0;z-index:-2;pointer-events:none;background:radial-gradient(circle,#f2cf8d44 .65px,transparent .9px) 2px 4px/45px 47px,radial-gradient(circle,#d9f3e32a .6px,transparent 1px) 8px 5px/29px 31px}
+.rRings{position:absolute;width:min(89%,70vh);aspect-ratio:1;top:49%;left:50%;transform:translate(-50%,-50%);border-radius:50%;border:1px solid #e4bf7433;outline:1px dashed #f1ce802f;outline-offset:7px;pointer-events:none;z-index:-1}
+.rRings i{position:absolute;inset:8%;border:1px solid #e6cc8824;transform:rotate(45deg)}
+.rRings i+i{transform:rotate(0deg)}
+.rRings i:last-child{border-radius:50%;inset:19%}
+.rLabel{font:700 11px/1.4 system-ui,sans-serif;text-transform:uppercase;letter-spacing:1.65px;color:#8d5824;overflow-wrap:anywhere}
+.rCloth .rLabel{color:#e7c17d}
+.rTop h2,.rPage h2{font:normal clamp(27px,2.65vw,40px)/1.13 var(--serif);margin:7px 0 0;letter-spacing:-.8px}
+.rTop h2{color:#fff0d6}
+.rBoard{width:100%;display:grid;grid-template-columns:repeat(var(--cols),minmax(0,1fr));align-items:center;justify-content:center;column-gap:clamp(8px,1.3vw,24px);row-gap:13px;max-width:var(--board);margin:auto;position:relative}
+.rBoard .rSlot{align-self:center;display:grid;justify-items:center;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto;gap:10px;min-width:0;min-height:0;padding:0;color:#ffe3a8;font-size:13px;font-weight:500;line-height:1.2;position:relative;transition:transform .25s}
+.rSlot span{overflow-wrap:anywhere;max-width:100%}
+.rSlot img{width:100%;max-width:var(--card);display:block;aspect-ratio:9/16;object-fit:contain;border-radius:5%/3%;box-shadow:0 10px 18px #020b1366,0 2px 3px #020b1388;outline:1px solid #f2cc8770;outline-offset:-1px;transition:box-shadow .25s,outline .15s}
+.rSlot[aria-pressed=true] img{outline:2px solid #ffd387;outline-offset:4px;box-shadow:0 4px 26px #f8b64038}
+.rSlot[aria-pressed=true]{color:white}
+.rSlot img.rDown,#large16 .rDown{transform:rotate(180deg)}
+.rSlot .rBadge{position:absolute;left:5px;top:5px;background:#0e2832;color:#ffe9b9;font:14px var(--serif);border-radius:50%;min-width:23px;height:23px;display:grid;place-items:center;border:1px solid #fedba2}
+.rSlot .rBadge.rChanged{background:#ffdc92;color:#112c33}
+@media(hover:hover){.rSlot:hover{transform:translateY(-5px)}}
+@media(prefers-reduced-motion:no-preference){.rRise{animation:rReveal .42s ease-out}@keyframes rReveal{from{opacity:.38;transform:perspective(580px) rotateY(79deg)}to{opacity:1;transform:perspective(580px) rotateY(0)}}}
+.rFoot{display:grid;gap:12px;justify-items:center;width:100%}
+#prompt16{font-size:14px;line-height:1.45;color:#c2d8d5}
+.rButtons{display:flex;align-items:center;flex-wrap:wrap;gap:9px}
+.rFoot .rButtons{justify-content:center}
+.rButtons button,#reader16 .rSecondary{border:1px solid #cab98780;border-radius:30px;padding:10px 17px;min-height:43px}
+.rFoot button{color:#f8e3bf;background:#0b2732a6}
+.rButtons #deal16,.rButtons #whole16{color:#172e32;background:#f1cc86;border-color:#ffd790}
+#reader16 button:hover:not(:disabled){filter:brightness(1.08)}
+.rPage{min-width:0;background:var(--ivory);overflow:auto;overscroll-behavior:contain;padding:clamp(20px,2.55vw,40px);overflow-wrap:anywhere}
+.rPage h2{color:#163736;margin-bottom:14px}
+#spread16{display:grid;gap:7px}
+#spread16 button,.rBookRow{display:flex;justify-content:flex-start;align-items:center;text-align:left;width:100%;background:#fffcf4;border:1px solid #d7d4c3;gap:12px;padding:11px 13px;min-height:48px;border-radius:12px;font-size:14px;color:#203e40}
+#spread16 button[aria-pressed=true]{background:#14564e;color:white;border-color:#14564e}
+#spread16 button[aria-pressed=true] svg{color:#f6d28d}
+#spread16 small{font-size:12px;font-weight:400;margin-left:auto;white-space:nowrap}
+#spread16 svg{width:39px;flex:none;color:#97723d}
+#guidance16,.rNote,#feedback16{color:#49605c;font:14px/1.55 system-ui;margin:13px 0}
+.rField{font-size:14px;font-weight:650;display:block;margin:20px 0 12px}
+.rField span{color:#676c63;font-size:12px;font-weight:400}
+.rField textarea{width:100%;display:block;background:#fffdf7;border:1px solid #c6c9b9;border-radius:10px;font:16px/1.45 system-ui;padding:10px;margin-top:6px;resize:vertical}
+.rCheck{display:flex;align-items:center;gap:10px;line-height:1.4;padding:8px 0;font-size:14px;cursor:pointer}
+.rCheck input{accent-color:#156154;width:18px;height:18px;margin:0;flex:none}
+#custom16{border-top:1px solid #d8d0b9;padding-top:13px}
+#query16{white-space:pre-wrap;font:italic 18px/1.4 var(--serif);color:#6d5939;border-bottom:1px solid #d7cbae;padding-bottom:13px;margin-bottom:18px}
+.rPage .rIntro{border-radius:12px;padding:14px 16px;background:#e4ebdf;color:#164c42;font:17px/1.45 var(--serif);margin:14px 0}
+.rPage .rIntro p{margin:.45em 0}
+.rPage .rIntro p:first-child{margin-top:0}
+.rPage .rIntro p:last-child{margin-bottom:0}
+.rPage .rIntro em{display:block;margin-top:8px}
+.rPage .rButtons{margin:12px 0}
+#record16{background:#125850;color:white}
+#result16 .rButtons button{font-size:13px;min-height:36px;padding:8px 12px;color:#145447;border:1px solid #b7c5b2}
+#result16 .rButtons button[aria-pressed=true]{background:#19584e;color:white}
+.rPage details{border-block:1px solid #d3c9b4;padding:12px 0;margin:18px 0}
+.rPage summary{font:600 14px system-ui;color:#105950;cursor:pointer}
+.rPage .rBookRow{margin:8px 0;padding:9px 12px}
+.rBookRow small{display:block;font-weight:500;color:#766133;line-height:1.6}
+.rBookRow b{font:19px/1.3 var(--serif)}
+.rBookRow .inkDot{margin-left:auto}
+#library16{width:min(94vw,550px);max-height:88dvh}
+#library16 h2{margin:0 auto 0 0;color:inherit;font:24px var(--serif)}
+.rInner{padding:12px 22px 24px}
+.rEntry{display:flex;align-items:center;gap:10px;margin:10px 0}
+.rEntry button{overflow-wrap:anywhere}
+.rEntry button+button{color:#783625;font-size:13px}
+#large16{width:fit-content;max-width:96vw;max-height:96dvh;background:#0c2028}
+#full16{display:block;width:auto;height:auto;max-width:94vw;max-height:94dvh;aspect-ratio:9/16}
+#small16{position:absolute;right:7px;top:7px;border-radius:40px;background:#122a32;color:white;z-index:2}
+#feedback16{font-weight:600}
+@media(max-width:820px),(max-height:560px){
+ #reader16{width:100%;height:100dvh;border-radius:0}
+ .rBar{min-height:54px;padding:6px 10px;gap:3px}
+ .rBrand{font-size:20px;gap:5px}
+ .rBar button{font-size:13px;padding:7px 9px}
+ .rLayout{display:block;overflow:auto;overscroll-behavior:contain}
+ .rPage{overflow:visible;padding:23px max(16px,5vw) calc(32px + env(safe-area-inset-bottom))}
+ .rCloth{gap:16px;overflow:hidden;padding:19px 16px 20px}
+ .rRings{width:72vw;max-width:44vh}
+ .rTop h2{font-size:27px}
+ .rBoard{gap:12px}
+ .rBoard .rSlot{font-size:12px}
+ .rSlot .rBadge{width:19px;min-width:19px;height:19px;font-size:12px;left:2px;top:2px}
+ .rButtons button{font-size:13px;padding:10px 12px}
+ .rFoot{gap:9px}
+ #spread16{grid-template-columns:1fr 1fr}
+ #spread16 button{display:grid;grid-template-columns:32px 1fr;align-items:center;gap:2px 7px;line-height:1.2;padding:9px;font-size:13px;min-height:59px}
+ #spread16 svg{grid-row:span 2;width:31px}
+ #spread16 small{margin:0;font-size:11px}
+ #prompt16{font-size:13px}
+}
+@media(max-width:450px){.rBrand svg{display:none}.rBrand{font-size:17px}.rBar button{padding-inline:7px;font-size:12px}.rBar #exit16{padding:4px}}
+@media(max-width:360px){.rBrand{font-size:15px}.rBar button{font-size:11px}#spread16 button{grid-template-columns:1fr}#spread16 svg{display:none}}
+
 </style><link rel="manifest" href="./manifest.webmanifest"><link rel="icon" href="./icon-192.png"><link rel="apple-touch-icon" href="./icon-192.png"></head><body>
 <header><div class="logo"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48"><g fill="none" stroke="#efbf71" stroke-width="1.4"><circle cx="24" cy="24" r="17"/><path d="M10 10L38 38M10 38 38 10"/><path fill="#efbf71" d="M24 2 28 20 45 24 28 28 24 46 20 28 3 24 20 20Z"/><circle cx="24" cy="24" r="5" fill="#152334"/></g></svg>Living Tarot</div><span class="state" id="state"></span>
+<button id="readDeck" aria-haspopup="dialog" title="Draw cards and read a spread"><svg width="20" height="22" viewBox="0 0 20 22" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><rect x="6" y="3" width="12" height="17" rx="1.8"/><path d="M4 17 1 4 12 1M12 6 13 10 16 11 13 12 12 17 11 12 8 11 11 10Z"/></svg>Read<span class="long16">cards</span></button>
 <button id="undo" title="Undo" aria-label="Undo" data-icon="undo"></button><button id="redo" title="Redo" aria-label="Redo" data-icon="redo"></button>
 <button id="save" class="primary" data-icon="save">Export</button></header>
 <div class="deckbar" role="group" aria-label="Card selection">
@@ -275,6 +388,47 @@ main{display:block;height:auto;min-height:0}#stage{height:54vh;height:54svh;min-
 <div class="pressbar" role="group" aria-label="Deck design">
 <button id="fronts">Faces</button><button id="backs" aria-haspopup="dialog">5 backs</button><button id="useBack" hidden>Use back</button><button id="printDeck" aria-haspopup="dialog">Print &amp; order</button>
 </div>
+<dialog id="reader16" aria-labelledby="title16">
+<div class="rBar">
+ <div class="rBrand"><svg width="28" height="32" viewBox="0 0 32 36" fill="none" stroke="currentColor" aria-hidden="true"><path d="M16 1L19 14L31 18L19 22L16 35L13 22L1 18L13 14Z"/><circle cx="16" cy="18" r="11"/><path d="M6 8L26 28M26 8L6 28"/></svg><span id="title16">Reading room</span></div>
+ <button id="new16" hidden>New reading</button><button id="journal16">Journal</button>
+ <button id="exit16" aria-label="Return to studio" title="Return to studio" data-icon="close"></button>
+</div>
+<div class="rLayout">
+ <section class="rCloth" aria-label="Reading table">
+  <div class="rRings" aria-hidden="true"><i></i><i></i><i></i></div>
+  <div class="rTop"><div id="caption16" class="rLabel"></div><h2 id="layout16"></h2></div>
+  <div class="rBoard" id="board16" aria-label="Cards"></div>
+  <div class="rFoot"><div id="prompt16" aria-live="polite"></div>
+   <div class="rButtons"><button id="deal16"></button><button id="all16">Reveal all</button><button id="whole16" hidden>Read together</button><button id="clarify16" hidden>+ Clarifier</button></div>
+  </div>
+ </section>
+ <section class="rPage" id="page16" aria-label="Reading details">
+  <div id="setup16">
+   <div class="rLabel" id="deckName16"></div><h2>Choose a spread</h2>
+   <div id="spread16" aria-label="Spread choices" role="group"></div>
+   <p id="guidance16"></p>
+   <label class="rField">Your question <span>Optional</span><textarea id="question16" rows="2" maxlength="320" placeholder="What would you like to explore?"></textarea></label>
+   <label class="rCheck"><input id="reverse16" type="checkbox">Include reversed cards</label>
+   <label class="rCheck"><input id="include16" type="checkbox">Show my private intentions and colour notes</label>
+   <div class="rNote" id="custom16"></div>
+  </div>
+  <div id="reading16" hidden>
+   <div id="query16" hidden></div>
+   <div id="result16"></div>
+   <div id="actions16">
+    <label class="rField">Reflection <span>Optional</span><textarea id="reflection16" rows="3" maxlength="2400" placeholder="What stood out to you?"></textarea></label>
+    <div class="rButtons"><button id="record16">Save to journal</button><button id="export16">Download reading</button></div>
+    <p class="rNote" id="privacy16">Saved readings stay in this browser. Downloads include the artwork, reading and any visible notes.</p>
+   </div>
+  </div>
+  <p id="feedback16" role="status"></p>
+ </section>
+</div>
+</dialog>
+<dialog id="library16" aria-labelledby="journalTitle16"><div class="rBar"><h2 id="journalTitle16">Reading journal</h2><button id="dismiss16" aria-label="Close journal" data-icon="close"></button></div>
+<div class="rInner"><p>Saved on this device in this browser. Each entry keeps the colours and meanings from that reading.</p><div id="entries16"></div></div></dialog>
+<dialog id="large16" aria-label="Card detail"><button id="small16" aria-label="Close card detail" data-icon="close"></button><img id="full16" alt=""></dialog>
 <dialog id="proof" aria-labelledby="proofTitle">
 <div class="row"><div><small>LIVING TAROT &nbsp; / &nbsp; PRINT STUDIO</small><h2 id="proofTitle">Print &amp; order</h2></div><button id="proofClose" aria-label="Close" data-icon="close"></button></div>
 <div class="nav13" role="group" aria-label="Print studio sections"><button data-step13="0" aria-pressed="true">Deck</button><button data-step13="1">Booklet</button><button data-step13="2">Box</button><button data-step13="3">Review</button></div>
@@ -2716,7 +2870,7 @@ card.addEventListener('wheel',e=>{if(!e.ctrlKey&&!e.metaKey&&matchMedia('(pointe
 window.addEventListener('resize',camera)
 if('ResizeObserver'in window)new ResizeObserver(camera).observe(stage)
 document.addEventListener('keydown',e=>{
- if(['INPUT','TEXTAREA'].includes(e.target.tagName)||$('colourGuide').open||$('exports').open||$('gallery').open||$('proof').open)return
+ if($('reader16').open||['INPUT','TEXTAREA'].includes(e.target.tagName)||$('colourGuide').open||$('exports').open||$('gallery').open||$('proof').open)return
  if((e.ctrlKey||e.metaKey)&&['z','y'].includes(e.key.toLowerCase())){e.preventDefault();$(e.shiftKey||e.key==='y'?'redo':'undo').click()}
  else if(!e.ctrlKey&&!e.metaKey&&['+','=','-','0'].includes(e.key))$(e.key==='0'?'fit':e.key==='-'?'minus':'plus').click()
 })
@@ -2775,6 +2929,447 @@ if(isolated15){
  $('state').textContent='Opening shared proof…'
  restore15(location.hash.slice(7)).catch(()=>{$('state').textContent='Invalid proof · reopen full link';$('printDeck').disabled=true;toast('This link is incomplete. Ask for a fresh proof.')})
 }
+
+
+// Reading rules
+function shuffleDeck(){
+ const cards=Array.from({length:78},(_,i)=>i)
+ for(let i=77;i>0;i--){
+  const range=i+1,limit=2**32-(2**32%range)
+  let n
+  do{n=crypto.getRandomValues(new Uint32Array(1))[0]}while(n>=limit)
+  const j=n%range
+  ;[cards[i],cards[j]]=[cards[j],cards[i]]
+ }
+ return cards
+}
+const positions16={
+ 'Focus':['What deserves your attention?','Carry this theme into your day'],
+ 'Past':['What are you carrying forward?','Look for an earlier experience of'],
+ 'Present':['What needs your attention now?','Notice where you are encountering'],
+ 'Future':['What could unfold along this path?','One possible direction involves'],
+ 'Situation':['What is happening beneath the surface?','At the heart of this situation is'],
+ 'Challenge':['What is asking you to grow?','The difficulty may lie in how you approach'],
+ 'Advice':['What is a useful way to respond?','Consider a small experiment with'],
+ 'You':['What are you bringing to the connection?','Your part in this relationship may involve'],
+ 'Other':['What could you ask the other person about?','Invite a conversation about'],
+ 'Between you':['What could you build together?','Look for a shared experience of'],
+ 'Roots':['What lies beneath the decision?','The choice may be rooted in'],
+ 'Path A':['What does the first path ask of you?','The first path brings you face to face with'],
+ 'Path B':['What does the second path ask of you?','The second path invites you to explore'],
+ 'Compass':['What matters whichever path you take?','Let your compass be your response to'],
+ 'Next step':['What can you try before committing?','A useful first step could involve'],
+ 'Foundation':['What holds the present pattern in place?','Underneath the visible story lies'],
+ 'Recent past':['What influence is passing?','You may be moving beyond'],
+ 'Aim':['What are you reaching for?','The aspiration here centres on'],
+ 'Near future':['What might come into view soon?','Watch for an opportunity to explore'],
+ 'Self':['How are you seeing yourself?','Notice how your self-image is shaped by'],
+ 'Surroundings':['What influence surrounds you?','Your environment may be bringing up'],
+ 'Hopes & fears':['What do you wish for or worry about?','Notice your feelings around'],
+ 'Outlook':['Where could the pattern lead?','One possible outcome centres on'],
+ 'Clarifier':['What detail changes the picture?','Read the earlier cards in light of']
+}
+const spreads=[
+ {name:'Single card',slots:['Focus'],guide:'A daily reflection or a question to sit with.'},
+ {name:'Past, present, future',slots:['Past','Present','Future'],guide:'Follow a thread from its origins to a possible future.'},
+ {name:'Finding a way',slots:['Situation','Challenge','Advice'],guide:'Name the situation, the challenge and one way through.'},
+ {name:'Connection',slots:['You','Other','Between you'],guide:'Explore a relationship and what you might ask each other.'},
+ {name:'Crossroads',slots:['Roots','Path A','Path B','Compass','Next step'],guide:'Hold two options in mind. Compare what each asks of you.'},
+ {name:'Celtic Cross',slots:['Situation','Challenge','Foundation','Recent past','Aim','Near future','Self','Surroundings','Hopes & fears','Outlook'],guide:'Ten positions explore a question from its roots to its possible outcome.'}
+]
+// Each entry pairs an upright theme with a distinct reversed reflection.
+const lenses16=[
+['a leap into the unknown','a rushed beginning','Check what is in your pack. Which risk could you make smaller without giving up the adventure?'],
+['making use of your gifts','scattered effort','Tools are taking the place of practice. Pick one skill and use it to finish something small.'],
+['quiet intuition','a signal lost in the noise','Other voices may be drowning out your own. Write down your first impression before asking for advice.'],
+['nurturing growth','care that leaves you depleted','Who tends the garden when you rest? Make room for your own needs in the care you give.'],
+['protective structure','control held too tightly','Which rule still keeps people safe, and which one simply keeps you in charge?'],
+['learning through tradition','an inherited rule under review','Ask who wrote the rule and whose life it fits. You have room to choose your own teachers.'],
+['a choice aligned with your values','a split between desire and commitment','Notice where an easy yes hides a quieter no. What would an honest agreement sound like?'],
+['directed momentum','competing directions','Pulling harder will tire both horses. Decide which destination actually matters before setting out.'],
+['courage expressed through patience','the strain of staying strong','You may be treating your own fear too roughly. Try speaking to it as you would to a frightened friend.'],
+['solitude with a purpose','a retreat becoming isolation','The lantern can guide someone back to you, too. Who could you invite in for a small conversation?'],
+['a turning point','a cycle repeating itself','Which choice keeps bringing you back to the same place? Change one response you can control.'],
+['accountability and balance','an uneven reckoning','Look for a missing voice or a cost that someone else is paying. What would a fair repair involve?'],
+['a different perspective','waiting without a purpose','What did you hope the pause would teach you? Decide when you will have enough information to act.'],
+['an ending that makes room','holding on past an ending','Name what you would miss if you let go. A small ritual can honour it while you move forward.'],
+['a sustainable balance','a mixture that needs adjusting','One part of life may have crowded out the others. Try a smaller dose and see what changes.'],
+['recognising an attachment','a loosening grip','A familiar bargain is losing its hold. What support would make a new choice easier to repeat?'],
+['a sudden revelation','a change you have been postponing','A hairline crack deserves a closer look. What can you repair or leave before the next strain?'],
+['hope returning','hope that feels out of reach','Look for one reliable source of replenishment. A glass of water may be a better beginning than a grand plan.'],
+['moving through uncertainty','confusion beginning to clear','Separate what happened from what you feared might happen. Which detail has finally come into focus?'],
+['openness and delight','joy kept out of sight','What good news have you been playing down? Give a small pleasure your full attention.'],
+['answering a call','a harsh inner verdict','You can take responsibility without putting yourself on endless trial. What would make amends possible?'],
+['completion and belonging','unfinished business','What final acknowledgement or handover would let this chapter feel complete?'],
+['a creative spark','an idea waiting for fuel','Give the spark ten minutes of undivided attention. See whether it needs rest, company or a first draft.'],
+['planning beyond familiar ground','a choice delayed by doubt','Name the one fact you still need. Find it before drawing another map.'],
+['expanding your reach','a delay on the horizon','A ship is taking longer than expected. Check the arrangements while there is still time to adjust.'],
+['a shared celebration','a fragile sense of welcome','Who is doing all the work behind the gathering? Share the labour so everyone can join in.'],
+['creative friction','conflict kept underground','Politeness may be hiding competing needs. Give the disagreement a clear and respectful place to surface.'],
+['recognition for effort','dependence on applause','What would you still feel proud of if nobody were watching?'],
+['defending your ground','exhaustion from constant defence','Choose the one boundary that matters most today. Let someone else take the next watch.'],
+['swift movement','crossed messages','Several signals have arrived at once. Confirm the destination before sending anything else.'],
+['persistence after difficulty','bracing for an old injury','Your guard has served a purpose. Check whether the present situation asks for the same protection.'],
+['the weight of responsibility','a burden ready to be shared','Put the bundle down long enough to count its contents. Which task belongs to someone else?'],
+['curiosity in action','a hesitant first experiment','Lower the stakes. What could you try privately before sharing it with a larger audience?'],
+['bold pursuit','impulse outrunning intention','Energy is high and the route is unclear. Give yourself one night before promising the whole journey.'],
+['warm self-confidence','comparison dimming your fire','Notice whose approval you are trying to win. Return to the work that makes you feel alive.'],
+['creative leadership','a vision crowding others out','Invite someone else to shape the plan before announcing it. What might they see that you missed?'],
+['emotional renewal','a cup that needs refilling','Give yourself a quiet moment to feel what you have been holding back. What restores your capacity to give?'],
+['mutual exchange','unequal emotional effort','Notice who reaches out and who repairs the gaps. Ask what a fairer exchange might look like.'],
+['friendship and celebration','feeling outside the circle','A group may be hard to enter right now. Try reaching out to one person you trust.'],
+['a pause to reconsider','interest beginning to return','Take a second look at the invitation you set aside. Is there something in it you want now?'],
+['grief and what remains','a tentative return to life','You can carry a loss and still accept a kindness. Which small connection feels possible today?'],
+['the gifts of memory','an idealised past','What has memory softened around the edges? Keep what nourished you and leave space for a different future.'],
+['choosing among possibilities','a fantasy meeting reality','Test one appealing option against the time and care it would actually require.'],
+['leaving what no longer sustains you','hesitation at the threshold','Is a return calling you, or does the unfamiliar road feel daunting? Name the difference.'],
+['personal contentment','an unsatisfying wish fulfilled','Which part of the wish was genuinely yours? Look for the feeling you hoped it would bring.'],
+['shared belonging','pressure to look happy','Leave room at the table for a difficult feeling. What becomes possible when everyone can tell the truth?'],
+['a tender invitation','a vulnerable message held back','Try putting a feeling into words without asking anyone to solve it.'],
+['following the heart','an idealised promise','Compare beautiful words with the care that follows them. What can you count on in practice?'],
+['empathetic attention','absorbing another person’s feelings','Separate your own emotion from what you have picked up in the room. Both deserve care.'],
+['emotional steadiness','feelings hidden behind composure','What is the calm surface protecting? Share one honest sentence with someone safe.'],
+['a clear insight','a thought needing sharper edges','Rewrite the question in plain language. Which assumption has been passing for a fact?'],
+['a difficult decision','a stalemate breaking open','New information has shifted the balance. Name the trade-off you can now see.'],
+['acknowledging hurt','the slow work of healing','An old hurt may be asking for gentler attention. What would help it heal at its own pace?'],
+['rest and recovery','restlessness after a pause','Check your energy before resuming everything at once. Start with the lightest task.'],
+['the cost of winning','an opening for repair','Which part of the argument can you set down? An apology can begin with one specific action.'],
+['a passage towards calmer ground','unfinished ties to the shore','Name what keeps drawing you back. Decide what needs a goodbye and what can travel with you.'],
+['strategy and discretion','a secret becoming heavy','Consider what concealment is costing. Who could help you handle the truth with care?'],
+['a perceived limit','a new degree of freedom','An old restriction may have changed. Test one safe move that used to feel impossible.'],
+['worries that grow in silence','a worry ready to be shared','Say the fear aloud to someone trustworthy. What sounds different once you hear it in daylight?'],
+['an undeniable ending','the first signs of recovery','Something difficult has passed. Protect the small signs of returning energy before taking on more.'],
+['an enquiring mind','questions turning into suspicion','Check the source before repeating a story. What question would help you understand the other side?'],
+['decisive action','speed without a clear aim','Let the other person finish speaking. One missing detail could change the direction of your argument.'],
+['honest discernment','clarity turned cutting','Which part of the truth needs saying, and how can you say it without closing the conversation?'],
+['principled judgement','authority without accountability','Ask who is allowed to challenge the decision. Make space for evidence that changes your mind.'],
+['a practical opportunity','a promising start without a plan','Look at the first real cost in money, time or effort. What would make this seed worth planting?'],
+['balancing demands','too many moving parts','Find one commitment you can reschedule. Give the others enough room to land.'],
+['building together','unclear roles','Compare expectations before doing more work. Who decides when this part is finished?'],
+['protecting resources','a grip beginning to loosen','What could you share comfortably while keeping enough for yourself?'],
+['a time of need','support becoming visible','Look again for an open door. What specific kind of help could you ask for today?'],
+['giving and receiving','a gift with strings attached','Clarify the terms of the exchange. Does everyone feel free to decline?'],
+['patient cultivation','doubt about the investment','Check what the effort has actually yielded. Which part deserves another season?'],
+['learning through practice','practice turning mechanical','Choose one detail to improve deliberately. Notice whether the work feels different.'],
+['independence earned over time','the hidden cost of self-reliance','Where has independence become a rule against accepting help?'],
+['a lasting foundation','an inherited expectation','Decide what you want to pass on and what you would like to end with you.'],
+['a practical apprenticeship','planning in place of practice','Take one lesson off the page. Try it with the tools already within reach.'],
+['steady progress','routine hardening into a rut','Change one part of the routine and see whether the result still serves your purpose.'],
+['grounded generosity','neglecting your own comfort','Include yourself in the care you organise. What would make your own day easier?'],
+['responsible stewardship','security measured too narrowly','Count time, trust and health alongside material gains. Which resource most needs your attention?']
+]
+// Reading interface
+
+const room16=(()=>{
+const dialog=$('reader16'),board=$('board16'),page=$('page16'),result=$('result16'),ledger=$('library16')
+const bookKey='living-tarot-journal-1',esc=escapeText
+let snapshot=null,choice=0,run=null,active=-1,pile=[],art=new Map(),base=false,dirty=false
+const slotName=i=>spreads[choice].slots[i]||(choice===0?'Focus':'Clarifier')
+const count=()=>run?run.cards.length:spreads[choice].slots.length
+const complete=()=>!!run&&run.cards.every(Boolean)
+const visible=()=>run?run.cards.filter(Boolean).length:0
+const say=message=>$('feedback16').textContent=message
+const orient=c=>c.rev?'Reversed':'Upright'
+const titleOf=c=>titles[c.k].name
+const stamp=ts=>new Date(ts).toLocaleString(undefined,{month:'short',day:'numeric',year:'numeric',hour:'numeric',minute:'2-digit'})
+const clean=()=>{for(const url of art.values())URL.revokeObjectURL(url);art.clear()}
+function urlFor(k,state){
+ if(!art.has(k))art.set(k,URL.createObjectURL(new Blob([paintedSVG(k,state)],{type:'image/svg+xml'})))
+ return art.get(k)
+}
+function interpretation(c,originalOnly=false){
+ const keep=[index,ids,personal],include=run.include&&!originalOnly
+ try{
+  index=c.k;ids=partKeys[c.k]
+  if(!include)personal=Array(swatches.length).fill('')
+  else personal=run.notes
+  return compose(originalOnly?{}:c.work.paint)
+ }finally{[index,ids,personal]=keep}
+}
+function makeRun(){
+ remember()
+ snapshot=structuredClone(deck.slice(0,78))
+ const include=$('include16').checked
+ run={id:crypto.randomUUID(),ts:Date.now(),choice,question:$('question16').value.trim(),reflection:'',reverse:$('reverse16').checked,include,
+  notes:include?personal.slice():[],cards:Array(spreads[choice].slots.length).fill(null),back:chosenBack,backWork:structuredClone(deck[chosenBack].work)}
+ pile=shuffleDeck()
+ $('reflection16').value=''
+}
+function reveal(i){
+ if(!run)makeRun()
+ if(!run.cards[i]){
+  const k=pile.pop()
+  run.cards[i]={k,rev:run.reverse&&!!(crypto.getRandomValues(new Uint8Array(1))[0]&1),work:snapshot[k].work,intention:run.include?snapshot[k].intention:''}
+  dirty=true
+ }
+ active=i;base=false
+}
+function openSlot(i){
+ if(i<0||i>=count())return
+ if(run&&active===i&&run.cards[i])return enlarge()
+ const fresh=!run?.cards[i]
+ reveal(i);render(fresh?[i]:[])
+}
+function dealAll(){
+ const turned=[]
+ for(let i=0;i<count();i++)if(!run?.cards[i]){reveal(i);turned.push(i)}
+ if(count()>1)active=-1
+ render(turned)
+}
+function addOne(){
+ if(!complete()||count()>=10||!pile.length)return
+ run.cards.push(null);openSlot(count()-1)
+}
+function enlarge(){
+ const c=run?.cards[active]
+ if(!c)return
+ const img=$('full16')
+ img.src=urlFor(c.k,c.work);img.alt=titleOf(c)+' · '+orient(c);img.classList.toggle('rDown',c.rev)
+ $('large16').showModal()
+}
+function diagram(n){
+ const points=n===1?[[17,6]]:n===3?[[4,6],[17,6],[30,6]]:n===5?[[17,0],[5,8],[29,8],[17,9],[17,18]]:Array.from({length:10},(_,i)=>[i%5*8+1,Math.floor(i/5)*12+2])
+ const w=n===1?11:n===3?9:6,h=n===1?18:n===3?16:9
+ return '<svg aria-hidden="true" viewBox="0 0 42 30" fill="none" stroke="currentColor" stroke-width="1.4">'+points.map(([x,y])=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="1.4"/>').join('')+'</svg>'
+}
+function paintTable(turned){
+ const n=count(),back=run?.back??chosenBack,backWork=run?.backWork??deck[back].work
+ const phone=window.matchMedia?.('(max-width:820px),(max-height:560px)').matches||false
+ const cross=n===10&&choice===5
+ const cols=cross?5:n<=3?n:n===4?2:n<=6?3:n<=8?4:5
+ const rows=cross?4:Math.ceil(n/cols)
+ const cap=phone?(rows===1?'min(29svh,245px)':cross?'min(10svh,90px)':'min(17svh,139px)'):'max(104px,calc((100dvh - '+(290+rows*42)+'px) / '+rows+'))'
+ const width='min(100%,calc('+cap+' * .5625))'
+ board.style.setProperty('--cols',cols);board.style.setProperty('--card',width)
+ board.style.setProperty('--board','min(100%,calc('+cap+' * '+(cols*.5625)+' + '+((cols-1)*24)+'px))')
+ const crossPlaces=[[2,2],[3,2],[2,3],[1,2],[2,1],[4,2],[5,4],[5,3],[5,2],[5,1]]
+ board.innerHTML=Array.from({length:n},(_,i)=>{
+  const c=run?.cards[i],isCurrent=!!c&&active===i,reverse=c?.rev,edited=c&&Object.keys(c.work.paint).length
+  const pos=slotName(i),label=(i+1)+' · '+pos
+  const heading=c?label+' · '+titleOf(c)+' · '+orient(c)+(isCurrent?' · Enlarge':''):'Draw '+label
+  const place=cross?'grid-area:'+crossPlaces[i][1]+' / '+crossPlaces[i][0]:n===5&&i>2?'transform:translateX(50%)':''
+  const src=c?urlFor(c.k,c.work):urlFor(back,backWork)
+  return '<button class="rSlot'+(turned.includes(i)?' rRise':'')+'" data-pos="'+i+'" aria-label="'+esc(heading)+'" title="'+esc(heading)+'" style="'+place+'" aria-pressed="'+isCurrent+'"><img alt="" draggable="false" class="'+(reverse?'rDown':'')+'" src="'+src+'">'+(n>1?'<span class="rBadge'+(edited?' rChanged':'')+'">'+(i+1)+'</span>':'')+'<span>'+(cross&&phone?'':esc(pos))+(reverse?' ↓':'')+'</span></button>'
+ }).join('')
+ $('caption16').textContent=run?visible()+' of '+n+' revealed':titles[back].name+' · 78 cards'
+ $('layout16').textContent=choice===0&&n>1?'Open reading':spreads[choice].name
+ $('prompt16').textContent=complete()?(n===1?'Tap the card to enlarge it.':'Choose a card to read it. Tap it again to enlarge.'):(n===1?'Tap the deck to draw a card.':'Tap a position to draw, or turn them all over.')
+ $('deal16').hidden=complete()
+ $('deal16').textContent=n===1?'Draw a card':run?'Draw next':'Draw first card'
+ $('all16').hidden=n===1||complete()
+ $('whole16').hidden=!complete()||n<2||active<0
+ $('clarify16').hidden=!complete()||n>=10
+ $('clarify16').textContent=choice===0?'Draw another':'+ Clarifier'
+}
+function details(c,i,exporting=false){
+ const info=titles[c.k],pos=slotName(i),[prompt,phrase]=positions16[pos],t=lenses16[c.k],meaning=interpretation(c,!exporting&&base)
+ const changed=Object.keys(c.work.paint).length,lead=meaning.sorted[0]?.[0]
+ const isBase=!exporting&&base
+ let html='<div class="rLabel">'+(i+1)+' · '+esc(pos)+' / '+orient(c)+'</div><h2>'+esc(info.name)+'</h2>'
+ html+='<div class="rIntro"><p>'+phrase+' '+t[c.rev?1:0]+'.</p>'+(c.rev?para(t[2]):'')+(lead?para('Your '+paintWord(lead,lower(lead.name))+' '+esc(lead.label)+' brings '+lead.phrase+' to this position.'):'')+'<em>'+prompt+'</em></div>'
+ if(!exporting){
+  html+='<div class="rButtons"><button data-do="large">Enlarge</button>'
+  if(changed)html+='<button data-do="base" aria-pressed="'+isBase+'">'+(isBase?'My colours':'Original meaning')+'</button>'
+  if(count()>1)html+='<button data-do="next">'+(complete()?'Next card':'Draw next')+' →</button>'
+  html+='</div>'
+ }
+ if(c.intention&&!isBase)html+='<p class="question">Your intention · '+esc(c.intention)+'</p>'
+ if(c.rev)html+='<h3>Upright meaning for context</h3>'
+ html+=meaning.html
+ if(meaning.edits.length){
+  const symbols=noteList(meaning.edits,meaning.sorted,false)
+  html+=exporting?symbols:'<details><summary>Explore '+changed+' customised '+(changed===1?'symbol':'symbols')+'</summary>'+symbols+'</details>'
+ }
+ return html
+}
+function synthesis(){
+ const rows=run.cards.map((c,i)=>{
+  const r=interpretation(c)
+  return {c,i,tag:lenses16[c.k][+c.rev],suit:titles[c.k].suit,lead:r.sorted[0]?.[0],edits:r.edits}
+ })
+ const first=rows[0],last=rows.at(-1)
+ const pair=x=>'<b>'+esc(titleOf(x.c))+'</b> brings '+x.tag
+ const line=choice===4?pair(rows[1])+' to the first path. On the other path, '+pair(rows[2])+'. With '+rows[3].tag+' as your compass, what trade-off would you willingly make?':
+ choice===3?pair(first)+' to your side of the relationship. Ask how '+rows[1].tag+' might feel to the other person. What could '+rows[2].tag+' mean for both of you?':
+ choice===1?'The past leaves a trace of '+first.tag+'. In the present, '+pair(rows[1])+'. How might that shift open a way towards '+rows[2].tag+'?':
+ choice===2?pair(first)+' into focus. When you encounter '+rows[1].tag+', try approaching it through '+rows[2].tag+'.':
+ choice===5?'At the centre, '+first.tag+' meets '+rows[1].tag+'. What began with '+rows[2].tag+' may explain the pull of '+rows[4].tag+'. Notice how '+rows[7].tag+' affects the possibility of '+rows[9].tag+'.':
+ pair(first)+' into focus. The next card adds '+rows[1].tag+'. Where can these two themes coexist?'
+ let html='<div class="rLabel">The whole spread</div><h2>Reading together</h2>'+para(line,'opening')
+ const groups=new Map(),colourGroups=new Map()
+ for(const row of rows){
+  if(!groups.has(row.suit))groups.set(row.suit,[])
+  groups.get(row.suit).push(row)
+  for(const d of row.edits){
+   if(!colourGroups.has(d.i))colourGroups.set(d.i,new Map())
+   const hits=colourGroups.get(d.i)
+   if(!hits.has(row.i))hits.set(row.i,{...row,d})
+  }
+ }
+ const dominant=[...groups.values()].sort((a,b)=>b.length-a.length)[0]
+ if(dominant.length>1){
+  const suit=dominant[0].suit
+  html+=para('The '+suit+' appear in '+dominant.length+' positions. '+captions[suits.indexOf(suit)]+' may connect '+lower(slotName(dominant[0].i))+' with '+lower(slotName(dominant.at(-1).i))+'.')
+ }
+ const colours=[...colourGroups.values()].sort((a,b)=>b.size-a.size)
+ if(colours.length){
+  const [a,b]=[...colours[0].values()]
+  html+='<h3>Colour across the spread</h3>'
+  if(b){
+   html+=para(paintWord(a.d,a.d.family)+' links the '+a.d.label+' in '+esc(titleOf(a.c))+' with the '+b.d.label+' in '+esc(titleOf(b.c))+'. '+(a.d.phrase===b.d.phrase?'Both suggest '+a.d.phrase+'.':'The shades move from '+a.d.phrase+' to '+b.d.phrase+'.')+' How does '+theme(a.d)+' change between these two cards?')
+  }else{
+   const selected=rows.filter(r=>r.lead).slice(0,3)
+   html+=para(selected.map(r=>'On '+esc(titleOf(r.c))+', the '+paintWord(r.lead,lower(r.lead.name))+' '+r.lead.label+' suggests '+r.lead.phrase+'.').join(' '))
+  }
+ }
+ if(rows.length>spreads[choice].slots.length&&choice!==0)html+=para('Your last clarifier, '+esc(titleOf(last.c))+', asks you to consider '+last.tag+' before deciding what to do.')
+ html+='<h3>One question to carry</h3>'+para(last.c.rev?lenses16[last.c.k][2]:titles[last.c.k].question,'question')
+ return html
+}
+function overview(){
+ return synthesis()+'<h3>Explore each position</h3>'+run.cards.map((c,i)=>{
+  const lead=interpretation(c).sorted[0]?.[0]
+  return '<button class="rBookRow" data-card="'+i+'"><span><small>'+(i+1)+' · '+slotName(i)+' · '+orient(c)+'</small><b>'+esc(titleOf(c))+'</b><small>'+lenses16[c.k][+c.rev]+'</small></span>'+(lead?dotFor(lead):'')+'</button>'
+ }).join('')
+}
+
+function render(turned=[]){
+ const show=!!run
+ $('new16').hidden=!show;$('setup16').hidden=show;$('reading16').hidden=!show
+ $('actions16').hidden=!complete()
+ say('')
+ paintTable(turned)
+ if(!show){
+  $('spread16').innerHTML=spreads.map((s,i)=>'<button data-spread="'+i+'" aria-pressed="'+(i===choice)+'">'+diagram(s.slots.length)+'<span>'+s.name+'</span><small>'+s.slots.length+' card'+(s.slots.length>1?'s':'')+'</small></button>').join('')
+  $('guidance16').textContent=spreads[choice].guide
+  $('deckName16').textContent=editionTitle()+' · Your deck'
+  const edited=deck.slice(0,78).filter(o=>Object.keys(o.work.paint).length).length
+  $('custom16').textContent=edited?edited+' customised '+(edited===1?'card':'cards')+' in this deck. Painted symbols and shades shape each interpretation.':'Colour a card in the studio to bring your own symbols and shades into its reading.'
+  return
+ }
+ $('query16').hidden=!run.question;$('query16').textContent=run.question
+ result.innerHTML=active===-1?overview():details(run.cards[active],active)
+ $('record16').textContent=dirty?'Save to journal':'Saved · Update'
+ $('privacy16').textContent='Journal entries stay in this browser. The download includes your question, artwork, interpretation and reflection.'+(run.include?' Private notes are included.':'')
+ page.scrollTop=0
+ const layout=dialog.querySelector('.rLayout')
+ if(layout&&window.matchMedia('(max-width:820px),(max-height:560px)').matches)layout.scrollTop=0
+}
+function entries(){
+ try{
+  const saved=JSON.parse(localStorage.getItem(bookKey)||'[]')
+  return Array.isArray(saved)?saved.filter(isValid):[]
+ }catch{return []}
+}
+function isValid(r){
+ if(!r||!Number.isInteger(r.choice)||!spreads[r.choice]||typeof r.id!=='string'||!Number.isFinite(r.ts)||!Array.isArray(r.cards)||r.cards.length<spreads[r.choice].slots.length||r.cards.length>10||
+ !Number.isInteger(r.back)||r.back<78||r.back>82||typeof r.include!=='boolean'||typeof r.reverse!=='boolean'||typeof r.question!=='string'||typeof r.reflection!=='string'||!Array.isArray(r.notes)||r.notes.length!==(r.include?swatches.length:0)||r.notes.some(t=>typeof t!=='string'))return false
+ const ok=(k,w)=>w&&typeof w.paper==='boolean'&&w.paint&&typeof w.paint==='object'&&!Array.isArray(w.paint)&&Object.entries(w.paint).every(([part,b])=>partKeys[k].includes(part)&&b&&Number.isInteger(b.index)&&!!swatches[b.index]&&typeof b.base==='string'&&hexOK(b.base)&&Number.isInteger(b.tone)&&Math.abs(b.tone)<=100)
+ return !!ok(r.back,r.backWork)&&r.cards.every(c=>c&&Number.isInteger(c.k)&&c.k>=0&&c.k<78&&typeof c.rev==='boolean'&&typeof c.intention==='string'&&ok(c.k,c.work))&&new Set(r.cards.map(c=>c.k)).size===r.cards.length
+}
+function storeJournal(items){
+ try{localStorage.setItem(bookKey,JSON.stringify(items));return true}
+ catch{return false}
+}
+function save(){
+ if(!complete())return
+ const items=entries().filter(r=>r.id!==run.id)
+ if(items.length>=30)return say('The journal has 30 readings. Download one and remove it before saving another.')
+ const saved={...run}
+ if(run.include){
+  const families=new Set(run.cards.flatMap(c=>interpretation(c).edits.map(d=>d.i)))
+  saved.notes=run.notes.map((note,i)=>families.has(i)?note:'')
+ }
+ if(!storeJournal([saved,...items]))return say('This browser could not save the journal. Download a copy instead.')
+ dirty=false;$('record16').textContent='Saved · Update';say('Saved to your journal on this device.')
+}
+function showEntries(){
+ const items=entries()
+ $('entries16').innerHTML=items.map((r,i)=>'<div class="rEntry"><button class="rBookRow" data-entry="'+i+'"><span><small>'+stamp(r.ts)+' · '+r.cards.length+' drawn</small><b>'+esc(r.question||spreads[r.choice].name)+'</b><small>'+esc(r.cards.map(titleOf).join(' · '))+'</small></span></button><button data-delete="'+i+'" aria-label="Remove entry '+(i+1)+'">Remove</button></div>').join('')||'<p>Finish a reading and choose <b>Save to journal</b> to keep it here.</p>'
+ $('entries16').onclick=e=>{
+  const button=e.target.closest('button');if(!button)return
+  if(button.dataset.delete!==undefined){
+   const old=items[+button.dataset.delete]
+   if(!confirm('Remove this reading from this browser?'))return
+   if(!storeJournal(entries().filter(r=>r.id!==old.id)))return alert('This browser could not update the journal.')
+   if(run?.id===old.id){dirty=true;$('record16').textContent='Save to journal'}
+   showEntries()
+  }else if(button.dataset.entry!==undefined){
+   if(!canLeave())return
+   clean();snapshot=null;ledger.close();run=items[+button.dataset.entry]
+   choice=run.choice;active=count()>1?-1:0;dirty=false;base=false;pile=[]
+   $('reflection16').value=run.reflection
+   render()
+  }
+ }
+}
+function canLeave(){
+ return !run||!dirty||confirm(complete()?'Leave this unsaved reading? Save to journal first if you want to keep it.':'Leave this unfinished spread?')
+}
+function reset(){
+ if(!canLeave())return
+ clean();snapshot=null;run=null;active=-1;dirty=false;base=false;pile=[]
+ $('question16').value='';$('reflection16').value='';$('include16').checked=false
+ result.innerHTML='';$('query16').textContent='';page.scrollTop=0
+ render()
+}
+function output(){
+ if(!complete())return
+ const css='*{box-sizing:border-box}body{margin:0 auto;padding:32px 18px;background:#fbf6eb;color:#193436;max-width:850px;font:18px/1.53 Georgia,serif;overflow-wrap:anywhere}img{width:32%;max-width:260px;float:right;margin:0 0 20px 24px;border-radius:10px}article{display:flow-root;padding:22px 0;border-top:1px solid #b9ac91}h1,h2,h3{font-weight:400;line-height:1.2;break-after:avoid}h3,.rLabel{color:#87531c}.rLabel,small,.symbolHead{font:600 14px system-ui}.inkDot{display:inline-block;width:.9em;height:.9em;border-radius:50%;margin-right:5px}.rIntro,.opening{color:#12564c}.rIntro em{display:block}.question{font-style:italic}blockquote{white-space:pre-wrap}h4{margin:0} .symbolEntry{break-inside:avoid} @media print{article{break-before:page}body{padding:0;background:white}}'
+ let doc='<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Living Tarot · '+esc($('layout16').textContent)+'</title><style>'+css+'</style><body><small>LIVING TAROT · '+stamp(run.ts)+'</small><h1>'+esc($('layout16').textContent)+'</h1>'+(run.question?'<blockquote>'+esc(run.question)+'</blockquote>':'')
+ if(count()>1)doc+=synthesis()
+ if(run.reflection.trim())doc+='<h3>Reflection</h3><blockquote>'+esc(run.reflection)+'</blockquote>'
+ run.cards.forEach((c,i)=>{
+  const img=encodeURIComponent(paintedSVG(c.k,c.work))
+  doc+='<article><img alt="'+esc(titleOf(c))+'" '+(c.rev?'style="transform:rotate(180deg)"':'')+' src="data:image/svg+xml;charset=utf-8,'+img+'">'+details(c,i,true)+'</article>'
+ })
+ return doc+'</body></html>'
+}
+function open(){
+ remember()
+ if(!run)clean()
+ dialog.showModal();render()
+}
+$('readDeck').onclick=open
+$('exit16').onclick=()=>dialog.close()
+$('reader16').addEventListener('close',()=>{clean();board.innerHTML='';$('full16').removeAttribute('src')})
+$('small16').onclick=()=>$('large16').close()
+$('full16').onclick=$('small16').onclick
+$('spread16').onclick=e=>{
+ const b=e.target.closest('[data-spread]');if(!b||run)return
+ choice=+b.dataset.spread
+ render()
+ $('spread16').querySelector('[data-spread="'+choice+'"]')?.focus({preventScroll:true})
+ const layout=dialog.querySelector('.rLayout')
+ if(layout)layout.scrollTop=0
+}
+board.onclick=e=>{
+ const b=e.target.closest('[data-pos]');if(!b)return
+ const i=+b.dataset.pos;openSlot(i)
+ board.querySelector('[data-pos="'+i+'"]')?.focus({preventScroll:true})
+}
+$('deal16').onclick=()=>openSlot(run?run.cards.indexOf(null):0)
+$('all16').onclick=dealAll
+$('whole16').onclick=()=>{active=-1;base=false;render()}
+$('clarify16').onclick=addOne
+$('new16').onclick=reset
+$('reflection16').oninput=e=>{if(run){run.reflection=e.target.value;dirty=true;$('record16').textContent='Save to journal';say('')}}
+$('record16').onclick=save
+$('journal16').onclick=()=>{showEntries();ledger.showModal()}
+$('dismiss16').onclick=()=>ledger.close()
+$('export16').onclick=()=>{if(complete())download('Living-Tarot-'+new Date(run.ts).toISOString().slice(0,10)+'.html',output(),'text/html;charset=utf-8')}
+result.onclick=e=>{
+ const b=e.target.closest('button');if(!b)return
+ if(b.dataset.card!==undefined)openSlot(+b.dataset.card)
+ if(b.dataset.do==='large')enlarge()
+ if(b.dataset.do==='next')openSlot(complete()?(active+1)%count():run.cards.indexOf(null))
+ if(b.dataset.do==='base'){base=!base;render()}
+}
+window.addEventListener('resize',()=>{if(dialog.open)paintTable([])})
+if(isolated15)$('readDeck').hidden=true
+else if(typeof location!=='undefined'&&location.hash==='#read')open()
+return {openSlot,output,entries,select:i=>{if(!run)choice=i},current:()=>run}
+})()
 
 
 })()

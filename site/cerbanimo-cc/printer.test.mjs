@@ -140,3 +140,91 @@ test('the shipped proof importer and server validate the same printable fields',
   assert.equal(load('tarot/desk.html').includes('localStorage'),false)
 })
 
+
+test('reading room deals without replacement, snapshots artwork and respects private notes',()=>{
+  const html=readFileSync(new URL('tarot/index.html',import.meta.url),'utf8')
+  assert.match(html.slice(0,52000),/id="readDeck"/)
+  const script=html.split('<script>')[1].split('</script>')[0]
+  const rules=script.slice(script.indexOf('// Reading rules'),script.indexOf('// Reading interface'))
+  const testRoom=vm.runInNewContext(rules+'\n;({shuffleDeck,spreads,lenses16,positions16})',{crypto})
+  assert.equal(testRoom.lenses16.length,78)
+  assert.equal(new Set(testRoom.lenses16.map(r=>r[1])).size,78)
+  for(let i=0;i<35;i++){
+    const ids=testRoom.shuffleDeck()
+    assert.equal(ids.length,78)
+    assert.equal(new Set(ids).size,78)
+    assert.ok(ids.every(k=>Number.isInteger(k)&&k>=0&&k<78))
+  }
+  for(const s of testRoom.spreads){
+    assert.ok(s.slots.every(slot=>testRoom.positions16[slot]))
+    assert.ok(s.slots.length>=1&&s.slots.length<=10)
+  }
+  assert.ok(script.includes('if(!include)personal='))
+  assert.ok(script.includes('paintedSVG(k,state)'))
+  assert.ok(!rules.includes('fetch('))
+})
+
+// Run the shipped client with a small DOM fixture. No printer calls or local browser storage.
+test('a reading uses the edited deck, its own journal snapshot, and opt-in notes',()=>{
+ const html=readFileSync(new URL('tarot/index.html',import.meta.url),'utf8')
+ const script=html.split('<script>')[1].split('</script>')[0]
+ const nodes=new Map(),values=new Map()
+ function el(id){
+  if(!nodes.has(id))nodes.set(id,{
+    tagName:'div',dataset:{},checked:false,value:'',textContent:'',clientWidth:390,clientHeight:421,children:[],
+    classList:{toggle(){},add(){},remove(){}},style:{setProperty(){}},
+    addEventListener(){},querySelector(){return null},setAttribute(k,v){this[k]=v},removeAttribute(k){delete this[k]},
+    append(child){this.children.push(child)},click(){this.onclick?.()},showModal(){this.open=true},close(){this.open=false},
+    querySelectorAll(){return [...this.innerHTML.matchAll(/<g data-part="([^"]+)"/g)].map(([,part])=>({dataset:{part},setAttribute(k,v){this[k]=v}}))}
+  })
+  return nodes.get(id)
+ }
+ el('card').outerHTML=html.match(/<svg [^>]*id="card"[\s\S]*?<\/svg>/)[0]
+ const document={querySelector:el,getElementById:el,createElement:()=>el(Symbol()),addEventListener(){},querySelectorAll:s=>s==='#palette button'?el('palette').children:[]}
+ const localStorage={getItem:k=>values.get(k),setItem:(k,v)=>values.set(k,v)}
+ const ctx={document,window:{addEventListener(){},matchMedia:()=>({matches:true})},localStorage,crypto,URL,Blob,TextEncoder,structuredClone,assert,confirm:()=>true,setTimeout,clearTimeout}
+ const verify=`
+ const originalIndex=index
+ for(let k=0;k<78;k++){
+   deck[k].intention='Hidden intention'
+   deck[k].work.paint[partKeys[k][0]]={base:'#d83b39',index:0,tone:-36}
+ }
+ personal[0]='<hidden colour>'
+ $('question16').value='A <b>question</b>'
+ $('readDeck').click()
+ $('deal16').click()
+ const drawn=room16.current().cards[0]
+ assert.equal(index,originalIndex)
+ assert.equal(drawn.intention,'')
+ assert.ok($('result16').innerHTML.includes('customised symbol'))
+ assert.ok(!$('result16').innerHTML.includes('hidden colour'))
+ const doc=room16.output()
+ assert.ok(doc.includes('A &lt;b&gt;question&lt;/b&gt;'))
+ assert.ok(!doc.includes('Hidden intention')&&!doc.includes('hidden colour'))
+ $('record16').click()
+ deck[drawn.k].work.paint={}
+ assert.equal(Object.keys(room16.entries()[0].cards[0].work.paint).length,1)
+ $('clarify16').click()
+ assert.equal(new Set(room16.current().cards.map(c=>c.k)).size,2)
+ $('whole16').click()
+ assert.ok($('result16').innerHTML.includes('Reading together'))
+ $('new16').click()
+ room16.select(5)
+ $('include16').checked=true
+ $('reverse16').checked=true
+ $('all16').click()
+ const currentRun=room16.current()
+ assert.equal(new Set(currentRun.cards.map(c=>c.k)).size,10)
+ assert.ok(currentRun.cards.every(c=>c.intention==='Hidden intention'))
+ assert.ok($('result16').innerHTML.includes('Colour across the spread'))
+ const p=currentRun.cards.findIndex(c=>Object.keys(c.work.paint).length)
+ currentRun.cards[p].rev=true
+ room16.openSlot(p)
+ assert.ok($('result16').innerHTML.includes('Upright meaning for context'))
+ assert.ok($('result16').innerHTML.includes('&lt;hidden colour&gt;'))
+ assert.ok(!$('result16').innerHTML.includes('<hidden colour>'))
+ assert.equal(index,originalIndex)
+ assert.equal(personal[0],'<hidden colour>')
+ `
+ vm.runInNewContext(script.replace(/}\)\(\)\s*$/,()=>verify+'\n})()'),ctx)
+})
