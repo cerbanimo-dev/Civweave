@@ -1,3 +1,4 @@
+import {checkpoint} from '../../node-cloud/src/mud-checkpoint.mjs';
 // One portable publication contract, used by the standalone Guild edge and node fabric.
 export const GUILD_QUEST_ROUTE = '/api/node/quests';
 export const GUILD_QUEST_SCHEMA = 'civweave.guild-quest-publication.v1';
@@ -105,6 +106,7 @@ async function authorizedInternal(request, env) {
 }
 export function guildQuestAction(request) {
   const url = new URL(request.url), tail = url.pathname.slice(GUILD_QUEST_ROUTE.length);
+  if (tail === '/mud/save' && ['GET','POST'].includes(request.method)) return { action: request.method === 'GET' ? 'mud-read' : 'mud-write' };
   if (tail === '/tasks' && request.method === 'GET') return { action: 'tasks', input: { cursor: url.searchParams.get('cursor') || '', limit: url.searchParams.get('limit') || 40 } };
   if (tail === '/tasks' && request.method === 'POST') return { action: 'assign' };
   const taskRoute = tail.match(/^\/tasks\/([^/]+)(\/progress)?$/);
@@ -125,6 +127,10 @@ export function guildQuestAction(request) {
 
 export async function executeGuildQuestAction(storage, member, action, input = {}, authority = {}) {
   const nodeId = identifier(member?.nodeId), guildId = identifier(member?.guildId || nodeId), userId = identifier(member?.userId);
+  if (action === 'mud-read' || action === 'mud-write') {
+    const key = 'mud:v1:' + await digest(JSON.stringify([nodeId,guildId,userId]));
+    return checkpoint(storage,key,action,input);
+  }
   if (['tasks', 'assign', 'read-task', 'task-progress'].includes(action)) return executeTaskAction(storage, { nodeId, guildId, userId }, action, input, authority);
   const prefix = `guild-quest:record:${guildId}:`, activePrefix = `guild-quest:active:${guildId}:`;
   if (action === 'list') {
