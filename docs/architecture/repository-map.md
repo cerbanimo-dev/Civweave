@@ -359,3 +359,7 @@ Worldweaver Performance Studio lives at `public/app/shared/worldweaver-performan
 ## Worldweaver Book-to-Film Bones ramp
 
 The deterministic shot grammar, Gemini shot-task preparation, Codex operator task packet, ArtCraft portable shot-direction assembly, and consent-gated training export are pure capabilities in `public/app/shared/worldweaver-film-bones-v1.mjs`. The offline, private workflow lab at `public/app/tools/worldweaver-film-bones-lab.html` imports previously exported reviewed Performance Studio state, but is not a second canonical store, provider runtime, live Codex invoker or direct ArtCraft importer. Executable invariants: `scripts/test-worldweaver-film-bones-v1.mjs` included in `test:worldweaver`. Scope, authority gates and following work: `docs/implementation/worldweaver-book-to-artcraft-film-ramp-20261101.md`.
+
+## Mirror & Blade solo MUD
+
+`public/MUD/` is the standalone Pages route and offline shell. The simulation lives in `public/app/shared/mud/`. It consumes the Creator Suite Story Path play graph and selected inference adapters. The authenticated Guild Quest transport serves private encrypted checkpoints through `cloudflare/node-cloud/src/mud-checkpoint.mjs`. See [rules and verification](../contracts/mud.md).
