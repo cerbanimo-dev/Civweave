@@ -1,19 +1,19 @@
 :root{color-scheme:dark;--ink:#0a111d;--card:#111e2e;--line:#2b3c50;--ivory:#f7ecdb;--gold:#ffcf89;--aqua:#9ce1d7;--dim:#acbed1;font:16px/1.5 system-ui,Arial,sans-serif;color:var(--ivory);background:var(--ink)}
 *{box-sizing:border-box}
 body{margin:0;background:radial-gradient(ellipse at 20% 25%,#1b2b405c,transparent 60%);min-height:100dvh}
-header,main{max-width:1120px;margin:auto;padding:0 24px}
-header,header a,.status,.row,.foot,nav,form,.dialoghead{display:flex;align-items:center;gap:10px}
-header{height:78px;justify-content:space-between}
+body>header,main{max-width:1120px;margin:auto;padding:0 24px}
+body>header,body>header a,.status,.row,.foot,.dock nav,#command,.dialoghead{display:flex;align-items:center;gap:10px}
+body>header{height:78px;justify-content:space-between}
 a{color:var(--aqua);text-decoration:none}
-header a,.tag,.foot,.status{font-size:.76rem}
-header a,.tag{text-transform:uppercase;font-weight:650;letter-spacing:.15em;color:var(--gold)}
+body>header a,.tag,.foot,.status{font-size:.76rem}
+body>header a,.tag{text-transform:uppercase;font-weight:650;letter-spacing:.15em;color:var(--gold)}
 .brand,h1,h2,q,#vision,#description{font-family:Georgia,'Times New Roman',serif;font-weight:400}
 .brand{font-size:1.55rem;letter-spacing:.045em}.brand i{color:var(--gold)}
 button,input,select{font:inherit;color:inherit;border-radius:9px;background:#19293c;border:1px solid #354960;padding:9px 14px;min-height:44px}
 button{cursor:pointer;font-size:.9rem;font-weight:500}
 button:hover,button:focus-visible,input:focus-visible,select:focus-visible{border-color:var(--gold);color:var(--gold);outline-color:var(--gold)}
 button.accent,#send{background:var(--gold);color:#231b18;border-color:var(--gold)}
-header button,.foot button{background:none;border:0;color:var(--dim)}
+body>header button,.foot button{background:none;border:0;color:var(--dim)}
 .layout{display:grid;grid-template-columns:minmax(0,1fr) 302px;gap:20px}
 article,aside section,dialog{background:var(--card);border:1px solid var(--line);border-radius:17px;overflow:hidden}
 .hero{position:relative;isolation:isolate;min-height:180px;display:flex;align-items:flex-end}
@@ -45,14 +45,14 @@ h2{font-size:1.4rem;margin-top:8px;line-height:1.2}
 .tag{display:flex;align-items:center;gap:6px;font-size:.7rem}
 #map svg,dialog svg{display:block;width:100%;margin:12px auto}
 .dock{position:relative;background:var(--ink);padding:18px 0 env(safe-area-inset-bottom)}
-form{padding:6px 7px 6px 16px;background:#13253a;border:1px solid #425975;border-radius:13px;box-shadow:0 0 30px #0004}
-form span{color:var(--gold);font-size:1.6rem}
-input{min-width:0;width:100%}form input{background:none;border:0;padding:8px 2px}
+#command{padding:6px 7px 6px 16px;background:#13253a;border:1px solid #425975;border-radius:13px;box-shadow:0 0 30px #0004}
+#command span{color:var(--gold);font-size:1.6rem}
+input{min-width:0;width:100%}#command input{background:none;border:0;padding:8px 2px}
 input::placeholder{color:#a6b5c8}
 #send{font-size:1.3rem;line-height:1;min-width:52px}
 .foot{color:var(--dim);justify-content:space-between;padding:0 5px;gap:6px}
 .foot button{font-size:inherit;padding:4px;white-space:nowrap}
-nav{display:none}
+.dock nav{display:none}
 dialog{width:min(520px,94vw);max-height:88dvh;overflow:auto;color:inherit;padding:0 22px 22px;box-shadow:0 15px 90px #0009}
 dialog::backdrop{background:#020915bf;backdrop-filter:blur(5px)}
 .dialoghead{justify-content:space-between;position:sticky;top:0;background:var(--card);padding:14px 0 10px;z-index:1}
@@ -62,20 +62,20 @@ input[type=checkbox]{width:20px;min-height:20px;vertical-align:middle;margin-rig
 dialog h3{font-size:1rem;margin:20px 0 5px;color:var(--gold)}
 dialog .wide{text-align:left}p,button,dialog,q,span{overflow-wrap:anywhere}
 @media(max-width:800px){
-header,main{padding:0 10px}header{height:57px}header span,aside{display:none}.brand{font-size:1.25rem}
-header button{font-size:1.45rem;padding:3px 8px}
+body>header,main{padding:0 10px}body>header{height:57px}body>header span,main aside{display:none}.brand{font-size:1.25rem}
+body>header button{font-size:1.45rem;padding:3px 8px}
 .layout{display:block}.hero{min-height:135px}.story{padding:9px 16px 17px}.headline{padding:16px 16px 0}
 #description,#vision,q{font-size:1.08rem;line-height:1.4}.status{gap:8px;margin-bottom:8px}
 .speaker{margin:10px 0}.row{gap:6px;margin-top:10px}button{padding:8px 10px;font-size:.85rem}
-.dock{padding-top:9px;background:var(--ink)}nav{display:flex;gap:4px;margin-bottom:6px}nav button{flex:1;padding:4px 2px;min-height:41px}
+.dock{padding-top:9px;background:var(--ink)}.dock nav{display:flex;gap:4px;margin-bottom:6px}.dock nav button{flex:1;padding:4px 2px;min-height:41px}
 .foot{font-size:.68rem}.foot button{min-height:35px}
-form{padding:3px 4px 3px 10px}form span{display:none}#send{min-width:42px}
+#command{padding:3px 4px 3px 10px}#command span{display:none}#send{min-width:42px}
 }
-@media(max-height:560px){nav,.foot{display:none}.dock{padding:4px 0}}
+@media(max-height:560px){.dock nav,.foot{display:none}.dock{padding:4px 0}}
 
 @media(min-height:570px){
 body{display:flex;flex-direction:column;height:100dvh}
-header,main{width:100%;flex:none}
+body>header,main{width:100%;flex:none}
 main{display:flex;flex-direction:column;min-height:0;flex:1}
 .layout{overflow-y:auto;scrollbar-width:thin;scrollbar-color:#526781 transparent;align-items:start;scroll-padding-top:12px}
 .dock{flex:none}
@@ -87,3 +87,27 @@ main{display:flex;flex-direction:column;min-height:0;flex:1}
 #routes button{font-size:.8rem;padding:4px}
 .story{padding-bottom:10px}
 }
+
+.opening main,.opening .tools,html:not(.opening) #boot,[hidden]{display:none!important}
+#boot{margin:auto;padding:30px;text-align:center}
+#boot p{margin:20px 0;color:var(--aqua)}
+.tools{display:flex;align-items:center;gap:2px}
+.tools button{min-width:42px;padding:6px;font-size:1.2rem}
+#chooseAI{font:600 .88rem system-ui;color:var(--aqua)}
+#chooseAI[aria-pressed=true]{border:1px solid var(--aqua);border-radius:22px}
+#install{color:var(--gold);font-size:inherit;padding:0}
+.hero{background:radial-gradient(circle at 71% 40%,#fcdfad,#654c63 14%,#1c3351 52%,#101b2e);min-height:clamp(190px,29vh,310px)}
+body>header{padding-top:env(safe-area-inset-top)}
+.dock{padding-bottom:max(4px,env(safe-area-inset-bottom))}
+#body .modelName{font-size:1rem;color:var(--aqua);margin:6px 0 10px}
+#body button.accent{margin:6px 0}
+#body p{margin-bottom:8px}
+#body .hint{color:var(--dim);font-size:.91rem}
+@media(max-width:800px){
+.brand{font-size:clamp(.92rem,4.6vw,1.28rem);letter-spacing:0}
+body>header{gap:4px;height:calc(57px + env(safe-area-inset-top))}
+.hero{min-height:clamp(120px,18dvh,185px)}
+.foot{flex-wrap:wrap;gap:3px 8px}
+.foot button{padding:0;font-size:inherit}
+}
+@media(display-mode:standalone),(display-mode:fullscreen){#install{display:none}}

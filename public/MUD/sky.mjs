@@ -3,6 +3,7 @@ export function paint(container,scene){
   const canvas=document.createElement('canvas');
   canvas.width=1440;canvas.height=400;container.replaceChildren(canvas);
   const ctx=canvas.getContext('2d');
+  if(!ctx)return;
   ctx.scale(2,2);
   let seed=scene.id.split('').reduce((n,c)=>n*13+c.charCodeAt(0),5);
   const rnd=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);

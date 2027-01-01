@@ -237,6 +237,8 @@ cpSync(sourceDir, outputDir, {
   },
 });
 externalizeKnowledgeSchoolZips();
+const {buildMudPage}=await import("./build-mud-page.mjs");
+await buildMudPage(outputDir);
 // Kingdom uses the same reconstructed source as the Android build.
 const {buildKingdom}=await import('./build-kingdom-pwa.mjs');
 withPortableZipFallback(()=>buildKingdom(resolve(outputDir,'Kingdom')));
