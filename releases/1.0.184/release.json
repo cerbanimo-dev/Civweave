@@ -1,0 +1,24 @@
+{
+  "schema": "civweave.canonical-release.v1",
+  "version": "1.0.184",
+  "status": "current",
+  "canonicalPath": "releases/1.0.184",
+  "sourceCommit": "pending-merge",
+  "basedOn": "1.0.183",
+  "runtime": {
+    "base": "releases/1.0.184/server/server.mjs",
+    "dev": "releases/1.0.184/server/server-v130.mjs",
+    "local": "releases/1.0.184/server/server-local-v131.mjs",
+    "gatewayBase": "releases/1.0.184/server/server-gateway-v131-base.mjs",
+    "gateway": "releases/1.0.184/server/server-gateway-v131.mjs",
+    "federated": "releases/1.0.184/server/server-federated-v152.mjs"
+  },
+  "sha256": {
+    "server/server-federated-v152.mjs": "0187b6b41332c26da3f63ae65a219f7bfcd562ae7b0df85e1cc35c248bba6b69",
+    "server/server-gateway-v131-base.mjs": "fd147873c95074c52901530bdfc241ff123124d76f8dd723d1eae110572a8aa1",
+    "server/server-gateway-v131.mjs": "39a77228ffce61d22d63964dd5caf0d18064a15931484a2652cfb07216cfd251",
+    "server/server-local-v131.mjs": "f3eff621bf10f6492c5f425d8beb125ec9f8ef5dbc61c5e8a0789be29c4ae368",
+    "server/server-v130.mjs": "2f6cc5f601d2ba20a888ee4cf47aa23fa50f8ba446e804819ad4a2e984d37d81",
+    "server/server.mjs": "4a23ed917ea949c1016de9da7c019e925fb08d534208b8b14d90176811a631a8"
+  }
+}

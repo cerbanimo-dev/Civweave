@@ -151,3 +151,16 @@ test('a separate agentic profile cannot override the interactive model after con
  const result=await improvise(run('east','counter ally'),{runtime});
  assert.match(result.log.at(-1).line,/Of course/);
 });
+
+test('MUD opens the same AI settings as campus and offers standalone play',()=>{
+ const read=p=>readFileSync(new URL('../public/'+p,import.meta.url),'utf8');
+ const page=read('MUD/page.mjs'),html=read('MUD/index.html');
+ assert.match(read('MUD/sw.js'),/settings-gateway-v317\.js/);
+ assert.match(page,/CivweaveSettingsV320/);
+ assert.match(page,/openAISetup/);
+ assert.match(page,/civweave:model-config-changed/);
+ assert.match(page,/beforeinstallprompt/);
+ assert.match(page,/requestFullscreen/);
+ assert.match(html,/id="boot"/);
+ assert.match(html,/id="chooseAI"/);
+});
