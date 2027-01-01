@@ -1,4 +1,4 @@
-const prefix='mirror-blade-shell-',name=prefix+'1';
+const prefix='mirror-blade-shell-',name=prefix+'2';
 const files=['/MUD/','/MUD/manifest.webmanifest','/MUD/icon.svg','/MUD/icon-192.png','/MUD/icon-512.png',
  '/MUD/page.mjs','/MUD/sky.mjs','/MUD/style.css','/app/host-node-session-v1.js','/app/shared/civweave-model-runtime.js',
  '/app/local-chat-runtime-v295.js?v=1.0.134-cancellable-structured-generation',

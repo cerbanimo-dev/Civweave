@@ -65,22 +65,26 @@ function render(){
   const v=view(game);
   text('zone',v.zone+'  /  '+v.hero);text('title',v.title);paint($('sky'),v.scene);
   text('switch','⇄  '+game.hero);text('mood',v.frame+' · '+v.strain+'/8 strain'+(v.penalty?'  −'+v.penalty:''));text('turn','Turn '+game.turn);
-  text('description',v.description);text('vision',v.vision);text('reading',v.reading?'In my notebook · '+v.reading:'');text('who',v.tactic?v.actor+'  ·  '+v.tactic:v.actor);text('line',v.line);
+  text('description',v.description);text('vision',v.vision);text('reading',v.reading?'In my notebook · '+v.reading:'');text('who',game.solved.includes(v.id)?'Afterward':v.tactic?v.actor+'  ·  '+v.tactic:v.actor);text('line',v.line);
   $('line').style.quotes=game.solved.includes(v.id)?'none':'';
   const feedback=$('feedback'),r=game.check;
   feedback.replaceChildren();
   if(game.speech)feedback.append(node('p',game.hero+' · “'+game.speech+'”'));
   if(r)feedback.append(node('small',moves[r.skill][0]+' · d20 '+r.roll+' + '+r.rank+' skill'+(r.insight?' +3 insight':'')+(r.evidence?' +2 evidence':'')+(r.support?' +'+r.support+' support':'')+(r.penalty?' −'+r.penalty+' strain':'')+' = '+r.total+' vs '+r.dc+' · '+r.result));
   const last=game.log.at(-1);
-  if(last&&(!v.reading||!last.line.startsWith(v.reading)))feedback.append(node('p',last.line));
+  if(last){
+    const result=last.line.startsWith(v.line)?last.line.slice(v.line.length).trim():
+      v.reading&&last.line.startsWith(v.reading)?last.line.slice(v.reading.length).trim():last.line;
+    if(result)feedback.append(node('p',result));
+  }
   $('event').replaceChildren();
   if(game.event){
     $('event').append(node('p','Detour '+game.event.stage+'/2 · '+game.event.scene),...game.event.choices.map((x,i)=>cmd(x.label+' · '+moves[x.move][0],String(i+1),'wide')),cmd('Let it pass','pass','wide'));
   }
-  $('actions').replaceChildren(...v.actions.map(([label,c],i)=>cmd(label,c,i===0?'accent':'')),cmd('Wander','wander'));
+  $('actions').replaceChildren(...v.actions.map(([label,c],i)=>cmd(label.replace('Talk to The ','Talk to the '),c,i===0?'accent':'')),cmd('Wander','wander'));
   $('routes').replaceChildren(...v.exits.map(c=>cmd(({north:'↑',south:'↓',east:'→',west:'←'})[c.label]+' '+c.label[0].toUpperCase()+' · '+c.title,c.label)));
   $('map').replaceChildren(map(v));text('explored',game.visited.length+' / '+graph.rooms.length);
-  const g=v.quests.find(q=>!q.done);
+  const g=(game.hero==='Magnus'&&!v.quests[1].done?v.quests[1]:v.quests.find(q=>!q.done));
   text('quest',game.ending||g?.title||'Free roam');text('hint',g?.hint||'Follow any road, or write your own next move.');
   if(writable)text('saved',(record?'Saved':'Local')+(ready?' · Offline ready':'')+(ai?' · AI on':''));
   if(!links)text('network','Guild sync off');
@@ -96,7 +100,8 @@ async function play(c){
   commit(act(game,c));
   if(game.turn!==before){
     const anchor=game.speech||game.check||game.event?$('feedback'):$('title');
-    if(anchor.getBoundingClientRect().top<0)anchor.scrollIntoView({block:'start'});
+    const bounds=anchor.getBoundingClientRect();
+    if(bounds.top<0||bounds.bottom>document.querySelector('.dock').getBoundingClientRect().top)anchor.scrollIntoView({block:'start'});
   }
   if(game.turn===before||!ai||!game.speech)return;
   const controller=flight=new AbortController(),snapshot=game;

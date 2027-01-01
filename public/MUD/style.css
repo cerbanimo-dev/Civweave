@@ -1,4 +1,4 @@
-:root{color-scheme:dark;--ink:#0a111d;--card:#111e2e;--line:#2b3c50;--ivory:#f7ecdb;--gold:#ffcf89;--aqua:#9ce1d7;--dim:#acbed1;font:16px/1.5 system-ui,sans-serif;color:var(--ivory);background:var(--ink)}
+:root{color-scheme:dark;--ink:#0a111d;--card:#111e2e;--line:#2b3c50;--ivory:#f7ecdb;--gold:#ffcf89;--aqua:#9ce1d7;--dim:#acbed1;font:16px/1.5 system-ui,Arial,sans-serif;color:var(--ivory);background:var(--ink)}
 *{box-sizing:border-box}
 body{margin:0;background:radial-gradient(ellipse at 20% 25%,#1b2b405c,transparent 60%);min-height:100dvh}
 header,main{max-width:1120px;margin:auto;padding:0 24px}
@@ -44,7 +44,7 @@ h2{font-size:1.4rem;margin-top:8px;line-height:1.2}
 .wide{display:block;width:100%;margin:10px 0 0}
 .tag{display:flex;align-items:center;gap:6px;font-size:.7rem}
 #map svg,dialog svg{display:block;width:100%;margin:12px auto}
-.dock{position:sticky;bottom:0;background:linear-gradient(transparent,var(--ink) 15px);padding:18px 0 env(safe-area-inset-bottom)}
+.dock{position:relative;background:var(--ink);padding:18px 0 env(safe-area-inset-bottom)}
 form{padding:6px 7px 6px 16px;background:#13253a;border:1px solid #425975;border-radius:13px;box-shadow:0 0 30px #0004}
 form span{color:var(--gold);font-size:1.6rem}
 input{min-width:0;width:100%}form input{background:none;border:0;padding:8px 2px}
@@ -72,3 +72,18 @@ header button{font-size:1.45rem;padding:3px 8px}
 form{padding:3px 4px 3px 10px}form span{display:none}#send{min-width:42px}
 }
 @media(max-height:560px){nav,.foot{display:none}.dock{padding:4px 0}}
+
+@media(min-height:570px){
+body{display:flex;flex-direction:column;height:100dvh}
+header,main{width:100%;flex:none}
+main{display:flex;flex-direction:column;min-height:0;flex:1}
+.layout{overflow-y:auto;scrollbar-width:thin;scrollbar-color:#526781 transparent;align-items:start;scroll-padding-top:12px}
+.dock{flex:none}
+}
+@media(max-width:800px){
+.hero{min-height:116px}
+#description,#vision,q{font-size:1.04rem}
+#routes{padding-top:5px;margin-top:8px}
+#routes button{font-size:.8rem;padding:4px}
+.story{padding-bottom:10px}
+}

@@ -47,9 +47,10 @@ export function paint(container,scene){
     ctx.fillRect(0,168,720,34);
   }
   // A familiar at the threshold, with a curled tail.
-  ctx.save();ctx.translate(x,176);ctx.fillStyle='#091424';ctx.strokeStyle='#091424';
+  ctx.save();ctx.translate(x,153);ctx.fillStyle='#091424';ctx.strokeStyle='#091424';
   ctx.fill(new Path2D('M-14 2 Q-16 -13 -6 -24 L-9 -38 L-3 -33 L4 -33 L10 -39 L8 -24 Q16 -9 12 2Z'));
-  ctx.lineWidth=4;ctx.lineCap='round';ctx.stroke(new Path2D('M7 -2 Q33 3 31 -13 Q30 -18 26 -15'));
+  orb(-3,-28,1.2,'#a6fcf3');orb(4,-28,1.2,'#ffdf83');
+  ctx.strokeStyle='#091424';ctx.lineWidth=4;ctx.lineCap='round';ctx.stroke(new Path2D('M7 -2 Q33 3 31 -13 Q30 -18 26 -15'));
   ctx.restore();
   for(let i=0;i<55;i++)orb(720*rnd(),80+rnd()*120,rnd()*1.5,tone+'ad');
 }
