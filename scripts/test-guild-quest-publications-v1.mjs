@@ -261,3 +261,18 @@ test('ownership registry and both deployment adapters point to the single portab
   assert.match(await read('cloudflare/node-cloud/src/index.mjs'), /handleGuildQuestInternal\(request, this\)/);
   assert.match(await read('.github/workflows/deploy-staging-guild-server.yml'), /cloudflare\/mobile-guild-edge\/src\/guild-quest-publications-v1\.mjs/);
 });
+
+test('private MUD checkpoints require a member, are isolated, bounded and reject stale writers', async()=>{
+  const {call}=harness(),path='/mud/save',read=(userId=author)=>call(path,{userId});
+  const write=body=>call(path,{method:'POST',body});
+  const packet={expectedRevision:0,box:'a'.repeat(120)};
+  assert.equal((await call(path,{token:'invalid'})).status,401);
+  assert.equal((await read()).data.save,null);
+  assert.equal((await write({...packet,box:'bad data'})).status,400);
+  assert.equal((await write({...packet,box:'z'.repeat(86000)})).status,413);
+  assert.equal((await write({...packet,userId:reader})).status,200);
+  assert.equal((await write(packet)).status,409);
+  assert.equal((await read(reader)).data.save,null);
+  assert.deepEqual((await read()).data.save,{revision:1,box:packet.box});
+  assert.deepEqual((await call()).data.quests,[]);
+});

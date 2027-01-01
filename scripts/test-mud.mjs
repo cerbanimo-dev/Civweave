@@ -1,0 +1,95 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {start,act,view,restore,respond} from '../public/app/shared/mud/engine.mjs';
+import {graph} from '../public/app/shared/mud/world.mjs';
+
+const run=(...commands)=>commands.reduce((s,c)=>act(s,c),start(42));
+test('manual counters and assisted counters share the same auditable roll',()=>{
+  const a=run('east','counter boundary'), b=run('e','counter boundary I want my friends to stay.');
+  assert.deepEqual(a.check,b.check);
+  assert.equal(b.check.skill,'boundary');
+  assert.equal(b.speech,'I want my friends to stay.');
+  assert.deepEqual(restore(JSON.parse(JSON.stringify(b))),b);
+  assert.deepEqual(run('e','counter boundary I want my friends to stay.'),b);
+  assert.deepEqual(run('e','look','help','counter boundary').check,a.check);
+});
+test('sight is subjective, grounding changes odds and pressure is personal',()=>{
+  const s=run('east','north');
+  assert.match(view(start()).vision,/petal|flower/i);
+  assert.ok(view(s).penalty>view(act(s,'ground')).penalty);
+  assert.notEqual(view(s).vision,view(act(s,'ground')).vision);
+  const m=act(s,'switch');
+  assert.equal(m.hero,'Magnus');
+  assert.equal(view(m).penalty,0);
+  assert.equal(act(m,'switch').at.Landry,s.at.Landry);
+});
+test('walking away needs no check, stories remain open',()=>{
+  const s=run('e','leave');
+  assert.equal(s.check,null);
+  assert.equal(s.at.Landry,graph.start);
+  assert.ok(graph.rooms.length>=16);
+  for(const r of graph.rooms) for(const c of r.choices)
+    assert.ok(graph.rooms.find(t=>t.id===c.target).choices.some(e=>e.target===r.id));
+});
+test('an actor can present complications but cannot rewrite a check or inventory',()=>{
+  const s=run('e','counter name');
+  const t=respond(s,{reply:'A pause.',bag:['crown'],check:{roll:20},event:{scene:'A new guest.',choices:[{label:'Obey',move:'win'}]}});
+  assert.deepEqual(s.check,t.check);
+  assert.deepEqual(s.bag,t.bag);
+  assert.equal(t.event,null);
+  assert.throws(()=>restore({...s,at:{Landry:'unknown',Magnus:'window'}}));
+});
+
+import {seal,unseal,freshKey,advance,compare,syncGuilds} from '../public/app/shared/mud/sync.mjs';
+import {improvise} from '../public/app/shared/mud/actor.mjs';
+test('sealed cross-Guild sync advances descendants and keeps both forks',async()=>{
+ const k=freshKey(),a=advance(start(1)),b=advance(act(a.game,'east'),a),c=advance(act(a.game,'west'),a);
+ const box=await seal(b,k);
+ assert.deepEqual(await unseal(box,k),b);
+ await assert.rejects(()=>unseal(box,freshKey()));
+ assert.equal(compare(a,b),'pull');assert.equal(compare(b,c),'conflict');
+ const records=[null,{box,revision:7}];
+ const remote=async(i,body)=>{
+   if(body){assert.equal(body.expectedRevision,0);records[i]={box:body.box,revision:1};return {revision:1};}
+   return {save:records[i]};
+ };
+ const result=await syncGuilds([0,1],a,k,remote);
+ assert.equal(result.current.id,b.id);
+ assert.deepEqual(await unseal(records[0].box,k),b);
+ assert.equal((await syncGuilds([0,1],c,k,remote)).conflict.id,b.id);
+});
+test('AI receives the actual roll and speech, never authorizes itself or runs moves',async()=>{
+ const state=run('east','counter boundary I want my friends to stay.');
+ const runtime={generate(){},readSharedConfig:()=>({model:'test',provider:'openai-compatible',endpoint:'https://example.org'})};
+ let count=0;
+ const infer=async(config,msgs)=>{
+   count++;const data=JSON.parse(msgs.at(-1).content);
+   assert.deepEqual(data.check,state.check);assert.equal(data.words,state.speech);
+   return {status:'success',outputJson:{reply:'Wait.',event:{scene:'A knock.',choices:[{label:'Answer',move:'ally'},{label:'Pause',move:'facts'}]}}};
+ };
+ await assert.rejects(()=>improvise(state,{runtime,infer,allow:()=>false}));
+ assert.equal(count,0);
+ const reply=await improvise(state,{runtime,infer,allow:()=>true});
+ assert.equal(reply.event.choices.length,2);assert.equal(reply.rolls,state.rolls);
+ assert.equal(act(reply,'1').check.skill,'ally');
+});
+
+test('both heroes can finish, revisit the ending and keep exploring',()=>{
+  const path=['examine','n','n','ground','examine','switch','examine','w','examine','switch','e','signal','e','e','ground','counter name'];
+  const s=run(...path,'open');
+  assert.equal(s.ending,'The open door');
+  assert.ok(view(s).quests.slice(0,4).every(g=>g.done));
+  const next=act(act(s,'revisit'),'hide');
+  assert.equal(next.ending,'The quiet frequency');
+  assert.equal(view(act(next,'w')).id,'shelter');
+  assert.deepEqual(view(s).scene.position,[3,2,0]);
+});
+test('the same roll can produce different outcomes under pressure',()=>{
+  for(let n=1;n<100;n++){
+    const s=act(start(n),'east'),t=act(s,'ground');
+    const a=act(s,'counter facts'),b=act(t,'counter facts');
+    assert.equal(a.check.roll,b.check.roll);
+    if(a.check.result!==b.check.result)return;
+  }
+  assert.fail('strain never changed a result');
+});

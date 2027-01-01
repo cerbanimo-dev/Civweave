@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
+<meta name="theme-color" content="#0c1522"><title>Mirror &amp; Blade · Civweave MUD</title>
+<link rel="manifest" href="./manifest.webmanifest"><link rel="icon" href="./icon.svg"><link rel="apple-touch-icon" href="./icon-192.png"><link rel="stylesheet" href="./style.css">
+<script defer src="/app/host-node-session-v1.js"></script><script defer src="/app/shared/civweave-model-runtime.js"></script>
+<script type="module" src="./page.mjs"></script></head>
+<body>
+<header><a href="/" aria-label="Civweave home"><img src="./icon.svg" width="38" alt=""><span>Civweave</span></a><div class="brand">Mirror <i>&amp;</i> Blade</div><button id="settings" aria-label="Game settings and Guild sync">☼ <span>Settings</span></button></header>
+<main>
+<div class="layout">
+<article>
+<section class="hero"><div id="sky" aria-hidden="true"></div><div class="headline"><div class="tag" id="zone"></div><h1 id="title">Mirror &amp; Blade</h1></div></section>
+<div class="story">
+<div class="status"><button id="switch" title="Switch perspective"></button><span id="mood"></span><span id="turn"></span></div>
+<p id="description"></p><p id="vision"></p>
+<div class="speaker"><b class="tag" id="who"></b><q id="line"></q></div>
+<div id="feedback" aria-live="polite"></div>
+<div id="model" role="status"></div><button id="cancel" hidden>Stop AI</button>
+<div id="event"></div>
+<div class="row" id="actions"></div>
+<div id="routes" class="row"></div>
+</div>
+</article>
+<aside>
+<section><div class="tag">Atlas <span id="explored"></span></div><div id="map"></div><button class="wide" id="atlas">View map ↗</button></section>
+<section><div class="tag">Story thread</div><h2 id="quest"></h2><p id="hint"></p><button class="wide" id="journal">Journal &amp; inventory</button></section>
+<section><div class="tag">The Crimson Playbook</div><button class="wide" id="skills">Counter moves &amp; skills</button></section>
+</aside>
+</div>
+<div class="dock">
+<nav><button data-show="atlas">Map</button><button data-show="journal">Journal</button><button data-show="skills">Skills</button><button data-show="settings">AI &amp; sync</button></nav>
+<form id="command"><span aria-hidden="true">›</span><input id="words" maxlength="300" autocomplete="off" aria-label="Command or idea" placeholder="Type a command, say something or try an idea…"><button id="send" aria-label="Send command">↵</button></form>
+<div class="foot"><span id="saved"></span><span id="network"></span><button id="help">Commands</button></div></div>
+</main>
+<dialog id="sheet"><div class="dialoghead"><h2 id="heading"></h2><button id="close" aria-label="Close">×</button></div><div id="body"></div></dialog>
+<noscript>This offline adventure needs JavaScript.</noscript>
+</body></html>
