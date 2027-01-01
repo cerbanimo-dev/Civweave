@@ -14,7 +14,7 @@ function button(label,fn,cls=''){
 }
 const store='civweave.mud.save.v1',settings='civweave.mud.links.v1';
 const seed=()=>crypto.getRandomValues(new Uint32Array(1))[0];
-const sessions=globalThis.CivweaveHostNodeSessionV1;
+
 let record=null,game=start(seed()),links=null,conflict=null,ai=false,flight=null,syncing=false,consent='',writable=true,ready=false;
 try{
   const raw=localStorage.getItem(store);
@@ -63,7 +63,7 @@ function map(v){
 function cmd(label,c,cls=''){return button(label,()=>play(c),cls);}
 function render(){
   const v=view(game);
-  text('zone',v.zone+'  /  '+v.hero);text('title',v.title);paint($('sky'),v.scene);
+  text('zone',v.zone+'  /  '+v.hero);text('title',v.title);try{paint($('sky'),v.scene);}catch{$('sky').replaceChildren();}
   text('switch','⇄  '+game.hero);text('mood',v.frame+' · '+v.strain+'/8 strain'+(v.penalty?'  −'+v.penalty:''));text('turn','Turn '+game.turn);
   text('description',v.description);text('vision',v.vision);text('reading',v.reading?'In my notebook · '+v.reading:'');text('who',game.solved.includes(v.id)?'Afterward':v.tactic?v.actor+'  ·  '+v.tactic:v.actor);text('line',v.line);
   $('line').style.quotes=game.solved.includes(v.id)?'none':'';
@@ -87,6 +87,9 @@ function render(){
   const g=(game.hero==='Magnus'&&!v.quests[1].done?v.quests[1]:v.quests.find(q=>!q.done));
   text('quest',game.ending||g?.title||'Free roam');text('hint',g?.hint||'Follow any road, or write your own next move.');
   if(writable)text('saved',(record?'Saved':'Local')+(ready?' · Offline ready':'')+(ai?' · AI on':''));
+  $('chooseAI').setAttribute('aria-pressed',String(ai));
+  $('chooseAI').title='Civweave AI · '+modelName();
+  $('chooseAI').textContent=ai?'✧ AI on':'✧ AI';
   if(!links)text('network','Guild sync off');
 }
 function stop(){
@@ -161,15 +164,81 @@ function toggle(label,checked,change){
   const box=node('input','');box.type='checkbox';box.checked=checked;box.onchange=()=>change(box.checked);
   const l=add('label',label);l.prepend(box);
 }
+let picking=false,installPrompt=null;
+function modelName(){
+  try{
+    const config=globalThis.CivweaveModelRuntime?.readSharedConfig?.('interactive');
+    if(!config||['manual','deterministic'].includes(config.provider))return 'No model selected';
+    return config.model||config.provider;
+  }catch{return 'AI settings unavailable';}
+}
+function configureAI(){
+  const owner=globalThis.CivweaveSettingsV320;
+  if(!owner?.openAISetup){
+    add('p','Civweave settings haven’t loaded yet. Reconnect and reload to try again. Your journey stays on this device.');
+    return;
+  }
+  stop();consent='';picking=true;$('sheet').close();
+  try{owner.openAISetup($('chooseAI'));}
+  catch{picking=false;show('settings');add('p','Settings could not open. You can still play without AI.');}
+}
+function modelChanged(){
+  stop();consent='';render();
+  if($('sheet').open&&$('heading').textContent==='Adventure settings'){
+    const current=body.querySelector('.modelName');
+    if(current)current.textContent=modelName();
+  }
+}
+window.addEventListener('civweave:model-config-changed',modelChanged);
+window.addEventListener('civweave:local-model-selection',modelChanged);
+window.addEventListener('storage',e=>{
+  if(['civweave-model-profiles-v1','civweave-shared-model','civweave.local-ai.selection.v266'].includes(e.key))modelChanged();
+});
+window.addEventListener('civweave:model-settings-closed',()=>{
+  if(picking){picking=false;show('settings');}
+});
+$('chooseAI').onclick=()=>show('settings');
+function installHelp(){
+  text('heading','Play without browser tabs');body.replaceChildren();
+  if(!$('sheet').open)$('sheet').showModal();
+  add('p','On Android or desktop, open the browser menu and choose Install app or Add to Home screen. On iPhone or iPad, use Share → Add to Home Screen and open as a web app.');
+  add('p','Start Mirror & Blade from its own icon. Wait for “Offline ready” before disconnecting.');
+  add('p','Some devices keep a separate save for installed apps. Before switching, sync to a Guild and keep your sync key.');
+}
+window.addEventListener('beforeinstallprompt',event=>{
+  event.preventDefault();installPrompt=event;
+});
+window.addEventListener('appinstalled',()=>{installPrompt=null;$('install').hidden=true;});
+async function install(){
+  if(!installPrompt)return installHelp();
+  const prompt=installPrompt;installPrompt=null;
+  try{await prompt.prompt();await prompt.userChoice;}catch{installHelp();}
+}
+$('install').onclick=install;
+$('expand').onclick=async()=>{
+  if(!document.fullscreenEnabled)return installHelp();
+  try{
+    if(document.fullscreenElement)await document.exitFullscreen();
+    else await document.documentElement.requestFullscreen({navigationUI:'hide'});
+  }catch{installHelp();}
+};
+document.addEventListener('fullscreenchange',()=>{
+  const label=document.fullscreenElement?'Exit full screen':'Full screen';
+  $('expand').title=label;$('expand').setAttribute('aria-label',label);
+  $('expand').textContent=document.fullscreenElement?'×':'⛶';
+});
 function preferences(){
-  const config=globalThis.CivweaveModelRuntime?.readSharedConfig?.('interactive');
-  add('h3','Civweave AI · '+(config?.model||config?.provider||'No model selected'));
+  add('h3','Civweave AI');
+  add('p',modelName()).className='modelName';
+  body.append(button('Choose or change AI',configureAI,'wide accent'));
+  add('p','This selection is shared with the main Civweave app on this device.').className='hint';
   toggle('Improvise dialogue and events this session',ai,val=>{ai=val;if(!ai){stop();consent='';}render();});
   add('p','The selected model receives the scene, recent turns, words and roll. External requests need permission. You can keep playing during generation.');
-  const launch=add('a','Open Civweave settings and Guild login ↗');launch.href='/app/index.html';
+  if(!navigator.standalone&&!matchMedia('(display-mode: standalone)').matches)
+    body.append(button('Install game',install,'wide'));
   add('h3','Private Guild saves');
   add('p','While this window is open, sync every minute and on reconnect. Your device copies the encrypted adventure between checked Guilds. Keep your key to resume on another device with the same membership.');
-  const available=(sessions?.publicStatus?.().sessions||[]).filter(s=>s.active);
+  const available=(globalThis.CivweaveHostNodeSessionV1?.publicStatus?.().sessions||[]).filter(s=>s.active);
   const chosen=[];
   const code=add('input','');code.type='password';code.autocomplete='off';code.placeholder='Existing key or leave blank for a new one';code.setAttribute('aria-label','Adventure sync key');code.value=links?.code||'';
   toggle('Show sync key',false,on=>code.type=on?'text':'password');
@@ -179,9 +248,12 @@ function preferences(){
     if(enabled)chosen.push(peer);
     toggle(nodeId+' · '+origin,enabled,on=>on?chosen.push(peer):chosen.splice(chosen.indexOf(peer),1));
   }
-  if(!available.length)add('p','No active Guild login here. Restore your selected Guild or sign in through Civweave.');
+  if(!available.length){
+    add('p','No active Guild login here. Restore your selected Guild or sign in through Civweave.');
+    add('a','Open Civweave for Guild login ↗').href='/app/index.html';
+  }
   body.append(button('Restore selected Guild',async()=>{
-    try{if(!await sessions.ensureSelected())throw Error('Sign in to your Guild in Civweave first.');show('settings');}
+    try{if(!await globalThis.CivweaveHostNodeSessionV1?.ensureSelected())throw Error('Sign in to your Guild in Civweave first.');show('settings');}
     catch(e){add('p',e.message);}
   },'wide'));
   if(available.length)body.append(button('Save links & sync now',async()=>{
@@ -246,6 +318,7 @@ $('words').onkeydown=e=>{
 for(const el of document.querySelectorAll('[data-show],#settings,#help,#atlas,#journal,#skills'))el.onclick=()=>show(el.dataset.show||el.id);
 $('switch').onclick=()=>play('switch');$('close').onclick=()=>$('sheet').close();$('cancel').onclick=stop;
 render();
+document.documentElement.classList.remove('opening');
 if(!writable)text('saved','Save unavailable · session only');
 if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js',{scope:'./'}).then(()=>navigator.serviceWorker.ready).then(()=>{
   ready=true;render();
@@ -253,4 +326,5 @@ if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js',{scop
 window.addEventListener('online',sync);
 document.addEventListener('visibilitychange',sync);
 setInterval(sync,60000);
-void sync();
+if(document.readyState==='complete')void sync();
+else window.addEventListener('load',sync,{once:true});

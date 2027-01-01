@@ -1,6 +1,6 @@
 {
   "name": "civweave-host-node-hub",
-  "version": "1.0.183",
+  "version": "1.0.184",
   "private": true,
   "description": "Install-only Civweave device package with deterministic local operation, local sovereignty, and optional connected AI providers.",
   "type": "module",
@@ -92,6 +92,7 @@
     "tar": "8.1.5"
   },
   "devDependencies": {
+    "esbuild": "0.25.12",
     "fake-indexeddb": "6.0.0",
     "jsdom": "26.1.0"
   }
