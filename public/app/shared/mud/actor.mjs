@@ -17,8 +17,11 @@ export async function improvise(s,{runtime=globalThis.CivweaveModelRuntime,infer
   const v=view(s);
   const data={hero:s.hero,speaker:v.actor,location:v.title,scene:v.description,perception:v.vision,frame:v.frame,
     opening:v.line,words:s.speech,check:s.check,levels:v.levels,detour:!!s.event,step:s.event?.stage,plan:s.event?.origin,memories:s.memories.slice(-2),prior:s.log.slice(-3).map(x=>x.line)};
+  // The creator adapter normally uses a background profile. Keep dialogue
+  // bound to the exact interactive selection just shown to the player.
+  const interactive={generate:request=>runtime.generate({...request,executionProfile:'interactive'})};
   const result=await infer({...config,externalConsent:remote},[{role:'system',content:direction},{role:'user',content:JSON.stringify(data)}],
-    {sharedRuntime:runtime,selection,loadLocal:loadCreatorLocalRuntime,loadServer:loadCreatorServerRuntime,
+    {sharedRuntime:interactive,selection,loadLocal:loadCreatorLocalRuntime,loadServer:loadCreatorServerRuntime,
      purpose:'mud-roleplay',mediaType:'text',maxTokens:460,onToken,signal});
   if(signal?.aborted)throw Error('Stopped.');
   if(result?.status!=='success'||result.fallback?.used)throw Error('Selected model unavailable.');
