@@ -138,3 +138,16 @@ test('detours offer a second decision and preserve the chosen outcome after trav
   assert.deepEqual(act(b,'e').memories,b.memories);
   assert.deepEqual(restore(b),b);
 });
+
+test('a separate agentic profile cannot override the interactive model after consent',async()=>{
+ const runtime={
+  readSharedConfig:profile=>({provider:'ollama',model:profile==='interactive'?'chosen':'other',endpoint:'http://localhost:11434/api/chat'}),
+  generate:async request=>{
+   assert.equal(request.executionProfile,'interactive');
+   assert.equal(request.config.model,'chosen');
+   return {status:'success',outputJson:{reply:'Of course.'}};
+  }
+ };
+ const result=await improvise(run('east','counter ally'),{runtime});
+ assert.match(result.log.at(-1).line,/Of course/);
+});

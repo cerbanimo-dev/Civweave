@@ -306,8 +306,16 @@
   function fetchOptions(url, init = {}) {
     const options = { cache: "no-store", redirect: "error", credentials: "omit", ...init };
     const space = endpointAddressSpace(url);
-    if (space === "loopback") options.targetAddressSpace = "loopback";
-    else if (space === "local") options.targetAddressSpace = "local";
+    if (space === "loopback" || space === "local") {
+      // Older Chromium recognizes the hint but throws on newer enum values.
+      // Probe construction only. Leave origin, credentials and CORS unchanged.
+      try {
+        if (typeof global.Request === "function") new global.Request(url, { targetAddressSpace: space });
+        options.targetAddressSpace = space;
+      } catch (error) {
+        if (error?.name !== "TypeError") throw error;
+      }
+    }
     return options;
   }
 
