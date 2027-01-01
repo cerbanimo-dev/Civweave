@@ -1,6 +1,6 @@
 'use strict';
 
-const VERSION = '1.0.181';
+const VERSION = '1.0.182';
 const BUILD = 'lightweight-shell-v208-picture-home-clean-urls';
 const SHELL_CACHE = `civweave-shell-${VERSION}-${BUILD}`;
 const RUNTIME_CACHE = `civweave-runtime-${VERSION}-${BUILD}`;
@@ -609,6 +609,8 @@ self.addEventListener('fetch', event => {
   const request = event.request;
   if (!['GET', 'HEAD'].includes(request.method)) return;
   const url = new URL(request.url);
+  // Mirror & Blade has a dedicated worker under /MUD/.
+  if (url.origin === self.location.origin && /^\/mud(?:\/|$)/i.test(url.pathname)) return;
   // Kingdom has its own narrowly scoped installer and offline shell.
   if (url.origin === self.location.origin && /^\/kingdom(?:\/|$)/i.test(url.pathname)) return;
   if (url.origin === self.location.origin && url.pathname.startsWith(OPEN_MEDIA_ROUTE_PREFIX)) {

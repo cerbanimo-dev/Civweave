@@ -65,17 +65,17 @@ function render(){
   const v=view(game);
   text('zone',v.zone+'  /  '+v.hero);text('title',v.title);paint($('sky'),v.scene);
   text('switch','⇄  '+game.hero);text('mood',v.frame+' · '+v.strain+'/8 strain'+(v.penalty?'  −'+v.penalty:''));text('turn','Turn '+game.turn);
-  text('description',v.description);text('vision',v.vision);text('who',v.tactic?v.actor+'  ·  '+v.tactic:v.actor);text('line',v.line);
+  text('description',v.description);text('vision',v.vision);text('reading',v.reading?'In my notebook · '+v.reading:'');text('who',v.tactic?v.actor+'  ·  '+v.tactic:v.actor);text('line',v.line);
   $('line').style.quotes=game.solved.includes(v.id)?'none':'';
   const feedback=$('feedback'),r=game.check;
   feedback.replaceChildren();
   if(game.speech)feedback.append(node('p',game.hero+' · “'+game.speech+'”'));
   if(r)feedback.append(node('small',moves[r.skill][0]+' · d20 '+r.roll+' + '+r.rank+' skill'+(r.insight?' +3 insight':'')+(r.evidence?' +2 evidence':'')+(r.support?' +'+r.support+' support':'')+(r.penalty?' −'+r.penalty+' strain':'')+' = '+r.total+' vs '+r.dc+' · '+r.result));
   const last=game.log.at(-1);
-  if(last)feedback.append(node('p',last.line));
+  if(last&&(!v.reading||!last.line.startsWith(v.reading)))feedback.append(node('p',last.line));
   $('event').replaceChildren();
   if(game.event){
-    $('event').append(node('p',game.event.scene),...game.event.choices.map((x,i)=>cmd(x.label+' · '+moves[x.move][0],String(i+1),'wide')),cmd('Let it pass','pass','wide'));
+    $('event').append(node('p','Detour '+game.event.stage+'/2 · '+game.event.scene),...game.event.choices.map((x,i)=>cmd(x.label+' · '+moves[x.move][0],String(i+1),'wide')),cmd('Let it pass','pass','wide'));
   }
   $('actions').replaceChildren(...v.actions.map(([label,c],i)=>cmd(label,c,i===0?'accent':'')),cmd('Wander','wander'));
   $('routes').replaceChildren(...v.exits.map(c=>cmd(({north:'↑',south:'↓',east:'→',west:'←'})[c.label]+' '+c.label[0].toUpperCase()+' · '+c.title,c.label)));
@@ -140,6 +140,8 @@ function show(id){
     add('h3','Shared clues');add('p',game.bag.join(' · ')||'Examine the scene to gather evidence.');
     add('h3','Allies');add('p',game.friends.join(' · ')||'Talk with people to find support.');
     for(const q of v.quests){add('h3',(q.done?'✓ ':q.side?'Side story · ':'')+q.title);add('p',q.hint);}
+    if(game.memories.length)add('h3','Off the path');
+    for(const m of [...game.memories].reverse())add('p',roomAt(m.room).title+' · '+m.idea+' → '+m.choice+' · '+m.outcome);
     add('h3','Recent turns');
     for(const e of [...game.log].reverse())add('p',e.hero+' · '+e.line);
   }else if(id==='help'){

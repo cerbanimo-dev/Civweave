@@ -93,3 +93,48 @@ test('the same roll can produce different outcomes under pressure',()=>{
   }
   assert.fail('strain never changed a result');
 });
+
+import {readFileSync,existsSync} from 'node:fs';
+import vm from 'node:vm';
+test('dedicated install precaches its complete static graph and bypasses private requests',async()=>{
+  const read=p=>readFileSync(new URL('../public/'+p,import.meta.url),'utf8');
+  const manifest=JSON.parse(read('MUD/manifest.webmanifest'));
+  assert.equal(manifest.start_url,'/MUD/');assert.equal(manifest.scope,'/MUD/');
+  assert.match(read('_redirects'),/^\/MUD \/MUD\/ 301$/m);
+  const hooks={};let list;
+  const origin='https://civweave.cc';
+  const caches={open:async()=>({addAll:items=>{list=items;},match:async path=>path})};
+  vm.runInNewContext(read('MUD/sw.js'),{self:{addEventListener:(k,fn)=>hooks[k]=fn},caches,URL,location:{origin}});
+  await hooks.install({waitUntil:p=>p});
+  for(const url of list){
+    const path=new URL(url,origin).pathname;
+    assert.ok(existsSync(new URL('../public'+path,import.meta.url)),url);
+    if(path.endsWith('.mjs'))for(const [,dep] of read(path).matchAll(/from ['"]([^'"]+)['"]/g)){
+      assert.ok(list.includes(new URL(dep,origin+path).pathname),dep);
+    }
+  }
+  const handle=async path=>{
+    let answer;
+    hooks.fetch({request:{method:'GET',url:origin+path},respondWith:p=>answer=p});
+    return answer;
+  };
+  assert.equal(await handle('/MUD/?source=installed'),'/MUD/');
+  assert.equal(await handle('/api/node/quests/mud/save'),undefined);
+  assert.match(read('service-worker-core-v208.js'),/\\\/mud\(\?:/i);
+});
+
+test('Landry can revisit an impression with evidence and use her field notes',()=>{
+  const s=run('examine');
+  assert.match(view(s).reading,/margin/);
+  assert.equal(view(act(s,'switch')).reading,'');
+  assert.match(view(act(act(s,'switch'),'switch')).reading,/margin/);
+});
+test('detours offer a second decision and preserve the chosen outcome after travel',()=>{
+  const a=run('wander','1');
+  assert.equal(a.event.stage,2);
+  const b=act(a,'2');
+  assert.equal(b.event,null);
+  assert.equal(b.memories.length,1);
+  assert.deepEqual(act(b,'e').memories,b.memories);
+  assert.deepEqual(restore(b),b);
+});

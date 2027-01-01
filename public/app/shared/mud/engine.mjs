@@ -21,7 +21,7 @@ export function start(seed=1){
     at:{Landry:graph.start,Magnus:'window'},previous:{Landry:null,Magnus:null},
     strain:{Landry:0,Magnus:0},xp:{Landry:skills(),Magnus:skills()},
     visited:[graph.start,'window'],bag:[],found:[],solved:[],friends:[],flags:[],
-    log:[],speech:'',check:null,event:null,ending:'',wanders:0};
+    log:[],speech:'',check:null,event:null,ending:'',wanders:0,memories:[]};
 }
 // No wall clock or ambient randomness in a turn. Inspecting a view never advances a die.
 function die(s){
@@ -74,6 +74,7 @@ export function view(s){
   return {id,hero:s.hero,zone:domain(id),title:room.title,description:room.description,
     frame:frame(n),strain:n,penalty:Math.floor(n/2),vision,actor:p.actor,
     line:s.solved.includes(id)?trials[id][2]:cue.text,
+    reading:s.hero==='Landry'&&has(s,id)?p.detail:'',
     detail:has(s,id)?p.detail:'',tactic:trial?.[0]||'',actions,quests:goals(s),
     exits:room.choices.map(c=>({...c,title:roomAt(c.target).title})),
     levels:Object.fromEntries(Object.entries(s.xp[s.hero]).map(([k,x])=>[k,level(x)])),
@@ -109,10 +110,18 @@ const sideScenes=[
   ['A stranger offers to erase the hardest five minutes of today. The offer expires in ten seconds.',['Refuse the timer','boundary'],['Ask why the hurry','name']],
   ['A shadow at the crossing refuses to follow its owner. Both want me to take sides.',['Hear them separately','facts'],['Offer a third path','weave']]
 ];
+const crossroads={
+  ally:['Someone I trust gets a different version of the story. The two accounts disagree on who asked for help.',['Compare notes in private','facts'],['Bring everyone to the same table','weave']],
+  facts:['One time stamp is eleven seconds ahead. The discrepancy points to somebody who has been trying to warn us.',['Listen for the missing beat','notice'],['Invite the sender in','ally']],
+  boundary:['The other party accepts my refusal, then asks me to give an answer on someone else’s behalf.',['Let them speak for themselves','ally'],['Refuse to decide for them','boundary']],
+  notice:['My shadow has drawn a door on the pavement. There are voices on both sides.',['Ask who drew the door','facts'],['Leave a sign for the next traveler','weave']],
+  weave:['The pattern changes. A dozen strangers can now see the opening I made. Somebody wants to charge admission.',['Question the new rule','name'],['Hold the door for everyone','ally']],
+  name:['The offer changes as soon as I say it aloud. Now they want my silence in exchange for safe passage.',['Insist on my own terms','boundary'],['Ask for the promise in writing','facts']]
+};
 function detour(s,idea){
-  const [scene,...choices]=sideScenes[(s.seed+s.wanders++)%sideScenes.length];
+  const [scene,...choices]=sideScenes[(s.seed+(s.wanders++)+places[key(s)].x+2*places[key(s)].y+4)%sideScenes.length];
   s.speech=idea;
-  s.event={scene,choices:choices.map(([label,move])=>({label,move}))};
+  s.event={scene,stage:1,origin:idea,choices:choices.map(([label,move])=>({label,move}))};
   return note(s,'Off the path · '+idea);
 }
 const instructions='Use n, s, e, w or go east. Try examine, talk, ground, switch, leave, wander, counter facts <your words>, say <your words>, or try <any idea>.';
@@ -179,6 +188,13 @@ export function act(state,command){
     const choice=pending.choices[Number(c.at(-1))-1];
     const result=check(s,choice.move,12);s.speech=choice.label;
     if(result==='clear'){add(s.friends,p.actor);s.strain[h]=clamp(s.strain[h]-1);}
+    if(pending.stage===1){
+      const [scene,...choices]=crossroads[choice.move];
+      s.event={stage:2,origin:pending.origin,scene,choices:choices.map(([label,move])=>({label,move}))};
+    }else{
+      const outcome={clear:'Won support',mixed:'Paid a cost',setback:'Left unresolved'}[result];
+      s.memories=[...s.memories,{room:id,hero:h,idea:pending.origin,choice:choice.label,outcome}].slice(-12);
+    }
     return note(s,pending.scene+' → '+choice.label+'. '+({clear:p.actor+' backs my plan. I feel steadier.',mixed:'I manage it, but carry the tension with me.',setback:'The opening closes. I keep the lesson.'})[result]);
   }
   if(/^(say|counter|use)( |$)/.test(c)||Object.hasOwn(moves,c)){
@@ -198,7 +214,7 @@ export function respond(state,data){
   const s=structuredClone(state),e=data.event;
   if(typeof e?.scene==='string'&&e.scene.trim()&&Array.isArray(e.choices)&&e.choices.length===2&&
     e.choices.every(x=>typeof x?.label==='string'&&x.label.trim()&&Object.hasOwn(moves,x.move)&&typeof x.move==='string')){
-    s.event={scene:e.scene.slice(0,350),choices:e.choices.map(x=>({label:x.label.slice(0,80),move:x.move}))};
+    s.event={stage:s.event?.stage||1,origin:s.event?.origin||s.speech,scene:e.scene.slice(0,350),choices:e.choices.map(x=>({label:x.label.slice(0,80),move:x.move}))};
   }
   return note(s,places[key(s)].actor+' · '+data.reply.trim().slice(0,520));
 }
@@ -211,7 +227,8 @@ export function restore(s){
   }
   for(const k of ['found','solved','visited','bag','friends','flags'])if(!Array.isArray(s[k])||s[k].some(x=>typeof x!=='string'))bad();
   if(!Array.isArray(s.log)||s.log.length>18||s.log.some(x=>typeof x?.line!=='string')||typeof s.speech!=='string'||typeof s.ending!=='string')bad();
-  if(s.event&&(!Array.isArray(s.event.choices)||s.event.choices.length!==2||s.event.choices.some(x=>!Object.hasOwn(moves,x?.move)||typeof x.label!=='string')))bad();
+  if(!Array.isArray(s.memories)||s.memories.length>12||s.memories.some(m=>!Object.hasOwn(places,m?.room)||typeof m.idea!=='string'||typeof m.choice!=='string'||typeof m.outcome!=='string'))bad();
+  if(s.event&&(![1,2].includes(s.event.stage)||typeof s.event.origin!=='string'||typeof s.event.scene!=='string'||!Array.isArray(s.event.choices)||s.event.choices.length!==2||s.event.choices.some(x=>!Object.hasOwn(moves,x?.move)||typeof x.label!=='string')))bad();
   if(s.check&&!Object.hasOwn(moves,s.check.skill))bad();
   view(s);return structuredClone(s);
 }
